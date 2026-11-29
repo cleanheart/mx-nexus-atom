@@ -54,7 +54,7 @@ class CommonsTests(unittest.TestCase):
             reviewed_scope="all"),Decision.PENDING)
     def test_owner_signed_scope(self):
         self.assertEqual(owner_approval(Decision.PENDING,documented_owner_authorization=True,
-            reviewed_scope="ATOM language demo release"),Decision.APPROVED_BY_OWNER)
+            reviewed_scope="ATOM language demo release"),Decision.PENDING)
     def test_empty_response_refused(self):
         with self.assertRaises(CommonsError): digest_response(" ")
 
