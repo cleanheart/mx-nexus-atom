@@ -25,10 +25,11 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - name: Set up SDK 35
+      - name: Check preinstalled Android SDK
         run: |
-          yes | sdkmanager --licenses >/dev/null 2>&1 || true
-          sdkmanager "platforms;android-35" "build-tools;35.0.0"
+          echo "ANDROID_HOME=${ANDROID_HOME:-unknown}"
+          ls -d "${ANDROID_HOME:-/usr/local/lib/android/sdk}/platforms/android-35" || true
+          ls -d "${ANDROID_HOME:-/usr/local/lib/android/sdk}/build-tools/"* | tail -3
       - name: Copy bundled offline app
         run: |
           mkdir -p android/app/src/main/assets/www
