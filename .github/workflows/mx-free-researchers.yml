@@ -1,5 +1,7 @@
 name: MX free researcher roster
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
     inputs:
       allow_model_calls:
