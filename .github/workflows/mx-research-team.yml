@@ -1,0 +1,38 @@
+name: MX Research Team - controlled research
+on:
+  workflow_dispatch:
+    inputs:
+      allow_paid_api_calls:
+        description: 'Explicitly allow at most one OpenAI and one Anthropic API call (may incur charges)'
+        type: boolean
+        required: true
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: mx-manual-research
+  cancel-in-progress: false
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      MX_ENABLE_PAID_PROVIDER_CALLS: ${{ inputs.allow_paid_api_calls }}
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      MX_OPENAI_MODEL: ${{ vars.MX_OPENAI_MODEL }}
+      MX_ANTHROPIC_MODEL: ${{ vars.MX_ANTHROPIC_MODEL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Run independent research adapters (only with explicit opt-in)
+        run: python -m tools.research_round
+      - name: Archive actual evidence, never fake model identities
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mx-research-team-${{ github.run_number }}
+          path: output/research_team.json
+          retention-days: 7
