@@ -1,0 +1,63 @@
+name: ATOM Ten DISTINCT Models — CPU Research
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/atom-ten-distinct-models.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: atom-ten-model-research
+  cancel-in-progress: false
+jobs:
+  distinct-model-research:
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        include:
+          - {slot: '01', role: 'syntax', model: 'Qwen/Qwen2.5-0.5B-Instruct-GGUF:Q4_K_M'}
+          - {slot: '02', role: 'types', model: 'Qwen/Qwen2.5-Coder-0.5B-Instruct-GGUF:Q4_K_M'}
+          - {slot: '03', role: 'logic', model: 'Qwen/Qwen3-0.6B-GGUF:Q4_K_M'}
+          - {slot: '04', role: 'evidence', model: 'unsloth/SmolLM2-360M-Instruct-GGUF:Q4_K_M'}
+          - {slot: '05', role: 'runtime', model: 'second-state/TinyLlama-1.1B-Chat-v1.0-GGUF:Q4_K_M'}
+          - {slot: '06', role: 'security', model: 'LiquidAI/LFM2-350M-GGUF:Q4_K_M'}
+          - {slot: '07', role: 'interop', model: 'LiquidAI/LFM2.5-1.2B-Instruct-GGUF:Q4_K_M'}
+          - {slot: '08', role: 'counterexamples', model: 'gguf-org/gemma-3-270m-it-gguf:Q4_K_M'}
+          - {slot: '09', role: 'semantics', model: 'bartowski/DeepSeek-R1-Distill-Qwen-1.5B-GGUF:Q4_K_M'}
+          - {slot: '10', role: 'verification', model: 'ibm-granite/granite-3.3-2b-instruct-GGUF:Q4_K_M'}
+    runs-on: ubuntu-latest
+    timeout-minutes: 9
+    env:
+      MX_MODEL_REF: ${{ matrix.model }}
+      MX_MODEL_SLOT: ${{ matrix.slot }}
+      MX_RESEARCH_ROLE: ${{ matrix.role }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Obtain portable CPU llama.cpp runtime
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/mx-llama"
+          ASSET=$(curl -fsSL --retry 2 'https://api.github.com/repos/ggml-org/llama.cpp/releases?per_page=1' | python3 -c 'import sys,json; a=json.load(sys.stdin)[0]["assets"];print(next((x["browser_download_url"] for x in a if x["name"].endswith("-bin-ubuntu-x64.tar.gz")),""))')
+          test -n "$ASSET"
+          curl -fsSL --retry 2 --max-time 100 "$ASSET" -o "$RUNNER_TEMP/llama.tgz"
+          tar -xzf "$RUNNER_TEMP/llama.tgz" -C "$RUNNER_TEMP/mx-llama"
+      - name: Start this model and collect its actual response
+        shell: bash
+        run: |
+          set -euo pipefail
+          EXE=$(find "$RUNNER_TEMP/mx-llama" -type f -name llama-server | head -1)
+          test -n "$EXE"
+          chmod +x "$EXE"
+          export LD_LIBRARY_PATH="$(dirname "$EXE"):${LD_LIBRARY_PATH:-}"
+          "$EXE" -hf "$MX_MODEL_REF" -c 1536 -t 2 -np 1 --alias mx-current --host 127.0.0.1 --port 8080 >"$RUNNER_TEMP/model-server.log" 2>&1 &
+          python -m tools.distinct_model_run || (tail -60 "$RUNNER_TEMP/model-server.log"; exit 1)
+      - name: Archive response or failure for this distinct model
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: atom-model-${{ matrix.slot }}
+          path: output/distinct-${{ matrix.slot }}.json
+          retention-days: 7
