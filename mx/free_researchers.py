@@ -79,7 +79,7 @@ def call_free_model(model: str, prompt: str, api_key: str, opener=None) -> str:
         if not isinstance(result,str) or not result.strip():
             raise ResearchError("empty_reply")
         actual_model=answer.get("model")
-        if isinstance(actual_model,str) and actual_model and actual_model != model:
+        if type(actual_model) is not str or actual_model != model:
             raise ResearchError("model_identity_mismatch")
         return result[:MAX_RETURN]
     except (KeyError,IndexError,TypeError):
