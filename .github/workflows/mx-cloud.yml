@@ -21,6 +21,8 @@ jobs:
           python-version: "3.11"
       - name: MX test and evidence report
         run: python tools/run_checks.py
+      - name: Record actual team participation (no paid API calls)
+        run: python -m tools.research_round
       - name: Upload cinema report
         if: always()
         uses: actions/upload-artifact@v4
