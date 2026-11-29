@@ -84,7 +84,10 @@ def owner_approval(decision: Decision, *, documented_owner_authorization: bool,
         raise CommonsError("Invalid owner approval evidence")
     if not isinstance(reviewed_scope,str):
         raise CommonsError("Invalid scope")
-    # A caller-supplied boolean and free-text scope are NOT proof of identity.\n    # Actual owner approval must be issued via an authenticated, audited\n    # external review process (e.g. signed, verified GitHub review).\n    # Until such an integration exists, never auto-issue owner approval.\n    return decision
+    # A caller-supplied boolean and free-text scope are not proof of identity.
+    # Actual owner approval needs authenticated, audited external review.
+    # Until that is integrated, never auto-issue an owner approval.
+    return decision
 
 def digest_response(response: str) -> str:
     if not isinstance(response,str) or not response.strip():
