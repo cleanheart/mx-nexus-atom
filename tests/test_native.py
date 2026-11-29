@@ -32,3 +32,11 @@ class NativeLanguageTests(unittest.TestCase):
     def test_reference_not_certified(self):
         result=execute(parse(EXAMPLE),[2])
         self.assertEqual(result["trace"][-2]["status"],"UNVERIFIED_EXTERNAL_REFERENCE")
+
+    def test_lexical_boundaries(self):
+        for char in ("\u202e", "\u200b", "\u00a0", "\u2028", "\x00", "\r", "\ufeff"):
+            with self.subTest(character=repr(char)):
+                with self.assertRaises(MXError):
+                    parse(EXAMPLE+"\n# hidden"+char)
+        self.assertEqual(parse(EXAMPLE.replace("\n","\r\n")).root,"SUM_EVEN")
+        self.assertEqual(parse("# comment\n\t"+EXAMPLE).root,"SUM_EVEN")
