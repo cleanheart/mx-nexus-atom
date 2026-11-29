@@ -16,3 +16,18 @@ class AtomLanguageInvocationTests(unittest.TestCase):
     def test_forged_digest_rejected(self):
         p=compile_invoked(INVOCATION+EXAMPLE)
         with self.assertRaises(ValueError):run_invoked(replace(p,invocation_sha256="0"*64),[2])
+
+    def test_exact_source_digest(self):
+        from hashlib import sha256
+        source=INVOCATION+EXAMPLE
+        p=compile_invoked(source)
+        self.assertEqual(p.source_sha256,sha256(source.encode("utf-8")).hexdigest())
+        self.assertEqual(run_invoked(p,[2])["source_sha256"],p.source_sha256)
+    def test_source_tampering(self):
+        p=compile_invoked(INVOCATION+EXAMPLE)
+        for changed in (replace(p,source=EXAMPLE),
+                        replace(p,source_sha256="0"*64),
+                        replace(p,source=p.source+"\n"),
+                        replace(p,parsed=compile_invoked(INVOCATION+EXAMPLE.replace("EVEN_SUM_SPEC_V1","OTHER")).parsed)):
+            with self.subTest(changed=changed), self.assertRaises(ValueError):
+                run_invoked(changed,[2])
