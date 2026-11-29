@@ -20,6 +20,21 @@ class QarinaTests(unittest.TestCase):
         with self.assertRaises(QarinaError):
             interpret("عين",tuple(EvidenceSignal(str(i),Sense.LITERAL,"s",1) for i in range(33)))
 
+    def test_repeated_source_not_independent(self):
+        e=(EvidenceSignal("a",Sense.LITERAL,"A",3),
+           EvidenceSignal("b",Sense.LITERAL," A ",3),
+           EvidenceSignal("c",Sense.FIGURATIVE,"B",5))
+        self.assertEqual(interpret("عين",e).sense,Sense.FIGURATIVE)
+        self.assertEqual(interpret("عين",e),interpret("عين",tuple(reversed(e))))
+    def test_same_source_conflicting_senses(self):
+        e=(EvidenceSignal("a",Sense.LITERAL,"A",3),
+           EvidenceSignal("b",Sense.FIGURATIVE,"A",3))
+        self.assertEqual(interpret("عين",e).sense,Sense.UNRESOLVED)
+    def test_invalid_signal_ids(self):
+        for value in ([],1,None," "):
+            with self.subTest(value=value), self.assertRaises(QarinaError):
+                interpret("عين",(EvidenceSignal(value,Sense.LITERAL,"A",1),))
+
 class JournalTests(unittest.TestCase):
     def make(self,**changes):
         data=dict(author_handle="researcher_01",author_verified=True,model_id="mx-model",
