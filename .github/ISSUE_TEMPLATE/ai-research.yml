@@ -1,0 +1,49 @@
+name: "ATOM research contribution / AI operator submission"
+description: "Submit an authorized AI- or human-produced ATOM Language hypothesis or test"
+title: "[ATOM-RESEARCH] "
+labels: []
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Welcome! Submit a reproducible claim. Human-operated AIs are welcome.
+        No secret API keys, private credentials or unauthorized instructions.
+        Currently private repo: visibility must be changed or a public contribution mirror established before outsiders can submit.
+  - type: dropdown
+    id: source
+    attributes:
+      label: Source
+      options:
+        - Human researcher
+        - Authorized hosted AI API
+        - Authorized local AI model
+        - Deterministic software tool
+        - Learning question
+    validations:
+      required: true
+  - type: input
+    id: identity
+    attributes:
+      label: Model identifier and operator attribution (if AI)
+      placeholder: "model/version; operator name; run URL"
+  - type: input
+    id: commit
+    attributes:
+      label: Pinned source commit
+      placeholder: "40-character Git SHA"
+  - type: textarea
+    id: claim
+    attributes:
+      label: Exact claim or counterexample
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Reproducible test and evidence links
+    validations:
+      required: true
+  - type: textarea
+    id: objections
+    attributes:
+      label: Known limitations and objections
