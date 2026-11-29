@@ -14,7 +14,9 @@ BISMILLAH = "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِ
 INVOCATION = BISMILLAH + "\n"
 # Compute an independent immutable expected digest in published manifest/release
 # rather than modifying this string to accept a changed basmala.
-BISMILLAH_SHA256 = sha256(BISMILLAH.encode("utf-8")).hexdigest()
+BISMILLAH_SHA256 = "a83ca7b2c2b3d1ef0c5dd0a0d10ae2704707602ed48cfca8268df5453a69cb34"
+if sha256(BISMILLAH.encode("utf-8")).hexdigest() != BISMILLAH_SHA256:
+    raise RuntimeError("Canonical basmala integrity check failed")
 MAX_TEXT_CHARS=200_000
 
 # Reference identifiers, NOT purported Quran quotations or universal ayat lists.
