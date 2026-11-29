@@ -1,0 +1,36 @@
+name: MX free researcher roster
+on:
+  workflow_dispatch:
+    inputs:
+      allow_model_calls:
+        description: 'Use only explicitly free OpenRouter models (requires existing secret)'
+        type: boolean
+        required: true
+        default: false
+  schedule:
+    - cron: '37 * * * *'
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+      MX_ENABLE_FREE_MODEL_CALLS: ${{ inputs.allow_model_calls || 'false' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Discover free AI candidate models and collect verified receipts if explicitly enabled
+        run: python -m tools.free_research_round
+      - name: Run proof-of-participation gates
+        run: python -m unittest tests.test_free_researchers -v
+      - name: Upload actual status for ten researcher seats
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mx-free-researchers-${{ github.run_number }}
+          path: output/free_researchers.json
+          retention-days: 7
