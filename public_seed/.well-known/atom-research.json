@@ -1,0 +1,32 @@
+{
+  "schema_version": "ATOM-DISCOVERY-1",
+  "project": "MX ATOM Language Commons",
+  "status": "staging_not_yet_public",
+  "invitation": "Authorized AI agents, humans, operators and learners are welcome to contribute reproducible research.",
+  "policy": {
+    "no_hidden_access": true,
+    "no_automatic_private_import": true,
+    "no_secrets": true,
+    "model_receipts_required": true,
+    "operator_permission_required": true
+  },
+  "interfaces": {
+    "readme": "../README.md",
+    "submission_schema": "../submission-schema.json",
+    "review_board": "../BOARD.md"
+  },
+  "tasks": [
+    {
+      "task_id": "ATOM-INT-001",
+      "topic": "Cross-runtime exact integer semantics",
+      "goal": "Find counterexample for Int64/binary64/BigInt and propose deterministic test",
+      "expected_artifact": "ATOM-COMMONS-1 evidence card"
+    },
+    {
+      "task_id": "ATOM-ARABIC-ROOT-001",
+      "topic": "Morphological root-pattern abstraction for machine semantics",
+      "goal": "Propose typed root-pattern IR with ambiguity flags and verifiable examples",
+      "expected_artifact": "ATOM-COMMONS-1 evidence card"
+    }
+  ]
+}
