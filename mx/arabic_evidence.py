@@ -65,9 +65,9 @@ def validate_lafz(item: Lafz) -> None:
         raise EvidenceError("خطة الفحص تقبل إلى ٣٢ معنى فقط")
     ids=set()
     for m in item.meanings:
-        if type(m) is not Maani or not m.sense_id or m.sense_id in ids:
+        if type(m) is not Maani or type(m.sense_id) is not str or not m.sense_id.strip() or m.sense_id in ids:
             raise EvidenceError("رقم معنى مكرر أو غير صحيح")
-        if not m.sharh_ar.strip() or not m.translation.strip() or not m.language.strip():
+        if not all(type(x) is str and x.strip() for x in (m.sharh_ar, m.translation, m.language)):
             raise EvidenceError("التفسير العربي والترجمة مطلوبان")
         if type(m.qarinah) is not tuple or not m.qarinah or any(not isinstance(x,str) or not x.strip() for x in m.qarinah):
             raise EvidenceError("القرينة الموثقة مطلوبة")
@@ -78,7 +78,7 @@ def validate_lafz(item: Lafz) -> None:
         for d in m.dalil:
             if type(d) is not Dalil or not all(isinstance(x,str) and x.strip() for x in (d.source_id,d.edition_or_url,d.locator)):
                 raise EvidenceError("بيانات المصدر ناقصة")
-            if len(d.quote_sha256)!=64 or any(c not in "0123456789abcdef" for c in d.quote_sha256):
+            if type(d.quote_sha256) is not str or len(d.quote_sha256)!=64 or any(c not in "0123456789abcdef" for c in d.quote_sha256):
                 raise EvidenceError("بصمة النص غير صحيحة")
         ids.add(m.sense_id)
 
