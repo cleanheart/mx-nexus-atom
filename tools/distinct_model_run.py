@@ -52,9 +52,10 @@ try:
         time.sleep(1)
     else:
         raise RuntimeError("model_server_not_ready")
+    user_prompt = ("/no_think\n" + prompt) if "Qwen3" in MODEL else prompt
     reply=request("http://127.0.0.1:8080/v1/chat/completions",
-        {"model":"mx-current","messages":[{"role":"user","content":prompt}],
-         "stream":False,"temperature":0.15,"max_tokens":128},timeout=95)
+        {"model":"mx-current","messages":[{"role":"user","content":user_prompt}],
+         "stream":False,"temperature":0.15,"max_tokens":350 if "Qwen3" in MODEL else 128},timeout=95)
     text=reply["choices"][0]["message"]["content"]
     if not isinstance(text,str) or len(text.strip()) < 15:
         raise RuntimeError("empty_model_response")
