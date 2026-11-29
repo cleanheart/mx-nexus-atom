@@ -26,7 +26,7 @@ jobs:
       - name: Discover free AI candidate models and collect verified receipts if explicitly enabled
         run: python -m tools.free_research_round
       - name: Run proof-of-participation gates
-        run: python -m unittest tests.test_free_researchers -v
+        run: python -m unittest discover -s tests -p 'test_free_researchers.py' -v
       - name: Upload actual status for ten researcher seats
         if: always()
         uses: actions/upload-artifact@v4
