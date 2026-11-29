@@ -67,20 +67,16 @@ def parse(source: str) -> MXProgram:
         fields["حكم"],source)
 
 def execute(program: MXProgram, values: list[int]) -> dict:
-    from .ir import lower, Operation
+    from .ir import lower
+    from .semantics import evaluate
     ir = lower(program)
-    if type(values) is not list or len(values)>10000 or any(type(x) is not int or abs(x)>10**15 for x in values):
-        raise MXError("Input must be a bounded List<Int> (bool forbidden)")
-    if ir.operation is not Operation.SUM_EVEN:
-        raise MXError("Unsupported execution")
-    selected=[x for x in values if x%2==0]
-    result=sum(selected)
+    result, selected = evaluate(ir, values)
     return {
         "result":result,
         "trace":[
             {"stage":"جذر","rule":"SUM_EVEN","meaning":"sum the even integers"},
             {"stage":"صيغة","rule":program.pattern,"input_count":len(values)},
-            {"stage":"شرط","rule":program.condition,"selected":selected},
+            {"stage":"شرط","rule":program.condition,"selected":list(selected)},
             {"stage":"نتيجة","type":"Int","value":result},
             {"stage":"تحقيق","reference":ir.reference,"status":"UNVERIFIED_EXTERNAL_REFERENCE"},
             {"stage":"حكم","status":"موقوف","reason":"runtime output does not certify independent verification"},
