@@ -5,7 +5,7 @@ No eval, exec, imports or external API calls.
 from __future__ import annotations
 from dataclasses import dataclass
 import re
-import unicodedata
+from .lexer import lex, LexError
 
 KEYS=("جذر","مدخل","صيغة","شرط","نتيجة","تحقيق","حكم")
 SAFE_IDENT=re.compile(r"[A-Za-z][A-Za-z0-9_]*\Z")
@@ -26,25 +26,30 @@ class MXProgram:
     source: str
 
 def parse(source: str) -> MXProgram:
-    if not isinstance(source,str) or not source or len(source)>MAX_SOURCE:
-        raise MXError("Source must contain between 1 and 4096 characters")
-    if unicodedata.normalize("NFC",source)!=source:
-        raise MXError("Source must use NFC Unicode normalization")
-    # MX v0.1 lexical boundary: only LF/CRLF, ASCII space and tab.
-    source_lines = source.replace("\r\n", "\n")
-    for index, char in enumerate(source_lines):
-        if char in "\n\t ":
-            continue
-        if unicodedata.category(char)[0] in {"C", "Z"}:
-            raise MXError(f"Forbidden source character U+{ord(char):04X} at offset {index}")
-    lines=[x.strip(" \t") for x in source_lines.split("\n")
-           if x.strip(" \t") and not x.lstrip(" \t").startswith("#")]
-    if len(lines)!=len(KEYS): raise MXError(f"Expected exactly {len(KEYS)} declarations")
-    fields={}
-    for expected,line in zip(KEYS,lines):
-        head,sep,value=line.partition(" ")
-        if head!=expected or not sep or not value.strip(): raise MXError(f"Expected declaration: {expected}")
-        fields[expected]=value.strip()
+    try:
+        tokens = lex(source)
+    except LexError as exc:
+        raise MXError(str(exc)) from exc
+    rows = []
+    row = []
+    for token in tokens:
+        if token.kind in ("NEWLINE", "EOF"):
+            if row:
+                rows.append(row)
+                row = []
+        else:
+            row.append(token)
+    if len(rows) != len(KEYS):
+        raise MXError(f"Expected exactly {len(KEYS)} declarations")
+    fields = {}
+    for expected, row in zip(KEYS, rows):
+        head = row[0]
+        if head.kind != "KEYWORD" or head.text != expected or len(row) < 2:
+            raise MXError(f"Expected declaration: {expected}")
+        gap = source[head.end:row[1].start]
+        if not gap.startswith(" ") or any(c not in " \t" for c in gap):
+            raise MXError(f"Expected declaration separator: {expected}")
+        fields[expected] = source[row[1].start:row[-1].end]
     input_match=re.fullmatch(r"([A-Za-z][A-Za-z0-9_]*): (List<Int>)",fields["مدخل"])
     if input_match is None: raise MXError("Only named List<Int> input supported")
     if not SAFE_IDENT.fullmatch(fields["جذر"]): raise MXError("Invalid root identifier")
