@@ -10,7 +10,7 @@ on:
         required: true
         default: false
   schedule:
-    - cron: '37 * * * *'
+    - cron: '37 0,6,12,18 * * *'
 permissions:
   contents: read
 jobs:
@@ -19,13 +19,13 @@ jobs:
     timeout-minutes: 8
     env:
       OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
-      MX_ENABLE_FREE_MODEL_CALLS: ${{ inputs.allow_model_calls || 'false' }}
+      MX_ENABLE_FREE_MODEL_CALLS: ${{ github.event_name != 'workflow_dispatch' || inputs.allow_model_calls }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - name: Discover free AI candidate models and collect verified receipts if explicitly enabled
+      - name: Discover free AI models; call only free models if pre-existing secret exists
         run: python -m tools.free_research_round
       - name: Run proof-of-participation gates
         run: python -m unittest discover -s tests -p 'test_free_researchers.py' -v
