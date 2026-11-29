@@ -1,4 +1,5 @@
 import unittest
+from dataclasses import replace
 from mx.arabic_evidence import (Lafz,Maani,Dalil,Hukm,EvidenceError,ReviewerState,
     choose_by_qarinah,validate_lafz,register_qarinah_error,WebClaim,index_claim)
 SOURCE=Dalil("dictionary-A","edition-1","page-1","a"*64)
@@ -39,3 +40,13 @@ class ArabicEvidenceTests(unittest.TestCase):
     def test_web_claim_is_pending_and_indexable(self):
         claim=WebClaim("https://example.org","2026-11-30T00:00:00Z","دعوى","text","b"*64,Hukm.NEEDS_TAHQIQ,())
         self.assertEqual(index_claim(claim)["status_ar"],"يحتاج_إلى_تحقيق")
+
+    def test_malformed_sense_fields_fail_closed(self):
+        for field in ("sense_id", "sharh_ar", "translation", "language"):
+            for value in (None, 42, [], "   "):
+                with self.subTest(field=field,value=value), self.assertRaises(EvidenceError):
+                    choose_by_qarinah(Lafz("عين",(replace(m(1,"a"),**{field:value}),)),frozenset({"a"}))
+    def test_malformed_quote_digest_fail_closed(self):
+        for value in (None, 42, [], "a"*63, "A"*64):
+            with self.subTest(value=value), self.assertRaises(EvidenceError):
+                validate_lafz(Lafz("عين",(replace(m(1,"a"),dalil=(replace(SOURCE,quote_sha256=value),)),)))
