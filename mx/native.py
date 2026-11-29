@@ -30,7 +30,15 @@ def parse(source: str) -> MXProgram:
         raise MXError("Source must contain between 1 and 4096 characters")
     if unicodedata.normalize("NFC",source)!=source:
         raise MXError("Source must use NFC Unicode normalization")
-    lines=[x.strip() for x in source.splitlines() if x.strip() and not x.lstrip().startswith("#")]
+    # MX v0.1 lexical boundary: only LF/CRLF, ASCII space and tab.
+    source_lines = source.replace("\r\n", "\n")
+    for index, char in enumerate(source_lines):
+        if char in "\n\t ":
+            continue
+        if unicodedata.category(char)[0] in {"C", "Z"}:
+            raise MXError(f"Forbidden source character U+{ord(char):04X} at offset {index}")
+    lines=[x.strip(" \t") for x in source_lines.split("\n")
+           if x.strip(" \t") and not x.lstrip(" \t").startswith("#")]
     if len(lines)!=len(KEYS): raise MXError(f"Expected exactly {len(KEYS)} declarations")
     fields={}
     for expected,line in zip(KEYS,lines):
