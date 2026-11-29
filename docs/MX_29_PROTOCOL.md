@@ -1,0 +1,7 @@
+# MX-29 research gate
+
+For each incremental milestone require at least 29 recorded test scenarios, with expected/actual outcomes and pinned commit. Distinguish scenarios, test functions, CI runs and actual model calls. Rotate ChatGPT and Claude builder/adversary roles; Gemini, DeepSeek, Qwen optional reviewers with real authenticated receipts only. No simulated reviews count. Use identical task corpus and bounded budgets; independent verifier, not majority vote, decides acceptance. External model review remains pending until credentials, access and budget are verified.
+
+Angles: grammar, Unicode, normalization, controls, spans, line endings, comments, ordering, missing fields, extra fields, identifiers, types, operation, condition, result, evidence, claimed judgment, forged objects, determinism, boundary values, malformed input, resource limits, composition, fault injection, security, performance, differential reference, model comparison, independent replay. Apply only relevant angles to each milestone and record others pending. A-to-Z priority unchanged.
+
+First typed IR increment: closed enums and lowering validated source, 29 scenarios across seven unittest functions (1 baseline + 3 judgments + 9 forged fields + 4 invalid objects + 1 deterministic + 10 identifiers + 1 line endings). Not 29 external AI calls or 29 independent CI runs. Runtime still uses legacy execution; next wire validated IR into interpreter after CI and review. Software tests are not religious or linguistic validation.
