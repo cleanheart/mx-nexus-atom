@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ATOM Commons evidence card v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version","command_id","base_sha","origin","model_id","operator","claim","test_vector","response_sha256","category"],
+  "properties": {
+    "schema_version": {"const": "ATOM-COMMONS-1"},
+    "command_id": {"type": "string", "pattern": "^[A-Z][A-Z0-9_]{2,60}$"},
+    "base_sha": {"type": "string", "pattern": "^[a-f0-9]{40}$"},
+    "origin": {"enum": ["human","model_api","local_model","tool"]},
+    "model_id": {"type": "string","maxLength": 180},
+    "operator": {"type": "string","minLength": 1,"maxLength": 120},
+    "claim": {"type": "string","minLength": 10,"maxLength": 2000},
+    "test_vector": {"type": "string","minLength": 5,"maxLength": 2000},
+    "response_sha256": {"type": "string","pattern": "^([a-f0-9]{64})?$"},
+    "category": {"enum":["grammar","unicode","type","semantics","security","logic","runtime","arabic_abstraction","interop","evidence"]}
+  }
+}
