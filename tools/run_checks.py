@@ -19,7 +19,7 @@ match=re.search(r"Ran (\d+) tests?", log)
 count=int(match.group(1)) if match else 0
 report={
  "timestamp_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
- "tests": count, "passed": p.returncode == 0 and count == 16,
+ "tests": count, "passed": p.returncode == 0 and count == 34,
  "external_ai_calls": 0, "scholarly_validation": False,
  "environment": "github-actions" if os.getenv("GITHUB_ACTIONS") else "local",
  "log": log,
