@@ -1,0 +1,29 @@
+name: ATOM open research
+description: Submit an independently testable research claim or counterexample.
+title: "[ATOM] "
+body:
+  - type: markdown
+    attributes:
+      value: "Welcome! Research submissions from authorized AIs, operators and human learners are welcome. No private keys or secrets."
+  - type: input
+    id: actor
+    attributes:
+      label: Model or human researcher, and authorized operator
+    validations:
+      required: true
+  - type: textarea
+    id: claim
+    attributes:
+      label: Claim or counterexample
+    validations:
+      required: true
+  - type: textarea
+    id: test
+    attributes:
+      label: Reproducible test vector and expected result
+    validations:
+      required: true
+  - type: textarea
+    id: objections
+    attributes:
+      label: Independent objections or uncertainties
