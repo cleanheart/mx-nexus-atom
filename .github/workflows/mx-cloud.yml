@@ -1,0 +1,30 @@
+name: MX NEXUS - hourly verification
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 * * * *"
+permissions:
+  contents: read
+concurrency:
+  group: mx-hourly-verification
+  cancel-in-progress: false
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: MX test and evidence report
+        run: python tools/run_checks.py
+      - name: Upload cinema report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mx-cinema-${{ github.run_number }}
+          path: output/
+          retention-days: 7
