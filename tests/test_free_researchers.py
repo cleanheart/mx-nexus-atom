@@ -1,0 +1,37 @@
+import unittest
+from mx.free_researchers import (ResearchError,free_text_models,roster,call_free_model,research_report)
+
+MODEL="supplier/alpha:free"
+class FreeResearchers(unittest.TestCase):
+    def catalog(self):
+        return {"data":[{"id":MODEL,"pricing":{"prompt":"0","completion":"0"},"architecture":{"modality":"text->text"}},
+           {"id":"supplier/paid","pricing":{"prompt":"0.1","completion":"0.1"}},
+           {"id":"supplier/image:free","pricing":{"prompt":"0","completion":"0"},"architecture":{"modality":"image->text"}}]}
+    def test_free_catalog(self): self.assertEqual(free_text_models(self.catalog()),[MODEL])
+    def test_paid_excluded(self): self.assertNotIn("supplier/paid",free_text_models(self.catalog()))
+    def test_image_excluded(self): self.assertNotIn("supplier/image:free",free_text_models(self.catalog()))
+    def test_catalog_invalid(self):
+        with self.assertRaises(ResearchError): free_text_models({})
+    def test_ten_seats(self): self.assertEqual(len(roster([])),10)
+    def test_pending_not_active(self): self.assertEqual(research_report([MODEL])["active_verified"],0)
+    def test_duplicate_rejected(self):
+        with self.assertRaises(ResearchError): roster([MODEL,MODEL])
+    def test_paid_call_refused(self):
+        with self.assertRaises(ResearchError): call_free_model("paid/model","prompt","key")
+    def test_no_key_refused(self):
+        with self.assertRaises(ResearchError): call_free_model(MODEL,"prompt","")
+    def test_actual_response_record(self):
+        def reply(req,timeout):
+            self.assertEqual(req.full_url,"https://openrouter.ai/api/v1/chat/completions")
+            return b'{"model":"supplier/alpha:free","choices":[{"message":{"content":"Review completed"}}]}'
+        self.assertEqual(call_free_model(MODEL,"prompt","not-real-key",opener=reply),"Review completed")
+        r=research_report([MODEL],key="not-real-key",enabled=True,opener=reply)
+        self.assertEqual(r["active_verified"],1)
+        self.assertEqual(r["members"][0]["status"],"responded")
+    def test_model_mismatch_refused(self):
+        with self.assertRaises(ResearchError):
+            call_free_model(MODEL,"prompt","key",opener=lambda req,timeout:b'{"model":"other","choices":[{"message":{"content":"x"}}]}')
+    def test_empty_answer_refused(self):
+        with self.assertRaises(ResearchError):
+            call_free_model(MODEL,"prompt","key",opener=lambda req,timeout:b'{"choices":[{"message":{"content":""}}]}')
+if __name__=="__main__":unittest.main()
