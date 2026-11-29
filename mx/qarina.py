@@ -33,16 +33,23 @@ def interpret(expression: str, signals: tuple[EvidenceSignal,...]) -> Interpreta
     if type(signals) is not tuple or len(signals)>32:
         raise QarinaError("Invalid context budget")
     identified=set()
+    # A repeated source label is not independent corroboration.
+    # This is a conservative label-based heuristic, not source authentication.
+    strongest={}
     scores={Sense.LITERAL:0,Sense.FIGURATIVE:0}
     for item in signals:
-        if type(item) is not EvidenceSignal or not item.signal_id or item.signal_id in identified:
+        if type(item) is not EvidenceSignal or type(item.signal_id) is not str or not item.signal_id.strip() or item.signal_id in identified:
             raise QarinaError("Invalid or duplicate evidence")
         if type(item.sense) is not Sense or type(item.strength) is not int or not 1<=item.strength<=5:
             raise QarinaError("Invalid sense or strength")
         if not isinstance(item.source,str) or not item.source.strip():
             raise QarinaError("Missing context provenance")
         identified.add(item.signal_id)
-        if item.sense in scores: scores[item.sense]+=item.strength
+        if item.sense in scores:
+            key=(item.source.strip(),item.sense)
+            strongest[key]=max(strongest.get(key,0),item.strength)
+    for (_,sense),strength in strongest.items():
+        scores[sense]+=strength
     a,b=scores[Sense.LITERAL],scores[Sense.FIGURATIVE]
     if a==b or not identified:
         return Interpretation(expression,Sense.UNRESOLVED,tuple(sorted(identified)),"NEEDS_REVIEW")
