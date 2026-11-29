@@ -34,4 +34,14 @@ class FreeResearchers(unittest.TestCase):
     def test_empty_answer_refused(self):
         with self.assertRaises(ResearchError):
             call_free_model(MODEL,"prompt","key",opener=lambda req,timeout:b'{"choices":[{"message":{"content":""}}]}')
+    def test_missing_model_identity_refused(self):
+        import json
+        for identity in (None, "", 123, [], {}):
+            with self.subTest(identity=identity):
+                payload={"choices":[{"message":{"content":"Review"}}]}
+                if identity is not None: payload["model"]=identity
+                opener=lambda req,timeout:json.dumps(payload).encode()
+                with self.assertRaises(ResearchError):
+                    call_free_model(MODEL,"prompt","fake",opener=opener)
+                self.assertEqual(research_report([MODEL],key="fake",enabled=True,opener=opener)["active_verified"],0)
 if __name__=="__main__":unittest.main()
