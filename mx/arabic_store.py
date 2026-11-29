@@ -126,7 +126,7 @@ def active_verified_claims(db: sqlite3.Connection) -> list[dict]:
            (SELECT d.status_ar FROM claim_decisions d
             WHERE d.claim_sha256=w.claim_sha256
             ORDER BY d.reviewed_at_utc DESC, d.rowid DESC LIMIT 1),
-           w.status_ar
+           'يحتاج_إلى_تحقيق'
          ) AS latest_status
        FROM web_claims w
     """).fetchall()
