@@ -1,0 +1,108 @@
+"""MX free-tier research roster and proof-of-participation gate.
+
+Discovery of publicly listed zero-priced models is NOT a model inference call.
+Only authenticated, successful, nonempty model replies count as participation.
+All remote calls are disabled unless explicitly enabled by runner configuration.
+"""
+from __future__ import annotations
+import datetime
+import hashlib
+import json
+import os
+from urllib.request import Request, urlopen
+from urllib.error import URLError, HTTPError
+
+CATALOG_URL = "https://openrouter.ai/api/v1/models"
+CHAT_URL = "https://openrouter.ai/api/v1/chat/completions"
+ROLES = (
+    "grammar-designer", "unicode-reviewer", "typed-ir-reviewer",
+    "semantic-reasoner", "logic-reviewer", "evidence-auditor",
+    "security-adversary", "runtime-reviewer", "interop-reviewer",
+    "independent-verifier",
+)
+MAX_PROMPT = 1700
+MAX_RETURN = 1000
+
+class ResearchError(RuntimeError):
+    pass
+
+def _fetch_json(url: str, *, data=None, headers=None, opener=None):
+    req = Request(url, data=None if data is None else json.dumps(data).encode("utf-8"),
+                  headers=headers or {}, method="POST" if data is not None else "GET")
+    try:
+        if opener is not None:
+            raw = opener(req, timeout=20)
+        else:
+            with urlopen(req, timeout=20) as res:
+                raw = res.read(600001)
+        if len(raw) > 600000: raise ResearchError("response_too_large")
+        return json.loads(raw.decode("utf-8"))
+    except (URLError, HTTPError, OSError, UnicodeError, ValueError) as e:
+        raise ResearchError("network_or_response_error") from e
+
+def free_text_models(catalog: dict, count=10) -> list[str]:
+    """Conservative: only explicitly free :free model ids, with zero prompt/completion prices."""
+    if not isinstance(catalog, dict) or not isinstance(catalog.get("data"), list):
+        raise ResearchError("invalid_catalog")
+    result = []
+    for row in catalog["data"]:
+        if not isinstance(row, dict):
+            continue
+        mid = row.get("id")
+        pricing = row.get("pricing")
+        if not isinstance(mid,str) or not mid.endswith(":free") or not isinstance(pricing,dict):
+            continue
+        if pricing.get("prompt") not in ("0",0,0.0) or pricing.get("completion") not in ("0",0,0.0):
+            continue
+        modality = row.get("architecture",{}).get("modality","text->text")
+        if not isinstance(modality,str) or not modality.startswith("text->"):
+            continue
+        result.append(mid)
+    return sorted(set(result))[:count]
+
+def roster(candidates: list[str]) -> list[dict]:
+    """Not 'active' until actual authenticated inference response exists."""
+    if len(candidates) != len(set(candidates)):
+        raise ResearchError("duplicate_models")
+    return [{"seat":i+1,"role":role,"model":candidates[i] if i < len(candidates) else None,
+             "status":"candidate_not_activated" if i<len(candidates) else "unfilled"}
+            for i,role in enumerate(ROLES)]
+
+def call_free_model(model: str, prompt: str, api_key: str, opener=None) -> str:
+    if not api_key or not model.endswith(":free") or not prompt.strip() or len(prompt)>MAX_PROMPT:
+        raise ResearchError("invalid_or_nonfree_request")
+    payload={"model":model,"messages":[{"role":"user","content":prompt}],"max_tokens":250}
+    answer=_fetch_json(CHAT_URL,data=payload,
+          headers={"Authorization":"Bearer "+api_key,"Content-Type":"application/json"},opener=opener)
+    try:
+        result=answer["choices"][0]["message"]["content"]
+        if not isinstance(result,str) or not result.strip():
+            raise ResearchError("empty_reply")
+        actual_model=answer.get("model")
+        if isinstance(actual_model,str) and actual_model and actual_model != model:
+            raise ResearchError("model_identity_mismatch")
+        return result[:MAX_RETURN]
+    except (KeyError,IndexError,TypeError):
+        raise ResearchError("invalid_completion")
+
+def research_report(candidates: list[str], *, key="", enabled=False, opener=None) -> dict:
+    members=roster(candidates)
+    for member in members:
+        if member["model"] is None: continue
+        if not enabled or not key: continue
+        prompt=("MX Native Language independent research review. Role: "+member["role"]+
+           ". Inspect the design of a typed, deterministic semantic language inspired by "
+           "sarf/nahw/logic without claiming Arabic grammatical truth. Give one "
+           "testable concern and one deterministic test idea. No credentials.")
+        try:
+            result=call_free_model(member["model"],prompt,key,opener=opener)
+            member["status"]="responded"
+            member["response_sha256"]=hashlib.sha256(result.encode()).hexdigest()
+            member["excerpt"]=result[:250]
+        except ResearchError as e:
+            member["status"]="error"
+            member["reason"]=str(e)
+    return {"created_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),
+            "required":10,"listed_candidates":len(candidates),"active_verified":sum(m["status"]=="responded" for m in members),
+            "members":members,"claim":"Only 'responded' denotes a live model API response",
+            "automatic_code_approval":False}
