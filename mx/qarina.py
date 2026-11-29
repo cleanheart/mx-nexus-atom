@@ -1,0 +1,50 @@
+"""Qarina-aware typed interpretation: explicit context beats surface sign.
+
+Arabic linguistic inspiration (قرينة) does not imply correct Arabic parsing.
+No automatic interpretation without a grounded, unambiguous signal.
+"""
+from dataclasses import dataclass
+from enum import Enum
+
+class Sense(Enum):
+    LITERAL="literal"
+    FIGURATIVE="figurative"
+    UNRESOLVED="unresolved"
+
+class QarinaError(ValueError): pass
+
+@dataclass(frozen=True)
+class EvidenceSignal:
+    signal_id: str
+    sense: Sense
+    source: str
+    strength: int
+
+@dataclass(frozen=True)
+class Interpretation:
+    expression: str
+    sense: Sense
+    evidence_ids: tuple[str,...]
+    status: str
+
+def interpret(expression: str, signals: tuple[EvidenceSignal,...]) -> Interpretation:
+    if not isinstance(expression,str) or not expression.strip():
+        raise QarinaError("No expression")
+    if type(signals) is not tuple or len(signals)>32:
+        raise QarinaError("Invalid context budget")
+    identified=set()
+    scores={Sense.LITERAL:0,Sense.FIGURATIVE:0}
+    for item in signals:
+        if type(item) is not EvidenceSignal or not item.signal_id or item.signal_id in identified:
+            raise QarinaError("Invalid or duplicate evidence")
+        if type(item.sense) is not Sense or type(item.strength) is not int or not 1<=item.strength<=5:
+            raise QarinaError("Invalid sense or strength")
+        if not isinstance(item.source,str) or not item.source.strip():
+            raise QarinaError("Missing context provenance")
+        identified.add(item.signal_id)
+        if item.sense in scores: scores[item.sense]+=item.strength
+    a,b=scores[Sense.LITERAL],scores[Sense.FIGURATIVE]
+    if a==b or not identified:
+        return Interpretation(expression,Sense.UNRESOLVED,tuple(sorted(identified)),"NEEDS_REVIEW")
+    return Interpretation(expression,Sense.LITERAL if a>b else Sense.FIGURATIVE,
+                         tuple(sorted(identified)),"PROVISIONAL_NOT_SCHOLARLY_VALIDATED")
