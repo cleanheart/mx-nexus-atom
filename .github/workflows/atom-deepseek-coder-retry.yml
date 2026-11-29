@@ -1,0 +1,42 @@
+name: ATOM DeepSeek Coder Distinct Model Research
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/atom-deepseek-coder-retry.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  deepseek-coder:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      MX_MODEL_REF: 'TheBloke/deepseek-coder-1.3b-instruct-GGUF:Q4_K_M'
+      MX_MODEL_SLOT: '09'
+      MX_RESEARCH_ROLE: 'semantics'
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned CPU inference runtime
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/mx-llama"
+          curl -fsSL --retry 4 --retry-delay 2 --max-time 120 'https://github.com/ggml-org/llama.cpp/releases/download/b12846/llama-b12846-bin-ubuntu-x64.tar.gz' -o "$RUNNER_TEMP/llama.tgz"
+          tar -xzf "$RUNNER_TEMP/llama.tgz" -C "$RUNNER_TEMP/mx-llama"
+      - name: Collect actual independent model response
+        shell: bash
+        run: |
+          set -euo pipefail
+          EXE=$(find "$RUNNER_TEMP/mx-llama" -type f -name llama-server | head -1)
+          chmod +x "$EXE"
+          export LD_LIBRARY_PATH="$(dirname "$EXE"):${LD_LIBRARY_PATH:-}"
+          "$EXE" -hf "$MX_MODEL_REF" -c 1536 -t 2 -np 1 --alias mx-current --host 127.0.0.1 --port 8080 >"$RUNNER_TEMP/model-server.log" 2>&1 &
+          python -m tools.distinct_model_run || (tail -60 "$RUNNER_TEMP/model-server.log"; exit 1)
+      - name: Archive research evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: atom-deepseek-coder-response
+          path: output/distinct-09.json
+          retention-days: 7
