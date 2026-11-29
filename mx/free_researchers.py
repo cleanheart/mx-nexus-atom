@@ -34,8 +34,8 @@ def _fetch_json(url: str, *, data=None, headers=None, opener=None):
             raw = opener(req, timeout=20)
         else:
             with urlopen(req, timeout=20) as res:
-                raw = res.read(600001)
-        if len(raw) > 600000: raise ResearchError("response_too_large")
+                raw = res.read(12000001)
+        if len(raw) > 12000000: raise ResearchError("response_too_large")
         return json.loads(raw.decode("utf-8"))
     except (URLError, HTTPError, OSError, UnicodeError, ValueError) as e:
         raise ResearchError("network_or_response_error") from e
