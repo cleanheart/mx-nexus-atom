@@ -56,9 +56,11 @@ all historical messages verbatim.
 - Researcher slot 1 Perplexity, submission 2/7: `docs/MX_QMC_BASMALA_070_SEVEN_RESEARCHERS_PERPLEXITY_01_AR_BN.md` — 2025 study expected 70 audit; Perplexity replaces earlier proposed ChatGPT role for slot 1, unless owner changes assignment.
 - Count: 2 received, 5 outstanding. No cross-model validation or consensus established.
 
-- Third seven-researcher submission (bibliography review; provider not identified): `docs/MX_QMC_BASMALA_070_SEVEN_RESEARCHERS_BIBLIOGRAPHY_REVIEW_03_AR_BN.md`. The reviewer found no papers; independent publisher records verified all three publications. Received count now 3/7, 4 remaining. This supersedes the earlier count of 2/7 in this index.
+- Third seven-researcher submission (bibliography review; provider user-confirmed Kimi, not API-authenticated): `docs/MX_QMC_BASMALA_070_SEVEN_RESEARCHERS_BIBLIOGRAPHY_REVIEW_03_AR_BN.md`. Kimi found no papers; independent publisher records verified all three publications. Repeated identical report submitted later is not an additional sixth report. Received count now 3/7, 4 remaining. This supersedes the earlier count of 2/7 in this index.
 
 - Fourth user-pasted research submission (independent statistical coding; provider identity UNKNOWN): `docs/MX_QMC_BASMALA_070_SEVEN_RESEARCHERS_STATISTICS_04_AR_BN.md`. Its provided demo uses observed=70 rather than 168, omits second chi-square term, and has extreme-tail numerical cancellation. The source's model name is not authenticated. Received count now 4/7, 3 remaining.
 - **OWNER PREFERENCE:** E=75.5, stored as USER_SELECTED_EXPLORATORY_NULL, NOT a validated expected frequency; historical paper baseline remains E=70 and observed O=168. Mean of Table-2 16/17/18/20 counts (67+79+82+74)/4=75.5; Table-2 sample mismatch to paper main population remains unresolved.
 
 - Fifth user-pasted research submission, rasm/qira'at/verse counting (model identity UNKNOWN): `docs/MX_QMC_BASMALA_070_SEVEN_RESEARCHERS_RASM_REVIEW_05_AR_BN.md`. Verified base-letter count 3+4+6+6=19 in pinned Unicode sample; warned that 24 is a hybrid convention, not validated phonetic count. Clarified 168=2025 observed ayat count, E=70 paper expected, '070' internal mission identifier, owner E=75.5 hypothetical. Five of seven responses received, two remain. This supersedes earlier submission counts.
+
+- 2026-11-30 attribution correction: User confirmed the earlier identical third bibliography response was **Kimi**. Count remains 5/7, two distinct submissions outstanding. No provider API authentication claimed.
