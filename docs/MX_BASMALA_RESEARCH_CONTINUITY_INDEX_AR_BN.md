@@ -64,3 +64,10 @@ all historical messages verbatim.
 - Fifth user-pasted research submission, rasm/qira'at/verse counting (model identity UNKNOWN): `docs/MX_QMC_BASMALA_070_SEVEN_RESEARCHERS_RASM_REVIEW_05_AR_BN.md`. Verified base-letter count 3+4+6+6=19 in pinned Unicode sample; warned that 24 is a hybrid convention, not validated phonetic count. Clarified 168=2025 observed ayat count, E=70 paper expected, '070' internal mission identifier, owner E=75.5 hypothetical. Five of seven responses received, two remain. This supersedes earlier submission counts.
 
 - 2026-11-30 attribution correction: User confirmed the earlier identical third bibliography response was **Kimi**. Count remains 5/7, two distinct submissions outstanding. No provider API authentication claimed.
+
+## 2026-11-30 latest owner decision and consolidated five-report synthesis
+- Latest explicit owner choice: **E=70 is the primary paper-reported exploratory baseline for upcoming work**; previous explicit preference **E=75.5** remains documented as a secondary user-selected exploratory sensitivity. These preferences do NOT validate either null model.
+- Four attached screenshots of chat research were reviewed against 2025 publisher PDF; the explanation and values O=168, E=70, N=6236 match printed pages 26/29/30, but derivation of E=70 remains unrecoverable and Table-2 internal discrepancies remain.
+- Full synthesis and precise conditional chi², Poisson/Binomial results for E=70,75.5,78,106,140,160: `docs/MX_QMC_BASMALA_070_CONSOLIDATED_REVIEW_2026_11_30_AR_BN.md`.
+- **FIVE DISTINCT SUBMISSIONS IN THIS MISSION**: Grok, Perplexity, Kimi, unknown-model statistical-coding review, unknown-model rasm review. Kimi duplicate is not a new report. Two slots remain. A separate native-language software review is NOT part of the Basmala seven.
+- Final definitive research verdict **NOT YET AVAILABLE**: no independent full Quran verse-count dataset replication, exact 2025 baseline fit or corrected selective-inference model. 
