@@ -22,7 +22,7 @@ jobs:
         run: npm install --no-audit --no-fund
       - name: Test Mega Search offline index and language filters
         working-directory: web/react-lab
-        run: node --test megaSearch.test.mjs
+        run: node --test megaSearch.test.mjs personaCore.test.mjs academyCore.test.mjs
       - name: Build React UI
         working-directory: web/react-lab
         run: npm run build
