@@ -6,6 +6,7 @@ on:
       - 'android/**'
       - 'apps/atom-majlis/mobile.html'
       - 'apps/atom-majlis/lab.html'
+      - 'web/react-lab/**'
       - '.github/workflows/atom-android-apk.yml'
   workflow_dispatch:
 permissions:
@@ -31,10 +32,20 @@ jobs:
           echo "ANDROID_HOME=${ANDROID_HOME:-unknown}"
           ls -d "${ANDROID_HOME:-/usr/local/lib/android/sdk}/platforms/android-35" || true
           ls -d "${ANDROID_HOME:-/usr/local/lib/android/sdk}/build-tools/"* | tail -3
-      - name: Copy bundled offline app
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build React offline+online aware frontend
+        working-directory: web/react-lab
+        run: |
+          npm install --no-audit --no-fund
+          npm run build
+          test -s dist/index.html
+      - name: Package React app (legacy HTML kept for comparison)
         run: |
           mkdir -p android/app/src/main/assets/www
-          cp apps/atom-majlis/mobile.html android/app/src/main/assets/www/index.html
+          cp -a web/react-lab/dist/. android/app/src/main/assets/www/
+          cp apps/atom-majlis/mobile.html android/app/src/main/assets/www/legacy.html
           cp apps/atom-majlis/lab.html android/app/src/main/assets/www/lab.html
       - name: Build Android debug APK
         working-directory: android
