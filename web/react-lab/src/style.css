@@ -3,3 +3,46 @@
 
 /* Offline-first institutional administration and the academic learning area */
 .eyebrow{color:#e6c68e;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}.section-intro{padding:16px 2px}.section-intro h2{font-size:24px;margin:6px 0}.section-intro p{color:#aac6b6}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.institution-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin:14px 0}.schoolchoice{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;background:#183b2f;min-height:110px}.schoolchoice.current{border-color:#e7c48b;box-shadow:0 0 0 2px #d9bb7140}.schoolchoice small{display:block;color:#b4d0bb}.institute-banner{background:radial-gradient(circle at 90% 20%,#547b5e,transparent 52%),linear-gradient(130deg,#17392d,#34543c);border:1px solid #c6a16e;border-radius:22px;padding:25px;margin:16px 0;position:relative;overflow:hidden}.institute-banner:after{content:"۞";font:145px serif;color:#ffebcd09;position:absolute;right:0;bottom:-60px;pointer-events:none}.institute-banner h2{font-size:27px;margin:4px 0}.institute-banner p{color:#e7ecd6;margin:6px 0}.bannerflag{font-size:11px;color:#f2da9f}.quicklinks{display:flex;gap:6px;overflow-x:auto;margin:12px 0}.quicklinks button{white-space:nowrap;flex-shrink:0}.ledger{width:100%;border-collapse:collapse;margin:15px 0;font-size:11px}.ledger th,.ledger td{padding:9px 6px;border-bottom:1px solid #385443;text-align:left;overflow-wrap:anywhere}.ledger th{color:#eccb91}.notice{margin:12px 0;background:#363624;border:1px solid #716440;color:#f0dcb7;padding:12px;border-radius:12px;font-size:12px}.featuretiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}.featuretiles button{border-radius:16px;min-height:92px;text-align:left;display:flex;flex-direction:column;justify-content:center;gap:4px;padding:14px;background:linear-gradient(130deg,#1e4032,#133024)}.featuretiles strong{font-size:14px}.featuretiles small{color:#b0cbbc}.academic-banner{background:linear-gradient(130deg,#1c4b38,#173024);border-color:#8f7956}.coursegrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.coursegrid button{display:grid;place-items:center;gap:4px;padding:10px 4px;min-height:75px}.coursegrid button.selected,.selected-option{border-color:#edcb8d;background:#425339}.coursegrid b{font:19px serif}.coursegrid small{font-size:10px}.schools form>button{margin-top:14px}@media(max-width:600px){.coursegrid{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}.featuretiles{grid-template-columns:repeat(2,1fr)}}
+
+
+/* Madrasatul Isnad wal Bayyinah — Arabic-first homepage design system */
+:root{--academy-gold:#f0d6a0;--academy-moss:#245343;--academy-ivory:#f9f1dc}
+body{background:radial-gradient(ellipse at 0 0,#1f4b3e80,transparent 35%),radial-gradient(ellipse at 100% 15%,#42573455,transparent 37%),#081913}
+.academy-header{padding:14px 2px 16px;gap:12px;border-color:#5772516b}
+.academy-brand{display:flex;align-items:center;gap:11px;min-width:0}
+.academy-monogram{flex:none;display:grid;place-items:center;width:43px;height:43px;border-radius:14px;font:32px serif;color:#172f28;background:linear-gradient(140deg,#fff0c8,#bb9760);box-shadow:0 3px 19px #0f110b55}
+.academy-brand strong{display:block;font-size:clamp(13px,3.8vw,18px);line-height:1.5;letter-spacing:0;overflow-wrap:anywhere}
+.academy-brand strong span{color:var(--academy-gold)}
+.academy-brand small{font:14px/1.35 serif;color:#e3d4a9;display:block}
+.connectivity{white-space:nowrap;padding:4px 8px;font-size:10px;color:#c6e9d2;border-color:#3e8d6d}
+.academy-hero{position:relative;overflow:hidden;border:1px solid #947a51;border-radius:26px;margin:18px 0 16px;padding:24px 17px 27px;background:radial-gradient(circle at 12% 8%,#386f563d,transparent 36%),radial-gradient(circle at 85% 88%,#b38d4940,transparent 35%),linear-gradient(160deg,#15352c,#0c2721 68%,#1b382e);box-shadow:0 12px 38px #010b095b,inset 0 1px #fff4d31b}
+.hero-inner{position:relative;z-index:1}
+.hero-motif{font:200px/1 serif;position:absolute;color:#ebd3a00d;pointer-events:none}
+.hero-motif-left{left:-88px;top:-75px}.hero-motif-right{right:-65px;bottom:-90px}
+.hero-eyebrow{font-size:9px;color:#eecb94;letter-spacing:.18em;font-weight:750}
+.academy-hero .basmala{font:clamp(26px,6vw,39px)/1.9 serif;margin:9px auto 1px;color:#fff0c5;overflow-wrap:anywhere}
+.hero-seal{height:76px;width:76px;margin:3px auto 10px;border-radius:50%;border:1px solid #c2a374;display:grid;place-items:center;background:radial-gradient(circle at 40% 30%,#588a6c,#174536 65%,#102a22);box-shadow:0 0 0 7px #e9cd9b0c,0 0 24px #d3ad6f38}
+.hero-seal span{color:#efd19d;font:49px serif}
+.academy-arabic-title{font:clamp(26px,6.3vw,43px)/1.5 serif!important;margin:0!important;color:#fce6bd}
+.academy-bn-title{font-size:clamp(20px,4.3vw,30px);line-height:1.45;margin:0 0 8px;color:#fff6e4}
+.academy-subtitle{color:#efd4a1!important;font-weight:650;letter-spacing:.01em;margin:3px 0!important}
+.hero-accent-line{display:flex;align-items:center;justify-content:center;gap:10px;margin:10px auto;color:#d9b57a}
+.hero-accent-line:before,.hero-accent-line:after{content:"";height:1px;width:65px;background:linear-gradient(90deg,transparent,#d6b77a)}
+.hero-accent-line:after{transform:rotate(180deg)}
+.hero-description{max-width:490px;margin:0 auto 16px!important;color:#cde5d5!important;font-size:13px}
+.hero-actions{display:flex;justify-content:center;gap:9px;flex-wrap:wrap}
+.hero-button{min-height:43px;padding:9px 15px;border-radius:11px;font-size:12px}
+.hero-button.outline{background:#0e3027a6;color:#f3e5c6;border:1px solid #8f8b65}
+.home-section-label{display:flex;justify-content:space-between;align-items:center;gap:8px;color:#e6d3a6;padding:2px 2px 0;font-weight:700}
+.home-section-label small{font:14px serif;color:#b8cdb5}
+.home-feature-heading{display:flex;justify-content:space-between;align-items:end;gap:12px;margin:24px 2px 8px}
+.home-feature-heading h2{margin:0;font-size:19px}.home-feature-heading p{margin:0;color:#a6c7b4;font-size:11px}
+.featuretiles button{position:relative;transition:transform .18s ease,border-color .18s ease;min-height:100px;background:linear-gradient(130deg,#214c3b,#122c24);border:1px solid #497357}
+.featuretiles button:active{transform:scale(.97)}
+.featuretiles button:hover{border-color:#dfc089}
+.featuretiles strong{font-size:14px}.featuretiles small{font-size:11px}
+.ayah-panel{position:relative;text-align:center;background:linear-gradient(135deg,#1e422f,#10261f);border:1px solid #85734e;padding:22px}
+.ayah-panel h2{font:clamp(22px,5vw,33px)/1.8 serif;color:#f4ddb0}
+.ayah-panel p{font-size:12px;color:#d2e2d3}
+@media(max-width:450px){.academy-brand strong{font-size:12px}.academy-brand small{font-size:12px}.academy-monogram{width:36px;height:36px;font-size:27px}.academy-hero{padding:18px 12px 23px;margin:13px 0}.hero-button{flex:1 1 135px}.hero-description{font-size:12px}.home-feature-heading{align-items:start;flex-direction:column;gap:2px}.connectivity{font-size:9px}}
+@media(prefers-reduced-motion:reduce){.featuretiles button{transition:none}}
