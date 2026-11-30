@@ -50,3 +50,8 @@ class ArabicEvidenceTests(unittest.TestCase):
         for value in (None, 42, [], "a"*63, "A"*64):
             with self.subTest(value=value), self.assertRaises(EvidenceError):
                 validate_lafz(Lafz("عين",(replace(m(1,"a"),dalil=(replace(SOURCE,quote_sha256=value),)),)))
+
+    def test_audit_strict_verification_inputs(self):
+        for flag, ref in (("false", "review/123"), (1, "review/123"), (None, ""), (True, None), (False, None), (False, 42), (True, "   ")):
+            with self.subTest(flag=flag, ref=ref), self.assertRaises(EvidenceError):
+                register_qarinah_error("ai", "q", "s", "answer", "correction", ref, verified=flag)
