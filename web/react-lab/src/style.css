@@ -66,3 +66,34 @@ body{background:radial-gradient(ellipse at 0 0,#1f4b3e80,transparent 35%),radial
 .filelist button{background:#1c4231;text-align:left;min-height:66px;overflow-wrap:anywhere}
 .filelist small{display:block;font-size:10px;color:#a7c7af}
 @media(max-width:480px){.business-categories{grid-template-columns:repeat(2,minmax(0,1fr))}.filelist{grid-template-columns:1fr}}
+
+/* Mega Search | responsive Arabic/Bangla discovery */
+.mega-search{margin:16px 0}.mega-shell{border-radius:23px;padding:21px;background:radial-gradient(circle at 90% 7%,#55704832,transparent 37%),linear-gradient(150deg,#1b4334,#0d251e);border:1px solid #7c7c53;box-shadow:0 9px 28px #0000002b}
+.mega-search.compact .mega-shell{padding:16px;border-radius:19px}
+.mega-topline{display:flex;align-items:center;justify-content:space-between;gap:12px;color:#d8cda8;font-size:10px;font-weight:750;letter-spacing:.05em}
+.mega-shell h2{font-size:23px;margin:12px 0 0;color:#f3ddb1}.mega-shell>p{font-size:12px;color:#c5d9c9;margin:4px 0 15px}
+.mega-entry{display:flex;gap:5px;align-items:center;border:1px solid #a99a63;border-radius:15px;background:#061a15;padding:5px;box-shadow:inset 0 1px #ffffff10}
+.mega-entry input{border:0;background:transparent;flex:1;min-width:0;padding:10px 4px;color:#f8f5e8;font-size:14px}
+.mega-entry input:focus{outline:none}.mega-entry:focus-within{box-shadow:0 0 0 2px #d9b97c52}
+.mega-icon{font-size:26px;color:#f1d2a0;padding-left:10px}.mega-entry button{flex-shrink:0;border:0;background:none;padding:8px;color:#cde4cc}
+.mega-entry .mega-filter-trigger{background:linear-gradient(140deg,#cba76b,#efdaa4);color:#183329;padding:10px 11px;border-radius:10px;font-size:12px;font-weight:700}
+.mega-fastfilters{display:flex;gap:6px;overflow:auto;padding:12px 0 5px;scrollbar-width:thin}
+.mega-fastfilters button{flex-shrink:0;white-space:nowrap;border-radius:30px;font-size:11px;padding:7px 11px;border:1px solid #4c745a;background:#163c2e;color:#d6e7d7}
+.mega-fastfilters button.on{background:#e5c88b;color:#1a3026;border-color:#e5c88b;font-weight:750}
+.mega-advanced{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#102b23;border:1px solid #4a7056;padding:11px;border-radius:13px;margin:8px 0}
+.mega-advanced label{margin:0;font-size:11px}.mega-advanced select{margin-top:5px}.mega-advanced button{font-size:11px}
+.mega-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:10px;color:#b5d5bd;margin:9px 0 4px}
+.mega-suggestion{font-size:11px;color:#ead7ac;border:1px solid #6d6245;background:#2b3325;border-radius:11px;padding:9px;margin-top:9px}
+.mega-results{max-height:560px;overflow:auto;margin-top:8px;scrollbar-width:thin}.mega-hit{background:#0f2a21;border:1px solid #345e44;border-radius:13px;margin:8px 0;overflow:hidden}
+.mega-hit-main{display:block;text-align:left;width:100%;background:transparent;border:0;padding:13px}
+.mega-hit-main:hover{background:#214939}.mega-hit-row{display:flex;align-items:start;justify-content:space-between;gap:12px}
+.mega-hit-row b{font-size:13px;overflow-wrap:anywhere}.mega-kind{font-size:10px;color:#efd79f;border:1px solid #867453;border-radius:30px;padding:3px 7px;white-space:nowrap}
+.mega-hit p{font-size:11px;color:#c0d4c6;margin:7px 0;overflow-wrap:anywhere}
+.mega-hit small{color:#aecaba}.mega-reasons{display:flex;gap:5px;flex-wrap:wrap;margin:6px 0}
+.mega-reasons span{font-size:9px;color:#d8d7b8;background:#34523c;padding:2px 7px;border-radius:8px}
+.mega-detail{border-top:1px solid #355947;padding:12px;background:#183b2b;font-size:12px;overflow-wrap:anywhere}
+.mega-detail p{margin:5px 0 10px}.mega-nohit{padding:24px;color:#d5d6be;text-align:center}
+.mega-empty{padding:11px 0 0}.mega-topics{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 8px}
+.mega-topics button{font-size:11px;padding:7px 11px;border-radius:20px;border:1px solid #627758;background:#244934;color:#f0e3bc}
+.mega-empty small{color:#a5c2b0}
+@media(max-width:490px){.mega-shell{padding:14px}.mega-entry .mega-filter-trigger span{display:none}.mega-topline{font-size:9px}.mega-advanced{grid-template-columns:1fr}.mega-meta{font-size:9px}}
