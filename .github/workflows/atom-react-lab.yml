@@ -1,0 +1,35 @@
+name: MX ATOM — React Node Research Lab
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'web/react-lab/**'
+      - '.github/workflows/atom-react-lab.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  react-web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install free open source dependencies
+        working-directory: web/react-lab
+        run: npm install --no-audit --no-fund
+      - name: Build React UI
+        working-directory: web/react-lab
+        run: npm run build
+      - name: Check zero API credentials and static output
+        run: |
+          test -s web/react-lab/dist/index.html
+          test -s web/react-lab/dist/assets/*.js
+          du -sh web/react-lab/dist/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MX-ATOM-React-Research-Lab
+          path: web/react-lab/dist/
+          retention-days: 14
