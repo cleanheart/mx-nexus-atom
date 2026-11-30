@@ -1,0 +1,65 @@
+name: MX ATOM Android — Owner-Signed Release
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check owner-controlled signing credentials
+        env:
+          KEYSTORE_B64: ${{ secrets.MX_RELEASE_KEYSTORE_BASE64 }}
+          STORE_PASS: ${{ secrets.MX_RELEASE_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.MX_RELEASE_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.MX_RELEASE_KEY_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_B64" ] || [ -z "$STORE_PASS" ] || [ -z "$KEY_ALIAS" ] || [ -z "$KEY_PASS" ]; then
+            echo 'Owner release keystore not configured. Refusing an unsigned or CI-debug-signed release.' >&2
+            exit 1
+          fi
+      - name: Build offline React bundle
+        working-directory: web/react-lab
+        run: |
+          npm install --no-audit --no-fund
+          npm run build
+          node --test megaSearch.test.mjs personaCore.test.mjs
+      - name: Copy React assets into Android package
+        run: |
+          mkdir -p android/app/src/main/assets/www
+          cp -a web/react-lab/dist/. android/app/src/main/assets/www/
+          cp apps/atom-majlis/mobile.html android/app/src/main/assets/www/legacy.html
+          cp apps/atom-majlis/lab.html android/app/src/main/assets/www/lab.html
+      - name: Build signed release APK using private key
+        env:
+          MX_RELEASE_KEYSTORE_BASE64: ${{ secrets.MX_RELEASE_KEYSTORE_BASE64 }}
+          MX_RELEASE_STORE_PASSWORD: ${{ secrets.MX_RELEASE_STORE_PASSWORD }}
+          MX_RELEASE_KEY_ALIAS: ${{ secrets.MX_RELEASE_KEY_ALIAS }}
+          MX_RELEASE_KEY_PASSWORD: ${{ secrets.MX_RELEASE_KEY_PASSWORD }}
+        run: |
+          umask 077
+          trap 'rm -f "$RUNNER_TEMP/mx-release.jks"' EXIT
+          printf '%s' "$MX_RELEASE_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/mx-release.jks"
+          export MX_RELEASE_KEYSTORE="$RUNNER_TEMP/mx-release.jks"
+          cd android
+          gradle --no-daemon :app:assembleRelease
+          test -s app/build/outputs/apk/release/app-release.apk
+          "${ANDROID_HOME}/build-tools/35.0.0/apksigner" verify --verbose app/build/outputs/apk/release/app-release.apk
+      - name: Publish artifact for authorized owner's manual review
+        uses: actions/upload-artifact@v4
+        with:
+          name: MX-ATOM-Owner-Signed-Release-APK
+          path: android/app/build/outputs/apk/release/app-release.apk
+          retention-days: 14
