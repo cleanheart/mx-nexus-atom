@@ -142,3 +142,10 @@ def index_claim(claim: WebClaim) -> dict:
     return {"claim_sha256":sha256(canonical.encode("utf-8")).hexdigest(),
             "status_ar":claim.hukm.value,"original_url":claim.url,
             "review_required":True}
+
+def verify_quote_bytes(evidence: Dalil, quote: bytes) -> None:
+    """Check exact excerpt bytes against a declared digest, not scholarly truth."""
+    if type(evidence) is not Dalil or type(quote) is not bytes:
+        raise EvidenceError("Expected evidence and exact bytes")
+    if type(evidence.quote_sha256) is not str or sha256(quote).hexdigest() != evidence.quote_sha256:
+        raise EvidenceError("Quote digest mismatch")
