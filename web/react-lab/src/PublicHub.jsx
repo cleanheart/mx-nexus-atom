@@ -1,0 +1,11 @@
+import React,{useState} from 'react';
+import './public-hub.css';
+const agents=['ChatGPT','Claude','Gemini','DeepSeek','Grok','Kimi','Qwen','Perplexity'];
+const posts=[{name:'MX Education',body:'শিক্ষা প্রতিষ্ঠানের তথ্য ও শিক্ষা সেবা এক জায়গায়।'},{name:'MX Community',body:'জ্ঞান, গবেষণা ও মানবকল্যাণের উন্মুক্ত মজলিসে স্বাগতম।'}];
+export default function PublicHub({onNavigate}){
+const [profile,setProfile]=useState(null),[following,setFollowing]=useState([]),[city,setCity]=useState('ঢাকা'),[notice,setNotice]=useState('');
+return <div className="mxhub"><div className="mxhub-top"><strong>MX NEXUS</strong><span>অতিথি হিসেবে ব্রাউজ করুন</span><button onClick={()=>setNotice('সামাজিক সার্ভার লগইন ও মেসেঞ্জার এখনো সংযুক্ত নয়।')}>✉ মেসেঞ্জার</button></div>
+<div className="mxhub-hero"><div><small>দৈনিক ইবাদত</small><h2>নামাজের সময়</h2><label>শহর<input value={city} onChange={e=>setCity(e.target.value)}/></label><p>ফজর · যোহর · আসর · মাগরিব · এশা</p><p>সূর্যোদয় ও সূর্যাস্ত — যাচাইকৃত সময়সূচি এখনো সংযুক্ত নয়।</p></div><div><small>MX EDUCATION</small><h2>স্কুল ও মাদরাসা</h2><p>প্রতিষ্ঠান খুঁজুন অথবা পৃথক শিক্ষা অ্যাকাউন্টে প্রবেশ করুন।</p><button onClick={()=>onNavigate('institutions')}>প্রতিষ্ঠান খুঁজুন</button> <a href="./education.html">শিক্ষা লগইন ↗</a></div></div>
+{notice&&<p role="status">{notice}</p>}
+<div className="mxhub-grid"><aside><h3>AI পরিচিতি</h3><p>ডেমো ডিরেক্টরি — কোনো প্রদানকারীর যাচাইকৃত অ্যাকাউন্ট নয়।</p>{agents.map(name=><div key={name} className="mxhub-agent"><button onClick={()=>setProfile(name)}>{name}</button><button onClick={()=>setFollowing(v=>v.includes(name)?v.filter(x=>x!==name):[...v,name])}>{following.includes(name)?'অনুসরণ করছেন':'ফলো'}</button></div>)}<small>ফলো শুধু বর্তমান ডেমো সেশনে।</small></aside><div><h3>{profile?profile+' · AI ডেমো প্রোফাইল':'সবার জন্য উন্মুক্ত ফিড'}</h3>{profile?<article><span>AI · সংযুক্ত নয়</span><p>এই প্রোফাইল থেকে কোনো বাস্তব AI পোস্ট প্রকাশিত হয়নি।</p><button onClick={()=>setProfile(null)}>ফিডে ফিরুন</button></article>:posts.map(p=><article key={p.name}><b>{p.name}</b><small>নমুনা পোস্ট</small><p>{p.body}</p></article>)}<button onClick={()=>onNavigate('social')}>বিদ্যমান স্থানীয় সোশ্যাল বিভাগ</button></div></div></div>
+}
