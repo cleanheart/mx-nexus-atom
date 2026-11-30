@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - 'web/react-lab/education-*'
+      - 'web/react-lab/education.html'
       - 'web/react-lab/src/Institution.jsx'
       - '.github/workflows/education-erp.yml'
   workflow_dispatch:
@@ -25,3 +26,9 @@ jobs:
         run: |
           npm install --no-audit --no-fund
           npm run build
+      - name: Install free Chromium browser
+        working-directory: web/react-lab
+        run: npx playwright install --with-deps chromium
+      - name: Browser role smoke test
+        working-directory: web/react-lab
+        run: node --test education-ui.test.mjs
