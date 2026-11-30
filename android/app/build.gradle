@@ -11,9 +11,34 @@ android {
         versionCode 1
         versionName '0.1.0'
     }
+    // Release signing is never hard-coded in source control. The owner must
+    // provision a long-lived keystore and GitHub Secrets to sign every update
+    // with the same identity. A new debug key per CI run is unsuitable for users.
+    def signingPath = System.getenv('MX_RELEASE_KEYSTORE')
+    def signingStorePass = System.getenv('MX_RELEASE_STORE_PASSWORD')
+    def signingKeyAlias = System.getenv('MX_RELEASE_KEY_ALIAS')
+    def signingKeyPass = System.getenv('MX_RELEASE_KEY_PASSWORD')
+    def releaseSigningReady = [signingPath, signingStorePass, signingKeyAlias, signingKeyPass]
+        .every { it != null && !it.isBlank() }
+    signingConfigs {
+        if (releaseSigningReady) {
+            mxRelease {
+                storeFile file(signingPath)
+                storePassword signingStorePass
+                keyAlias signingKeyAlias
+                keyPassword signingKeyPass
+            }
+        }
+    }
     buildTypes {
         debug { minifyEnabled false }
-        release { minifyEnabled false }
+        release {
+            minifyEnabled false
+            debuggable false
+            if (releaseSigningReady) {
+                signingConfig signingConfigs.mxRelease
+            }
+        }
     }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
