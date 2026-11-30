@@ -18,9 +18,10 @@ try{
  await page.getByRole("button",{name:"প্রতিষ্ঠান",exact:true}).click();
  await page.getByRole("heading",{name:"শিক্ষা-প্রতিষ্ঠান ব্যবস্থাপনা"}).waitFor();
  // Create an offline institution and verify its banner and shortcuts.
- await page.locator("input[required]").first().fill("MX Demo Madrasa");
- await page.getByLabel("বিভাগ / জেলা").fill("চট্টগ্রাম");
- await page.getByLabel("সরকারি সাইট / প্রকাশ্য উৎস URL").fill("https://example.edu.bd");
+ const registration=page.locator("section").filter({has:page.getByRole("heading",{name:"নতুন প্রতিষ্ঠান নথিভুক্তি"})});
+ await registration.locator("form input").nth(0).fill("MX Demo Madrasa");
+ await registration.locator("form input").nth(1).fill("চট্টগ্রাম");
+ await registration.locator("form input").nth(3).fill("https://example.edu.bd");
  await page.getByRole("button",{name:"প্রতিষ্ঠান ডেমো-রেজিস্টারে যোগ"}).click();
  await page.getByText("MX Demo Madrasa").first().waitFor();
  assert(await page.getByRole("button",{name:"হিসাব"}).count()===1,"No institutional finance shortcut");
@@ -29,8 +30,9 @@ try{
  // Switch identity to principal demo and test a real local ledger entry.
  await page.getByLabel("ডেমো ভূমিকা").selectOption("principal_demo");
  await page.getByRole("button",{name:"স্থানীয় ডেমোতে প্রবেশ"}).click();
- await page.getByLabel("বিবরণ").fill("Test receipt");
- await page.getByLabel("পরিমাণ (BDT)").fill("125");
+ const finance=page.locator("section").filter({has:page.getByRole("heading",{name:"হিসাব ও পেমেন্ট রেজিস্টার"})});
+ await finance.locator("form input").nth(0).fill("Test receipt");
+ await finance.locator("form input").nth(1).fill("125");
  await page.getByRole("button",{name:"হিসাব রেকর্ড করুন"}).click();
  await page.getByText("Test receipt").waitFor();
  await page.getByRole("button",{name:"শিক্ষা",exact:true}).click();
