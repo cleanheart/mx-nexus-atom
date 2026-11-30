@@ -33,7 +33,26 @@ try {
  assert.equal((await request('/fee-payments',{feeId,amountMinor:10000},token)).code,403);
  assert.equal((await request('/fee-payments',{feeId,amountMinor:10000},p)).code,200);
  assert.equal((await request('/fees?studentId='+a.data.id,undefined,token)).data.fees[0].paid,10000);
+ const report=await request('/erp/reports',undefined,p);assert.equal(report.data.trialDebit,report.data.trialCredit);assert.equal(report.data.income,35000);assert.equal(report.data.assets,35000);
+ const journal={day:'2026-11-30',reference:'expense-1',memo:'Books',lines:[{code:'5000',debit:5000,credit:0},{code:'1000',debit:0,credit:5000}]};
+ assert.equal((await request('/erp/journal',journal,token)).code,403);
+ assert.equal((await request('/erp/journal',{...journal,lines:[journal.lines[0],{...journal.lines[1],credit:4000}]},p)).code,400);
+ const j=await request('/erp/journal',journal,p);assert.equal(j.code,200);
+ assert.equal((await request('/erp/journal',journal,p)).code,409);
+ assert.equal((await request('/erp/reverse',{id:j.data.id,day:'2026-11-30',reason:'Correction'},p)).code,200);
+ assert.equal((await request('/erp/reverse',{id:j.data.id,day:'2026-11-30',reason:'Duplicate'},p)).code,400);
+ const e=await request('/erp/exams',{title:'Final',grade:'Five',subject:'Math',maximum:100,pass:40},p);assert.equal(e.code,200);
+ const examId=e.data.id;
+ assert.equal((await request('/erp/marks',{examId,studentId:a.data.id,score:101},p)).code,400);
+ assert.equal((await request('/erp/marks',{examId,studentId:b.data.id,score:80},p)).code,400);
+ assert.equal((await request('/erp/publish',{examId},p)).code,400);
+ assert.equal((await request('/erp/marks',{examId,studentId:a.data.id,score:80},p)).code,200);
+ assert.equal((await request('/erp/results?studentId='+a.data.id,undefined,token)).data.results.length,0);
+ assert.equal((await request('/erp/publish',{examId},p)).code,200);
+ assert.equal((await request('/erp/results?studentId='+a.data.id,undefined,token)).data.results[0].score,80);
+ assert.equal((await request('/erp/results?studentId='+b.data.id,undefined,token)).code,403);
+ assert.equal((await request('/erp/marks',{examId,studentId:a.data.id,score:90},p)).code,400);
  assert.equal((await request('/logout',{},token)).code,200);
  assert.equal((await request('/students',undefined,token)).code,401);
  });
-}finally{setTimeout(()=>{child.kill();rmSync(dir,{recursive:true,force:true})},3500)}
+}finally{setTimeout(()=>{child.kill();rmSync(dir,{recursive:true,force:true})},10000)}
