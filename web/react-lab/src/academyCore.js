@@ -40,10 +40,26 @@ export const SUBJECTS=[
 export function lessonById(id){for(const s of SUBJECTS){const l=s.lessons.find(x=>x.id===id);if(l)return{...l,subjectId:s.id,subjectBn:s.bn}}return null}
 export function totalLessons(){return SUBJECTS.reduce((n,x)=>n+x.lessons.length,0)}
 export function gradeAnswer(lessonId,choice){const l=lessonById(lessonId);if(!l||!Number.isInteger(choice)||choice<0||choice>=l.options.length)throw new Error("Invalid lesson response");return {lessonId,choice,correct:choice===l.correct,explanation:l.why}}
-export function nextIncomplete(subjectId,progress){const s=SUBJECTS.find(x=>x.id===subjectId);if(!s)return null;return s.lessons.find(x=>!progress?.[x.id]?.passed)||null}
-export function progressSummary(progress){const completed=SUBJECTS.flatMap(s=>s.lessons).filter(l=>progress?.[l.id]?.passed).length;return{completed,total:totalLessons(),percentage:Math.round(100*completed/totalLessons())}}
+export function nextIncomplete(subjectId,progress){const s=SUBJECTS.find(x=>x.id===subjectId);if(!s)return null;return s.lessons.find(x=>progress?.[x.id]?.passed!==true)||null}
+export function progressSummary(progress){const completed=SUBJECTS.flatMap(s=>s.lessons).filter(l=>progress?.[l.id]?.passed===true).length;return{completed,total:totalLessons(),percentage:Math.round(100*completed/totalLessons())}}
 export function subtitleSrt(script){
  const lines=String(script||"").split(/\r?\n/).map(x=>x.trim()).filter(Boolean).slice(0,100);
  const stamp=n=>"00:"+String(Math.floor(n/60)).padStart(2,"0")+":"+String(n%60).padStart(2,"0")+",000";
  return lines.map((line,i)=>`${i+1}\n${stamp(i*6)} --> ${stamp((i+1)*6)}\n${line}`).join("\n\n");
+}
+
+export function restoreAcademy(data){
+ if(!data||data.schema!=="mx-atom-academy-v2"||!Array.isArray(data.attempts)||!Array.isArray(data.notes))throw Error("Invalid backup");
+ const attempts=[],progress={};
+ for(const a of data.attempts.slice(-300)){
+  if(!a||!lessonById(a.lessonId))continue;
+  try{const score=gradeAnswer(a.lessonId,a.choice);const old=progress[a.lessonId]||{attempts:0,passed:false};
+   progress[a.lessonId]={attempts:old.attempts+1,passed:old.passed||score.correct,lastCorrect:score.correct};
+   attempts.push({...score,at:typeof a.at==="string"?a.at.slice(0,40):""});
+  }catch{}
+ }
+ const lesson=lessonById(data.lessonId)||lessonById("nahw-ism");
+ const str=(v,n)=>typeof v==="string"?v.slice(0,n):"";
+ const notes=data.notes.slice(-100).filter(n=>n&&typeof n.lesson==="string"&&typeof n.source==="string").map((n,i)=>({id:"restored-"+i,model:str(n.model,60),pre:str(n.pre,2500),source:str(n.source,300),lesson:str(n.lesson,3000),post:str(n.post,2500),provider_verified:false,scholarly_approved:false}));
+ return {subjectId:lesson.subjectId,lessonId:lesson.id,studentName:str(data.studentName,60),schoolGrade:str(data.schoolGrade,40),progress,attempts,notes,audit:[]};
 }
