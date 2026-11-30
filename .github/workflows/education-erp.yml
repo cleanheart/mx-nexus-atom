@@ -1,0 +1,27 @@
+name: Education API checks
+on:
+  pull_request:
+    paths:
+      - 'web/react-lab/education-*'
+      - 'web/react-lab/src/Institution.jsx'
+      - '.github/workflows/education-erp.yml'
+  workflow_dispatch:
+jobs:
+  education:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate education API
+        working-directory: web/react-lab
+        run: node --check education-api.mjs
+      - name: Run role isolation integration tests
+        working-directory: web/react-lab
+        run: node --test education-api.test.mjs
+      - name: Build React and education page
+        working-directory: web/react-lab
+        run: |
+          npm install --no-audit --no-fund
+          npm run build
