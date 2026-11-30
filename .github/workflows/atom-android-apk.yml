@@ -5,6 +5,7 @@ on:
     paths:
       - 'android/**'
       - 'apps/atom-majlis/mobile.html'
+      - 'apps/atom-majlis/lab.html'
       - '.github/workflows/atom-android-apk.yml'
   workflow_dispatch:
 permissions:
@@ -34,6 +35,7 @@ jobs:
         run: |
           mkdir -p android/app/src/main/assets/www
           cp apps/atom-majlis/mobile.html android/app/src/main/assets/www/index.html
+          cp apps/atom-majlis/lab.html android/app/src/main/assets/www/lab.html
       - name: Build Android debug APK
         working-directory: android
         run: gradle --no-daemon --stacktrace :app:assembleDebug
