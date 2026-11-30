@@ -19,6 +19,7 @@ class EvidenceSignal:
     sense: Sense
     source: str
     strength: int
+    source_sha256: str | None = None
 
 @dataclass(frozen=True)
 class Interpretation:
@@ -34,7 +35,8 @@ def interpret(expression: str, signals: tuple[EvidenceSignal,...]) -> Interpreta
         raise QarinaError("Invalid context budget")
     identified=set()
     # A repeated source label is not independent corroboration.
-    # This is a conservative label-based heuristic, not source authentication.
+    # Optional claimed full-source digest groups aliases; it is not authentication.
+    # Legacy signals without a digest retain label-based grouping.
     strongest={}
     scores={Sense.LITERAL:0,Sense.FIGURATIVE:0}
     for item in signals:
@@ -44,9 +46,12 @@ def interpret(expression: str, signals: tuple[EvidenceSignal,...]) -> Interpreta
             raise QarinaError("Invalid sense or strength")
         if not isinstance(item.source,str) or not item.source.strip():
             raise QarinaError("Missing context provenance")
+        digest = item.source_sha256
+        if digest is not None and (type(digest) is not str or len(digest) != 64 or any(c not in '0123456789abcdef' for c in digest)):
+            raise QarinaError("Invalid source digest")
         identified.add(item.signal_id)
         if item.sense in scores:
-            key=(item.source.strip(),item.sense)
+            key=(('digest', digest) if digest is not None else ('label', item.source.strip()),item.sense)
             strongest[key]=max(strongest.get(key,0),item.strength)
     for (_,sense),strength in strongest.items():
         scores[sense]+=strength
