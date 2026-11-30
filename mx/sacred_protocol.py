@@ -61,9 +61,10 @@ class TextReference:
     def verify(self,text: str) -> bool:
         if self.ref_id not in REFERENCE_IDS:
             raise SacredProtocolError("Unknown reference identifier")
-        if not self.edition or not self.source_location or not self.reviewed_by:
+        if any(not isinstance(value, str) or not value.strip()
+               for value in (self.edition, self.source_location, self.reviewed_by)):
             raise SacredProtocolError("Text lacks provenance and reviewer")
-        if not re.fullmatch("[0-9a-f]{64}",self.expected_sha256):
+        if not isinstance(self.expected_sha256, str) or not re.fullmatch("[0-9a-f]{64}",self.expected_sha256):
             raise SacredProtocolError("Invalid pinned digest")
         return text_fingerprint(text)["utf8_sha256"]==self.expected_sha256
 
