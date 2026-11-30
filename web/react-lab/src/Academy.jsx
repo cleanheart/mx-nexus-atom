@@ -1,0 +1,37 @@
+import React,{useEffect,useState}from"react";
+const KEY="mx-atom-academy-v1";
+const courses=[
+["النحو","নাহু","ইসম-ফে'ল-হরফ, ই'রাব, আমিল-মামুল ও বাক্যের অবস্থান"],
+["الصرف","সরফ","ধাতু, وزن, ماضي, مضارع, مصدر ও শব্দরূপ"],
+["البلاغة","বালাগাত","معاني, بيان, بديع ও প্রসঙ্গভিত্তিক অলংকার"],
+["الفصاحة","ফাসাহাত","শুদ্ধ উচ্চারণ ও সহজবোধ্য প্রকাশ"],
+["المنطق","মানতেক","تعريف, قضية, قياس ও যুক্তির শর্ত"],
+["القرينة","কারিনা","শব্দার্থ, প্রাসঙ্গিক প্রমাণ এবং অমীমাংসিত অর্থ"],
+["علوم الحديث","হাদিসশাস্ত্র","পাঠ, সনদ, মতভেদ ও মুহাদ্দিসদের উৎসগত সিদ্ধান্ত; AI ফতোয়া নয়"],
+["ATOM","আরবি প্রোগ্রামিং","Typed IR, exact arithmetic, grammar, tests ও অনুবাদ"]
+];
+const quiz=[
+{q:"الجملة الاسمية-র দুটি প্রধান অংশ কোনটি?",options:["مبتدأ وخبر","فعل وفاعل","حرف واسم"],correct:0,why:"مبتدأ এবং خبر — নামবাচক বাক্যের মূল দুই অংশ।"},
+{q:"كتب – يكتب এর مصدر কোনটি?",options:["كتاب","كتابة","مكتوب"],correct:1,why:"كتب-এর مصدر হিসেবে كتابة ব্যবহৃত হয়। রূপান্তরের ক্ষেত্রে উৎসও দেখাতে হবে।"},
+{q:"একটি বহুঅর্থক শব্দের নির্দিষ্ট অর্থ নির্ধারণের জন্য প্রয়োজন?",options:["শুধু শব্দসংখ্যা","قرينة ও নির্ভরযোগ্য উৎস","AI ভোট"],correct:1,why:"প্রসঙ্গ ও উৎস যাচাই ছাড়া অর্থ নিশ্চিত করা যায় না।"}
+];
+function read(){try{const v=JSON.parse(localStorage.getItem(KEY));return v&&typeof v==="object"?v:{selected:0,answers:[],topic:"",notes:[]}}catch{return{selected:0,answers:[],topic:"",notes:[]}}}
+function saveFile(name,text,mime){const b=new Blob([text],{type:mime});const url=URL.createObjectURL(b);const a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500)}
+function srt(text){return text.split(/\n+/).filter(Boolean).map((line,i)=>{const begin=i*6,end=(i+1)*6;const stamp=n=>{let s=n%60,m=Math.floor(n/60);return "00:"+String(m).padStart(2,"0")+":"+String(s).padStart(2,"0")+",000"};return(i+1)+"\n"+stamp(begin)+" --> "+stamp(end)+"\n"+line}).join("\n\n")}
+export default function Academy(){
+ const [state,setState]=useState(read),[answer,setAnswer]=useState(null),[model,setModel]=useState("ChatGPT"),[pre,setPre]=useState(""),[source,setSource]=useState(""),[lesson,setLesson]=useState(""),[post,setPost]=useState(""),[videoUrl,setVideoUrl]=useState("");
+ useEffect(()=>{localStorage.setItem(KEY,JSON.stringify(state))},[state]);
+ const item=courses[state.selected]||courses[0];
+ function tts(){if(!lesson.trim())return;const bridge=globalThis.MXAndroid;if(bridge){bridge.speak(lesson,"ar");return}if("speechSynthesis" in window){const utter=new SpeechSynthesisUtterance(lesson);utter.lang="ar-SA";speechSynthesis.speak(utter)}}
+ function correct(index){if(answer!==null)return;setAnswer(index);setState(x=>({...x,answers:[...x.answers,{at:new Date().toISOString(),q:quiz[state.answers.length%quiz.length].q,correct:index===quiz[state.answers.length%quiz.length].correct}]}))}
+ function saveStudy(){if(!pre.trim()||!source.trim()||!lesson.trim()){alert("প্রথম উত্তর, উৎস ও পাঠ প্রয়োজন");return}setState(x=>({...x,notes:[...x.notes,{id:Date.now(),model,pre,source,lesson,post,at:new Date().toISOString(),provider_verified:false}].slice(-100)}));setPre("");setPost("");setSource("");setLesson("")}
+ const q=quiz[state.answers.length%quiz.length];
+ const yt=videoUrl.match(/^(?:https:\/\/)?(?:www\.)?(?:youtube\.com\/watch\?v=|youtu\.be\/)([a-zA-Z0-9_-]{11})(?:[&?].*)?$/);
+ return <div><section className="academic-banner"><div className="eyebrow">مدرسة الإسناد والبيّنة</div><h2>AI Education · ইলমি পাঠশালা</h2><p>জ্ঞান সবার জন্য · আরবি মূল · শিক্ষক-শিক্ষার্থী পালাক্রমে প্রশ্নোত্তর · উৎসসহ শুদ্ধি</p></section>
+ <section><h2>বিষয়ভিত্তিক পাঠ</h2><div className="coursegrid">{courses.map((x,i)=><button className={i===state.selected?"selected":""} key={x[0]} onClick={()=>{setState(s=>({...s,selected:i}));setAnswer(null)}}><b dir="rtl">{x[0]}</b><small>{x[1]}</small></button>)}</div><h3>{item[0]} · {item[1]}</h3><p>{item[2]}</p><p className="muted">প্রতিটি পাঠকে কোনো নির্ভরযোগ্য বই বা শিক্ষক-নির্দেশিত syllabus-এর সঙ্গে মিলিয়ে প্রকাশ করতে হবে। বর্তমানে প্রাথমিক পাঠ-মানচিত্র।</p></section>
+ <section><h2>পাঠ-অনুশীলন ও পরীক্ষা</h2><p>{q.q}</p>{q.options.map((x,i)=><button key={x} className={answer===i?"selected-option":""} disabled={answer!==null} onClick={()=>correct(i)} style={{display:"block",margin:"7px 0",width:"100%"}}>{x}</button>)}{answer!==null&&<div className="notice"><b>{answer===q.correct?"সঠিক":"সংশোধন প্রয়োজন"}</b> — {q.why}<br/><button onClick={()=>setAnswer(null)}>পরের প্রশ্ন ↗</button></div>}<p className="muted">এই ডিভাইসে {state.answers.filter(x=>x.correct).length}/{state.answers.length} উত্তর সঠিক। এটি কোনো স্বীকৃত সনদ বা ধর্মীয় নির্ভরযোগ্যতার র‍্যাংক নয়।</p></section>
+ <section><h2>AI শিক্ষক ও শিক্ষার্থী গবেষণা-রাউন্ড</h2><p className="muted">ধাপ: (১) প্রথম উত্তর গ্রহণ → (২) নির্ভরযোগ্য উৎস দিয়ে পাঠ → (৩) পুনঃপরীক্ষা → (৪) সংশোধন ও প্রমাণসহ নোট। AI API স্বয়ংক্রিয়ভাবে সংযুক্ত নয়; প্রতিটি প্রকৃত উত্তর নিজে আনতে হবে।</p><label>মডেলের পরিচিতি</label><select value={model} onChange={e=>setModel(e.target.value)}>{["ChatGPT","Claude","Gemini","DeepSeek","Grok","Kimi","Qwen","Perplexity","Local model"].map(x=><option key={x}>{x}</option>)}</select><label>প্রথম গবেষণা-উত্তর</label><textarea value={pre} onChange={e=>setPre(e.target.value.slice(0,2500))} placeholder="উত্তর পেস্ট করুন — উৎস যাচাই হয়নি"/><label>নির্ভরযোগ্য উৎস / বই</label><input value={source} onChange={e=>setSource(e.target.value.slice(0,300))}/><label>পাঠদান / সংশোধনমূলক ক্লাসের আরবি script</label><textarea dir="rtl" value={lesson} onChange={e=>setLesson(e.target.value.slice(0,3000))} placeholder="بسم الله الرحمن الرحيم..."/><label>শিক্ষার্থীর পুনঃউত্তর</label><textarea value={post} onChange={e=>setPost(e.target.value.slice(0,2500))}/><div className="row"><button className="gold" onClick={saveStudy}>ক্লাস রাউন্ড সংরক্ষণ</button><button onClick={tts}>🔊 আরবি পাঠ শুনুন</button></div></section>
+ <section><h2>অডিও, সাবটাইটেল ও ভিডিও workflow</h2><p className="muted">উৎস-যাচাই → AI পাঠ ও পুনঃপরীক্ষা → শিক্ষক অনুমোদন →字幕/SRT → স্থানীয় ভিডিও edit → YouTube-এ ব্যবহারকারীর অনুমোদিত upload → ভিডিও ID যাচাই → feed-এ embed। প্রথম সংস্করণে SRT তৈরি এবং ম্যানুয়াল YouTube embed কাজ করে; AI rendering ও স্বয়ংক্রিয় upload নয়।</p><button onClick={()=>saveFile("atom-lesson.srt",srt(lesson||"بسم الله الرحمن الرحيم\nدرس النحو والصرف"),"text/plain;charset=utf-8")}>পাঠের SRT সাবটাইটেল ডাউনলোড</button><label>পাবলিক YouTube ভিডিও লিংক</label><input value={videoUrl} onChange={e=>setVideoUrl(e.target.value.slice(0,300))} placeholder="https://www.youtube.com/watch?v=..."/>{yt?<div><p className="muted">এই ভিডিওটি প্রকাশযোগ্য কি না, আপলোডকারীর অনুমতি ও কপিরাইট যাচাই করুন।</p><iframe title="YouTube approved video embed" width="100%" height="230" src={"https://www.youtube-nocookie.com/embed/"+yt[1]} allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowFullScreen referrerPolicy="strict-origin-when-cross-origin"/></div>:<p className="muted">সঠিক YouTube watch URL দিলে embed preview দেখাবে (ইন্টারনেট প্রয়োজন)।</p>}</section>
+ <section><h2>সংরক্ষিত শিক্ষক-শিক্ষার্থী নোট</h2>{state.notes.length===0?<p className="muted">কোনো ক্লাস-রাউন্ড সংরক্ষণ হয়নি।</p>:state.notes.slice().reverse().map(x=><article className="note" key={x.id}><b>{x.model} · গবেষণা/পাঠ</b><p>প্রথম উত্তর: {x.pre}</p><p>শিক্ষা: {x.lesson}</p><p>পরবর্তী উত্তর: {x.post||"এখনো নেওয়া হয়নি"}</p><small>উৎস: {x.source} · Provider unverified · Independent grading pending</small></article>)}</section>
+ </div>
+}
