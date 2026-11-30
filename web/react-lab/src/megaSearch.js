@@ -113,16 +113,20 @@ export function searchIndex(index,query,options={}){
   if(status!=="all"&&item.status!==status)continue;
   const title=normalizeSearch(item.title),description=normalizeSearch(item.description),keywords=normalizeSearch(item.keywords);
   const words=(title+" "+keywords).split(" ").filter(Boolean).slice(0,100);
-  let score=0;const explanations=[];
+  let score=0, matchedTerms=0;const explanations=[];
   if(title.includes(phrase)){score+=13;explanations.push("শিরোনামে সরাসরি মিল")}
   for(const term of terms){
+   const scoreBefore=score;
    if(title===term){score+=8;explanations.push("পূর্ণ শব্দ-মিল")}
    else if(title.includes(term)){score+=5;explanations.push("শিরোনামে মিল")}
    else if(keywords.includes(term)){score+=3;explanations.push("ট্যাগ/উৎসে মিল")}
    else if(description.includes(term)){score+=1.5;explanations.push("বিবরণে মিল")}
    else {const close=words.reduce((best,w)=>Math.max(best,tokenSimilarity(term,w)),0);if(close>=.45){score+=close;explanations.push("বানানের কাছাকাছি মিল")}}
+   if(score>scoreBefore)matchedTerms++;
   }
-  if(!score)continue;
+  // Long multi-word queries must match most meaningful words; one common term
+  // must not turn an otherwise unrelated query into fabricated "relevant" results.
+  if(!score||(terms.length>1&&matchedTerms<Math.ceil(terms.length*.6)))continue;
   if(intent===item.type){score+=.5;explanations.push("বিষয়ের সঙ্গে মিল")}
   hits.push({...item,score:+score.toFixed(2),reason:[...new Set(explanations)].slice(0,3)});
  }
