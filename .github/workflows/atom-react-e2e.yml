@@ -1,0 +1,32 @@
+name: MX ATOM React — Real Browser E2E
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'web/react-lab/**'
+      - '.github/workflows/atom-react-e2e.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: atom-react-e2e
+  cancel-in-progress: true
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install open source browser testing tools
+        working-directory: web/react-lab
+        run: |
+          npm install --no-audit --no-fund
+          npx playwright install --with-deps chromium
+      - name: Compile React app and test real local browser operations
+        working-directory: web/react-lab
+        run: |
+          npm run build
+          npm run test:e2e
