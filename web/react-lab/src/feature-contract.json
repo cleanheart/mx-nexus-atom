@@ -1,0 +1,23 @@
+{
+  "schema": "mx-atom-offline-online-v1",
+  "required": [
+    "offline_arabic_lab",
+    "offline_institution_registry",
+    "offline_manual_finance_ledger",
+    "offline_student_courses",
+    "local_audit",
+    "export_import",
+    "online_external_links"
+  ],
+  "not_implemented": [
+    "real_institution_server_auth",
+    "real_payment_gateway",
+    "public_global_feed",
+    "online_multidevice_sync",
+    "AI_auto_review",
+    "AI_video_render",
+    "YouTube_OAuth_upload"
+  ],
+  "cost_policy": "no_billable_provider_calls",
+  "security_claim": "independent_review_required"
+}
