@@ -1,0 +1,52 @@
+بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
+
+# MX ATOM — فهرس الاستمرار للبحث في البسملة
+**Continuity ID:** MX-QMC-BASMALA-CONTINUITY-001
+**Date:** Monday 30 November 2026
+
+## غاية السجل
+An explicit human-readable research continuity index inside the project repository.
+This index references durable project sources so previous discussions and test
+receipts can be reopened. It does not claim automatic platform memory, nor copy
+all historical messages verbatim.
+
+## Previous threads and durable evidence
+| ID | Subject | Path | State |
+|---|---|---|---|
+| QMC-001 | Arabic-first research plan from Basmala to al-Fatiha and ATOM IR | `docs/MX_QURANIC_MATHEMATICAL_CORE_PLAN_AR_BN.md` | PROJECT PLAN |
+| BAS-001 | Basmala original UTF-8, 4 written words, 19 conventionally counted letters, 16/15 marks and variant SHA | `docs/MX_BASMALA_FIRST_RESEARCH_AR_BN.md` | COMPUTATIONAL MEASUREMENT |
+| BAS-002 | Al-Nahhas: al-Farra, Basri, al-Kisai; alternative governor/attribute analyses with provenance | `docs/MX_ATOM_MEMORIAL_CARD_AND_IRAB_AR_BN.md` | SOURCE-ATTRIBUTED REVIEW PENDING |
+| SOURCE-BASMALA | Hadith variations on beginning acts with Hamd/Basmala and source criticism | `docs/AR_HADITH_BASMALA_SOURCE_CRITICISM.md` | TRADITIONAL SOURCE RECORD |
+| BAS-ATLAS | Historical epigraphy, tafsir, nahw, 786 Abjad, 19 theory, Poisson, manuscripts and Quranic Arabic Corpus | `docs/MX_BASMALA_HISTORICAL_RESEARCH_ATLAS_AR_BN.md` | SELECTIVE LITERATURE SURVEY |
+| STAT-070 | 2025 Hashim & Hashim: E=70 derivation not reproduced, conditional χ² and exact tail calculations | `docs/MX_BASMALA_2025_EXPECTED_70_REPLICATION_AR_BN.md` | CONDITIONAL ARITHMETIC VERIFIED; NULL UNVERIFIED |
+| QMC-NATIVE | Immutable Basmala data and integrity controls | `mx/sacred_protocol.py` | CODE |
+| QMC-LAB | Arabic surface tokenization and 10 AI seat unverified receipts | `mx/research_lab.py` | CODE |
+| QMC-MATH | 19-letter vector, mark/variant SHA and study test cases | `mx/basmala_mathematics.py` | CODE |
+| QMC-I3RAB | Alternative source-attributed grammar candidate structures, no automatic scholarly approval | `mx/basmala_alternative_irab.py` | CODE |
+| QMC-70 | Reproducible conditional Poisson/chi-square/binomial numerical audit | `mx/basmala_70_expectation_audit.py` | CODE |
+| QMC-QARINA | Evidence and qarinah source selection | `mx/qarina.py` | CODE |
+
+## Consolidated decisions
+1. Do not modify Quranic source text; store text edition and exact UTF-8 hash.
+2. A 19-letter count depends on orthography and count rules; 786 depends on Abjad letter values.
+3. Grammatical alternatives should preserve attribution and exact source, not be forced into one parse.
+4. Historical counts and numinous/theological meanings must never be conflated with probability distributions.
+5. 2025 paper E=70 currently lacks a derivation independently reproducible from its published data; conditional χ²=138.75757 and exact Poisson upper tail ≈2.53755e-23 are distinct calculations.
+6. Paper's 6,236 vs Table 2 n=2,568 and 168 vs 106 need author clarification; no invented explanation.
+7. A small conditional p-value is neither a p-value for a universal miracle nor a probability of divine authorship.
+8. Free AI research seats are not live authenticated models until actual receipts exist; user consent and zero-billable-API policy.
+9. Scholar review remains required for interpretive authority.
+10. Future outputs always include PASS / FAIL / NOT_TESTED and provenance.
+
+## Next-phase tasks
+- Request the 2025 paper raw per-verse letter table and exact E(19)=70 smoothing/baseline formula.
+- Freeze a licensed Quran source and record sha256; independent Python/TS counting.
+- Repeat distribution analysis for ALL letter counts (not just the selected outlier).
+- Compare adjacent-frequency smoothing with predictive holdout and negative controls.
+- Cross-check basmala I'rab candidate graphs against primary classical text, independent reviewer.
+- Only then propose any new ATOM formal rule.
+
+## Exact user-requested final marker
+«সাত ভাইএর কন্য কান্ড»
+
+**العلمُ بالأمانة، والتحليلُ بالدقة، والحكمُ بالبرهان.**
