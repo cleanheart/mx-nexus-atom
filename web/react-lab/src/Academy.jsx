@@ -1,5 +1,5 @@
 import React,{useEffect,useMemo,useState}from"react";
-import {SUBJECTS,lessonById,gradeAnswer,nextIncomplete,progressSummary,subtitleSrt}from"./academyCore.js";
+import {SUBJECTS,lessonById,gradeAnswer,nextIncomplete,progressSummary,subtitleSrt,restoreAcademy}from"./academyCore.js";
 
 const KEY="mx-atom-academy-v2";
 function initial(){return{subjectId:"nahw",lessonId:"nahw-ism",progress:{},attempts:[],notes:[],studentName:"",schoolGrade:"",audit:[]}}
@@ -95,9 +95,8 @@ export default function Academy(){
    const data=JSON.parse(await file.text());
    if(data.schema!=="mx-atom-academy-v2"||!Array.isArray(data.notes)||!Array.isArray(data.attempts)||!data.progress||Array.isArray(data.progress))throw Error("অবৈধ ব্যাকআপ");
    if(!confirm("এই ডিভাইসের বর্তমান পাঠশালার অগ্রগতি ব্যাকআপ দিয়ে পরিবর্তন করবেন?"))return;
-   setState({...initial(),...data,notes:data.notes.slice(-100),attempts:data.attempts.slice(-300),
-    audit:Array.isArray(data.audit)?data.audit.slice(-300):[]});
-   setChoice(null);setStatus("ব্যাকআপ পুনরুদ্ধার হয়েছে।"); 
+   setState(restoreAcademy(data));
+   setChoice(null);setStatus("ব্যাকআপ পুনরুদ্ধার হয়েছে; সংরক্ষিত উত্তর থেকে স্কোর পুনর্গণনা করা হয়েছে।"); 
   }catch(err){setStatus("ব্যাকআপ পড়া যায়নি: "+err.message)}
   e.target.value="";
  }
