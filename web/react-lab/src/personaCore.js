@@ -16,14 +16,17 @@ const COMMANDS=[
 export function routePersonaCommand(text){
  const input=String(text??"").toLocaleLowerCase().trim().slice(0,400);
  if(!input)return {route:null,reason:"empty"};
- for(const item of COMMANDS)if(item.names.some(k=>{
-   const word=k.toLocaleLowerCase();
-   if(/^[a-z]+$/.test(word)){
-     const escaped=word.replace(/[.*+?^${}()|[\\]\\]/g,"\\ for(const item of COMMANDS)if(item.names.some(k=>input.includes(k.toLocaleLowerCase())))return {route:item.path,reason:"explicit_keyword",label:item.label};");
-     return new RegExp("(^|[^a-z])"+escaped+"(?=$|[^a-z])").test(input);
+ for(const item of COMMANDS){
+  const match=item.names.some(key=>{
+   const k=key.toLocaleLowerCase();
+   if(/^[a-z]+$/.test(k)){
+    // Whole English words only: "search" must not match "research".
+    return input.split(/[^a-z]+/).includes(k);
    }
-   return input.includes(word);
- }))return {route:item.path,reason:"explicit_keyword",label:item.label};
+   return input.includes(k);
+  });
+  if(match)return {route:item.path,reason:"explicit_keyword",label:item.label};
+ }
  return {route:null,reason:"no_supported_command"};
 }
 export function greetPersona(ownerName,assistantName,mode){
