@@ -110,6 +110,8 @@ def register_qarinah_error(model_id: str, question_id: str, claimed_sense_id: st
     if not all(isinstance(s,str) and s.strip() for s in
                (model_id,question_id,claimed_sense_id,evidence_text,correction)):
         raise EvidenceError("سجل الخطأ ناقص")
+    if type(verified) is not bool or type(independent_review_ref) is not str:
+        raise EvidenceError("Expected boolean verification and string review reference")
     if verified and not independent_review_ref.strip():
         raise EvidenceError("لا يصح الجرح دون توثيق مستقل")
     return RawiLikeAudit(model_id,question_id,claimed_sense_id,
