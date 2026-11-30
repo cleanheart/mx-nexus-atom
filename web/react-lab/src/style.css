@@ -118,3 +118,33 @@ body{background:radial-gradient(ellipse at 0 0,#1f4b3e80,transparent 35%),radial
 .persona-settings{padding:14px;overflow:auto;flex:1}.persona-settings label{font-size:11px}
 .persona-settings .muted{font-size:11px}
 @media(max-width:430px){.persona-widget{right:10px;bottom:12px}.persona-fab{padding:7px 12px}.persona-panel{bottom:58px;max-height:calc(100dvh - 100px)}}
+
+
+/* Madrasa curriculum: lesson browser, assessment and local progress */
+.academic-banner{background:linear-gradient(125deg,#22533d,#102c22);border-color:#9e875a}
+.academic-banner h2{font-size:23px;color:#f3e1bd}
+.academy-progress{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:16px 0 9px}
+.academy-progress>div{background:#0c2e24b8;border:1px solid #617458;border-radius:12px;padding:10px;text-align:center}
+.academy-progress b{font-size:24px;display:block;color:#f3d4a0}
+.academy-progress small{font-size:10px;color:#c4dbc8}
+.progress-track{height:8px;border-radius:12px;background:#09261d;border:1px solid #54755a;overflow:hidden}
+.progress-track>span{display:block;height:100%;background:linear-gradient(90deg,#bba269,#f4df9f);transition:width .2s ease}
+.course-count{font-size:10px;color:#e2c68f}
+.lesson-list{display:grid;gap:8px}
+.lesson-row{display:flex;align-items:center;text-align:left;gap:12px;padding:12px;border-radius:12px;border:1px solid #42604c;background:#102d22}
+.lesson-row.active{border-color:#edcb89;background:#234431}
+.lesson-row>span:nth-child(2){display:grid;flex:1;gap:1px}
+.lesson-row b{font:21px/1.3 serif;color:#f4dfba}
+.lesson-row small{color:#c4d6c6;font-size:11px}
+.lesson-index{width:26px;height:26px;border-radius:50%;background:#446b4e;color:#f7dd99;display:grid;place-items:center;flex:none;font-size:11px}
+.lesson-result{color:#cbdcba;font-size:10px;white-space:nowrap}
+.academy-example{font:clamp(25px,5vw,36px)/1.7 serif;background:#173d2c;border:1px solid #697951;border-radius:16px;text-align:center;padding:22px 10px;color:#ffe4ab;margin:12px 0 20px}
+.lesson-content h3{font-size:15px;margin-top:15px}
+.quiz-options{display:grid;gap:9px}
+.quiz-options button{text-align:left;padding:13px 14px;border:1px solid #496b55;background:#163a2a;border-radius:11px}
+.quiz-options button.selected-option{background:#526244;border-color:#f5d599}
+.quiz-options button:disabled{opacity:.7}
+.backup-upload{display:inline-flex;align-items:center;gap:8px;background:#183d2d;padding:11px 13px;border-radius:12px;border:1px solid #507057;cursor:pointer;font-size:12px}
+.backup-upload input{display:none}
+.mx-academy section>p{overflow-wrap:anywhere}
+@media(prefers-reduced-motion:reduce){.progress-track>span{transition:none}}
