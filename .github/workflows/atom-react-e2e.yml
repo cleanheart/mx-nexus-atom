@@ -29,4 +29,5 @@ jobs:
         working-directory: web/react-lab
         run: |
           npm run build
+          node academy-e2e.mjs
           npm run test:e2e
