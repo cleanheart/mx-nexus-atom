@@ -31,3 +31,26 @@ class AtomLanguageInvocationTests(unittest.TestCase):
                         replace(p,parsed=compile_invoked(INVOCATION+EXAMPLE.replace("EVEN_SUM_SPEC_V1","OTHER")).parsed)):
             with self.subTest(changed=changed), self.assertRaises(ValueError):
                 run_invoked(changed,[2])
+
+    def test_exact_bytes_distinguish_accepted_body_whitespace(self):
+        from hashlib import sha256
+        from mx.native import parse, execute
+        bodies = (EXAMPLE, EXAMPLE + "\n", EXAMPLE.replace("\n", "\r\n"))
+        digests = set()
+        for body in bodies:
+            with self.subTest(body=repr(body)):
+                source = INVOCATION + body
+                program = compile_invoked(source)
+                self.assertEqual(program.parsed, parse(body))
+                self.assertEqual(program.source_sha256, sha256(source.encode("utf-8")).hexdigest())
+                self.assertEqual(run_invoked(program, [1, 2, 4])["result"],
+                                 execute(parse(body), [1, 2, 4])["result"])
+                digests.add(program.source_sha256)
+        self.assertEqual(len(digests), len(bodies))
+
+    def test_prefix_boundary_is_not_normalized(self):
+        for source in ("\ufeff" + INVOCATION + EXAMPLE,
+                       " " + INVOCATION + EXAMPLE,
+                       INVOCATION.replace("\n", "\r\n") + EXAMPLE):
+            with self.subTest(source=repr(source)), self.assertRaises(SacredProtocolError):
+                compile_invoked(source)
