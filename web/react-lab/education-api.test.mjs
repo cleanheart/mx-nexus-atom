@@ -29,6 +29,10 @@ try {
  assert.equal((await request('/attendance?studentId='+a.data.id,undefined,token)).data.attendance.length,1);
  assert.equal((await request('/fees',{studentId:a.data.id,title:'Tuition',amountMinor:35000,dueDate:'2026-12-15'},p)).code,201);
  assert.equal((await request('/fees?studentId='+a.data.id,undefined,token)).data.fees[0].amount,35000);
+ const allFees=await request('/fees?studentId='+a.data.id,undefined,token);const feeId=allFees.data.fees[0].id;
+ assert.equal((await request('/fee-payments',{feeId,amountMinor:10000},token)).code,403);
+ assert.equal((await request('/fee-payments',{feeId,amountMinor:10000},p)).code,200);
+ assert.equal((await request('/fees?studentId='+a.data.id,undefined,token)).data.fees[0].paid,10000);
  assert.equal((await request('/logout',{},token)).code,200);
  assert.equal((await request('/students',undefined,token)).code,401);
  });
