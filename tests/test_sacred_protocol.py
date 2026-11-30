@@ -35,3 +35,17 @@ class SacredProtocolTests(unittest.TestCase):
     def test_missing_review_rejected(self):
         ref=TextReference("BASMALA","edition","source",sha256(BISMILLAH.encode()).hexdigest(),"")
         with self.assertRaises(SacredProtocolError): ref.verify(BISMILLAH)
+
+    def test_invalid_provenance_fields_rejected(self):
+        from dataclasses import replace
+        ref = TextReference("BASMALA", "fixture edition", "fixture source",
+                            BISMILLAH_SHA256, "fixture reviewer")
+        for field in ("edition", "source_location", "reviewed_by"):
+            for value in (" ", "\t\n", None, 42, True):
+                with self.subTest(field=field, value=value), self.assertRaises(SacredProtocolError):
+                    replace(ref, **{field: value}).verify(BISMILLAH)
+
+    def test_non_string_digest_rejected(self):
+        ref = TextReference("BASMALA", "edition", "source", None, "reviewer")
+        with self.assertRaises(SacredProtocolError):
+            ref.verify(BISMILLAH)
