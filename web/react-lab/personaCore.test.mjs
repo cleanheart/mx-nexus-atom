@@ -17,7 +17,7 @@ test("Routes real app sections, never imaginary API response",()=>{
  assert.equal(response.route,"academy");
 });
 test("Unknown question discloses lack of answer",()=>{
- const x=respondPersona("astronomy 4321 experimental research",{mode:"muslim_brother"});
+ const x=respondPersona("astronomy 4321 experimental observation",{mode:"muslim_brother"});
  assert.equal(x.route,null);assert.match(x.text,/নির্ভরযোগ্য উত্তর/);
 });
 test("Blank inputs never invoke external provider",()=>{
