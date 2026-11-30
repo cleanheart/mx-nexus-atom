@@ -38,6 +38,8 @@ def interpret(expression: str, signals: tuple[EvidenceSignal,...]) -> Interpreta
     # Optional claimed full-source digest groups aliases; it is not authentication.
     # Legacy signals without a digest retain label-based grouping.
     strongest={}
+    label_digests={}
+    validated=[]
     scores={Sense.LITERAL:0,Sense.FIGURATIVE:0}
     for item in signals:
         if type(item) is not EvidenceSignal or type(item.signal_id) is not str or not item.signal_id.strip() or item.signal_id in identified:
@@ -50,6 +52,18 @@ def interpret(expression: str, signals: tuple[EvidenceSignal,...]) -> Interpreta
         if digest is not None and (type(digest) is not str or len(digest) != 64 or any(c not in '0123456789abcdef' for c in digest)):
             raise QarinaError("Invalid source digest")
         identified.add(item.signal_id)
+        validated.append(item)
+        if digest is not None:
+            label_digests.setdefault(item.source.strip(),set()).add(digest)
+    for item in validated:
+        digest=item.source_sha256
+        if digest is None:
+            candidates=label_digests.get(item.source.strip(),set())
+            if len(candidates)>1:
+                # Ambiguous legacy provenance cannot add independent support.
+                continue
+            if candidates:
+                digest=next(iter(candidates))
         if item.sense in scores:
             key=(('digest', digest) if digest is not None else ('label', item.source.strip()),item.sense)
             strongest[key]=max(strongest.get(key,0),item.strength)
