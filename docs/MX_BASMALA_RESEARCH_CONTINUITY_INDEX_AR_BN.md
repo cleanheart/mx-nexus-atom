@@ -57,3 +57,6 @@ all historical messages verbatim.
 - Count: 2 received, 5 outstanding. No cross-model validation or consensus established.
 
 - Third seven-researcher submission (bibliography review; provider not identified): `docs/MX_QMC_BASMALA_070_SEVEN_RESEARCHERS_BIBLIOGRAPHY_REVIEW_03_AR_BN.md`. The reviewer found no papers; independent publisher records verified all three publications. Received count now 3/7, 4 remaining. This supersedes the earlier count of 2/7 in this index.
+
+- Fourth user-pasted research submission (independent statistical coding; provider identity UNKNOWN): `docs/MX_QMC_BASMALA_070_SEVEN_RESEARCHERS_STATISTICS_04_AR_BN.md`. Its provided demo uses observed=70 rather than 168, omits second chi-square term, and has extreme-tail numerical cancellation. The source's model name is not authenticated. Received count now 4/7, 3 remaining.
+- **OWNER PREFERENCE:** E=75.5, stored as USER_SELECTED_EXPLORATORY_NULL, NOT a validated expected frequency; historical paper baseline remains E=70 and observed O=168. Mean of Table-2 16/17/18/20 counts (67+79+82+74)/4=75.5; Table-2 sample mismatch to paper main population remains unresolved.
