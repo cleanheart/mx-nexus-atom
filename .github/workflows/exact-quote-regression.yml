@@ -1,0 +1,43 @@
+name: MX ATOM exact quote byte regression
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: exact-quote-regression-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  exact-quote:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run exact quote regression scenarios
+        run: python -m unittest tests.test_exact_quote_bytes -v
+      - name: Record test evidence
+        if: always()
+        run: |
+          mkdir -p output
+          python - <<'PY'
+          import json, os, subprocess, sys
+          p = subprocess.run([sys.executable, "-m", "unittest", "tests.test_exact_quote_bytes", "-v"], text=True, capture_output=True)
+          report = {"suite": "exact_quote_bytes", "expected_scenarios": 13, "exit_code": p.returncode, "passed": p.returncode == 0, "stdout": p.stdout, "stderr": p.stderr, "commit": os.getenv("GITHUB_SHA")}
+          with open("output/exact-quote-report.json", "w", encoding="utf-8") as f:
+              json.dump(report, f, ensure_ascii=False, indent=2)
+          if p.returncode:
+              raise SystemExit(p.returncode)
+          PY
+      - name: Upload exact quote evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: exact-quote-evidence-${{ github.run_number }}
+          path: output/exact-quote-report.json
+          retention-days: 30
