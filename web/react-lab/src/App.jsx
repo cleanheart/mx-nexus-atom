@@ -6,6 +6,7 @@ import Social from "./Social.jsx";
 import Business from "./Business.jsx";
 import SmartFiles from "./SmartFiles.jsx";
 import MegaSearch from "./MegaSearch.jsx";
+import PersonaAssistant from "./PersonaAssistant.jsx";
 
 const BISMILLAH="بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ";
 const SEATS=["ChatGPT","Claude","Gemini","DeepSeek","Grok","Kimi","Qwen","Perplexity","Qwen Local","Granite Local"];
@@ -55,5 +56,6 @@ export default function App(){
  {active==="pattern"&&<section><h2>النموذج الرياضي</h2><p className="muted">মূল পাঠের surface words, অবস্থান ও পুনরাবৃত্তি; ব্যাকরণ/ঐশী অলৌকিকতা যাচাই নয়।</p><div className="stats"><div><strong>{metric.count}</strong><small>টোকেন</small></div><div><strong>{metric.unique}</strong><small>স্বতন্ত্র রূপ</small></div></div><div className="words" dir="rtl">{metric.sequence.slice(0,80).map((s,i)=><span key={i}>{s}</span>)}</div><h3>পুনরাবৃত্তি ও অবস্থান</h3>{metric.repeats.map(x=><p key={x.form}>{x.form}: {x.positions.map(i=>i+1).join(", ")}</p>)}<p className="muted">সঠিক কারিনা, ই‘রাব ও অলংকার নির্ণয়ের জন্য সূত্রসহ মানুষের পর্যালোচনা প্রয়োজন।</p></section>}
  {active==="audit"&&<section><div className="row"><h2>স্থানীয় অডিট</h2><button onClick={download}>JSON এক্সপোর্ট</button></div><p className="muted">এটি ব্যবহারকারীর ডিভাইসের log, live server-monitoring নয়।</p>{data.audit.length?data.audit.slice().reverse().map((a,i)=><p key={i} className="note"><b>{a.type}</b> · {a.detail}<br/><small>{a.at}</small></p>):"লগ ফাঁকা"}</section>}
  {active==="policy"&&<section><h2>বাস্তব সীমা</h2><p>প্রথম পর্যায়ে local React UI ও আরবি feature explorer। HTTPS, server-side login, signed AI receipts, real private chat, YouTube upload, E2EE এবং live security monitoring এই web demo-তে নেই। Node.js local server শুধুমাত্র আপনার কম্পিউটারে offline-ভাবে চলতে পারে।</p><p className="muted">যে AI-র বক্তব্য নিজে পেস্ট করবেন তা যাচাইকৃত API response নয়; বিশুদ্ধতার র‍্যাংক স্বয়ংক্রিয়ভাবে তৈরি হয় না।</p></section>}
- <footer>الأصلُ في البناءِ المعنى، وفي الفهمِ القرينةُ، وفي التحقّقِ البرهانُ</footer></div>
+ <footer>الأصلُ في البناءِ المعنى، وفي الفهمِ القرينةُ، وفي التحقّقِ البرهانُ</footer>
+ <PersonaAssistant onNavigate={setActive}/></div>
 }
