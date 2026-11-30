@@ -1,3 +1,4 @@
+import {createERP} from './education-erp.mjs';
 import http from 'node:http';
 import {DatabaseSync} from 'node:sqlite';
 import {randomBytes,scryptSync,timingSafeEqual,createHash} from 'node:crypto';
@@ -12,6 +13,7 @@ CREATE TABLE IF NOT EXISTS links(guardian TEXT REFERENCES users(id),student TEXT
 CREATE TABLE IF NOT EXISTS attendance(student TEXT REFERENCES students(id),day TEXT,status TEXT,PRIMARY KEY(student,day));
 CREATE TABLE IF NOT EXISTS fees(id TEXT PRIMARY KEY,student TEXT REFERENCES students(id),title TEXT,amount INTEGER,paid INTEGER DEFAULT 0,due TEXT);
 CREATE TABLE IF NOT EXISTS audit(id TEXT PRIMARY KEY,school TEXT,actor TEXT,action TEXT,at TEXT);`);
+const erp=createERP(db);
 const id=()=>randomBytes(16).toString('hex');
 const hash=s=>createHash('sha256').update(s).digest('hex');
 const password=p=>{const salt=randomBytes(16);return salt.toString('hex')+':'+scryptSync(p,salt,64).toString('hex')};
@@ -47,6 +49,7 @@ if(!a||!match(pwd,a.pass)){const e=attempts.get(ip)||{count:0};e.count++;if(e.co
 attempts.delete(ip);const token=randomBytes(32).toString('hex');run('INSERT INTO sessions VALUES(?,?,?)',hash(token),a.id,Date.now()+43200000);record(a,'login');return result(res,200,{token,user:{id:a.id,school:a.school,name:a.name,email:a.email,role:a.role}});
 }
 const user=auth(req);
+if(p.startsWith('/api/education/erp/'))return result(res,200,erp.route(user,p.slice('/api/education'.length),m,m==='POST'?await parse(req):{},u.searchParams,student));
 if(m==='POST'&&p==='/api/education/logout'){run('DELETE FROM sessions WHERE token=?',hash(req.headers.authorization.slice(7)));return result(res,200,{ok:true})}
 if(m==='POST'&&p==='/api/education/change-password'){const b=await parse(req);if(!match(text(b.currentPassword,128),get('SELECT pass FROM users WHERE id=?',user.id).pass))throw [401,'Wrong current password'];run('UPDATE users SET pass=? WHERE id=?',password(strong(b.newPassword)),user.id);run('DELETE FROM sessions WHERE uid=?',user.id);record(user,'password_changed');return result(res,200,{reloginRequired:true})}
 if(m==='GET'&&p==='/api/education/students')return result(res,200,{students:user.role==='principal'?all('SELECT * FROM students WHERE school=?',user.school):all('SELECT s.* FROM students s JOIN links l ON l.student=s.id WHERE l.guardian=? AND s.school=?',user.id,user.school)});
@@ -57,8 +60,8 @@ if(m==='POST'&&p==='/api/education/guardian-links'){principal(user);const b=awai
 if(m==='GET'&&p==='/api/education/attendance'){const sid=text(u.searchParams.get('studentId'),60);student(user,sid);return result(res,200,{attendance:all('SELECT day,status FROM attendance WHERE student=? ORDER BY day DESC',sid)})}
 if(m==='POST'&&p==='/api/education/attendance'){principal(user);const b=await parse(req);student(user,b.studentId);const day=text(b.day,10),status=text(b.status,20);if(!/^\d{4}-\d{2}-\d{2}$/.test(day)||!['present','absent','late'].includes(status))throw [400,'Invalid attendance'];run('INSERT INTO attendance VALUES(?,?,?) ON CONFLICT(student,day) DO UPDATE SET status=excluded.status',b.studentId,day,status);record(user,'attendance_saved');return result(res,200,{ok:true})}
 if(m==='GET'&&p==='/api/education/fees'){const sid=text(u.searchParams.get('studentId'),60);student(user,sid);return result(res,200,{fees:all('SELECT id,title,amount,paid,due FROM fees WHERE student=? ORDER BY due DESC',sid)})}
-if(m==='POST'&&p==='/api/education/fees'){principal(user);const b=await parse(req);student(user,b.studentId);if(!Number.isSafeInteger(b.amountMinor)||b.amountMinor<=0||!/^\d{4}-\d{2}-\d{2}$/.test(text(b.dueDate,10)))throw [400,'Invalid fee'];const fid=id();run('INSERT INTO fees(id,student,title,amount,paid,due) VALUES(?,?,?,?,0,?)',fid,b.studentId,text(b.title),b.amountMinor,b.dueDate);record(user,'fee_created');return result(res,201,{id:fid})}
-if(m==='POST'&&p==='/api/education/fee-payments'){principal(user);const b=await parse(req),fid=text(b.feeId,60);const fee=get('SELECT f.* FROM fees f JOIN students s ON s.id=f.student WHERE f.id=? AND s.school=?',fid,user.school);if(!fee)throw [404,'Fee not found'];if(!Number.isSafeInteger(b.amountMinor)||b.amountMinor<=0||fee.paid+b.amountMinor>fee.amount)throw [400,'Invalid amount'];run('UPDATE fees SET paid=paid+? WHERE id=?',b.amountMinor,fid);record(user,'manual_payment_recorded');return result(res,200,{ok:true,warning:'Manual record only: no payment gateway'});}
+if(m==='POST'&&p==='/api/education/fees'){principal(user);const b=await parse(req);student(user,b.studentId);if(!Number.isSafeInteger(b.amountMinor)||b.amountMinor<=0||!/^\d{4}-\d{2}-\d{2}$/.test(text(b.dueDate,10)))throw [400,'Invalid fee'];const fid=id();erp.tx(()=>{run('INSERT INTO fees(id,student,title,amount,paid,due) VALUES(?,?,?,?,0,?)',fid,b.studentId,text(b.title),b.amountMinor,b.dueDate);erp.fee(user,fid,b.amountMinor);record(user,'fee_created')});return result(res,201,{id:fid})}
+if(m==='POST'&&p==='/api/education/fee-payments'){principal(user);const b=await parse(req),fid=text(b.feeId,60);const fee=get('SELECT f.* FROM fees f JOIN students s ON s.id=f.student WHERE f.id=? AND s.school=?',fid,user.school);if(!fee)throw [404,'Fee not found'];if(!Number.isSafeInteger(b.amountMinor)||b.amountMinor<=0||fee.paid+b.amountMinor>fee.amount)throw [400,'Invalid amount'];const receipt=id();erp.tx(()=>{run('UPDATE fees SET paid=paid+? WHERE id=?',b.amountMinor,fid);erp.fee(user,fid,b.amountMinor,true,receipt);record(user,'manual_payment_recorded')});return result(res,200,{ok:true,receipt,warning:'Manual record only: no payment gateway'});}
 return result(res,404,{error:'Route not found'});
 }catch(e){return result(res,Array.isArray(e)?e[0]:500,{error:Array.isArray(e)?e[1]:'Internal error'})}}
 export function start(){return http.createServer(handler).listen(Number(process.env.MX_EDU_PORT||4180),'127.0.0.1')}
