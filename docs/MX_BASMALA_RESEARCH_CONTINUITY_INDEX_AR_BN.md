@@ -55,3 +55,5 @@ all historical messages verbatim.
 - Researcher slot 4 Grok, submission 1/7: `docs/MX_QMC_BASMALA_070_SEVEN_RESEARCHERS_GROK_04_AR_BN.md` — methodological critique of Code-19.
 - Researcher slot 1 Perplexity, submission 2/7: `docs/MX_QMC_BASMALA_070_SEVEN_RESEARCHERS_PERPLEXITY_01_AR_BN.md` — 2025 study expected 70 audit; Perplexity replaces earlier proposed ChatGPT role for slot 1, unless owner changes assignment.
 - Count: 2 received, 5 outstanding. No cross-model validation or consensus established.
+
+- Third seven-researcher submission (bibliography review; provider not identified): `docs/MX_QMC_BASMALA_070_SEVEN_RESEARCHERS_BIBLIOGRAPHY_REVIEW_03_AR_BN.md`. The reviewer found no papers; independent publisher records verified all three publications. Received count now 3/7, 4 remaining. This supersedes the earlier count of 2/7 in this index.
