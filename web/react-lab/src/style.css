@@ -46,3 +46,23 @@ body{background:radial-gradient(ellipse at 0 0,#1f4b3e80,transparent 35%),radial
 .ayah-panel p{font-size:12px;color:#d2e2d3}
 @media(max-width:450px){.academy-brand strong{font-size:12px}.academy-brand small{font-size:12px}.academy-monogram{width:36px;height:36px;font-size:27px}.academy-hero{padding:18px 12px 23px;margin:13px 0}.hero-button{flex:1 1 135px}.hero-description{font-size:12px}.home-feature-heading{align-items:start;flex-direction:column;gap:2px}.connectivity{font-size:9px}}
 @media(prefers-reduced-motion:reduce){.featuretiles button{transition:none}}
+
+/* Offline social feed, business sector grid and smart-file UI */
+.social-post{padding:17px;margin:12px 0;border:1px solid #345d45;border-radius:17px;background:linear-gradient(130deg,#16372b,#112820);overflow-wrap:anywhere}
+.social-post p{white-space:pre-wrap;line-height:1.7}
+.social-post .row{border-top:1px solid #38624d;padding-top:9px}
+.social-post .row:first-child{border:0;padding-top:0}
+.post-comments{padding-top:12px}
+.message-draft{background:#1c4835;border-radius:15px 15px 5px 15px;margin-left:12%;padding:12px;white-space:pre-wrap}
+.message-draft small{color:#acdab9}
+.empty-state{color:#bed5c5;text-align:center;border-style:dashed}
+.business-categories{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.business-categories button{min-height:90px;padding:13px;text-align:left;display:flex;align-items:flex-start;gap:4px;flex-direction:column;background:linear-gradient(140deg,#224a38,#112b23)}
+.business-categories button.current{border-color:#ebca87;background:#3b4e32}
+.business-categories span{font-size:23px}
+.business-categories b{font-size:12px}
+.business-categories small{font-size:10px;color:#b4cbb9}
+.filelist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
+.filelist button{background:#1c4231;text-align:left;min-height:66px;overflow-wrap:anywhere}
+.filelist small{display:block;font-size:10px;color:#a7c7af}
+@media(max-width:480px){.business-categories{grid-template-columns:repeat(2,minmax(0,1fr))}.filelist{grid-template-columns:1fr}}
