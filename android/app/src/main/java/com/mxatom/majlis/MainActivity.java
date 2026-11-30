@@ -1,6 +1,10 @@
 package com.mxatom.majlis;
 
 import android.app.Activity;
+import android.Manifest;
+import android.content.pm.PackageManager;
+import android.webkit.PermissionRequest;
+import android.os.Build;
 import android.app.KeyguardManager;
 import android.content.ActivityNotFoundException;
 import android.content.Context;
@@ -27,6 +31,8 @@ import java.util.Locale;
 public final class MainActivity extends Activity {
     private static final int REQUEST_FILE = 6400;
     private static final int REQUEST_OWNER = 6401;
+    private static final int REQUEST_CAMERA = 6402;
+    private PermissionRequest pendingCameraRequest;
     private static final String LOCAL_ORIGIN = "https://appassets.androidplatform.net/";
     private WebView web;
     private ValueCallback<Uri[]> chooserCallback;
@@ -68,6 +74,25 @@ public final class MainActivity extends Activity {
             }
         });
         web.setWebChromeClient(new WebChromeClient() {
+            @Override public void onPermissionRequest(PermissionRequest req) {
+                runOnUiThread(() -> {
+                    // Only bundled first-party React UI can use the local camera.
+                    if (!LOCAL_ORIGIN.substring(0, LOCAL_ORIGIN.length() - 1)
+                          .equals(req.getOrigin().toString())
+                         || req.getResources().length != 1
+                         || !PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(req.getResources()[0])) {
+                        req.deny();
+                        return;
+                    }
+                    if (checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
+                        req.grant(new String[]{PermissionRequest.RESOURCE_VIDEO_CAPTURE});
+                    } else {
+                        if (pendingCameraRequest != null) pendingCameraRequest.deny();
+                        pendingCameraRequest = req;
+                        requestPermissions(new String[]{Manifest.permission.CAMERA}, REQUEST_CAMERA);
+                    }
+                });
+            }
             @Override public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback,
                                                      FileChooserParams fileParams) {
                 if (chooserCallback != null) chooserCallback.onReceiveValue(null);
@@ -150,6 +175,19 @@ public final class MainActivity extends Activity {
         }
     }
 
+    @Override public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode,permissions,grantResults);
+        if (requestCode == REQUEST_CAMERA && pendingCameraRequest != null) {
+            PermissionRequest request = pendingCameraRequest;
+            pendingCameraRequest = null;
+            if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                request.grant(new String[]{PermissionRequest.RESOURCE_VIDEO_CAPTURE});
+            } else {
+                request.deny();
+            }
+        }
+    }
+
     @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode,resultCode,data);
         if (requestCode == REQUEST_FILE) {
@@ -176,6 +214,7 @@ public final class MainActivity extends Activity {
         else super.onBackPressed();
     }
     @Override protected void onDestroy() {
+        if (pendingCameraRequest != null) { pendingCameraRequest.deny(); pendingCameraRequest = null; }
         if (speaker != null) { speaker.stop(); speaker.shutdown(); speaker = null; }
         if (web != null) { web.removeJavascriptInterface("MXAndroid"); web.destroy(); web = null; }
         super.onDestroy();
