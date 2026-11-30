@@ -20,6 +20,9 @@ jobs:
       - name: Install free open source dependencies
         working-directory: web/react-lab
         run: npm install --no-audit --no-fund
+      - name: Test Mega Search offline index and language filters
+        working-directory: web/react-lab
+        run: node --test megaSearch.test.mjs
       - name: Build React UI
         working-directory: web/react-lab
         run: npm run build
