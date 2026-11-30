@@ -19,20 +19,30 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Run exact quote regression scenarios
-        run: python -m unittest tests.test_exact_quote_bytes -v
-      - name: Record test evidence
-        if: always()
+      - name: Run thirteen scenarios and write evidence
         run: |
           mkdir -p output
           python - <<'PY'
-          import json, os, subprocess, sys
-          p = subprocess.run([sys.executable, "-m", "unittest", "tests.test_exact_quote_bytes", "-v"], text=True, capture_output=True)
-          report = {"suite": "exact_quote_bytes", "expected_scenarios": 13, "exit_code": p.returncode, "passed": p.returncode == 0, "stdout": p.stdout, "stderr": p.stderr, "commit": os.getenv("GITHUB_SHA")}
+          import json, os, sys, unittest
+          from datetime import datetime, timezone
+          suite = unittest.defaultTestLoader.discover("tests", pattern="test_exact_quote_bytes.py")
+          result = unittest.TextTestRunner(verbosity=2).run(suite)
+          report = {
+              "suite": "exact_quote_bytes",
+              "expected_scenarios": 13,
+              "tests_run": result.testsRun,
+              "failures": len(result.failures),
+              "errors": len(result.errors),
+              "passed": result.wasSuccessful() and result.testsRun == 13,
+              "timestamp_utc": datetime.now(timezone.utc).isoformat(),
+              "commit": os.getenv("GITHUB_SHA"),
+              "runner": os.getenv("RUNNER_OS"),
+          }
           with open("output/exact-quote-report.json", "w", encoding="utf-8") as f:
               json.dump(report, f, ensure_ascii=False, indent=2)
-          if p.returncode:
-              raise SystemExit(p.returncode)
+          print(json.dumps(report, ensure_ascii=False, indent=2))
+          if not report["passed"]:
+              sys.exit(1)
           PY
       - name: Upload exact quote evidence
         if: always()
