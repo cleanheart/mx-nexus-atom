@@ -38,3 +38,6 @@ test("SRT subtitles contain continuous valid timing and preserve Arabic script",
  assert.match(x,/الاسم والفعل/);
  assert.equal(subtitleSrt(" "), "");
 });
+
+test("every curriculum answer is graded correctly",async()=>{const m=await import("./src/academyCore.js");for(const s of m.SUBJECTS)for(const l of s.lessons)for(let i=0;i<l.options.length;i++)assert.equal(m.gradeAnswer(l.id,i).correct,i===l.correct)});
+test("backup cannot import fabricated passes or scholarly approval",async()=>{const m=await import("./src/academyCore.js");const r=m.restoreAcademy({schema:"mx-atom-academy-v2",lessonId:"bad",progress:{"nahw-ism":{passed:true}},attempts:[{lessonId:"nahw-ism",choice:1,correct:true}],notes:[{lesson:"example",source:"example",scholarly_approved:true}]});assert.equal(r.progress["nahw-ism"].passed,false);assert.equal(r.notes[0].scholarly_approved,false);assert.equal(r.lessonId,"nahw-ism")});
