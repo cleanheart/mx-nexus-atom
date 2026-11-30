@@ -24,7 +24,7 @@ const run=(q,...x)=>db.prepare(q).run(...x);
 const text=(v,n=120)=>{if(typeof v!=='string'||!v.trim()||v.length>n)throw [400,'Valid text required'];return v.trim()};
 const mail=v=>{const a=text(v,254).toLowerCase();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(a))throw [400,'Valid email required'];return a};
 const strong=v=>{if(typeof v!=='string'||v.length<12||v.length>128)throw [400,'Password: 12–128 characters'];return v};
-const result=(res,status,obj)=>{res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});res.end(JSON.stringify(obj))};
+const result=(res,status,obj)=>{res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Referrer-Policy':'no-referrer'});res.end(JSON.stringify(obj))};
 async function parse(req){let s='';for await(const chunk of req){s+=chunk;if(s.length>16000)throw [413,'Request too large']}try{return JSON.parse(s||'{}')}catch{throw [400,'Invalid JSON']}}
 function record(u,action){run('INSERT INTO audit VALUES(?,?,?,?,?)',id(),u.school,u.id,action,new Date().toISOString())}
 function auth(req){const h=req.headers.authorization||'',token=h.startsWith('Bearer ')?h.slice(7):'';if(!/^[a-f0-9]{64}$/.test(token))throw [401,'Login required'];const u=get('SELECT u.id,u.school,u.name,u.email,u.role FROM sessions s JOIN users u ON u.id=s.uid WHERE s.token=? AND s.expires>?',hash(token),Date.now());if(!u)throw [401,'Session expired'];return u}
@@ -40,7 +40,7 @@ if(m==='POST'&&p==='/api/education/bootstrap'){
 if(get('SELECT 1 FROM users LIMIT 1'))throw [403,'Setup closed'];
 const key=process.env.MX_EDU_SETUP_KEY;if(!key||key.length<24||req.headers['x-setup-key']!==key)throw [403,'Setup key required'];
 const b=await parse(req),school=id(),uid=id(),name=text(b.institutionName),person=text(b.name),email=mail(b.email),pwd=strong(b.password);
-db.exec('BEGIN IMMEDIATE');try{run('INSERT INTO schools VALUES(?,?)',school,name);run('INSERT INTO users VALUES(?,?,?,?,?,?)',uid,school,person,email,'principal',password(pwd));db.exec('COMMIT')}catch(e){db.exec('ROLLBACK');throw e}return result(res,201,{institutionId:school});
+db.exec('BEGIN IMMEDIATE');try{if(get('SELECT 1 FROM users LIMIT 1'))throw [403,'Setup closed'];run('INSERT INTO schools VALUES(?,?)',school,name);run('INSERT INTO users VALUES(?,?,?,?,?,?)',uid,school,person,email,'principal',password(pwd));db.exec('COMMIT')}catch(e){db.exec('ROLLBACK');throw e}return result(res,201,{institutionId:school});
 }
 if(m==='POST'&&p==='/api/education/login'){
 const ip=req.socket.remoteAddress||'local';throttle(ip);const b=await parse(req),school=text(b.institutionId,60),email=mail(b.email),pwd=text(b.password,128);
