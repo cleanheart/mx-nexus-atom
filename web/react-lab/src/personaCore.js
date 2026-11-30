@@ -16,7 +16,14 @@ const COMMANDS=[
 export function routePersonaCommand(text){
  const input=String(text??"").toLocaleLowerCase().trim().slice(0,400);
  if(!input)return {route:null,reason:"empty"};
- for(const item of COMMANDS)if(item.names.some(k=>input.includes(k.toLocaleLowerCase())))return {route:item.path,reason:"explicit_keyword",label:item.label};
+ for(const item of COMMANDS)if(item.names.some(k=>{
+   const word=k.toLocaleLowerCase();
+   if(/^[a-z]+$/.test(word)){
+     const escaped=word.replace(/[.*+?^${}()|[\\]\\]/g,"\\ for(const item of COMMANDS)if(item.names.some(k=>input.includes(k.toLocaleLowerCase())))return {route:item.path,reason:"explicit_keyword",label:item.label};");
+     return new RegExp("(^|[^a-z])"+escaped+"(?=$|[^a-z])").test(input);
+   }
+   return input.includes(word);
+ }))return {route:item.path,reason:"explicit_keyword",label:item.label};
  return {route:null,reason:"no_supported_command"};
 }
 export function greetPersona(ownerName,assistantName,mode){
