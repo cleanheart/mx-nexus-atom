@@ -1,0 +1,15 @@
+import React,{useEffect,useRef,useState}from"react";
+export default function SmartFiles(){
+ const [files,setFiles]=useState([]),[selected,setSelected]=useState(null),[visible,setVisible]=useState(false),[error,setError]=useState("");
+ const urls=useRef([]);
+ function clear(){for(const url of urls.current)URL.revokeObjectURL(url);urls.current=[];setFiles([]);setSelected(null)}
+ useEffect(()=>()=>{for(const u of urls.current)URL.revokeObjectURL(u)},[]);
+ function add(e){let added=[];for(const f of Array.from(e.target.files||[]).slice(0,15)){const src=URL.createObjectURL(f);urls.current.push(src);added.push({name:f.name,size:f.size,mime:f.type||"application/octet-stream",src,lastModified:f.lastModified})}setFiles(x=>[...x,...added].slice(-40));setError("");e.target.value=""}
+ function open(f){setSelected(f);setVisible(true)}
+ function saveManifest(){const manifest=files.map(x=>({name:x.name,size:x.size,mime:x.mime,lastModified:x.lastModified}));const b=new Blob([JSON.stringify(manifest,null,2)],{type:"application/json"});const u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download="atom-files-manifest.json";a.click();setTimeout(()=>URL.revokeObjectURL(u),1500)}
+ return <div><div className="section-intro"><div className="eyebrow">SMART FILE MANAGER · LOCAL ONLY</div><h2>স্মার্ট ফাইল ম্যানেজার</h2><p className="muted">PDF, ছবি, অডিও, ভিডিও ও টেক্সট ফাইল বাছাই করুন। ফাইল অন্য সার্ভারে পাঠানো হয় না। রিলোডের পর ফাইল আবার বাছাই করতে হতে পারে।</p></div>
+ <section><label>ফোন থেকে ফাইল বাছাই</label><input type="file" multiple accept="image/*,video/*,audio/*,.pdf,.txt,.epub" onChange={add}/><div className="row" style={{marginTop:14}}><button onClick={saveManifest}>ফাইল-তালিকা JSON</button><button onClick={clear}>প্রিভিউ ও তালিকা পরিষ্কার</button></div><div className="filelist">{files.map((f,i)=><button key={i} onClick={()=>open(f)}><b>{f.name}</b><small>{(f.size/1048576).toFixed(2)} MB · {f.mime}</small></button>)}</div>{!files.length&&<p className="muted">কোনো ফাইল নির্বাচিত হয়নি।</p>}</section>
+ {selected&&visible&&<section><div className="row"><h2>{selected.name}</h2><button onClick={()=>setVisible(false)}>✕</button></div>{selected.mime.startsWith("image/")?<img alt="নির্বাচিত স্থানীয় ছবি" src={selected.src} style={{width:"100%",maxHeight:400,objectFit:"contain"}}/>:selected.mime.startsWith("video/")?<video src={selected.src} controls playsInline style={{width:"100%"}}/>:selected.mime.startsWith("audio/")?<audio src={selected.src} controls style={{width:"100%"}}/>:selected.mime==="application/pdf"?<div><p className="muted">PDF খুলতে আপনার ডিভাইসের viewer বা ব্রাউজার প্রয়োজন হতে পারে।</p><a href={selected.src} target="_blank" rel="noopener noreferrer">স্থানীয় PDF প্রিভিউ খুলুন ↗</a></div>:<p className="muted">এই ফাইলের অন্তর্নির্মিত প্রিভিউ নেই।</p>}</section>}
+ <section className="notice">ব্যবহারকারীর ডিভাইসে ফাইল রাখার সুবিধা আছে; কিন্তু সব ব্যবহারকারীকে অনলাইনে ভিডিও পৌঁছাতে সংরক্ষণ/সিঙ্ক অথবা অনুমোদিত peer-to-peer ব্যবস্থা প্রয়োজন।</section>
+ </div>
+}
