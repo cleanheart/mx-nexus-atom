@@ -63,7 +63,7 @@ class TextReference:
     reviewed_by: str
 
     def verify(self,text: str) -> bool:
-        if self.ref_id not in REFERENCE_IDS:
+        if not isinstance(self.ref_id, str) or self.ref_id not in REFERENCE_IDS:
             raise SacredProtocolError("Unknown reference identifier")
         if any(not isinstance(value, str) or not value.strip()
                for value in (self.edition, self.source_location, self.reviewed_by)):
