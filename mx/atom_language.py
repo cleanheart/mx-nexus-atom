@@ -31,7 +31,7 @@ def run_invoked(program: InvokedProgram, values: list[int]) -> dict:
     rebuilt = compile_invoked(program.source)
     if rebuilt != program:
         raise ValueError('Invoked program does not match exact source')
-    result = execute(program.parsed,values)
+    result = execute(rebuilt.parsed, values)
     result['source_sha256'] = rebuilt.source_sha256
     result["invocation_sha256"] = BISMILLAH_SHA256
     result["canonical_invocation_verified"] = True
