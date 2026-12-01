@@ -45,9 +45,13 @@ def text_fingerprint(text: str) -> dict:
         raise SacredProtocolError("Empty or oversized source")
     if unicodedata.normalize("NFC",text)!=text:
         raise SacredProtocolError("Text is not NFC; cannot silently normalize source")
-    return {"utf8_sha256":sha256(text.encode("utf-8")).hexdigest(),
+    try:
+        encoded = text.encode("utf-8")
+    except UnicodeEncodeError as exc:
+        raise SacredProtocolError("Text is not valid UTF-8") from exc
+    return {"utf8_sha256":sha256(encoded).hexdigest(),
             "codepoints":len(text),
-            "utf8_bytes":len(text.encode("utf-8")),
+            "utf8_bytes":len(encoded),
             "arabic_script_codepoints":sum(0x600<=ord(ch)<=0x6ff for ch in text)}
 
 @dataclass(frozen=True)
