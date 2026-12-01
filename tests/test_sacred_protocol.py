@@ -49,3 +49,16 @@ class SacredProtocolTests(unittest.TestCase):
         ref = TextReference("BASMALA", "edition", "source", None, "reviewer")
         with self.assertRaises(SacredProtocolError):
             ref.verify(BISMILLAH)
+
+    def test_invalid_unicode_scalars_rejected(self):
+        for value in ("\ud800", "\udfff", "sample\ud800"):
+            with self.subTest(value=repr(value)), self.assertRaises(SacredProtocolError):
+                text_fingerprint(value)
+
+    def test_fingerprint_preserves_exact_utf8(self):
+        for value in (BISMILLAH, "sample", "sample\n", "sample\r\n"):
+            with self.subTest(value=value):
+                encoded = value.encode("utf-8")
+                result = text_fingerprint(value)
+                self.assertEqual(result["utf8_sha256"], sha256(encoded).hexdigest())
+                self.assertEqual(result["utf8_bytes"], len(encoded))
