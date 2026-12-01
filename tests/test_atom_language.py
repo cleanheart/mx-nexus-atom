@@ -54,3 +54,8 @@ class AtomLanguageInvocationTests(unittest.TestCase):
                        INVOCATION.replace("\n", "\r\n") + EXAMPLE):
             with self.subTest(source=repr(source)), self.assertRaises(SacredProtocolError):
                 compile_invoked(source)
+
+    def test_invalid_unicode_source(self):
+        for suffix in ('\ud800', '\udfff', '\ud800\udc00'):
+            with self.subTest(suffix=repr(suffix)), self.assertRaisesRegex(SacredProtocolError, 'UTF-8'):
+                compile_invoked(INVOCATION + EXAMPLE + suffix)
