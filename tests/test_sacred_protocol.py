@@ -62,3 +62,9 @@ class SacredProtocolTests(unittest.TestCase):
                 result = text_fingerprint(value)
                 self.assertEqual(result["utf8_sha256"], sha256(encoded).hexdigest())
                 self.assertEqual(result["utf8_bytes"], len(encoded))
+
+    def test_invalid_reference_ids_rejected(self):
+        for value in (None, True, 42, [], {}, "", "UNKNOWN"):
+            with self.subTest(value=value), self.assertRaises(SacredProtocolError):
+                TextReference(value, "fixture edition", "fixture source",
+                              BISMILLAH_SHA256, "fixture reviewer").verify(BISMILLAH)
