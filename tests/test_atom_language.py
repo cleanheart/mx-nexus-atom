@@ -59,3 +59,15 @@ class AtomLanguageInvocationTests(unittest.TestCase):
         for suffix in ('\ud800', '\udfff', '\ud800\udc00'):
             with self.subTest(suffix=repr(suffix)), self.assertRaisesRegex(SacredProtocolError, 'UTF-8'):
                 compile_invoked(INVOCATION + EXAMPLE + suffix)
+
+    def test_execution_uses_rebuilt_ir(self):
+        from unittest.mock import patch
+        from mx.native import execute
+        p = compile_invoked(INVOCATION + EXAMPLE)
+        rebuilt = compile_invoked(p.source)
+        self.assertEqual(p, rebuilt)
+        self.assertIsNot(p.parsed, rebuilt.parsed)
+        with patch('mx.atom_language.compile_invoked', return_value=rebuilt), \
+             patch('mx.atom_language.execute', wraps=execute) as execution:
+            self.assertEqual(run_invoked(p, [1, 2, 4])['result'], 6)
+            self.assertIs(execution.call_args.args[0], rebuilt.parsed)
