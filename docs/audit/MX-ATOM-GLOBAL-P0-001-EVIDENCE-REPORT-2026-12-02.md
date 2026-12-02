@@ -167,3 +167,38 @@ The earlier first CI run 46777861105 also passed 272 + 12, but it tested the pre
 The PR #4 SHA discrepancy is explained and its 11-behind / 5-ahead branch divergence is confirmed. The current ATOM code is a narrow prototype, not a complete language. A new Mirror-only compiler vertical slice now compiles the existing SUM_EVEN subset into a canonical MXBC v1 artifact and runs it in a constrained evaluator. Its current CI evidence is 272/272 repository tests and 12/12 compiler tests on the latest Mirror PR merge-test revision.
 
 The overall MX-ATOM-GLOBAL-P0-001 mission must remain OPEN because independent review, general language coverage, native code generation, full runtime, ATOM self-hosting, backup/restore, and other Mission Control gates remain incomplete or unverified. No merge or production action is authorized by this report.
+
+
+## 12. Language Expansion progress (2026-12-02)
+
+Added an experimental ATOM v0.2 front-end in the Mirror branch:
+- mx/lexer_v2.py — Unicode-aware tokenization, NFC requirement, source positions, comments, operators, and bounded source size.
+- mx/ast_v2.py — immutable AST nodes for functions, parameters, let declarations, return, names, literals, unary/binary expressions, and calls.
+- mx/parser_v2.py — recursive-descent declaration parser and Pratt expression parser with precedence.
+- mx/typecheck_v2.py — static Int/Bool checking, function signatures/calls, variable scope, duplicate declarations, and return-type validation.
+- tests/test_language_v2.py — lexer, parser, AST shape, expression precedence, function-call, type-error and boundary tests.
+- docs/architecture/atom-language-v0.2-draft.md — grammar and limitations.
+
+CI run: https://github.com/cleanheart/mx-nexus-atom/actions/runs/46786987072
+Run head: 0d8efe998e10ef6e9e1949778cf6a9ff61d8cee7
+Synthetic merge-test commit: 8d6bd57034dfbeda2610fa8b3427b873a2ed2ca4
+Result: full repository suite 289 tests passed; MXBC compiler vertical-slice suite 13 tests passed. Linux / Python 3.11.18.
+
+A Unicode whitespace bug was detected in the first run, fixed, and the corrected head was tested successfully. The run for head 0d8efe... is the current evidence for this Language Expansion increment.
+
+Limitations remain explicit:
+- v0.2 front-end is additive and not yet wired into MXBC compiler or runtime.
+- Int and Bool are the only types.
+- No assignment, conditionals, loops, closures, modules, generics, strings, or I/O.
+- Function execution is not implemented.
+- AST nodes do not yet preserve a full source-span map.
+- Four equivalent language modes (Bangla, English, Arabic, Mixed) are not implemented; current work only permits Unicode identifiers and does not establish equivalent language adapters.
+
+Updated status:
+- Language v0.2 lexer/parser/AST/type-checker foundation: PASS on CI for the tested subset.
+- General-purpose language: NOT IMPLEMENTED.
+- General IR / expanded bytecode: NOT IMPLEMENTED.
+- Expanded Runtime / memory model: NOT IMPLEMENTED.
+- Native backend: NOT IMPLEMENTED.
+- ATOM-written compiler / self-hosting: NOT IMPLEMENTED.
+- Independent review: pending.
