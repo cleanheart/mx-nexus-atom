@@ -40,7 +40,7 @@ def lex_v2(source: str) -> tuple[Token, ...]:
         raise LexError("Source must use NFC")
     for offset, ch in enumerate(source):
         category = unicodedata.category(ch)
-        if category[0] in "CZ" and ch not in "\t\n\r":
+        if category[0] in "CZ" and ch not in " \t\n\r":
             raise LexError(f"Forbidden Unicode character at offset {offset}")
 
     tokens = []
