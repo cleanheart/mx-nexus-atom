@@ -202,3 +202,26 @@ Updated status:
 - Native backend: NOT IMPLEMENTED.
 - ATOM-written compiler / self-hosting: NOT IMPLEMENTED.
 - Independent review: pending.
+
+
+## 13. Integrated foundation increment (2026-12-02, Mirror)
+
+Further additive changes after the v0.2 front-end test revision:
+
+- `mx/ast_v2.py`: added the immutable `BoolLiteral` AST node.
+- `mx/parser_v2.py`: recognizes `true` and `false` as boolean literals.
+- `mx/typecheck_v2.py`: assigns Bool type to boolean literals.
+- `tests/test_language_v2.py`: added a positive parse + type-check test for a Bool-returning function.
+- `docs/architecture/atom-four-language-frontends-v0.1.md`: records the one-Core/four-adapter invariant, Unicode and RTL risks, equivalence corpus, and staged adapter order.
+- `docs/architecture/atom-native-backend-targets-v0.1.md`: records x86-64 Linux as the planned first backend, AArch64 Linux second, with SysV AMD64 / AAPCS64 ABI and ELF64 object contracts. These are design targets only, not implemented backends.
+- `.github/workflows/atom-compiler-ci.yml`: explicitly runs the language v0.2 test module and records `platform.machine()` / processor data so the actual hosted runner architecture can be verified.
+
+CI evidence for this increment: PENDING. The prior successful run 46786987072 tested commit `0d8efe998e10ef6e9e1949778cf6a9ff61d8cee7` and does not cover the BoolLiteral or workflow changes. The next successful workflow run must be recorded before these additions can be marked PASS.
+
+Current design decision:
+- x86-64 Linux / SysV AMD64 / ELF64 is the first planned native target.
+- AArch64 Linux / AAPCS64 / ELF64 is the second planned target.
+- Neither target has native code generation yet.
+- Four language adapters remain specification-only; no Bangla, English, Arabic, or Mixed complete grammar has been implemented.
+
+No Main, Production, Release, Merge, or Publish action was performed. PR #5 remains the existing review vehicle and must remain unmerged until separate approval.
