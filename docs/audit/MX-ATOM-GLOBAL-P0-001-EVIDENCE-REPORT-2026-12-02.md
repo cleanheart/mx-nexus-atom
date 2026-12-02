@@ -257,3 +257,49 @@ Scope boundary:
 - v0.2 now has a first source -> parser -> type-check -> stack-IR -> bounded IR-runtime path for the supported straight-line subset.
 - No `if/else`, loops, assignment, serialized MXBC v2, native machine code, or self-hosting compiler is included in this increment.
 - No Main, Production, Release, Merge, or Publish operation was performed.
+
+
+## 15. Control Flow / MXBC v2 design and CFG verifier increment (2026-12-02)
+
+Mirror commits:
+- Design baseline: `1c4d21ce0ea08780238087df008783b0a27d4bab`
+- CFG model + verifier: `8987ddf5003e0775c761b539404e8c9f2223dc0e`
+- Initial verifier tests: `6d00ced186338e7acf13ee3aecf253f9f65f6419`
+- Corrected verifier: `84315fec94f54ec2bf9b7c6b61bc0e179e7991c4`
+
+Added:
+- `docs/architecture/atom-control-flow-mxbc-v2-spec-v1.0.md`: normative design baseline for structured if/else, CFG, Basic Blocks, typed stack-state joins, MXBC v2 section envelope, integrity, VM semantics, compatibility, resource limits, and verification matrix.
+- `mx/control_flow_v2.py`: additive BasicBlock / CFGFunction / CFGProgram model and static verifier. It checks graph targets, reachability, acyclicity, typed stack operations, local initialization, exact join-state agreement, call signatures, and return-stack shape.
+- `tests/test_control_flow_v2.py`: nine tests for branch outcomes, merge state, stack mismatch, local initialization mismatch, invalid branch condition, missing targets, cycles, unreachable blocks, and parameter slots.
+
+CI evidence:
+- First CI attempt Run #35: https://github.com/cleanheart/mx-nexus-atom/actions/runs/46892300631
+  - Failed: 3 new verifier tests exposed defects in stack propagation and cycle-check ordering.
+  - The defects were corrected in the next Mirror commit; the failure remains part of the evidence trail.
+- Corrected CI Run #37: https://github.com/cleanheart/mx-nexus-atom/actions/runs/46892414463
+  - PR head SHA: `84315fec94f54ec2bf9b7c6b61bc0e179e7991c4`
+  - Tested synthetic PR merge SHA: `0dc1863c83e2e78fb24cd0f8372b8256762b0b97`
+  - Runner: Ubuntu Linux, Python 3.11.18, x86_64.
+  - Full repository suite: 308 tests, OK.
+  - Language v0.2 suite: 17 tests, OK.
+  - Integrated v0.2 execution suite: 9 tests, OK.
+  - Existing MXBC v1 compiler suite: 13 tests, OK.
+  - All job steps completed successfully.
+  - This is CI PASS for the tested PR merge revision; it is not an independent code review and does not certify the entire MXBC v2 design.
+
+Scope limits — do not mark these complete:
+- The CFG verifier is currently an additive standalone module; it is not yet wired into the source parser, type checker, compiler, or Runtime v2.
+- The source parser still does not accept if/else.
+- The current compiler still lowers the straight-line v0.2 subset to linear IR.
+- No MXBC v2 opcode registry, encoder, decoder, binary verifier, or bytecode VM exists yet.
+- No end-to-end source -> CFG -> MXBC v2 -> VM execution has been demonstrated.
+- No loops, native backend, or self-hosting compiler are implemented.
+
+Status:
+- Control Flow / MXBC v2 normative design baseline: RECORDED; independent review pending.
+- Standalone CFG model and typed verifier: PASS on Run #37 for the nine authored tests.
+- Parser/AST/type checker integration: NOT IMPLEMENTED.
+- CFG lowering from source AST: NOT IMPLEMENTED.
+- MXBC v2 serialization and VM: NOT IMPLEMENTED.
+- Full Control Flow execution pipeline: NOT VERIFIED.
+- Main remains unchanged; PR #5 remains open, draft, and unmerged.
