@@ -1,4 +1,5 @@
 import hashlib
+import random
 import unittest
 
 from mx.bytecode import (
@@ -6,7 +7,9 @@ from mx.bytecode import (
     encode_sum_even,
 )
 from mx.compiler import build_identity, compile_source
-from mx.native import EXAMPLE, MXError
+from mx.native import EXAMPLE, parse
+from mx.ir import lower
+from mx.semantics import evaluate
 from mx.runtime import RuntimeErrorMX, run_bytecode
 
 
@@ -86,6 +89,19 @@ class CompilerAndVMTests(unittest.TestCase):
     def test_vm_rejects_corrupt_artifact(self):
         with self.assertRaises(BytecodeError):
             run_bytecode(b"not bytecode", [2])
+
+    def test_vm_matches_semantic_reference_over_seeded_inputs(self):
+        rng = random.Random(0xA70)
+        ir = lower(parse(EXAMPLE))
+        artifact = compile_source(EXAMPLE)
+        for case in range(250):
+            values = [rng.randint(-1_000_000, 1_000_000)
+                      for _ in range(rng.randint(0, 100))]
+            expected_value, expected_selected = evaluate(ir, values)
+            actual = run_bytecode(artifact, values)
+            with self.subTest(case=case):
+                self.assertEqual(actual.value, expected_value)
+                self.assertEqual(actual.selected, expected_selected)
 
 
 if __name__ == "__main__":
