@@ -1,7 +1,7 @@
 import unittest
 from mx.lexer_v2 import lex_v2, LexError
 from mx.parser_v2 import parse_v2, ParseError
-from mx.ast_v2 import Binary, Call, Function, Let, Return
+from mx.ast_v2 import Binary, BoolLiteral, Call, Function, Let, Return
 from mx.typecheck_v2 import check_program, TypeCheckError
 
 
@@ -52,6 +52,13 @@ class ParserV2Tests(unittest.TestCase):
         expr = program.functions[0].body[0].value
         self.assertEqual(expr.operator, "+")
         self.assertEqual(expr.right.operator, "*")
+
+    def test_parse_boolean_literals(self):
+        program = parse_v2("fn yes() -> Bool { return true }")
+        literal = program.functions[0].body[0].value
+        self.assertIsInstance(literal, BoolLiteral)
+        self.assertIs(literal.value, True)
+        check_program(program)
 
     def test_reject_missing_return_and_duplicate_function(self):
         with self.assertRaises(ParseError):
