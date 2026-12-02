@@ -63,6 +63,14 @@ class ParserV2Tests(unittest.TestCase):
         with self.assertRaises(ParseError):
             parse_v2("fn f(a Int) -> Int { return a }")
 
+    def test_relational_operators_and_semicolon_separator(self):
+        program = parse_v2("fn less(x: Int) -> Bool { let y: Int = x; return y < 10 }")
+        check_program(program)
+
+    def test_reject_oversized_integer_literal(self):
+        with self.assertRaises(ParseError):
+            parse_v2("fn f() -> Int { return " + "9" * 129 + " }")
+
 
 class TypeSystemV2Tests(unittest.TestCase):
     def test_valid_program_and_function_calls(self):
@@ -86,6 +94,11 @@ class TypeSystemV2Tests(unittest.TestCase):
 
     def test_comparison_returns_bool(self):
         check_program(parse_v2("fn f(x: Int) -> Bool { return x >= 0 }"))
+
+    def test_reject_wrong_function_argument_type(self):
+        source = "fn id(x: Int) -> Int { return x } fn bad() -> Int { return id(1 >= 0) }"
+        with self.assertRaises(TypeCheckError):
+            check_program(parse_v2(source))
 
 
 if __name__ == "__main__":
