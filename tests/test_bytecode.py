@@ -10,6 +10,11 @@ from mx.native import EXAMPLE, MXError
 from mx.runtime import RuntimeErrorMX, run_bytecode
 
 
+def artifact_for_payload(payload):
+    header = HEADER.pack(MAGIC, 1, 0, 0, len(payload))
+    return header + payload + hashlib.sha256(payload).digest()
+
+
 class BytecodeCodecTests(unittest.TestCase):
     def test_canonical_artifact(self):
         artifact = encode_sum_even()
