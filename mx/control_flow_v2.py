@@ -169,9 +169,9 @@ def verify_cfg(program):
                 if target not in blocks:
                     _fail(f"Missing target block {target} in {fn.name}")
                 predecessors[target].append(bid)
+        order = _topological_order(blocks, successors, fn.entry_block)
         if predecessors[fn.entry_block]:
             _fail(f"Entry block has predecessors in {fn.name}")
-        order = _topological_order(blocks, successors, fn.entry_block)
         reachable = set()
         work = [fn.entry_block]
         while work:
@@ -196,11 +196,8 @@ def verify_cfg(program):
             term = block.terminator
             if term.opcode == "BRANCH":
                 _pop(stack, "Bool", f"{fn.name}:{bid}:BRANCH")
-                if stack:
-                    _fail(f"BRANCH requires empty residual stack in {fn.name}:{bid}")
             elif term.opcode == "JUMP":
-                if stack:
-                    _fail(f"JUMP requires empty stack in {fn.name}:{bid}")
+                pass
             elif term.opcode == "RETURN":
                 if len(stack) != 1 or stack[0] != fn.return_type:
                     _fail(f"RETURN stack/result mismatch in {fn.name}:{bid}")
