@@ -1,0 +1,37 @@
+name: ATOM compiler and full regression
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: atom-compiler-ci-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  compiler:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run full repository test suite
+        run: python -m unittest discover -s tests -v
+      - name: Run compiler vertical-slice tests
+        run: python -m unittest tests.test_bytecode -v
+      - name: Record tested revision
+        if: always()
+        run: |
+          python - <<'PY'
+          import json, os, platform
+          report = {
+              "commit": os.environ.get("GITHUB_SHA"),
+              "event": os.environ.get("GITHUB_EVENT_NAME"),
+              "python": platform.python_version(),
+              "runner": os.environ.get("RUNNER_OS"),
+              "scope": "full repository suite and MXBC v1 vertical slice"
+          }
+          print(json.dumps(report, indent=2))
+          PY
