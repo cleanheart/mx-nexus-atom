@@ -19,6 +19,11 @@ class IntLiteral:
 
 
 @dataclass(frozen=True)
+class BoolLiteral:
+    value: bool
+
+
+@dataclass(frozen=True)
 class Name:
     identifier: str
 
