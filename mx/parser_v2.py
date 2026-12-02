@@ -10,6 +10,9 @@ class ParseError(ValueError):
     pass
 
 
+MAX_INTEGER_DIGITS = 128
+
+
 class Parser:
     def __init__(self, source: str):
         try:
@@ -133,6 +136,8 @@ class Parser:
         token = self.current
         if token.kind == "INT":
             self.advance()
+            if len(token.text) > MAX_INTEGER_DIGITS:
+                raise ParseError(f"Integer literal exceeds {MAX_INTEGER_DIGITS} digits at line {token.line}, column {token.column}")
             value = IntLiteral(int(token.text))
         elif token.kind == "IDENT":
             name = self.advance().text
