@@ -1,0 +1,103 @@
+import unittest
+
+from mx.ir_v2 import Instruction
+from mx.control_flow_v2 import (
+    BasicBlock, CFGFunction, CFGProgram, CFGValidationError, verify_cfg,
+)
+
+
+def fn(blocks, *, locals_=(), result="Int", params=(), entry=0):
+    return CFGProgram(2, (
+        CFGFunction("main", tuple(params), result, tuple(locals_), entry, tuple(blocks)),
+    ), "main")
+
+
+class CFGStructureTests(unittest.TestCase):
+    def test_true_and_false_branches_return(self):
+        program = fn((
+            BasicBlock(0, (Instruction("CONST_BOOL", True),),
+                       Instruction("BRANCH", (1, 2))),
+            BasicBlock(1, (Instruction("CONST_INT", 7),), Instruction("RETURN")),
+            BasicBlock(2, (Instruction("CONST_INT", 9),), Instruction("RETURN")),
+        ))
+        self.assertTrue(verify_cfg(program))
+
+    def test_nested_shape_with_merge(self):
+        program = fn((
+            BasicBlock(0, (Instruction("CONST_BOOL", True),),
+                       Instruction("BRANCH", (1, 2))),
+            BasicBlock(1, (Instruction("CONST_INT", 4),), Instruction("JUMP", 3)),
+            BasicBlock(2, (Instruction("CONST_INT", 5),), Instruction("JUMP", 3)),
+            BasicBlock(3, (), Instruction("RETURN")),
+        ))
+        # Both paths reach the merge with one Int on the stack.
+        self.assertTrue(verify_cfg(program))
+
+    def test_reject_stack_shape_mismatch_at_join(self):
+        program = fn((
+            BasicBlock(0, (Instruction("CONST_BOOL", True),),
+                       Instruction("BRANCH", (1, 2))),
+            BasicBlock(1, (Instruction("CONST_INT", 1),), Instruction("JUMP", 3)),
+            BasicBlock(2, (), Instruction("JUMP", 3)),
+            BasicBlock(3, (), Instruction("RETURN")),
+        ))
+        with self.assertRaisesRegex(CFGValidationError, "Incompatible"):
+            verify_cfg(program)
+
+    def test_reject_local_initialization_mismatch_at_join(self):
+        program = fn((
+            BasicBlock(0, (Instruction("CONST_BOOL", True),),
+                       Instruction("BRANCH", (1, 2))),
+            BasicBlock(1, (Instruction("CONST_INT", 1),
+                           Instruction("STORE_LOCAL", 0)), Instruction("JUMP", 3)),
+            BasicBlock(2, (), Instruction("JUMP", 3)),
+            BasicBlock(3, (Instruction("LOAD_LOCAL", 0),), Instruction("RETURN")),
+        ), locals_=("Int",))
+        with self.assertRaisesRegex(CFGValidationError, "Incompatible"):
+            verify_cfg(program)
+
+    def test_reject_uninitialized_local(self):
+        program = fn((
+            BasicBlock(0, (Instruction("LOAD_LOCAL", 0),), Instruction("RETURN")),
+        ), locals_=("Int",))
+        with self.assertRaisesRegex(CFGValidationError, "uninitialized"):
+            verify_cfg(program)
+
+    def test_reject_int_branch_condition(self):
+        program = fn((
+            BasicBlock(0, (Instruction("CONST_INT", 1),),
+                       Instruction("BRANCH", (1, 2))),
+            BasicBlock(1, (Instruction("CONST_INT", 1),), Instruction("RETURN")),
+            BasicBlock(2, (Instruction("CONST_INT", 2),), Instruction("RETURN")),
+        ))
+        with self.assertRaises(CFGValidationError):
+            verify_cfg(program)
+
+    def test_reject_missing_target_and_cycle(self):
+        missing = fn((BasicBlock(0, (), Instruction("JUMP", 9)),))
+        with self.assertRaisesRegex(CFGValidationError, "Missing target"):
+            verify_cfg(missing)
+        cycle = fn((
+            BasicBlock(0, (), Instruction("JUMP", 1)),
+            BasicBlock(1, (), Instruction("JUMP", 0)),
+        ))
+        with self.assertRaisesRegex(CFGValidationError, "cycle"):
+            verify_cfg(cycle)
+
+    def test_reject_unreachable_block(self):
+        program = fn((
+            BasicBlock(0, (Instruction("CONST_INT", 1),), Instruction("RETURN")),
+            BasicBlock(1, (Instruction("CONST_INT", 2),), Instruction("RETURN")),
+        ))
+        with self.assertRaisesRegex(CFGValidationError, "Unreachable"):
+            verify_cfg(program)
+
+    def test_parameter_slots_are_initialized(self):
+        program = fn((
+            BasicBlock(0, (Instruction("LOAD_LOCAL", 0),), Instruction("RETURN")),
+        ), locals_=("Int",), params=("Int",))
+        self.assertTrue(verify_cfg(program))
+
+
+if __name__ == "__main__":
+    unittest.main()
