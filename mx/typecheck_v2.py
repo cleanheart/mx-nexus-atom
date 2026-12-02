@@ -1,6 +1,6 @@
 """Static type checker for ATOM v0.2's initial Int/Bool function subset."""
 from dataclasses import dataclass
-from .ast_v2 import Binary, Call, IntLiteral, Name, Unary, Let, Return
+from .ast_v2 import Binary, BoolLiteral, Call, IntLiteral, Name, Unary, Let, Return
 
 
 class TypeCheckError(ValueError):
@@ -62,6 +62,8 @@ def check_program(program):
 def _expr_type(expr, scope, signatures):
     if isinstance(expr, IntLiteral):
         return "Int"
+    if isinstance(expr, BoolLiteral):
+        return "Bool"
     if isinstance(expr, Name):
         if expr.identifier not in scope:
             raise TypeCheckError(f"Unknown variable {expr.identifier!r}")
