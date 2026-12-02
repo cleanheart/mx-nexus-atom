@@ -21,7 +21,7 @@ class Token:
 
 
 _TWO = {"->", "==", "!=", "<=", ">="}
-_ONE = set("+-*/%=():,{}")
+_ONE = set("+-*/%=():,{};<>")
 
 
 def _ident_start(ch: str) -> bool:
