@@ -1,7 +1,7 @@
 """Recursive-descent declarations + Pratt expression parser for ATOM v0.2."""
 from .lexer_v2 import lex_v2, LexError
 from .ast_v2 import (
-    Binary, Call, Function, IntLiteral, Let, Name, Parameter, Program,
+    Binary, BoolLiteral, Call, Function, IntLiteral, Let, Name, Parameter, Program,
     Return, TypeName, Unary,
 )
 
@@ -139,6 +139,9 @@ class Parser:
             if len(token.text) > MAX_INTEGER_DIGITS:
                 raise ParseError(f"Integer literal exceeds {MAX_INTEGER_DIGITS} digits at line {token.line}, column {token.column}")
             value = IntLiteral(int(token.text))
+        elif token.kind == "IDENT" and token.text in ("true", "false"):
+            self.advance()
+            value = BoolLiteral(token.text == "true")
         elif token.kind == "IDENT":
             name = self.advance().text
             if self.accept("("):
