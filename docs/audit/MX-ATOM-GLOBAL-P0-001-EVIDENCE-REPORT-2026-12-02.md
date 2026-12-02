@@ -225,3 +225,35 @@ Current design decision:
 - Four language adapters remain specification-only; no Bangla, English, Arabic, or Mixed complete grammar has been implemented.
 
 No Main, Production, Release, Merge, or Publish action was performed. PR #5 remains the existing review vehicle and must remain unmerged until separate approval.
+
+
+## 14. ATOM v0.2 first executable compiler/runtime vertical slice (2026-12-02)
+
+Additive files on Mirror:
+- `mx/ir_v2.py`: versioned target-independent stack IR (version 2), function records, instruction records, structural validation.
+- `mx/compiler_v2.py`: validates v0.2 typed AST and lowers integer/boolean literals, locals, unary/binary arithmetic/comparison, function calls, and returns into IR.
+- `mx/runtime_v2.py`: bounded reference executor for that IR; checked signed 64-bit integers, division-by-zero rejection, instruction budget, call-depth limit, argument and return type checks, and execution trace.
+- `tests/test_execution_v2.py`: integration tests for function calls, arithmetic precedence, boolean comparisons, division/remainder, invalid arguments, overflow, instruction budget, call-depth limit, and v0.1 compatibility.
+- Existing `mx/native.py`, `mx/ir.py`, `mx/semantics.py`, `mx/bytecode.py`, and `mx/runtime.py` were not modified by this increment.
+
+Execution semantics:
+- Integer division truncates toward zero.
+- Remainder is defined as dividend minus (truncated quotient × divisor), so its sign follows the dividend.
+- Runtime Int domain is signed 64-bit; overflow is rejected.
+- Default instruction budget is 100,000; default call-depth limit is 64.
+- This is an IR reference VM, not yet serialized MXBC v2. The legacy MXBC v1 codec/runtime still supports only SUM_EVEN.
+
+CI status:
+- New test module and CI steps are committed.
+- A Mirror push trigger was added to `.github/workflows/atom-compiler-ci.yml`.
+- At report time, no workflow run was returned for the new commit; therefore this increment is **NOT VERIFIED by GitHub Actions**. Do not mark the new execution tests PASS until a run is observed and its job result inspected.
+- Prior successful CI evidence does not cover these new files.
+
+Compatibility:
+- v0.1 source parser, IR, semantics, compiler, MXBC v1 codec, runtime, and tests were left unchanged.
+- A v0.1 regression test is included in `tests/test_execution_v2.py`, but its GitHub CI result is pending.
+
+Scope boundary:
+- v0.2 now has a first source -> parser -> type-check -> stack-IR -> bounded IR-runtime path for the supported straight-line subset.
+- No `if/else`, loops, assignment, serialized MXBC v2, native machine code, or self-hosting compiler is included in this increment.
+- No Main, Production, Release, Merge, or Publish operation was performed.
