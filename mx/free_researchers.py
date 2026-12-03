@@ -68,7 +68,7 @@ def roster(candidates: list[str]) -> list[dict]:
              "status":"candidate_not_activated" if i<len(candidates) else "unfilled"}
             for i,role in enumerate(ROLES)]
 
-def call_free_model(model: str, prompt: str, api_key: str, opener=None) -> str:
+def _call_full_response(model: str, prompt: str, api_key: str, opener=None) -> str:
     if not api_key or not model.endswith(":free") or not prompt.strip() or len(prompt)>MAX_PROMPT:
         raise ResearchError("invalid_or_nonfree_request")
     payload={"model":model,"messages":[{"role":"user","content":prompt}],"max_tokens":250}
@@ -81,9 +81,13 @@ def call_free_model(model: str, prompt: str, api_key: str, opener=None) -> str:
         actual_model=answer.get("model")
         if type(actual_model) is not str or actual_model != model:
             raise ResearchError("model_identity_mismatch")
-        return result[:MAX_RETURN]
+        return result
     except (KeyError,IndexError,TypeError):
         raise ResearchError("invalid_completion")
+
+def call_free_model(model: str, prompt: str, api_key: str, opener=None) -> str:
+    """Legacy bounded string API; reporting hashes the full response separately."""
+    return _call_full_response(model, prompt, api_key, opener=opener)[:MAX_RETURN]
 
 def research_report(candidates: list[str], *, key="", enabled=False, opener=None) -> dict:
     members=roster(candidates)
@@ -95,7 +99,7 @@ def research_report(candidates: list[str], *, key="", enabled=False, opener=None
            "sarf/nahw/logic without claiming Arabic grammatical truth. Give one "
            "testable concern and one deterministic test idea. No credentials.")
         try:
-            result=call_free_model(member["model"],prompt,key,opener=opener)
+            result=_call_full_response(member["model"],prompt,key,opener=opener)
             member["status"]="responded"
             member["response_sha256"]=hashlib.sha256(result.encode()).hexdigest()
             member["excerpt"]=result[:250]
