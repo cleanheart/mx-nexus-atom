@@ -19,7 +19,7 @@ jobs:
     timeout-minutes: 8
     env:
       OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
-      MX_ENABLE_FREE_MODEL_CALLS: ${{ github.event_name != 'workflow_dispatch' || inputs.allow_model_calls }}
+      MX_ENABLE_FREE_MODEL_CALLS: ${{ github.event_name == 'workflow_dispatch' && inputs.allow_model_calls == true }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
