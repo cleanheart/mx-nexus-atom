@@ -44,4 +44,21 @@ class FreeResearchers(unittest.TestCase):
                 with self.assertRaises(ResearchError):
                     call_free_model(MODEL,"prompt","fake",opener=opener)
                 self.assertEqual(research_report([MODEL],key="fake",enabled=True,opener=opener)["active_verified"],0)
+    def test_full_response_hash_preserves_legacy_limit(self):
+        import hashlib
+        import json
+        from mx.free_researchers import MAX_RETURN
+        prefix = "a" * MAX_RETURN
+        hashes = []
+        for suffix in ("ب", "ت"):
+            content = prefix + suffix
+            def reply(req, timeout):
+                return json.dumps({"model": MODEL, "choices": [
+                    {"message": {"content": content}}]}).encode("utf-8")
+            self.assertEqual(call_free_model(MODEL, "prompt", "fake", opener=reply), prefix)
+            member = research_report([MODEL], key="fake", enabled=True, opener=reply)["members"][0]
+            self.assertEqual(member["excerpt"], prefix[:250])
+            self.assertEqual(member["response_sha256"], hashlib.sha256(content.encode("utf-8")).hexdigest())
+            hashes.append(member["response_sha256"])
+        self.assertNotEqual(*hashes)
 if __name__=="__main__":unittest.main()
