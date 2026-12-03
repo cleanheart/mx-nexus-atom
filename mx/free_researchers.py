@@ -52,7 +52,7 @@ def free_text_models(catalog: dict, count=10) -> list[str]:
         pricing = row.get("pricing")
         if not isinstance(mid,str) or not mid.endswith(":free") or not isinstance(pricing,dict):
             continue
-        if pricing.get("prompt") not in ("0",0,0.0) or pricing.get("completion") not in ("0",0,0.0):
+        if any(type(pricing.get(field)) not in (str, int, float) or pricing.get(field) not in ("0", 0, 0.0) for field in ("prompt", "completion")):
             continue
         modality = row.get("architecture",{}).get("modality","text->text")
         if not isinstance(modality,str) or "->" not in modality or "text" not in modality.split("->")[0] or "text" not in modality.split("->")[1]:
