@@ -8,6 +8,19 @@ class FreeResearchers(unittest.TestCase):
            {"id":"supplier/paid","pricing":{"prompt":"0.1","completion":"0.1"}},
            {"id":"supplier/image:free","pricing":{"prompt":"0","completion":"0"},"architecture":{"modality":"image->text"}}]}
     def test_free_catalog(self): self.assertEqual(free_text_models(self.catalog()),[MODEL])
+    def test_boolean_pricing_rejected(self):
+        for field in ("prompt", "completion"):
+            for value in (False, True):
+                with self.subTest(field=field, value=value):
+                    catalog = self.catalog()
+                    catalog["data"][0]["pricing"][field] = value
+                    self.assertNotIn(MODEL, free_text_models(catalog))
+    def test_numeric_zero_pricing_accepted(self):
+        for value in ("0", 0, 0.0):
+            with self.subTest(value=value):
+                catalog = self.catalog()
+                catalog["data"][0]["pricing"] = {"prompt": value, "completion": value}
+                self.assertEqual(free_text_models(catalog), [MODEL])
     def test_paid_excluded(self): self.assertNotIn("supplier/paid",free_text_models(self.catalog()))
     def test_image_excluded(self): self.assertNotIn("supplier/image:free",free_text_models(self.catalog()))
     def test_catalog_invalid(self):
