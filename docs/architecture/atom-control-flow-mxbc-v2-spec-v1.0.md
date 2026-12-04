@@ -128,6 +128,8 @@ The verifier must also enforce:
 
 ## 8. MXBC v2 binary artifact
 
+The exact canonical wire format, fixed-width records, numeric opcode IDs, section payload layouts, resource limits, and test matrix are frozen in [MXBC v2.0 Canonical Binary Contract v1.0](mxbc-v2-binary-contract-v1.0.md). That document is normative for implementation. This section is an architectural summary.
+
 All multibyte integers are unsigned little-endian. The artifact is canonical and sectioned.
 
 ### Header (fixed 24 bytes)
