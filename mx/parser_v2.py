@@ -87,8 +87,8 @@ class Parser:
         self.expect("->")
         result_type = self.type_name()
         body = self.block()
-        if not body.statements:
-            raise ParseError(f"Function {name!r} must not be empty")
+        if not body.statements or not _definitely_returns(body.statements):
+            raise ParseError(f"Function {name!r} must end with a return on every path")
         return Function(name, tuple(params), result_type, body.statements)
 
     def block(self) -> Block:
@@ -174,3 +174,15 @@ class Parser:
 
 def parse_v2(source: str) -> Program:
     return Parser(source).parse()
+
+
+
+def _definitely_returns(statements):
+    for statement in statements:
+        if isinstance(statement, Return):
+            return True
+        if (isinstance(statement, IfStatement)
+                and _definitely_returns(statement.then_block.statements)
+                and _definitely_returns(statement.else_block.statements)):
+            return True
+    return False
