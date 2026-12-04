@@ -2,7 +2,7 @@
 from .lexer_v2 import lex_v2, LexError
 from .ast_v2 import (
     Binary, BoolLiteral, Call, Function, IntLiteral, Let, Name, Parameter, Program,
-    Return, TypeName, Unary,
+    Return, TypeName, Unary, Block, IfStatement,
 )
 
 
@@ -86,32 +86,43 @@ class Parser:
                 self.expect(",")
         self.expect("->")
         result_type = self.type_name()
+        body = self.block()
+        if not body.statements:
+            raise ParseError(f"Function {name!r} must not be empty")
+        return Function(name, tuple(params), result_type, body.statements)
+
+    def block(self) -> Block:
         self.expect("{")
-        body = []
+        statements = []
         self.separators()
         while not self.accept("}"):
             if self.current.kind == "EOF":
-                raise ParseError("Unclosed function body")
-            if self.current.text == "let":
-                self.advance()
-                var_name = self.identifier()
-                self.expect(":")
-                var_type = self.type_name()
-                self.expect("=")
-                body.append(Let(var_name, var_type, self.expression()))
-            elif self.current.text == "return":
-                self.advance()
-                body.append(Return(self.expression()))
-                self.separators()
-                self.expect("}")
-                break
-            else:
-                token = self.current
-                raise ParseError(f"Expected let, return, or }} at line {token.line}, column {token.column}")
+                raise ParseError("Unclosed block")
+            statements.append(self.statement())
             self.separators()
-        if not body or not isinstance(body[-1], Return):
-            raise ParseError(f"Function {name!r} must end with return")
-        return Function(name, tuple(params), result_type, tuple(body))
+        return Block(tuple(statements))
+
+    def statement(self):
+        if self.accept("let"):
+            var_name = self.identifier()
+            self.expect(":")
+            var_type = self.type_name()
+            self.expect("=")
+            return Let(var_name, var_type, self.expression())
+        if self.accept("return"):
+            return Return(self.expression())
+        if self.accept("if"):
+            self.expect("(")
+            condition = self.expression()
+            self.expect(")")
+            then_block = self.block()
+            if not self.accept("else"):
+                token = self.current
+                raise ParseError(f"Expected 'else' at line {token.line}, column {token.column}")
+            else_block = self.block()
+            return IfStatement(condition, then_block, else_block)
+        token = self.current
+        raise ParseError(f"Expected let, return, if, or }} at line {token.line}, column {token.column}")
 
     _PRECEDENCE = {"==": 1, "!=": 1, "<": 1, "<=": 1, ">": 1, ">=": 1,
                    "+": 2, "-": 2, "*": 3, "/": 3, "%": 3}
