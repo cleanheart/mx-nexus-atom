@@ -84,6 +84,7 @@ class _FunctionLowerer:
 
     def lower_block(self, statements, current, scopes):
         local_scope = {}
+        local_slots = []
         nested_scopes = scopes + [local_scope]
         for statement in statements:
             if current is None:
@@ -93,6 +94,7 @@ class _FunctionLowerer:
                 slot = len(self.local_types)
                 self.local_types.append(statement.type_name.name)
                 local_scope[statement.name] = slot
+                local_slots.append(slot)
                 self.emit(current, "STORE_LOCAL", slot)
             elif isinstance(statement, Return):
                 self.expression(statement.value, current, nested_scopes)
@@ -116,6 +118,11 @@ class _FunctionLowerer:
                     current = merge_id
             else:
                 raise CFGCompileError(f"Unsupported statement {type(statement).__name__}")
+        # Lexical locals cease to exist at block exit. KILL_LOCAL is a verifier-only
+        # lifetime marker; it is removed before a future executable bytecode encoding.
+        if current is not None:
+            for slot in reversed(local_slots):
+                self.emit(current, "KILL_LOCAL", slot)
         return current
 
     def lower(self):
