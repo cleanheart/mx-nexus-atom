@@ -34,6 +34,19 @@ class StructuredControlFlowTests(unittest.TestCase):
         self.assertTrue(verify_cfg(cfg))
         self.assertGreaterEqual(len(cfg.functions[0].blocks), 5)
 
+    def test_nested_block_ids_follow_depth_first_source_order(self):
+        source = """fn choose(x: Int) -> Int {
+  if (x > 0) {
+    if (x > 10) { return 1 } else { return 2 }
+  } else {
+    return 3
+  }
+}"""
+        cfg = compile_cfg_v2(parse_v2(source))
+        blocks = {block.block_id: block for block in cfg.functions[0].blocks}
+        self.assertEqual(blocks[0].terminator.operand, (1, 4))
+        self.assertEqual(blocks[1].terminator.operand, (2, 3))
+
     def test_branch_local_does_not_escape(self):
         source = """fn bad(x: Int) -> Int {
   if (x > 0) { let y: Int = 1 return y } else { return y }
