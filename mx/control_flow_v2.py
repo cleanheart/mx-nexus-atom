@@ -119,6 +119,12 @@ def _transfer(ins, stack, initialized, fn, signatures, where):
         _pop(stack, "Int", where)
         _pop(stack, "Int", where)
         stack.append("Bool" if op in comparisons else "Int")
+    elif op == "KILL_LOCAL":
+        if type(arg) is not int or not 0 <= arg < len(fn.local_types):
+            _fail(f"Invalid local slot at {where}")
+        if arg not in initialized:
+            _fail(f"Kill of uninitialized local at {where}")
+        initialized.remove(arg)
     elif op == "CALL":
         if (type(arg) is not tuple or len(arg) != 2
                 or type(arg[0]) is not str or type(arg[1]) is not int):
