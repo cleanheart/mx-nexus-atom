@@ -1,7 +1,9 @@
 name: ATOM compiler and full regression
 on:
   pull_request:
-    branches: [main]
+    branches:
+      - main
+      - 'mirror/**'
   push:
     branches:
       - 'mirror/**'
