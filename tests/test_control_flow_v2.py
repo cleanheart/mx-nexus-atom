@@ -105,6 +105,29 @@ class CFGStructureTests(unittest.TestCase):
         with self.assertRaisesRegex(CFGValidationError, "uninitialized"):
             verify_cfg(program)
 
+    def test_reject_unexpected_operand_for_zero_operand_instruction(self):
+        program = fn((
+            BasicBlock(0, (
+                Instruction("CONST_INT", 1),
+                Instruction("CONST_INT", 2),
+                Instruction("ADD", 99),
+            ), Instruction("RETURN")),
+        ))
+        with self.assertRaisesRegex(CFGValidationError, "Unexpected operand"):
+            verify_cfg(program)
+
+    def test_reject_malformed_instruction_and_terminator_records(self):
+        malformed_instruction = fn((
+            BasicBlock(0, (object(),), Instruction("RETURN")),
+        ))
+        with self.assertRaisesRegex(CFGValidationError, "Malformed instruction"):
+            verify_cfg(malformed_instruction)
+        malformed_terminator = fn((
+            BasicBlock(0, (), object()),
+        ))
+        with self.assertRaisesRegex(CFGValidationError, "Malformed block"):
+            verify_cfg(malformed_terminator)
+
     def test_parameter_slots_are_initialized(self):
         program = fn((
             BasicBlock(0, (Instruction("LOAD_LOCAL", 0),), Instruction("RETURN")),
