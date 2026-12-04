@@ -95,6 +95,8 @@ BRANCH consumes exactly one Bool from the operand stack. JUMP consumes nothing. 
 
 Local slots have a single declared type and lexical lifetime. A slot may not be read before initialization. Slot reuse is not required in v1.0; deterministic monotonically allocated slots are preferred.
 
+- `KILL_LOCAL slot` ends the lexical lifetime of a local and removes that slot from the verifier's initialized-local set. It has no value-stack effect and is a deterministic no-op in VM execution. It is retained in verified IR and MXBC v2 so the bytecode verifier can enforce exact initialization-state agreement at joins; it is not a host operation.
+
 ## 7. Verifier: abstract interpretation and merge rule
 
 The verifier runs before execution and performs a worklist data-flow analysis over reachable blocks.
@@ -103,7 +105,7 @@ Abstract state at a program point:
 - operand stack: ordered tuple of types (Int or Bool);
 - initialized locals: set/bit-vector of slots, each with its declared type.
 
-Transfer functions must validate operand types, stack depth, local indices, initialization, call signatures, and terminator requirements.
+Transfer functions must validate operand types, stack depth, local indices, initialization, call signatures, and terminator requirements. `KILL_LOCAL` must target a valid currently initialized slot and clears its initialized bit; a later read of that slot is rejected.
 
 At a CFG join, incoming states must be exactly compatible:
 - operand stack heights must match;
