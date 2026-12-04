@@ -100,7 +100,7 @@ def research_report(candidates: list[str], *, key="", enabled=False, opener=None
            "testable concern and one deterministic test idea. No credentials.")
         try:
             result=_call_full_response(member["model"],prompt,key,opener=opener)
-            member["status"]="responded"
+            member["status"]="synthetic_response" if opener is not None else "receipt_unverified"
             member["response_sha256"]=hashlib.sha256(result.encode()).hexdigest()
             member["excerpt"]=result[:250]
         except ResearchError as e:
@@ -108,5 +108,5 @@ def research_report(candidates: list[str], *, key="", enabled=False, opener=None
             member["reason"]=str(e)
     return {"created_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),
             "required":10,"listed_candidates":len(candidates),"active_verified":sum(m["status"]=="responded" for m in members),
-            "members":members,"claim":"Only 'responded' denotes a live model API response",
+            "members":members,"claim":"Injected responses are synthetic; live responses require receipt verification before counting",
             "automatic_code_approval":False}
