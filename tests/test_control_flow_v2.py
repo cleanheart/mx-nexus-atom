@@ -92,6 +92,19 @@ class CFGStructureTests(unittest.TestCase):
         with self.assertRaisesRegex(CFGValidationError, "Unreachable"):
             verify_cfg(program)
 
+
+    def test_kill_local_ends_initialization(self):
+        program = fn((
+            BasicBlock(0, (
+                Instruction("CONST_INT", 3),
+                Instruction("STORE_LOCAL", 0),
+                Instruction("KILL_LOCAL", 0),
+                Instruction("LOAD_LOCAL", 0),
+            ), Instruction("RETURN")),
+        ), locals_=("Int",))
+        with self.assertRaisesRegex(CFGValidationError, "uninitialized"):
+            verify_cfg(program)
+
     def test_parameter_slots_are_initialized(self):
         program = fn((
             BasicBlock(0, (Instruction("LOAD_LOCAL", 0),), Instruction("RETURN")),
