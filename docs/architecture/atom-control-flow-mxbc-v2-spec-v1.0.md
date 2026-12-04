@@ -71,7 +71,7 @@ A conditional lowers to:
 - connect any non-returning arm exit to a merge block with JUMP;
 - omit the merge block when both arms return.
 
-Nested conditionals create nested CFG regions. Block IDs are deterministic: allocate in source traversal order, with then-region before else-region, and merge block last. No block may have an implicit fall-through edge.
+Nested conditionals create nested CFG regions. Block IDs are deterministic: allocate the complete then-region recursively before allocating the else-region, and allocate any merge block last. This is depth-first source traversal order. No block may have an implicit fall-through edge.
 
 CFG invariants:
 - Entry block exists and has no predecessors unless it is the function entry.
@@ -105,7 +105,7 @@ Abstract state at a program point:
 - operand stack: ordered tuple of types (Int or Bool);
 - initialized locals: set/bit-vector of slots, each with its declared type.
 
-Transfer functions must validate operand types, stack depth, local indices, initialization, call signatures, and terminator requirements. `KILL_LOCAL` must target a valid currently initialized slot and clears its initialized bit; a later read of that slot is rejected.
+Transfer functions must validate operand types, stack depth, local indices, initialization, call signatures, and terminator requirements. Every opcode has an exact operand shape; opcodes with no operand must encode operand=None. The verifier rejects malformed instruction and terminator records with a stable validation error rather than leaking host-language attribute/type exceptions. `KILL_LOCAL` must target a valid currently initialized slot and clears its initialized bit; a later read of that slot is rejected.
 
 At a CFG join, incoming states must be exactly compatible:
 - operand stack heights must match;
