@@ -116,6 +116,7 @@ class Parser:
             condition = self.expression()
             self.expect(")")
             then_block = self.block()
+            self.separators()
             if not self.accept("else"):
                 token = self.current
                 raise ParseError(f"Expected 'else' at line {token.line}, column {token.column}")
