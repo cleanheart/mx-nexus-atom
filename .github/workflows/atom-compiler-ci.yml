@@ -36,6 +36,10 @@ jobs:
         run: python -m unittest tests.test_execution_v2 -v
       - name: Run compiler vertical-slice tests
         run: python -m unittest tests.test_bytecode -v
+      - name: Run structured control-flow compiler tests
+        run: python -m unittest tests.test_control_flow_compiler_v2 tests.test_control_flow_v2 -v
+      - name: Run explicit v0.1 compatibility regression
+        run: python -m unittest tests.test_execution_v2.ATOMV2ExecutionTests.test_v01_execution_remains_unchanged tests.test_bytecode -v
       - name: Record tested revision
         if: always()
         run: |
@@ -48,7 +52,7 @@ jobs:
               "runner": os.environ.get("RUNNER_OS"),
               "machine": platform.machine(),
               "processor": platform.processor(),
-              "scope": "full repository suite, ATOM language v0.2, v0.2 IR/runtime, and MXBC v1"
+              "scope": "full repository suite, ATOM v0.2 structured control flow/CFG verifier (including spec-aligned lexical local-lifetime checks), v0.2 IR/runtime, MXBC v1, and explicit v0.1 compatibility regression"
           }
           print(json.dumps(report, indent=2))
           PY
