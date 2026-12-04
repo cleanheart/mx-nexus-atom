@@ -39,8 +39,8 @@ class FreeResearchers(unittest.TestCase):
             return b'{"model":"supplier/alpha:free","choices":[{"message":{"content":"Review completed"}}]}'
         self.assertEqual(call_free_model(MODEL,"prompt","not-real-key",opener=reply),"Review completed")
         r=research_report([MODEL],key="not-real-key",enabled=True,opener=reply)
-        self.assertEqual(r["active_verified"],1)
-        self.assertEqual(r["members"][0]["status"],"responded")
+        self.assertEqual(r["active_verified"],0)
+        self.assertEqual(r["members"][0]["status"],"synthetic_response")
     def test_model_mismatch_refused(self):
         with self.assertRaises(ResearchError):
             call_free_model(MODEL,"prompt","key",opener=lambda req,timeout:b'{"model":"other","choices":[{"message":{"content":"x"}}]}')
