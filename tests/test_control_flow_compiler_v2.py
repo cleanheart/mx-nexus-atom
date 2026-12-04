@@ -68,6 +68,21 @@ class StructuredControlFlowTests(unittest.TestCase):
         with self.assertRaises(TypeCheckError):
             compile_cfg_v2(parse_v2(source))
 
+
+    def test_branch_local_slots_are_killed_before_join(self):
+        source = """fn choose(x: Int) -> Int {
+  if (x > 0) {
+    let left: Int = 1
+  } else {
+    let right: Bool = true
+  }
+  return 5
+}"""
+        cfg = compile_cfg_v2(parse_v2(source))
+        self.assertTrue(verify_cfg(cfg))
+        opcodes = [ins.opcode for block in cfg.functions[0].blocks for ins in block.instructions]
+        self.assertGreaterEqual(opcodes.count("KILL_LOCAL"), 2)
+
     def test_verified_ir_wrapper(self):
         source = "fn main(x: Int) -> Int { if (x == 0) { return 0 } else { return x } }"
         result = compile_verified_ir_v2(parse_v2(source))
