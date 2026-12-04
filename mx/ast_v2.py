@@ -60,6 +60,18 @@ class Return:
 
 
 @dataclass(frozen=True)
+class Block:
+    statements: tuple[object, ...]
+
+
+@dataclass(frozen=True)
+class IfStatement:
+    condition: object
+    then_block: Block
+    else_block: Block
+
+
+@dataclass(frozen=True)
 class Function:
     name: str
     parameters: tuple[Parameter, ...]
