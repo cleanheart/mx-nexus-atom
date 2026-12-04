@@ -88,9 +88,13 @@ def _expr_type(expr, scope, signatures):
     if isinstance(expr, Binary):
         left = _expr_type(expr.left, scope, signatures)
         right = _expr_type(expr.right, scope, signatures)
+        if expr.operator in ("==", "!="):
+            if left != right:
+                raise TypeCheckError("Equality operands must have the same type")
+            return "Bool"
         if left != "Int" or right != "Int":
-            raise TypeCheckError("Arithmetic/comparison operands must be Int")
-        return "Bool" if expr.operator in ("==", "!=", "<", "<=", ">", ">=") else "Int"
+            raise TypeCheckError("Arithmetic/ordering operands must be Int")
+        return "Bool" if expr.operator in ("<", "<=", ">", ">=") else "Int"
     if isinstance(expr, Call):
         if expr.function not in signatures:
             raise TypeCheckError(f"Unknown function {expr.function!r}")
