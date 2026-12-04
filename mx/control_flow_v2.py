@@ -121,8 +121,16 @@ def _transfer(ins, stack, initialized, fn, signatures, where):
     elif op in binary_int or op in comparisons:
         if arg is not None:
             _fail(f"Unexpected operand for {op} at {where}")
-        _pop(stack, "Int", where)
-        _pop(stack, "Int", where)
+        if op in ("EQ", "NE"):
+            if len(stack) < 2:
+                _fail(f"Stack underflow at {where}")
+            right = stack.pop()
+            left = stack.pop()
+            if left != right or left not in ("Int", "Bool"):
+                _fail(f"Equality operands must have the same type (Int or Bool) at {where}")
+        else:
+            _pop(stack, "Int", where)
+            _pop(stack, "Int", where)
         stack.append("Bool" if op in comparisons else "Int")
     elif op == "KILL_LOCAL":
         if type(arg) is not int or not 0 <= arg < len(fn.local_types):

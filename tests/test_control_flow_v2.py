@@ -63,6 +63,30 @@ class CFGStructureTests(unittest.TestCase):
         with self.assertRaisesRegex(CFGValidationError, "uninitialized"):
             verify_cfg(program)
 
+    def test_bool_equality_and_inequality_are_valid(self):
+        for opcode in ("EQ", "NE"):
+            for value in (True, False):
+                program = fn((
+                    BasicBlock(0, (
+                        Instruction("CONST_BOOL", value),
+                        Instruction("CONST_BOOL", value),
+                        Instruction(opcode),
+                    ), Instruction("RETURN")),
+                ), result="Bool")
+                self.assertTrue(verify_cfg(program))
+
+    def test_reject_mixed_int_bool_equality(self):
+        for opcode in ("EQ", "NE"):
+            program = fn((
+                BasicBlock(0, (
+                    Instruction("CONST_INT", 1),
+                    Instruction("CONST_BOOL", True),
+                    Instruction(opcode),
+                ), Instruction("RETURN")),
+            ), result="Bool")
+            with self.assertRaisesRegex(CFGValidationError, "same type"):
+                verify_cfg(program)
+
     def test_reject_int_branch_condition(self):
         program = fn((
             BasicBlock(0, (Instruction("CONST_INT", 1),),
