@@ -102,10 +102,12 @@ class _FunctionLowerer:
                 current = None
             elif isinstance(statement, IfStatement):
                 self.expression(statement.condition, current, nested_scopes)
+                # Allocate the complete then-region before the else-region.
+                # This makes block IDs follow the normative source traversal order.
                 then_id = self.new_block()
+                then_exit = self.lower_block(statement.then_block.statements, then_id, nested_scopes)
                 else_id = self.new_block()
                 self.terminate(current, "BRANCH", (then_id, else_id))
-                then_exit = self.lower_block(statement.then_block.statements, then_id, nested_scopes)
                 else_exit = self.lower_block(statement.else_block.statements, else_id, nested_scopes)
                 if then_exit is None and else_exit is None:
                     current = None
