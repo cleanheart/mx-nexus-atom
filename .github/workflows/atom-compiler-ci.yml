@@ -52,7 +52,7 @@ jobs:
               "runner": os.environ.get("RUNNER_OS"),
               "machine": platform.machine(),
               "processor": platform.processor(),
-              "scope": "full repository suite, ATOM v0.2 structured control flow/CFG verifier (including lexical local-lifetime checks), v0.2 IR/runtime, MXBC v1, and explicit v0.1 compatibility regression"
+              "scope": "full repository suite, ATOM v0.2 structured control flow/CFG verifier (including spec-aligned lexical local-lifetime checks), v0.2 IR/runtime, MXBC v1, and explicit v0.1 compatibility regression"
           }
           print(json.dumps(report, indent=2))
           PY
