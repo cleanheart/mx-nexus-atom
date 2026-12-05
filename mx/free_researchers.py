@@ -54,8 +54,11 @@ def free_text_models(catalog: dict, count=10) -> list[str]:
             continue
         if any(type(pricing.get(field)) not in (str, int, float) or pricing.get(field) not in ("0", 0, 0.0) for field in ("prompt", "completion")):
             continue
-        modality = row.get("architecture",{}).get("modality","text->text")
-        if not isinstance(modality,str) or "->" not in modality or "text" not in modality.split("->")[0] or "text" not in modality.split("->")[1]:
+        architecture = row.get("architecture")
+        if not isinstance(architecture, dict):
+            continue
+        modality = architecture.get("modality")
+        if not isinstance(modality, str) or modality != "text->text":
             continue
         result.append(mid)
     return sorted(set(result))[:count]
