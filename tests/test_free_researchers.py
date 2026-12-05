@@ -74,4 +74,21 @@ class FreeResearchers(unittest.TestCase):
             self.assertEqual(member["response_sha256"], hashlib.sha256(content.encode("utf-8")).hexdigest())
             hashes.append(member["response_sha256"])
         self.assertNotEqual(*hashes)
+    def test_malformed_architecture_rejected(self):
+        for value in (None, [], "text->text", {}, {"modality": None}, {"modality": ["text->text"]}):
+            with self.subTest(value=value):
+                catalog = self.catalog()
+                catalog["data"][0]["architecture"] = value
+                self.assertNotIn(MODEL, free_text_models(catalog))
+        catalog = self.catalog()
+        del catalog["data"][0]["architecture"]
+        self.assertNotIn(MODEL, free_text_models(catalog))
+
+    def test_exact_text_modality_required(self):
+        for value in ("notext->notext", "text->image", "text->text ", "text+image->text"):
+            with self.subTest(value=value):
+                catalog = self.catalog()
+                catalog["data"][0]["architecture"]["modality"] = value
+                self.assertNotIn(MODEL, free_text_models(catalog))
+        self.assertEqual(free_text_models(self.catalog()), [MODEL])
 if __name__=="__main__":unittest.main()
