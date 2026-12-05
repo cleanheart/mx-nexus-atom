@@ -96,7 +96,7 @@ def research_report(candidates: list[str], *, key="", enabled=False, opener=None
     members=roster(candidates)
     for member in members:
         if member["model"] is None: continue
-        if not enabled or not key: continue
+        if enabled is not True or not key: continue
         prompt=("MX Native Language independent research review. Role: "+member["role"]+
            ". Inspect the design of a typed, deterministic semantic language inspired by "
            "sarf/nahw/logic without claiming Arabic grammatical truth. Give one "
