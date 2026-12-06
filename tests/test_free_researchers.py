@@ -91,4 +91,16 @@ class FreeResearchers(unittest.TestCase):
                 catalog["data"][0]["architecture"]["modality"] = value
                 self.assertNotIn(MODEL, free_text_models(catalog))
         self.assertEqual(free_text_models(self.catalog()), [MODEL])
+    def test_non_boolean_authorization(self):
+        from unittest.mock import Mock, patch
+        for value in (False, None, 0, 1, "false", "true", [], [True], {}):
+            with self.subTest(value=value):
+                opener = Mock(side_effect=AssertionError("network forbidden"))
+                with patch("mx.free_researchers.urlopen", side_effect=AssertionError("network forbidden")) as network:
+                    report = research_report([MODEL], key="fake", enabled=value, opener=opener)
+                    opener.assert_not_called()
+                    network.assert_not_called()
+                self.assertEqual(report["active_verified"], 0)
+                self.assertEqual(report["members"][0]["status"], "candidate_not_activated")
+
 if __name__=="__main__":unittest.main()
