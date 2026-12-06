@@ -1,6 +1,6 @@
 # MXBC v2.0 Canonical Binary Contract v1.0
 
-Status: OWNER-AUTHORIZED CANONICAL CONTRACT — implementation target; Mirror only.
+Status: OWNER-AUTHORIZED CANONICAL CONTRACT CANDIDATE — implementation and acceptance tests under Mirror PR #11; freeze/release remains review-gated.
 Authority: Project Owner authorization in the MX-ATOM compatibility work session.
 Parent design: `atom-control-flow-mxbc-v2-spec-v1.0.md`.
 This document resolves the missing linked contract. It is normative. No implementation may infer unspecified bytes.
