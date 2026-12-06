@@ -7,6 +7,7 @@ from dataclasses import dataclass
 
 from .runtime_v2 import INT_MIN, INT_MAX
 from .ir_v2 import Instruction
+from .opcodes_v2 import MAX_OPERAND_STACK_DEPTH
 
 
 class CFGValidationError(ValueError):
@@ -235,6 +236,8 @@ def verify_cfg(program):
             block = blocks[bid]
             for index, ins in enumerate(block.instructions):
                 _transfer(ins, stack, initialized, fn, signatures, f"{fn.name}:{bid}:{index}")
+                if len(stack) > MAX_OPERAND_STACK_DEPTH:
+                    _fail(f"Operand stack limit exceeded at {fn.name}:{bid}:{index}")
             term = block.terminator
             if term.opcode == "BRANCH":
                 _pop(stack, "Bool", f"{fn.name}:{bid}:BRANCH")
