@@ -315,9 +315,6 @@ def decode_mxbc_v2(data):
         if cstart != expected_code_start:
             _fail("Function code ranges must be contiguous and ordered")
         expected_code_start += ccount
-        if cstart != expected_code_start:
-            _fail("Function code ranges must be contiguous and ordered")
-        expected_code_start += ccount
         if any(bid != i or nins < 1 for i, (bid, _, nins) in enumerate(blocks)):
             _fail("Noncanonical block descriptors")
         if any(blocks[i][1] + blocks[i][2] != blocks[i+1][1] for i in range(len(blocks)-1)):
