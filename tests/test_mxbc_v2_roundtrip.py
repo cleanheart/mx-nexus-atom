@@ -154,7 +154,7 @@ fn first() -> Int { return 1 }
 fn main() -> Int { return 2 }
 """, entry="main")
         with self.assertRaisesRegex(MXBCV2Error, "does not belong"):
-            encode_mxbc_v2(program, debug_records=((0, 1, 0, 1, 1),))
+            encode_mxbc_v2(program, debug_records=((0, 2, 0, 1, 1),))
 
     def test_section_flags_and_order_are_rejected(self):
         artifact = encode_mxbc_v2(self.compile("fn main() -> Int { return 1 }"))
