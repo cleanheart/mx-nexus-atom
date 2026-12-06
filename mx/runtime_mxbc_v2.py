@@ -1,6 +1,7 @@
 """Execution engine for semantically verified MXBC v2.0 CFG artifacts."""
 from .bytecode_v2 import decode_mxbc_v2, MXBCV2Error
 from .runtime_v2 import INT_MIN, INT_MAX
+from .opcodes_v2 import MAX_CALL_DEPTH, MAX_EXECUTED_INSTRUCTIONS
 
 
 class MXBCV2RuntimeError(ValueError):
@@ -20,7 +21,7 @@ def _div(a, b):
     return -q if (a < 0) != (b < 0) else q
 
 
-def run_mxbc_v2(data, args=(), *, max_steps=1_000_000, max_call_depth=64):
+def run_mxbc_v2(data, args=(), *, max_steps=MAX_EXECUTED_INSTRUCTIONS, max_call_depth=MAX_CALL_DEPTH):
     """Decode, verify, then execute. Raw or unverified bytecode is never executed."""
     try:
         program, _debug = decode_mxbc_v2(data)
@@ -28,9 +29,9 @@ def run_mxbc_v2(data, args=(), *, max_steps=1_000_000, max_call_depth=64):
         raise
     if type(args) not in (tuple, list):
         raise MXBCV2RuntimeError("Entry arguments must be list or tuple")
-    if type(max_steps) is not int or not 1 <= max_steps <= 1_000_000:
+    if type(max_steps) is not int or not 1 <= max_steps <= MAX_EXECUTED_INSTRUCTIONS:
         raise MXBCV2RuntimeError("Invalid instruction budget")
-    if type(max_call_depth) is not int or not 1 <= max_call_depth <= 64:
+    if type(max_call_depth) is not int or not 1 <= max_call_depth <= MAX_CALL_DEPTH:
         raise MXBCV2RuntimeError("Invalid call-depth limit")
     functions = {fn.name: fn for fn in program.functions}
     steps, trace = 0, []
@@ -142,6 +143,5 @@ def run_mxbc_v2(data, args=(), *, max_steps=1_000_000, max_call_depth=64):
                     return value
                 raise MXBCV2RuntimeError("Return type mismatch")
 
-    stack = []
     result = invoke(program.entry, tuple(args), 1)
     return {"value": result, "instructions_executed": steps, "trace": tuple(trace)}
