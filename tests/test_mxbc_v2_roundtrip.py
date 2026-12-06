@@ -242,6 +242,19 @@ fn main() -> Int { return recurse(0) }
         with self.assertRaisesRegex(MXBCV2Error, "valid UTF-8"):
             encode_mxbc_v2(program)
 
+    def test_encoder_requires_canonical_zero_entry_block(self):
+        blocks = (
+            BasicBlock(0, (), Instruction("JUMP", 2)),
+            BasicBlock(1, (Instruction("CONST_INT", 7),), Instruction("JUMP", 0)),
+            BasicBlock(2, (), Instruction("RETURN")),
+        )
+        program = CFGProgram(2, (
+            CFGFunction("main", (), "Int", (), 1, blocks),
+        ), "main")
+        self.assertTrue(verify_cfg(program))
+        with self.assertRaisesRegex(MXBCV2Error, "entry block ID must be zero"):
+            encode_mxbc_v2(program)
+
 
 if __name__ == "__main__":
     unittest.main()
