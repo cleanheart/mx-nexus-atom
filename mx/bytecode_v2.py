@@ -38,7 +38,10 @@ def _name(value):
         _fail("Invalid function name")
     if unicodedata.normalize("NFC", value) != value:
         _fail("Function name is not NFC")
-    raw = value.encode("utf-8")
+    try:
+        raw = value.encode("utf-8")
+    except UnicodeEncodeError as exc:
+        raise MXBCV2Error("Function name is not valid UTF-8") from exc
     if len(raw) > 65535:
         _fail("Function name too long")
     return raw
