@@ -114,7 +114,10 @@ def encode_mxbc_v2(program, *, debug_records=()):
         locals_ = bytes(TYPE_IDS[t] for t in fn.local_types)
         block_desc = []
         fn_start = global_index
-        for block in fn.blocks:
+        ordered_blocks = sorted(fn.blocks, key=lambda item: item.block_id)
+        if [b.block_id for b in ordered_blocks] != list(range(len(ordered_blocks))):
+            _fail("Block IDs must be contiguous from zero")
+        for block in ordered_blocks:
             first = global_index
             instructions = list(block.instructions) + [block.terminator]
             for ins in instructions:
@@ -136,6 +139,7 @@ def encode_mxbc_v2(program, *, debug_records=()):
                 code_records.append(struct.pack("<BBHIII", spec.opcode, 0, 0, a, b, c))
                 global_index += 1
             block_desc.append(struct.pack("<III", block.block_id, first, len(instructions)))
+        function_ranges.append((fn_start, global_index))
         function_records.append(
             struct.pack("<I H B B H H I I I I", fid, len(name), len(params),
                         TYPE_IDS[fn.return_type], len(locals_), 0, fn.entry_block,
@@ -156,6 +160,8 @@ def encode_mxbc_v2(program, *, debug_records=()):
             vals = tuple(_u(x, bits, "debug field") for x, bits in zip(rec, (32, 32, 32, 16, 16)))
             if vals[3] == 0 or vals[4] == 0:
                 _fail("Debug line and column are one-based")
+            if vals[0] >= len(function_ranges) or not (function_ranges[vals[0]][0] <= vals[1] < function_ranges[vals[0]][1]):
+                _fail("Debug instruction does not belong to its function")
             normalized.append(vals)
         if normalized != sorted(set(normalized)):
             _fail("Debug records must be sorted and unique")
@@ -273,6 +279,7 @@ def decode_mxbc_v2(data):
         _fail("Invalid function count or entry function ID")
     cp2, parsed_functions, function_names = 8, [], []
     raw_functions = []
+    expected_code_start = 0
     fixed_fmt = "<I H B B H H I I I I"
     fixed_size = struct.calcsize(fixed_fmt)
     for expected_id in range(fcount):
@@ -305,6 +312,9 @@ def decode_mxbc_v2(data):
             blocks.append((bid, first, nins))
         if not blocks or entry != blocks[0][0] or cstart != blocks[0][1] or ccount != sum(x[2] for x in blocks):
             _fail("Invalid block/code ranges")
+        if cstart != expected_code_start:
+            _fail("Function code ranges must be contiguous and ordered")
+        expected_code_start += ccount
         if any(bid != i or nins < 1 for i, (bid, _, nins) in enumerate(blocks)):
             _fail("Noncanonical block descriptors")
         if any(blocks[i][1] + blocks[i][2] != blocks[i+1][1] for i in range(len(blocks)-1)):
@@ -320,8 +330,8 @@ def decode_mxbc_v2(data):
     icount, = struct.unpack_from("<I", codep)
     if icount > MAX_INSTRUCTIONS or len(codep) != 4 + icount * INSTRUCTION_SIZE:
         _fail("Invalid CODE count/length")
-    if any(cstart + ccount > icount for *_, cstart, ccount in raw_functions):
-        _fail("Function code range out of bounds")
+    if expected_code_start != icount:
+        _fail("Function code ranges must cover CODE exactly")
     decoded = []
     for i in range(icount):
         op, fl, rsv, a, b, c = struct.unpack_from("<BBHIII", codep, 4 + i*16)
@@ -392,6 +402,9 @@ def decode_mxbc_v2(data):
         for fid, idx, offset, line, col in debug:
             if fid >= fcount or idx >= icount or not line or not col:
                 _fail("DEBUG record out of range")
+            start, end = raw_functions[fid][-2], raw_functions[fid][-2] + raw_functions[fid][-1]
+            if not start <= idx < end:
+                _fail("DEBUG instruction does not belong to function")
     return program, debug
 
 
