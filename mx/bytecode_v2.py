@@ -105,7 +105,7 @@ def encode_mxbc_v2(program, *, debug_records=()):
     t_payload = struct.pack("<H", 2) + bytes((1, 2))
 
     code_records = []
-    function_records = [struct.pack("<I", len(program.functions))]
+    function_records = [struct.pack("<II", len(program.functions), function_ids[program.entry])]
     global_index = 0
     for fid, fn in enumerate(program.functions):
         name = _name(fn.name)
@@ -270,7 +270,7 @@ def decode_mxbc_v2(data):
     fcount, = struct.unpack_from("<I", fp)
     if not 1 <= fcount <= MAX_FUNCTIONS:
         _fail("Invalid function count")
-    cp2, parsed_functions, function_names = 4, [], []
+    cp2, parsed_functions, function_names = 8, [], []
     raw_functions = []
     fixed_fmt = "<I H B B H H I I I I"
     fixed_size = struct.calcsize(fixed_fmt)
@@ -369,7 +369,7 @@ def decode_mxbc_v2(data):
                 _fail("Block missing terminator")
             out_blocks.append(BasicBlock(bid, tuple(ins_list), term))
         functions.append(CFGFunction(name, params, result, locals_, entry, tuple(out_blocks)))
-    entry_name = function_names[0]
+    entry_name = function_names[entry_fid]
     program = CFGProgram(2, tuple(functions), entry_name)
     # Entry function is represented as first function in this wire contract.
     try:
