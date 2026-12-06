@@ -124,4 +124,17 @@ class FreeResearchers(unittest.TestCase):
             opener.assert_not_called()
             network.assert_not_called()
 
+    def test_duplicate_catalog_ids_fail_closed(self):
+        import copy
+        for pricing in ({"prompt": "1", "completion": "0"}, None, {"prompt": "0", "completion": "0"}):
+            for reverse in (False, True):
+                with self.subTest(pricing=pricing, reverse=reverse):
+                    catalog = self.catalog()
+                    duplicate = copy.deepcopy(catalog["data"][0])
+                    duplicate["pricing"] = pricing
+                    catalog["data"].append(duplicate)
+                    if reverse:
+                        catalog["data"].reverse()
+                    self.assertNotIn(MODEL, free_text_models(catalog))
+
 if __name__=="__main__":unittest.main()
