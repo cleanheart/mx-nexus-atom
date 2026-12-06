@@ -118,6 +118,8 @@ def encode_mxbc_v2(program, *, debug_records=()):
         block_desc = []
         fn_start = global_index
         ordered_blocks = sorted(fn.blocks, key=lambda item: item.block_id)
+        if fn.entry_block != 0:
+            _fail("Canonical v2 entry block ID must be zero")
         if [b.block_id for b in ordered_blocks] != list(range(len(ordered_blocks))):
             _fail("Block IDs must be contiguous from zero")
         for block in ordered_blocks:
