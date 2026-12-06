@@ -8,7 +8,9 @@ from mx.bytecode_v2 import encode_mxbc_v2, decode_mxbc_v2, verify_mxbc_v2, MXBCV
 from mx.runtime_mxbc_v2 import run_mxbc_v2
 from mx.compiler_v2 import compile_v2
 from mx.runtime_v2 import run_ir_v2
-from mx.bytecode import encode_sum_even\nfrom mx.control_flow_v2 import BasicBlock, CFGFunction, CFGProgram, CFGValidationError, verify_cfg\nfrom mx.ir_v2 import Instruction
+from mx.bytecode import encode_sum_even
+from mx.control_flow_v2 import BasicBlock, CFGFunction, CFGProgram, CFGValidationError, verify_cfg
+from mx.ir_v2 import Instruction
 
 
 class MXBCV2RoundTripTests(unittest.TestCase):
