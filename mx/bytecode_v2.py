@@ -163,8 +163,9 @@ def encode_mxbc_v2(program, *, debug_records=()):
             if vals[0] >= len(function_ranges) or not (function_ranges[vals[0]][0] <= vals[1] < function_ranges[vals[0]][1]):
                 _fail("Debug instruction does not belong to its function")
             normalized.append(vals)
-        if normalized != sorted(set(normalized)):
-            _fail("Debug records must be sorted and unique")
+        debug_keys = [(item[0], item[1]) for item in normalized]
+        if debug_keys != sorted(set(debug_keys)):
+            _fail("Debug records must be strictly sorted and unique by function/instruction")
         d_payload = struct.pack("<I", len(normalized)) + b"".join(
             struct.pack("<II I HH", *rec) for rec in normalized
         )
@@ -397,7 +398,8 @@ def decode_mxbc_v2(data):
         if n > MAX_DEBUG_RECORDS or len(dp) != 4 + n*16:
             _fail("Invalid DEBUG length/count")
         debug = tuple(struct.unpack_from("<IIIHH", dp, 4+i*16) for i in range(n))
-        if debug != tuple(sorted(set(debug))):
+        debug_keys = tuple((item[0], item[1]) for item in debug)
+        if debug_keys != tuple(sorted(set(debug_keys))):
             _fail("Noncanonical DEBUG records")
         for fid, idx, offset, line, col in debug:
             if fid >= fcount or idx >= icount or not line or not col:
