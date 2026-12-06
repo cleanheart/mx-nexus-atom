@@ -181,12 +181,8 @@ def encode_mxbc_v2(program, *, debug_records=()):
     if d_payload is not None:
         sections.append(_pack_section(SEC_DEBUG, d_payload))
     preceding = b"".join(sections)
-    integrity_payload = struct.pack("<I", 1) + hashlib.sha256(
-        struct.pack("<4sBBH I H H Q", MAGIC, MAJOR, MINOR, HEADER_SIZE, 0,
-                    len(sections) + 1, 0, HEADER_SIZE + len(preceding) + SECTION_HEADER_SIZE + 36)
-        + preceding
-    ).digest()
-    total = HEADER_SIZE + len(preceding) + SECTION_HEADER_SIZE + len(integrity_payload)
+    integrity_payload_size = 4 + 32
+    total = HEADER_SIZE + len(preceding) + SECTION_HEADER_SIZE + integrity_payload_size
     header = struct.pack("<4sBBH I H H Q", MAGIC, MAJOR, MINOR, HEADER_SIZE,
                          0, len(sections) + 1, 0, total)
     prefix = header + preceding
