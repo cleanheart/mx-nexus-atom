@@ -178,6 +178,11 @@ fn main() -> Int {
         self.assertTrue(verify_mxbc_v2(artifact))
         self.assertEqual(run_mxbc_v2(artifact)["value"], 42)
 
+    def test_debug_records_cannot_duplicate_instruction_key(self):
+        program = self.compile("fn main() -> Int { return 1 }")
+        with self.assertRaisesRegex(MXBCV2Error, "strictly sorted and unique"):
+            encode_mxbc_v2(program, debug_records=((0, 0, 0, 1, 1), (0, 0, 1, 1, 2)))
+
 
 if __name__ == "__main__":
     unittest.main()
