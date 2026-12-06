@@ -1,7 +1,6 @@
 import unittest
 
 from mx.bytecode import BytecodeError, decode, encode_sum_even
-from mx.compiler import compile_source
 from mx.native import EXAMPLE, execute as execute_v1, parse as parse_v1
 from mx.runtime import run_bytecode
 from mx.parser_v2 import ParseError, parse_v2
@@ -49,7 +48,7 @@ class CompatibilityBoundaryTests(unittest.TestCase):
         self.assertEqual(decoded.major, 1)
         self.assertEqual(decoded.minor, 0)
         self.assertEqual(decoded.instructions, (1, 255))
-        self.assertEqual(run_bytecode(first, [1, 2, 3, 4])["value"], 6)
+        self.assertEqual(run_bytecode(first, [1, 2, 3, 4]).value, 6)
 
     def test_mxbc_v1_decoder_rejects_major_v2_without_fallback(self):
         v1 = encode_sum_even()
