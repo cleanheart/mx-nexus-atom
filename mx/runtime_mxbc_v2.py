@@ -42,7 +42,7 @@ def run_mxbc_v2(data, args=(), *, max_steps=1_000_000, max_call_depth=64):
         fn = functions[name]
         if len(call_args) != len(fn.parameter_types):
             raise MXBCV2RuntimeError("Wrong argument count")
-        locals_ = [None] * len(fn.local_types)
+        locals_ = [None] * len(fn.local_types)\n        stack = []
         for i, (value, typ) in enumerate(zip(call_args, fn.parameter_types)):
             if typ == "Int":
                 locals_[i] = _int(value)
