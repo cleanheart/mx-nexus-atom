@@ -414,3 +414,11 @@ def decode_mxbc_v2(data):
 def verify_mxbc_v2(data):
     """Decode and semantically verify a v2 artifact; return verified CFG program."""
     return decode_mxbc_v2(data)[0]
+
+
+def compile_source_mxbc_v2(source, *, entry=None, debug_records=()):
+    """End-to-end ATOM v0.2 source -> verified CFG -> canonical MXBC v2.0."""
+    from .parser_v2 import parse_v2
+    from .control_flow_compiler_v2 import compile_cfg_v2
+    program = compile_cfg_v2(parse_v2(source), entry=entry)
+    return encode_mxbc_v2(program, debug_records=debug_records)
