@@ -103,4 +103,25 @@ class FreeResearchers(unittest.TestCase):
                 self.assertEqual(report["active_verified"], 0)
                 self.assertEqual(report["members"][0]["status"], "candidate_not_activated")
 
+    def test_candidate_count_bounds(self):
+        for count in (-1, 11, True, False, None, 1.0, "1"):
+            with self.subTest(count=count):
+                with self.assertRaisesRegex(ResearchError, "invalid_candidate_count"):
+                    free_text_models(self.catalog(), count=count)
+        self.assertEqual(free_text_models(self.catalog(), count=0), [])
+        self.assertEqual(free_text_models(self.catalog(), count=10), [MODEL])
+
+    def test_roster_overflow_fails_before_inference(self):
+        from unittest.mock import Mock, patch
+        candidates = [f"supplier/model{i}:free" for i in range(11)]
+        self.assertEqual(len(roster(candidates[:10])), 10)
+        with self.assertRaisesRegex(ResearchError, "candidate_overflow"):
+            roster(candidates)
+        opener = Mock(side_effect=AssertionError("network forbidden"))
+        with patch("mx.free_researchers.urlopen", side_effect=AssertionError("network forbidden")) as network:
+            with self.assertRaisesRegex(ResearchError, "candidate_overflow"):
+                research_report(candidates, key="fake", enabled=True, opener=opener)
+            opener.assert_not_called()
+            network.assert_not_called()
+
 if __name__=="__main__":unittest.main()
