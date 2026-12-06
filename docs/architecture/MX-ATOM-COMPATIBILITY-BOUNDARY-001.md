@@ -87,6 +87,6 @@ A PR description, a green run on another SHA, or a successful test on a parent c
 
 Any change to the v0.1 or MXBC v1 wire/source semantics requires a separately reviewed compatibility proposal and explicit Owner approval. Additive v0.2/v2 work must preserve this boundary and extend the matrix. If a test fails, the boundary is not met; do not merge or mark the milestone complete.
 
-## 8. Baseline conclusion
+## 8. CI enforcement\n\nThe repository workflow `.github/workflows/atom-compiler-ci.yml` must run the full test discovery and the explicit v0.1, v0.2 CFG, MXBC v1, and MXBC v2 contract checks on this branch. A run must be associated with the exact head SHA under review.\n\n## 9. Baseline conclusion
 
 This document establishes an enforceable, testable boundary for the currently implemented v0.1, v0.2 CFG/IR, and narrow MXBC v1 paths. MXBC v2 artifact execution remains an explicit future gate. No claim of a complete native ATOM language, general-purpose MXBC v1 compiler, or MXBC v2 VM is made.
