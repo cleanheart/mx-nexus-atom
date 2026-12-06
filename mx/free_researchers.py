@@ -47,6 +47,14 @@ def free_text_models(catalog: dict, count=10) -> list[str]:
     if not isinstance(catalog, dict) or not isinstance(catalog.get("data"), list):
         raise ResearchError("invalid_catalog")
     result = []
+    seen = set()
+    duplicates = set()
+    for row in catalog["data"]:
+        if isinstance(row, dict) and isinstance(row.get("id"), str):
+            mid = row["id"]
+            if mid in seen:
+                duplicates.add(mid)
+            seen.add(mid)
     for row in catalog["data"]:
         if not isinstance(row, dict):
             continue
@@ -63,7 +71,7 @@ def free_text_models(catalog: dict, count=10) -> list[str]:
         if not isinstance(modality, str) or modality != "text->text":
             continue
         result.append(mid)
-    return sorted(set(result))[:count]
+    return sorted(set(result) - duplicates)[:count]
 
 def roster(candidates: list[str]) -> list[dict]:
     """Not 'active' until actual authenticated inference response exists."""
