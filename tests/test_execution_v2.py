@@ -33,6 +33,28 @@ class ATOMV2ExecutionTests(unittest.TestCase):
         self.assertIs(run_ir_v2(compile_v2(parse_v2(source)), [9])["value"], True)
         self.assertIs(run_ir_v2(compile_v2(parse_v2(source)), [10])["value"], False)
 
+    def test_boolean_equality_and_inequality(self):
+        cases = (
+            ("true == true", True),
+            ("false == false", True),
+            ("true != false", True),
+            ("false != true", True),
+            ("true == false", False),
+            ("false != false", False),
+        )
+        for expression, expected in cases:
+            source = f"fn compare() -> Bool {{ return {expression} }}"
+            with self.subTest(expression=expression):
+                ir = compile_v2(parse_v2(source))
+                self.assertIs(run_ir_v2(ir)["value"], expected)
+
+    def test_reject_mixed_int_bool_equality(self):
+        for expression in ("1 == true", "false != 0"):
+            source = f"fn compare() -> Bool {{ return {expression} }}"
+            with self.subTest(expression=expression):
+                with self.assertRaises(ValueError):
+                    compile_v2(parse_v2(source))
+
     def test_checked_division_and_remainder(self):
         div = "fn calc(a: Int, b: Int) -> Int { return a / b }"
         mod = "fn calc(a: Int, b: Int) -> Int { return a % b }"

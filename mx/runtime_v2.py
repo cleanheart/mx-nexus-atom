@@ -109,6 +109,12 @@ def run_ir_v2(program, args=(), *, max_steps=DEFAULT_MAX_STEPS,
                 if len(stack) < 2:
                     raise RuntimeV2Error("Stack underflow")
                 right, left = stack.pop(), stack.pop()
+                if op in ("EQ", "NE"):
+                    if type(left) is not type(right) or type(left) not in (int, bool):
+                        raise RuntimeV2Error("Equality requires two operands of the same type (Int or Bool)")
+                    value = (left == right) if op == "EQ" else (left != right)
+                    stack.append(value)
+                    continue
                 if type(left) is not int or type(right) is not int:
                     raise RuntimeV2Error("Binary operation requires Int operands")
                 if op == "ADD": value = left + right
@@ -118,8 +124,6 @@ def run_ir_v2(program, args=(), *, max_steps=DEFAULT_MAX_STEPS,
                 elif op == "MOD":
                     quotient = _trunc_div(left, right)
                     value = left - quotient * right
-                elif op == "EQ": value = left == right
-                elif op == "NE": value = left != right
                 elif op == "LT": value = left < right
                 elif op == "LE": value = left <= right
                 elif op == "GT": value = left > right

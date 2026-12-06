@@ -6,6 +6,7 @@ from collections import deque
 from dataclasses import dataclass
 
 from .runtime_v2 import INT_MIN, INT_MAX
+from .ir_v2 import Instruction
 
 
 class CFGValidationError(ValueError):
@@ -113,11 +114,23 @@ def _transfer(ins, stack, initialized, fn, signatures, where):
             _pop(stack, expected, where)
             initialized.add(arg)
     elif op in ("NEG", "POS"):
+        if arg is not None:
+            _fail(f"Unexpected operand for {op} at {where}")
         _pop(stack, "Int", where)
         stack.append("Int")
     elif op in binary_int or op in comparisons:
-        _pop(stack, "Int", where)
-        _pop(stack, "Int", where)
+        if arg is not None:
+            _fail(f"Unexpected operand for {op} at {where}")
+        if op in ("EQ", "NE"):
+            if len(stack) < 2:
+                _fail(f"Stack underflow at {where}")
+            right = stack.pop()
+            left = stack.pop()
+            if left != right or left not in ("Int", "Bool"):
+                _fail(f"Equality operands must have the same type (Int or Bool) at {where}")
+        else:
+            _pop(stack, "Int", where)
+            _pop(stack, "Int", where)
         stack.append("Bool" if op in comparisons else "Int")
     elif op == "KILL_LOCAL":
         if type(arg) is not int or not 0 <= arg < len(fn.local_types):
@@ -142,8 +155,19 @@ def _transfer(ins, stack, initialized, fn, signatures, where):
 
 def verify_cfg(program):
     """Validate structure and prove exact abstract-state agreement at every join."""
-    if type(program) is not CFGProgram or program.version != 2:
+    if type(program) is not CFGProgram or type(program.version) is not int or program.version != 2:
         _fail("Expected CFGProgram version 2")
+    if type(program.functions) is not tuple or not program.functions:
+        _fail("Functions must be a non-empty tuple")
+    for fn in program.functions:
+        if type(fn) is not CFGFunction:
+            _fail("Malformed function record")
+        if (type(fn.name) is not str or not fn.name
+                or type(fn.parameter_types) is not tuple
+                or type(fn.local_types) is not tuple
+                or type(fn.blocks) is not tuple
+                or type(fn.entry_block) is not int):
+            _fail("Malformed function fields")
     names = [fn.name for fn in program.functions]
     if not names or len(names) != len(set(names)) or program.entry not in names:
         _fail("Duplicate functions or missing entry function")
@@ -152,12 +176,24 @@ def verify_cfg(program):
     for fn in program.functions:
         if fn.return_type not in ("Int", "Bool"):
             _fail(f"Invalid return type in {fn.name}")
+        if any(t not in ("Int", "Bool") for t in fn.parameter_types):
+            _fail(f"Invalid parameter type in {fn.name}")
         if len(fn.local_types) < len(fn.parameter_types):
             _fail(f"Missing parameter locals in {fn.name}")
         if tuple(fn.local_types[:len(fn.parameter_types)]) != tuple(fn.parameter_types):
             _fail(f"Parameter/local type mismatch in {fn.name}")
         if any(t not in ("Int", "Bool") for t in fn.local_types):
             _fail(f"Unknown local type in {fn.name}")
+        for block in fn.blocks:
+            if (type(block) is not BasicBlock or type(block.block_id) is not int
+                    or block.block_id < 0 or type(block.instructions) is not tuple
+                    or type(block.terminator) is not Instruction):
+                _fail(f"Malformed block record in {fn.name}")
+            if any(type(ins) is not Instruction or type(ins.opcode) is not str or not ins.opcode
+                   for ins in block.instructions):
+                _fail(f"Malformed instruction record in {fn.name}:{block.block_id}")
+            if type(block.terminator.opcode) is not str or not block.terminator.opcode:
+                _fail(f"Malformed terminator record in {fn.name}:{block.block_id}")
         blocks = {b.block_id: b for b in fn.blocks}
         if len(blocks) != len(fn.blocks) or fn.entry_block not in blocks:
             _fail(f"Duplicate block or missing entry in {fn.name}")
