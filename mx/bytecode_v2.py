@@ -105,7 +105,7 @@ def encode_mxbc_v2(program, *, debug_records=()):
     t_payload = struct.pack("<H", 2) + bytes((1, 2))
 
     code_records = []
-    function_records = [struct.pack("<II", len(program.functions), function_ids[program.entry])]
+    function_records = [struct.pack("<II", len(program.functions), function_ids[program.entry])]\n    function_ranges = []
     global_index = 0
     for fid, fn in enumerate(program.functions):
         name = _name(fn.name)
