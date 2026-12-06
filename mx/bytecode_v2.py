@@ -6,7 +6,7 @@ import unicodedata
 from .control_flow_v2 import BasicBlock, CFGFunction, CFGProgram, verify_cfg, CFGValidationError
 from .ir_v2 import Instruction
 from .opcodes_v2 import (
-    OPCODES, BY_OPCODE, BY_MNEMONIC, HEADER_SIZE, INSTRUCTION_SIZE,
+    BY_OPCODE, BY_MNEMONIC, HEADER_SIZE, INSTRUCTION_SIZE,
     SECTION_HEADER_SIZE, MAX_ARTIFACT_BYTES, MAX_FUNCTIONS, MAX_CONSTANTS,
     MAX_BLOCKS_PER_FUNCTION, MAX_INSTRUCTIONS, MAX_LOCALS_PER_FUNCTION,
     MAX_PARAMETERS_PER_FUNCTION, MAX_DEBUG_RECORDS,
@@ -278,7 +278,7 @@ def decode_mxbc_v2(data):
     fcount, entry_fid = struct.unpack_from("<II", fp)
     if not 1 <= fcount <= MAX_FUNCTIONS or entry_fid >= fcount:
         _fail("Invalid function count or entry function ID")
-    cp2, parsed_functions, function_names = 8, [], []
+    cp2, function_names = 8, []
     raw_functions = []
     expected_code_start = 0
     fixed_fmt = "<I H B B H H I I I I"
