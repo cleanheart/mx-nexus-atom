@@ -67,7 +67,7 @@ Passing one layer does not imply passing another.
 | COMPAT-BC1-001 | Canonical v1 artifact decodes to the expected v1 program | PASS |
 | COMPAT-BC1-002 | v1 decoder rejects a major-v2 artifact | PASS |
 | COMPAT-BC1-003 | v1 decoder rejects corrupt/truncated/noncanonical artifacts | PASS |
-| COMPAT-BC2-001 | v2 encoder/decoder/verifier/VM execute a canonical v2 artifact | IMPLEMENTED; 22 focused tests in candidate CI |
+| COMPAT-BC2-001 | v2 encoder/decoder/verifier/VM execute a canonical v2 artifact | IMPLEMENTED; 23 focused tests in candidate CI |
 | COMPAT-CROSS-001 | v1 and v2 decoders reject each other's artifacts | IMPLEMENTED; bidirectional rejection tested |
 
 The candidate CI also covers deterministic re-encoding, SHA-256 integrity, section canonicality, resource limits, debug-map ownership, nested branches, function calls, and IR/VM differential checks for the shared linear subset. A green run on a prior SHA is not final acceptance for a later candidate SHA.
