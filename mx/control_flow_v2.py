@@ -6,7 +6,8 @@ from collections import deque
 from dataclasses import dataclass
 
 from .runtime_v2 import INT_MIN, INT_MAX
-from .ir_v2 import Instruction\nfrom .opcodes_v2 import MAX_OPERAND_STACK_DEPTH
+from .ir_v2 import Instruction
+from .opcodes_v2 import MAX_OPERAND_STACK_DEPTH
 
 
 class CFGValidationError(ValueError):
