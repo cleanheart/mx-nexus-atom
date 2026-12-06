@@ -265,11 +265,11 @@ def decode_mxbc_v2(data):
         _fail("Unsupported/noncanonical TYPES table")
 
     fp = sections[3]
-    if len(fp) < 4:
+    if len(fp) < 8:
         _fail("Truncated FUNCTIONS")
-    fcount, = struct.unpack_from("<I", fp)
-    if not 1 <= fcount <= MAX_FUNCTIONS:
-        _fail("Invalid function count")
+    fcount, entry_fid = struct.unpack_from("<II", fp)
+    if not 1 <= fcount <= MAX_FUNCTIONS or entry_fid >= fcount:
+        _fail("Invalid function count or entry function ID")
     cp2, parsed_functions, function_names = 8, [], []
     raw_functions = []
     fixed_fmt = "<I H B B H H I I I I"
