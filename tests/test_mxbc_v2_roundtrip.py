@@ -232,6 +232,16 @@ fn main() -> Int { return recurse(0) }
         with self.assertRaisesRegex(ValueError, "overflow"):
             run_mxbc_v2(artifact)
 
+    def test_encoder_rejects_non_unicode_scalar_function_name(self):
+        bad_name = "bad\ud800"
+        program = CFGProgram(2, (
+            CFGFunction(bad_name, (), "Int", (), 0, (
+                BasicBlock(0, (Instruction("CONST_INT", 1),), Instruction("RETURN")),
+            )),
+        ), bad_name)
+        with self.assertRaisesRegex(MXBCV2Error, "valid UTF-8"):
+            encode_mxbc_v2(program)
+
 
 if __name__ == "__main__":
     unittest.main()
