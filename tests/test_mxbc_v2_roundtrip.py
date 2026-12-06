@@ -1,0 +1,114 @@
+import hashlib
+import struct
+import unittest
+
+from mx.parser_v2 import parse_v2
+from mx.control_flow_compiler_v2 import compile_cfg_v2
+from mx.bytecode_v2 import encode_mxbc_v2, decode_mxbc_v2, verify_mxbc_v2, MXBCV2Error
+from mx.runtime_mxbc_v2 import run_mxbc_v2
+
+
+class MXBCV2RoundTripTests(unittest.TestCase):
+    def compile(self, source, entry=None):
+        return compile_cfg_v2(parse_v2(source), entry=entry)
+
+    def test_canonical_encode_decode_execute_if_else(self):
+        program = self.compile("""
+fn main() -> Int {
+  if (true) { return 41 + 1 } else { return 0 }
+}
+""")
+        first = encode_mxbc_v2(program)
+        second = encode_mxbc_v2(program)
+        self.assertEqual(first, second)
+        decoded, debug = decode_mxbc_v2(first)
+        self.assertEqual(decoded, program)
+        self.assertEqual(debug, ())
+        self.assertEqual(run_mxbc_v2(first)["value"], 42)
+        self.assertEqual(hashlib.sha256(first).hexdigest(), hashlib.sha256(second).hexdigest())
+
+    def test_nested_branch_and_merge(self):
+        program = self.compile("""
+fn main() -> Int {
+  let x: Int = 5
+  if (x > 3) {
+    if (x == 5) { return 10 } else { return 11 }
+  } else {
+    return 12
+  }
+}
+""")
+        artifact = encode_mxbc_v2(program)
+        self.assertEqual(run_mxbc_v2(artifact)["value"], 10)
+        self.assertEqual(decode_mxbc_v2(artifact)[0], program)
+
+    def test_calls_and_nonfirst_entry(self):
+        program = self.compile("""
+fn helper(x: Int) -> Int { return x * 2 }
+fn main() -> Int { return helper(21) }
+""", entry="main")
+        artifact = encode_mxbc_v2(program)
+        decoded, _ = decode_mxbc_v2(artifact)
+        self.assertEqual(decoded.entry, "main")
+        self.assertEqual(run_mxbc_v2(artifact)["value"], 42)
+
+    def test_bool_result(self):
+        program = self.compile("fn main() -> Bool { return true == false }")
+        self.assertIs(run_mxbc_v2(encode_mxbc_v2(program))["value"], False)
+
+    def test_integrity_rejects_mutation(self):
+        artifact = bytearray(encode_mxbc_v2(self.compile("fn main() -> Int { return 7 }")))
+        artifact[8] ^= 1
+        with self.assertRaises(MXBCV2Error):
+            decode_mxbc_v2(bytes(artifact))
+
+    def test_truncation_and_trailing_bytes_rejected(self):
+        artifact = encode_mxbc_v2(self.compile("fn main() -> Int { return 7 }"))
+        with self.assertRaises(MXBCV2Error):
+            decode_mxbc_v2(artifact[:-1])
+        with self.assertRaises(MXBCV2Error):
+            decode_mxbc_v2(artifact + b"\x00")
+
+    def test_wrong_major_and_minor_rejected_without_fallback(self):
+        artifact = encode_mxbc_v2(self.compile("fn main() -> Int { return 7 }"))
+        for offset, value in ((4, 1), (5, 1)):
+            altered = bytearray(artifact)
+            altered[offset] = value
+            with self.assertRaises(MXBCV2Error):
+                decode_mxbc_v2(bytes(altered))
+
+    def test_nonzero_header_reserved_rejected(self):
+        artifact = bytearray(encode_mxbc_v2(self.compile("fn main() -> Int { return 7 }")))
+        artifact[14] = 1
+        with self.assertRaises(MXBCV2Error):
+            decode_mxbc_v2(bytes(artifact))
+
+    def test_debug_records_round_trip(self):
+        program = self.compile("fn main() -> Int { return 7 }")
+        artifact = encode_mxbc_v2(program, debug_records=((0, 0, 12, 1, 4),))
+        decoded, debug = decode_mxbc_v2(artifact)
+        self.assertEqual(decoded, program)
+        self.assertEqual(debug, ((0, 0, 12, 1, 4),))
+
+    def test_semantic_invalid_program_cannot_be_encoded(self):
+        program = self.compile("fn main() -> Int { return 7 }")
+        # A forged artifact with a valid digest but malformed bytecode is rejected
+        # by decoder semantic verification, not merely by the digest check.
+        artifact = bytearray(encode_mxbc_v2(program))
+        # Locate CODE section, then change RETURN opcode to unknown 0xFE.
+        pos = 24
+        while pos < len(artifact):
+            sid, flags, length = struct.unpack_from("<HHI", artifact, pos)
+            payload = pos + 8
+            if sid == 4:
+                artifact[payload + 4] = 0xFE
+                break
+            pos = payload + length
+        integrity_pos = len(artifact) - 44
+        artifact[integrity_pos + 8:integrity_pos + 44] = hashlib.sha256(artifact[:integrity_pos]).digest()
+        with self.assertRaises(MXBCV2Error):
+            verify_mxbc_v2(bytes(artifact))
+
+
+if __name__ == "__main__":
+    unittest.main()
