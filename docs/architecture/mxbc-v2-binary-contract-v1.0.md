@@ -52,7 +52,7 @@ u16 count, followed by count one-byte type IDs. v2.0 requires exactly two entrie
 
 ## 6. FUNCTIONS payload
 
-u32 function_count, then records in function-ID order. Function ID is the zero-based source declaration index and MUST be contiguous.
+u32 function_count, u32 program_entry_function_id, then records in function-ID order. Function ID is the zero-based source declaration index and MUST be contiguous. The program entry ID MUST be less than function_count.
 
 Each record:
 - function_id u32
