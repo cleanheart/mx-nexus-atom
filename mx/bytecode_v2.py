@@ -382,7 +382,7 @@ def decode_mxbc_v2(data):
         functions.append(CFGFunction(name, params, result, locals_, entry, tuple(out_blocks)))
     entry_name = function_names[entry_fid]
     program = CFGProgram(2, tuple(functions), entry_name)
-    # Entry function is represented as first function in this wire contract.
+    # Entry function is selected by the explicit program_entry_function_id.
     try:
         verify_cfg(program)
     except (CFGValidationError, TypeError, AttributeError) as exc:
@@ -402,9 +402,6 @@ def decode_mxbc_v2(data):
         for fid, idx, offset, line, col in debug:
             if fid >= fcount or idx >= icount or not line or not col:
                 _fail("DEBUG record out of range")
-            start, end = raw_functions[fid][-2], raw_functions[fid][-2] + raw_functions[fid][-1]
-            if not start <= idx < end:
-                _fail("DEBUG instruction does not belong to function")
             start, end = raw_functions[fid][-2], raw_functions[fid][-2] + raw_functions[fid][-1]
             if not start <= idx < end:
                 _fail("DEBUG instruction does not belong to function")
