@@ -8,7 +8,7 @@ from mx.bytecode_v2 import encode_mxbc_v2, decode_mxbc_v2, verify_mxbc_v2, MXBCV
 from mx.runtime_mxbc_v2 import run_mxbc_v2
 from mx.compiler_v2 import compile_v2
 from mx.runtime_v2 import run_ir_v2
-from mx.bytecode import encode_sum_even
+from mx.bytecode import encode_sum_even\nfrom mx.control_flow_v2 import BasicBlock, CFGFunction, CFGProgram, CFGValidationError, verify_cfg\nfrom mx.ir_v2 import Instruction
 
 
 class MXBCV2RoundTripTests(unittest.TestCase):
@@ -138,6 +138,33 @@ fn main() -> Int { return double(21) + 1 }
             run_ir_v2(ir)
         with self.assertRaisesRegex(ValueError, "Division by zero"):
             run_mxbc_v2(encode_mxbc_v2(cfg))
+
+    def test_verified_stack_limit_is_enforced(self):
+        block = BasicBlock(0, tuple(Instruction("CONST_INT", 1) for _ in range(1025)),
+                           Instruction("RETURN"))
+        program = CFGProgram(2, (CFGFunction("main", (), "Int", (), 0, (block,)),), "main")
+        with self.assertRaisesRegex(CFGValidationError, "stack limit"):
+            verify_cfg(program)
+
+    def test_debug_record_must_belong_to_named_function(self):
+        program = self.compile("""
+fn first() -> Int { return 1 }
+fn main() -> Int { return 2 }
+""", entry="main")
+        with self.assertRaisesRegex(MXBCV2Error, "does not belong"):
+            encode_mxbc_v2(program, debug_records=((0, 1, 0, 1, 1),))
+
+    def test_section_flags_and_order_are_rejected(self):
+        artifact = encode_mxbc_v2(self.compile("fn main() -> Int { return 1 }"))
+        # First section begins immediately after the 24-byte header.
+        bad_flags = bytearray(artifact)
+        bad_flags[26] = 1
+        with self.assertRaises(MXBCV2Error):
+            decode_mxbc_v2(bytes(bad_flags))
+        bad_order = bytearray(artifact)
+        bad_order[24:26] = struct.pack("<H", 2)
+        with self.assertRaises(MXBCV2Error):
+            decode_mxbc_v2(bytes(bad_order))
 
 
 if __name__ == "__main__":
