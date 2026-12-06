@@ -4,7 +4,7 @@ import unittest
 
 from mx.parser_v2 import parse_v2
 from mx.control_flow_compiler_v2 import compile_cfg_v2
-from mx.bytecode_v2 import encode_mxbc_v2, decode_mxbc_v2, verify_mxbc_v2, MXBCV2Error
+from mx.bytecode_v2 import encode_mxbc_v2, decode_mxbc_v2, verify_mxbc_v2, MXBCV2Error, compile_source_mxbc_v2
 from mx.runtime_mxbc_v2 import run_mxbc_v2
 from mx.compiler_v2 import compile_v2
 from mx.runtime_v2 import run_ir_v2
@@ -167,6 +167,16 @@ fn main() -> Int { return 2 }
         bad_order[24:26] = struct.pack("<H", 2)
         with self.assertRaises(MXBCV2Error):
             decode_mxbc_v2(bytes(bad_order))
+
+    def test_end_to_end_source_compile_verify_and_execute(self):
+        source = """
+fn main() -> Int {
+  if (true) { return 20 + 22 } else { return 0 }
+}
+"""
+        artifact = compile_source_mxbc_v2(source)
+        self.assertTrue(verify_mxbc_v2(artifact))
+        self.assertEqual(run_mxbc_v2(artifact)["value"], 42)
 
 
 if __name__ == "__main__":
