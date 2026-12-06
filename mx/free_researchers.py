@@ -42,6 +42,8 @@ def _fetch_json(url: str, *, data=None, headers=None, opener=None):
 
 def free_text_models(catalog: dict, count=10) -> list[str]:
     """Conservative: only explicitly free :free model ids, with zero prompt/completion prices."""
+    if type(count) is not int or not 0 <= count <= len(ROLES):
+        raise ResearchError("invalid_candidate_count")
     if not isinstance(catalog, dict) or not isinstance(catalog.get("data"), list):
         raise ResearchError("invalid_catalog")
     result = []
@@ -65,6 +67,8 @@ def free_text_models(catalog: dict, count=10) -> list[str]:
 
 def roster(candidates: list[str]) -> list[dict]:
     """Not 'active' until actual authenticated inference response exists."""
+    if len(candidates) > len(ROLES):
+        raise ResearchError("candidate_overflow")
     if len(candidates) != len(set(candidates)):
         raise ResearchError("duplicate_models")
     return [{"seat":i+1,"role":role,"model":candidates[i] if i < len(candidates) else None,
