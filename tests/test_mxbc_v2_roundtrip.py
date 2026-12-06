@@ -183,6 +183,55 @@ fn main() -> Int {
         with self.assertRaisesRegex(MXBCV2Error, "strictly sorted and unique"):
             encode_mxbc_v2(program, debug_records=((0, 0, 0, 1, 1), (0, 0, 1, 1, 2)))
 
+    def test_false_branch_and_merge_path_execute(self):
+        program = self.compile("""
+fn main(x: Int) -> Int {
+  if (x > 0) {
+    let y: Int = 7
+    return y
+  } else {
+    let z: Int = 8
+  }
+  return 9
+}
+""")
+        artifact = encode_mxbc_v2(program)
+        self.assertEqual(run_mxbc_v2(artifact, (1,))["value"], 7)
+        self.assertEqual(run_mxbc_v2(artifact, (0,))["value"], 9)
+
+    def test_all_scalar_opcode_semantics(self):
+        cases = (
+            ("1 + 2", "Int", 3), ("5 - 8", "Int", -3),
+            ("-3 * 4", "Int", -12), ("-7 / 3", "Int", -2),
+            ("-7 % 3", "Int", -1), ("-5", "Int", -5),
+            ("+5", "Int", 5), ("1 == 1", "Bool", True),
+            ("1 != 2", "Bool", True), ("1 < 2", "Bool", True),
+            ("2 <= 2", "Bool", True), ("3 > 2", "Bool", True),
+            ("3 >= 3", "Bool", True), ("true != false", "Bool", True),
+        )
+        for expression, result_type, expected in cases:
+            source = f"fn main() -> {result_type} {{ return {expression} }}"
+            artifact = compile_source_mxbc_v2(source)
+            with self.subTest(expression=expression):
+                self.assertEqual(run_mxbc_v2(artifact)["value"], expected)
+
+    def test_vm_call_depth_and_instruction_budget_limits(self):
+        recursive = compile_source_mxbc_v2("""
+fn recurse(x: Int) -> Int { return recurse(x) }
+fn main() -> Int { return recurse(0) }
+""", entry="main")
+        with self.assertRaisesRegex(ValueError, "Maximum call depth"):
+            run_mxbc_v2(recursive, max_call_depth=3)
+        simple = compile_source_mxbc_v2("fn main() -> Int { return 1 }")
+        with self.assertRaisesRegex(ValueError, "Instruction budget"):
+            run_mxbc_v2(simple, max_steps=1)
+
+    def test_vm_checked_i64_overflow(self):
+        artifact = compile_source_mxbc_v2(
+            "fn main() -> Int { return 9223372036854775807 + 1 }")
+        with self.assertRaisesRegex(ValueError, "overflow"):
+            run_mxbc_v2(artifact)
+
 
 if __name__ == "__main__":
     unittest.main()
