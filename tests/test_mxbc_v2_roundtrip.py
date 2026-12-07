@@ -387,7 +387,7 @@ class MXBCV2RuntimeContractTests(unittest.TestCase):
 
 
     def test_cfg_runtime_uses_the_same_canonical_resource_caps(self):
-        program = self.compile("fn main() -> Int { return 1 }")
+        program = compile_cfg_v2(parse_v2("fn main() -> Int { return 1 }"))
         with self.assertRaisesRegex(RuntimeV2Error, "Invalid instruction budget"):
             run_cfg_v2(program, max_steps=MAX_EXECUTED_INSTRUCTIONS + 1)
         with self.assertRaisesRegex(RuntimeV2Error, "Invalid call-depth limit"):
