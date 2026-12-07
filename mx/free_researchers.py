@@ -86,6 +86,9 @@ def roster(candidates: list[str]) -> list[dict]:
 def _call_full_response(model: str, prompt: str, api_key: str, opener=None) -> str:
     if not api_key or not model.endswith(":free") or not prompt.strip() or len(prompt)>MAX_PROMPT:
         raise ResearchError("invalid_or_nonfree_request")
+    # Catalog prices alone cannot establish a zero-cost authorization.
+    if opener is None:
+        raise ResearchError("live_inference_disabled")
     payload={"model":model,"messages":[{"role":"user","content":prompt}],"max_tokens":250}
     answer=_fetch_json(CHAT_URL,data=payload,
           headers={"Authorization":"Bearer "+api_key,"Content-Type":"application/json"},opener=opener)
