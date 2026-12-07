@@ -219,3 +219,40 @@ class IRTypeSafetyTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+    def test_accept_kill_initialized_local_and_continue(self):
+        p = prog(fn(locals_=("Int",), ins=(
+            I("CONST_INT", 5), I("STORE_LOCAL", 0), I("KILL_LOCAL", 0),
+            I("CONST_INT", 9), I("RETURN"),
+        )))
+        validate_ir(p)
+        self.assertEqual(run_ir_v2(p)["value"], 9)
+
+    def test_reject_kill_uninitialized_local(self):
+        self.assert_rejected(prog(fn(locals_=("Int",), ins=(
+            I("KILL_LOCAL", 0), I("CONST_INT", 1), I("RETURN"),
+        ))))
+
+    def test_reject_read_after_kill(self):
+        self.assert_rejected(prog(fn(locals_=("Int",), ins=(
+            I("CONST_INT", 5), I("STORE_LOCAL", 0), I("KILL_LOCAL", 0),
+            I("LOAD_LOCAL", 0), I("RETURN"),
+        ))))
+
+    def test_runtime_defensively_checks_all_local_indices(self):
+        cases = (
+            (I("LOAD_LOCAL", -1),),
+            (I("LOAD_LOCAL", 1),),
+            (I("LOAD_LOCAL", True),),
+            (I("LOAD_LOCAL", "0"),),
+            (I("CONST_INT", 1), I("STORE_LOCAL", -1)),
+        )
+        for instructions in cases:
+            p = prog(fn(params=("Int",), locals_=("Int",), ins=tuple(instructions) + (
+                I("CONST_INT", 0), I("RETURN"),
+            )))
+            with self.subTest(instructions=instructions):
+                with patch("mx.runtime_v2.validate_ir"):
+                    with self.assertRaisesRegex(RuntimeV2Error, "Invalid local slot"):
+                        run_ir_v2(p, [4])
