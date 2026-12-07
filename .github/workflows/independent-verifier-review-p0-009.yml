@@ -34,6 +34,7 @@ jobs:
           python --version | tee evidence/mission-009/environment.txt
           python -m pip freeze | tee -a evidence/mission-009/environment.txt
           git rev-parse 086a2459e63973e54dcfcfd143118d2ba274418c | tee evidence/mission-009/mission-008-baseline.txt
+          sha256sum mx/runtime_safety_v2.py mx/runtime_mxbc_v2.py mx/runtime_v2.py mx/ir_v2.py mx/typed_state_v2.py mx/control_flow_v2.py mx/bytecode_v2.py mx/opcodes_v2.py tests/test_mxbc_v2_roundtrip.py tests/test_mxbc_v2_adversarial.py tests/test_control_flow_v2.py tests/test_ir_v2_validation.py scripts/mission_009_runtime_security_demo.py | tee evidence/mission-009/source-file-sha256.txt
 
       - name: Full repository regression
         run: |
