@@ -1,11 +1,13 @@
 import hashlib
 import struct
 import unittest
+from unittest.mock import patch
 
 from mx.parser_v2 import parse_v2
 from mx.control_flow_compiler_v2 import compile_cfg_v2
 from mx.bytecode_v2 import encode_mxbc_v2, decode_mxbc_v2, verify_mxbc_v2, MXBCV2Error, compile_source_mxbc_v2
-from mx.runtime_mxbc_v2 import run_mxbc_v2
+from mx.runtime_mxbc_v2 import run_mxbc_v2, MXBCV2RuntimeError
+from mx.opcodes_v2 import MAX_OPERAND_STACK_DEPTH
 from mx.compiler_v2 import compile_v2
 from mx.runtime_v2 import run_ir_v2
 from mx.bytecode import encode_sum_even
@@ -147,6 +149,35 @@ fn main() -> Int { return double(21) + 1 }
         program = CFGProgram(2, (CFGFunction("main", (), "Int", (), 0, (block,)),), "main")
         with self.assertRaisesRegex(CFGValidationError, "stack limit"):
             verify_cfg(program)
+
+    def test_mxbc_runtime_enforces_exact_stack_limit(self):
+        depth = MAX_OPERAND_STACK_DEPTH
+        locals_ = ("Int",) * (depth - 1)
+        instructions = (
+            tuple(Instruction("CONST_INT", 1) for _ in range(depth))
+            + tuple(Instruction("STORE_LOCAL", i) for i in range(depth - 1))
+        )
+        block = BasicBlock(0, instructions, Instruction("RETURN"))
+        program = CFGProgram(2, (
+            CFGFunction("main", (), "Int", locals_, 0, (block,)),
+        ), "main")
+        self.assertTrue(verify_cfg(program))
+        with patch("mx.runtime_mxbc_v2.decode_mxbc_v2", return_value=(program, ())):
+            self.assertEqual(run_mxbc_v2(b"test")["value"], 1)
+
+    def test_mxbc_runtime_defensively_rejects_stack_depth_1025(self):
+        depth = MAX_OPERAND_STACK_DEPTH + 1
+        block = BasicBlock(0,
+            tuple(Instruction("CONST_INT", 1) for _ in range(depth)),
+            Instruction("RETURN"))
+        program = CFGProgram(2, (
+            CFGFunction("main", (), "Int", (), 0, (block,)),
+        ), "main")
+        with self.assertRaises(CFGValidationError):
+            verify_cfg(program)
+        with patch("mx.runtime_mxbc_v2.decode_mxbc_v2", return_value=(program, ())):
+            with self.assertRaisesRegex(MXBCV2RuntimeError, "Maximum operand stack depth"):
+                run_mxbc_v2(b"forged")
 
     def test_debug_record_must_belong_to_named_function(self):
         program = self.compile("""
