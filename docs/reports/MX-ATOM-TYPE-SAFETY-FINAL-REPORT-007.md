@@ -144,3 +144,16 @@ The artifact contains environment information, exact source SHA, full-suite outp
 **MX-ATOM-TYPE-SAFETY-P0-004: VERIFIED_PASS on the isolated correction branch.**
 
 The source defect was reproduced, root-caused, corrected, regression-tested, demonstrated, and verified by exact-SHA GitHub Actions. The gate does not imply merge approval or main-branch integration. PR #6/#7 Unified Verifier Mission is the next technical workstream; PR #11 Binary Contract ADR preparation follows that review.
+
+## 11. Evidence identity correction — Mission 008 audit
+
+The source-correction commit and the documentation commit serve different purposes and must not be treated as one change.
+
+| Evidence role | Commit SHA | Exact-SHA CI Run | Artifact ID | GitHub Artifact ZIP SHA-256 |
+|---|---|---:|---:|---|
+| Source correction + runtime-defense tests | `312c09eb51c6ef1a27398bdac0742f1524b2f372` | `47790154407` | `16046657521` | `052a81671d963a6d5d7421c70cb4123156f014f5000f44647848734d5c6217a0` |
+| Documentation-only report commit | `d390286730c10de8bf25e050a2151139d24b9abe` | `47790406882` | `16045997503` | `ec06ae22475cec62518226af8dd7430aed66016a7ad2448370f2850e31ce6c8d` |
+
+The first commit contains the executable type-safety/runtime correction and its dedicated tests. The second commit adds this Mission 007 report; it does not replace or contain the source correction. Each CI run checked out its corresponding exact commit SHA. Artifact IDs and GitHub-reported ZIP digests are paired with their respective run IDs above.
+
+This addendum corrects evidence identity only. It does not alter the original Mission 007 source correction, test results, or no-merge boundary.
