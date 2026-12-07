@@ -1,6 +1,8 @@
 import unittest
+from unittest.mock import patch
 
 from mx.ir_v2 import Instruction
+from mx.runtime_v2 import run_cfg_v2, RuntimeV2Error
 from mx.control_flow_v2 import (
     BasicBlock, CFGFunction, CFGProgram, CFGValidationError, verify_cfg,
 )
@@ -159,6 +161,43 @@ class CFGUnifiedVerifierTests(unittest.TestCase):
         ))
         with self.assertRaisesRegex(CFGValidationError, "Incompatible"):
             verify_cfg(program)
+
+    def test_cfg_runtime_executes_valid_branch_paths(self):
+        program = fn((
+            BasicBlock(0, (Instruction("LOAD_LOCAL", 0),),
+                       Instruction("BRANCH", (1, 2))),
+            BasicBlock(1, (Instruction("CONST_INT", 7),), Instruction("RETURN")),
+            BasicBlock(2, (Instruction("CONST_INT", 9),), Instruction("RETURN")),
+        ), locals_=("Bool",), params=("Bool",))
+        self.assertEqual(run_cfg_v2(program, [True])["value"], 7)
+        self.assertEqual(run_cfg_v2(program, [False])["value"], 9)
+
+    def test_cfg_runtime_rejects_invalid_branch_target(self):
+        program = fn((
+            BasicBlock(0, (Instruction("CONST_BOOL", True),),
+                       Instruction("BRANCH", (1, 99))),
+            BasicBlock(1, (Instruction("CONST_INT", 1),), Instruction("RETURN")),
+        ))
+        with self.assertRaises(CFGValidationError):
+            run_cfg_v2(program)
+
+    def test_cfg_runtime_executes_bool_equality(self):
+        program = fn((BasicBlock(0, (
+            Instruction("CONST_BOOL", True),
+            Instruction("CONST_BOOL", False),
+            Instruction("EQ"),
+        ), Instruction("RETURN")),), result="Bool")
+        self.assertIs(run_cfg_v2(program)["value"], False)
+
+    def test_cfg_runtime_enforces_stack_depth_defensively(self):
+        from mx.typed_state_v2 import MAX_OPERAND_STACK_DEPTH
+        program = fn((BasicBlock(0, tuple(
+            Instruction("CONST_INT", 1)
+            for _ in range(MAX_OPERAND_STACK_DEPTH + 1)
+        ), Instruction("RETURN")),))
+        with patch("mx.runtime_v2.verify_cfg"):
+            with self.assertRaisesRegex(RuntimeV2Error, "Maximum operand stack depth"):
+                run_cfg_v2(program)
 
     def test_reject_malformed_cfg_records_without_host_exception(self):
         malformed_block = CFGProgram(2, (
