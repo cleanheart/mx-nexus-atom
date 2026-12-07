@@ -1,0 +1,107 @@
+name: MX-ATOM PR5 Type Safety Correction Verification
+
+on:
+  push:
+    branches:
+      - fix/pr5-type-safety-p0-004
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout exact correction commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Record exact environment
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          python --version | tee evidence/environment.txt
+          python -m pip freeze | tee -a evidence/environment.txt
+          git rev-parse HEAD | tee evidence/source-sha.txt
+
+      - name: Full repository regression
+        run: |
+          set -o pipefail
+          python -m unittest discover -s tests -v 2>&1 | tee evidence/full-suite.txt
+
+      - name: Focused language compiler runtime and verifier regression
+        run: |
+          set -o pipefail
+          python -m unittest tests.test_language_v2 -v 2>&1 | tee evidence/language-v2.txt
+          python -m unittest tests.test_execution_v2 -v 2>&1 | tee evidence/runtime-v2.txt
+          python -m unittest tests.test_bytecode -v 2>&1 | tee evidence/compiler-bytecode.txt
+          python -m unittest tests.test_ir_v2_validation -v 2>&1 | tee evidence/ir-type-safety.txt
+
+      - name: Three executable safety demonstrations
+        run: |
+          set -o pipefail
+          python - <<'PY' 2>&1 | tee evidence/demos.txt
+          from mx.ir_v2 import Instruction as I, IRFunction as F, IRProgram as P, validate_ir
+          from mx.runtime_v2 import run_ir_v2
+
+          def program(locals_, instructions, ret="Int"):
+              return P(2, (F("main", (), ret, tuple(locals_), tuple(instructions)),), "main")
+
+          demos = [
+              ("A-Type-Safety", "valid Int expression accepted; Bool-to-Int STORE rejected",
+               program((), [I("CONST_INT", 7), I("RETURN")]),
+               program(("Int",), [I("CONST_BOOL", True), I("STORE_LOCAL", 0), I("CONST_INT", 0), I("RETURN")]),
+               "tests.test_ir_v2_validation.IRTypeSafetyTests.test_reject_int_local_store_bool"),
+              ("B-Local-Initialization", "initialized local accepted; uninitialized local read rejected",
+               program(("Int",), [I("CONST_INT", 9), I("STORE_LOCAL", 0), I("LOAD_LOCAL", 0), I("RETURN")]),
+               program(("Int",), [I("LOAD_LOCAL", 0), I("RETURN")]),
+               "tests.test_ir_v2_validation.IRTypeSafetyTests.test_reject_uninitialized_local_read"),
+              ("C-Return-Safety", "Int return accepted; Bool return from Int function rejected",
+               program((), [I("CONST_INT", 5), I("RETURN")]),
+               program((), [I("CONST_BOOL", True), I("RETURN")]),
+               "tests.test_ir_v2_validation.IRTypeSafetyTests.test_reject_return_type_mismatch"),
+          ]
+
+          for name, expectation, valid, invalid, test_ref in demos:
+              print(f"=== DEMO {name} ===")
+              print("Input:", expectation)
+              print("Expected: valid=ACCEPT/ALLOWED; forged=REJECT/BLOCKED")
+              for label, candidate in (("valid", valid), ("forged", invalid)):
+                  try:
+                      validate_ir(candidate)
+                      validator = "ACCEPTED"
+                  except Exception as exc:
+                      validator = f"REJECTED: {type(exc).__name__}: {exc}"
+                  try:
+                      result = run_ir_v2(candidate)
+                      execution = f"ALLOWED value={result['value']}"
+                  except Exception as exc:
+                      execution = f"BLOCKED: {type(exc).__name__}: {exc}"
+                  print(f"{label}: Validator={validator}; Execution={execution}")
+              print("Test Reference:", test_ref)
+          PY
+
+      - name: Hash and upload evidence
+        if: always()
+        run: |
+          set +e
+          find evidence -type f -print0 | sort -z | xargs -0 sha256sum | tee evidence/SHA256SUMS.txt
+          exit 0
+
+      - name: Upload exact-SHA evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: MX-ATOM-TYPE-SAFETY-CORRECTION-EVIDENCE
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 90
