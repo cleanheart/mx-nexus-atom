@@ -12,7 +12,7 @@ from mx.compiler_v2 import compile_v2
 from mx.runtime_v2 import run_ir_v2, run_cfg_v2, RuntimeV2Error
 from mx.bytecode import encode_sum_even
 from mx.control_flow_v2 import BasicBlock, CFGFunction, CFGProgram, CFGValidationError, verify_cfg
-from mx.ir_v2 import Instruction
+from mx.ir_v2 import Instruction, IRFunction, IRProgram
 
 
 class MXBCV2RoundTripTests(unittest.TestCase):
@@ -242,8 +242,13 @@ fn main(x: Int) -> Int {
         )
         for expression, result_type, expected in cases:
             source = f"fn main() -> {result_type} {{ return {expression} }}"
-            artifact = compile_source_mxbc_v2(source)
+            ast = parse_v2(source)
+            ir = compile_v2(ast)
+            cfg = compile_cfg_v2(ast)
+            artifact = encode_mxbc_v2(cfg)
             with self.subTest(expression=expression):
+                self.assertEqual(run_ir_v2(ir)["value"], expected)
+                self.assertEqual(run_cfg_v2(cfg)["value"], expected)
                 self.assertEqual(run_mxbc_v2(artifact)["value"], expected)
 
     def test_vm_call_depth_and_instruction_budget_limits(self):
@@ -432,3 +437,21 @@ class MXBCV2RuntimeContractTests(unittest.TestCase):
                         run_mxbc_v2(b"forged")
                 self.assertEqual(str(cfg_error.exception), expected)
                 self.assertEqual(str(mxbc_error.exception), expected)
+
+
+    def test_kill_local_semantics_match_linear_cfg_and_mxbc_runtimes(self):
+        instructions = (
+            Instruction("CONST_INT", 4), Instruction("STORE_LOCAL", 0),
+            Instruction("KILL_LOCAL", 0), Instruction("CONST_INT", 9),
+        )
+        ir = IRProgram(2, (
+            IRFunction("main", (), "Int", ("Int",), instructions + (Instruction("RETURN"),)),
+        ), "main")
+        cfg = CFGProgram(2, (
+            CFGFunction("main", (), "Int", ("Int",), 0, (
+                BasicBlock(0, instructions, Instruction("RETURN")),
+            )),
+        ), "main")
+        self.assertEqual(run_ir_v2(ir)["value"], 9)
+        self.assertEqual(run_cfg_v2(cfg)["value"], 9)
+        self.assertEqual(run_mxbc_v2(encode_mxbc_v2(cfg))["value"], 9)
