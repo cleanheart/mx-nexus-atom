@@ -407,7 +407,7 @@ class MXBCV2RuntimeContractTests(unittest.TestCase):
         cases = (
             ("wrong-count", CFGFunction("main", (), "Int", (), 0, (
                 BasicBlock(0, (Instruction("CALL", ("callee", 0)),), Instruction("RETURN")),
-            )), "Wrong argument count"),
+            )), "Wrong argument count for 'callee'"),
             ("wrong-type", CFGFunction("main", (), "Int", (), 0, (
                 BasicBlock(0, (Instruction("CONST_BOOL", True),
                                Instruction("CALL", ("callee", 1))), Instruction("RETURN")),
