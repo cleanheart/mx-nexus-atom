@@ -42,13 +42,13 @@ def _mutate_instruction(artifact, index, *, opcode=None, a=None, b=None, c=None)
 
 
 def _flat_index(program, opcode, function_name="main"):
-    fn = next(fn for fn in program.functions if fn.name == function_name)
     index = 0
-    for block in sorted(fn.blocks, key=lambda item: item.block_id):
-        for ins in (*block.instructions, block.terminator):
-            if ins.opcode == opcode:
-                return index
-            index += 1
+    for fn in program.functions:
+        for block in sorted(fn.blocks, key=lambda item: item.block_id):
+            for ins in (*block.instructions, block.terminator):
+                if fn.name == function_name and ins.opcode == opcode:
+                    return index
+                index += 1
     raise AssertionError(f"{opcode} not found")
 
 
