@@ -114,9 +114,13 @@ def run_ir_v2(program, args=(), *, max_steps=DEFAULT_MAX_STEPS,
                 if count:
                     del stack[-count:]
                 target_fn = functions[target]
-                if any(not _matches_type(value, expected)
-                       for value, expected in zip(call_values, target_fn.parameter_types)):
-                    raise RuntimeV2Error("Call argument has wrong type")
+                for index, (value, expected) in enumerate(
+                    zip(call_values, target_fn.parameter_types)
+                ):
+                    if not _matches_type(value, expected):
+                        raise RuntimeV2Error(
+                            f"Argument {index} of {target!r} has wrong type"
+                        )
                 stack.append(invoke(target, call_values, depth + 1))
             elif op == "RETURN":
                 if len(stack) != 1:
@@ -249,9 +253,13 @@ def run_cfg_v2(program, args=(), *, max_steps=DEFAULT_MAX_STEPS,
                     if count:
                         del stack[-count:]
                     target_fn = functions[target]
-                    if any(not _matches_type(value, expected)
-                           for value, expected in zip(call_values, target_fn.parameter_types)):
-                        raise RuntimeV2Error("Call argument has wrong type")
+                    for index, (value, expected) in enumerate(
+                        zip(call_values, target_fn.parameter_types)
+                    ):
+                        if not _matches_type(value, expected):
+                            raise RuntimeV2Error(
+                                f"Argument {index} of {target!r} has wrong type"
+                            )
                     stack.append(invoke(target, call_values, depth + 1))
                 else:
                     if len(stack) < 2:
