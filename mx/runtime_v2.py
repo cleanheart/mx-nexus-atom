@@ -4,6 +4,7 @@ MXBC v1 remains untouched. Integers use checked signed 64-bit arithmetic.
 """
 from .ir_v2 import validate_ir
 from .opcodes_v2 import MAX_OPERAND_STACK_DEPTH
+from .runtime_safety_v2 import checked_local_type, validate_local_value
 
 
 class RuntimeV2Error(ValueError):
@@ -78,19 +79,26 @@ def run_ir_v2(program, args=(), *, max_steps=DEFAULT_MAX_STEPS,
                     raise RuntimeV2Error("Malformed Boolean constant")
                 stack.append(operand)
             elif op == "LOAD_LOCAL":
-                value = locals_[operand]
-                if value is None:
-                    raise RuntimeV2Error("Read of uninitialized local")
-                if not _matches_type(value, fn.local_types[operand]):
-                    raise RuntimeV2Error("Local value has wrong declared type")
+                expected = checked_local_type(operand, fn.local_types, RuntimeV2Error)
+                value = validate_local_value(
+                    locals_[operand], expected, RuntimeV2Error, operation="load"
+                )
                 stack.append(value)
             elif op == "STORE_LOCAL":
+                expected = checked_local_type(operand, fn.local_types, RuntimeV2Error)
                 if not stack:
                     raise RuntimeV2Error("Stack underflow")
-                value = stack.pop()
-                if not _matches_type(value, fn.local_types[operand]):
-                    raise RuntimeV2Error("Stored value has wrong local type")
+                value = validate_local_value(
+                    stack[-1], expected, RuntimeV2Error, operation="store"
+                )
+                stack.pop()
                 locals_[operand] = value
+            elif op == "KILL_LOCAL":
+                checked_local_type(operand, fn.local_types, RuntimeV2Error)
+                validate_local_value(
+                    locals_[operand], fn.local_types[operand], RuntimeV2Error, operation="kill"
+                )
+                locals_[operand] = None
             elif op in ("NEG", "POS"):
                 if not stack:
                     raise RuntimeV2Error("Stack underflow")
@@ -148,7 +156,12 @@ def run_ir_v2(program, args=(), *, max_steps=DEFAULT_MAX_STEPS,
                 raise RuntimeV2Error(f"Maximum operand stack depth {MAX_OPERAND_STACK_DEPTH} exceeded")
         raise RuntimeV2Error(f"Function {name!r} did not return")
 
-    result = invoke(program.entry, tuple(args), 1)
+    try:
+        result = invoke(program.entry, tuple(args), 1)
+    except RuntimeV2Error:
+        raise
+    except (IndexError, KeyError, TypeError, AttributeError, ValueError) as exc:
+        raise RuntimeV2Error("Malformed verified IR program") from exc
     return {"value": result, "instructions_executed": steps, "trace": tuple(trace)}
 
 
@@ -201,26 +214,25 @@ def run_cfg_v2(program, args=(), *, max_steps=DEFAULT_MAX_STEPS,
                         raise RuntimeV2Error("Malformed Boolean constant")
                     stack.append(operand)
                 elif op == "LOAD_LOCAL":
-                    if type(operand) is not int or not 0 <= operand < len(locals_):
-                        raise RuntimeV2Error("Invalid local slot")
-                    value = locals_[operand]
-                    if value is None:
-                        raise RuntimeV2Error("Read of uninitialized local")
-                    if not _matches_type(value, fn.local_types[operand]):
-                        raise RuntimeV2Error("Local value has wrong declared type")
+                    expected = checked_local_type(operand, fn.local_types, RuntimeV2Error)
+                    value = validate_local_value(
+                        locals_[operand], expected, RuntimeV2Error, operation="load"
+                    )
                     stack.append(value)
                 elif op == "STORE_LOCAL":
-                    if type(operand) is not int or not 0 <= operand < len(locals_):
-                        raise RuntimeV2Error("Invalid local slot")
+                    expected = checked_local_type(operand, fn.local_types, RuntimeV2Error)
                     if not stack:
                         raise RuntimeV2Error("Stack underflow")
-                    value = stack.pop()
-                    if not _matches_type(value, fn.local_types[operand]):
-                        raise RuntimeV2Error("Stored value has wrong local type")
+                    value = validate_local_value(
+                        stack[-1], expected, RuntimeV2Error, operation="store"
+                    )
+                    stack.pop()
                     locals_[operand] = value
                 elif op == "KILL_LOCAL":
-                    if type(operand) is not int or not 0 <= operand < len(locals_):
-                        raise RuntimeV2Error("Invalid local slot")
+                    checked_local_type(operand, fn.local_types, RuntimeV2Error)
+                    validate_local_value(
+                        locals_[operand], fn.local_types[operand], RuntimeV2Error, operation="kill"
+                    )
                     locals_[operand] = None
                 elif op in ("NEG", "POS"):
                     if not stack:
@@ -299,5 +311,10 @@ def run_cfg_v2(program, args=(), *, max_steps=DEFAULT_MAX_STEPS,
                 return value
             raise RuntimeV2Error(f"Unsupported terminator {term.opcode!r}")
 
-    result = invoke(program.entry, tuple(args), 1)
+    try:
+        result = invoke(program.entry, tuple(args), 1)
+    except RuntimeV2Error:
+        raise
+    except (IndexError, KeyError, TypeError, AttributeError, ValueError) as exc:
+        raise RuntimeV2Error("Malformed verified CFG program") from exc
     return {"value": result, "instructions_executed": steps, "trace": tuple(trace)}
