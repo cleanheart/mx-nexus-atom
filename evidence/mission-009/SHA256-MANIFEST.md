@@ -1,0 +1,38 @@
+# Mission 009 — SHA-256 Manifest
+
+## Source and test files at exact source/test SHA `0918cc71ff0f8410f4d71aeeb005e50dbf7d2954`
+
+```text
+ece55474feb46cbbfd66671387e87e46876ceec1dfa7208f2504e863c4473fd1  mx/runtime_safety_v2.py
+0a4b7dd6b1228f3f4bfa0da57468f10b10e89375bfcbf1246033b811f886d1e0  mx/runtime_mxbc_v2.py
+35928bcd6ef17838d882f1fd756aaa9411ff6011a3828f760b7144a10b37ade0  mx/runtime_v2.py
+b341d18de6208f4651c34c3df83f54afb2c31e3919a5fd0e7ee215482674338d  mx/ir_v2.py
+2b609c51c771ff0f1f6fe6ff17ef35d0d63b504a7207ef4087c7f47da7e8f348  mx/typed_state_v2.py
+4b5656695b1bc2c137d2c96900a07fbba3277441ab43b59bfc48b17b3899bc42  mx/control_flow_v2.py
+9373ada5c1acd0a367a15ad522e6c5d7b40505ac1fca38125f81fd549ad510a9  mx/bytecode_v2.py
+9232902c817d647343bbfb2992745711628e5fd5a948ea7f7a71b89812d89f5a  mx/opcodes_v2.py
+0f05897e91a60c12ec70de7857e8d763cc65b918565ba41655a3c0e2493bf758  tests/test_mxbc_v2_roundtrip.py
+26ffff622b597cbb3652eecf0136f6cad08fccf32697e2ab2a831389cdfd40ce  tests/test_mxbc_v2_adversarial.py
+a6de8314354b56b4314be6128575e0b2fe9d167ffdcfab51acae8f937681aea3  tests/test_control_flow_v2.py
+c1fea9d16108c51f7737f760c1b3ac53539b626329f9ddea9cd8ffa4ef15fa00  tests/test_ir_v2_validation.py
+4d5fcd5205a9b4ecbf32d53ad1ed9fc41bdd4e62994cc7ff8aa26bc1fba4c03f  scripts/mission_009_runtime_security_demo.py
+```
+
+## CI log files at the same run
+
+```text
+90e130b47af3f27799f48657170f00f19303ed8c83c60a0afd3a4a62a0d8c1e5  evidence/mission-009/full-suite.txt
+c05939d428aceebd7b42e780211e5f04594adae289008e038ff2784dfe84cd8e  evidence/mission-009/linear-type-safety.txt
+9f333a78e1bbb847e13a2792a33ad0f3a5769329f88778515822c6607ea507c2  evidence/mission-009/cfg-verifier-runtime.txt
+e75c2d93feeac5cfaed4a2ba711a0377b4f9b4a684902ca1c359352b70788785  evidence/mission-009/mxbc-v2-roundtrip.txt
+60be3b466ce34199aa7b6790a5c3a417d919197b732e8bd68529f1097129e5cf  evidence/mission-009/mxbc-v2-adversarial.txt
+c5537dd591e11f111c27d24881a224a85612bc12a34513968f2fc6727f179e5e  evidence/mission-009/mxbc-v1-regression.txt
+894424aa469c24a6cf1939fa8abf63d22c37344a1312783682d24b8108341229  evidence/mission-009/execution-v2-regression.txt
+53b9eaace8158d22c4df2f63b33cc029fdb7c6e08df5fa5e856af9ba7e18d96f  evidence/mission-009/five-demos.txt
+9505268685527f75308e626a46d37754c8e8a11a5ff99f320550af1e310cc696  evidence/mission-009/source-file-sha256.txt
+```
+
+## Uploaded artifact
+
+`run=47814362868`, `artifact=16057243273`, ZIP SHA-256:
+`30b110453e413be37f9db67350db0c64aef9deed2ad810adf50f05203478d0a0`.
