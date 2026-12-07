@@ -2,6 +2,7 @@
 from .bytecode_v2 import decode_mxbc_v2, MXBCV2Error
 from .runtime_v2 import INT_MIN, INT_MAX
 from .opcodes_v2 import MAX_CALL_DEPTH, MAX_EXECUTED_INSTRUCTIONS, MAX_OPERAND_STACK_DEPTH
+from .runtime_safety_v2 import checked_local_type, validate_local_value
 
 
 class MXBCV2RuntimeError(ValueError):
@@ -70,17 +71,25 @@ def run_mxbc_v2(data, args=(), *, max_steps=MAX_EXECUTED_INSTRUCTIONS, max_call_
                         raise MXBCV2RuntimeError("Malformed Bool constant")
                     stack.append(arg)
                 elif op == "LOAD_LOCAL":
-                    value = locals_[arg]
-                    if value is None:
-                        raise MXBCV2RuntimeError("Read of uninitialized local")
+                    expected = checked_local_type(arg, fn.local_types, MXBCV2RuntimeError)
+                    value = validate_local_value(
+                        locals_[arg], expected, MXBCV2RuntimeError, operation="load"
+                    )
                     stack.append(value)
                 elif op == "STORE_LOCAL":
+                    expected = checked_local_type(arg, fn.local_types, MXBCV2RuntimeError)
                     if not stack:
                         raise MXBCV2RuntimeError("Stack underflow")
-                    locals_[arg] = stack.pop()
+                    value = validate_local_value(
+                        stack[-1], expected, MXBCV2RuntimeError, operation="store"
+                    )
+                    stack.pop()
+                    locals_[arg] = value
                 elif op == "KILL_LOCAL":
-                    if locals_[arg] is None:
-                        raise MXBCV2RuntimeError("Kill of uninitialized local")
+                    checked_local_type(arg, fn.local_types, MXBCV2RuntimeError)
+                    validate_local_value(
+                        locals_[arg], fn.local_types[arg], MXBCV2RuntimeError, operation="kill"
+                    )
                     locals_[arg] = None
                 elif op in ("NEG", "POS"):
                     if not stack:
@@ -147,5 +156,10 @@ def run_mxbc_v2(data, args=(), *, max_steps=MAX_EXECUTED_INSTRUCTIONS, max_call_
                     return value
                 raise MXBCV2RuntimeError("Return type mismatch")
 
-    result = invoke(program.entry, tuple(args), 1)
+    try:
+        result = invoke(program.entry, tuple(args), 1)
+    except MXBCV2RuntimeError:
+        raise
+    except (IndexError, KeyError, TypeError, AttributeError, ValueError) as exc:
+        raise MXBCV2RuntimeError("Malformed verified MXBC program") from exc
     return {"value": result, "instructions_executed": steps, "trace": tuple(trace)}
