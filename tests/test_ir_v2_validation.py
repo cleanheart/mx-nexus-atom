@@ -217,9 +217,6 @@ class IRTypeSafetyTests(unittest.TestCase):
                 run_ir_v2(p)
 
 
-if __name__ == "__main__":
-    unittest.main()
-
 
     def test_accept_kill_initialized_local_and_continue(self):
         p = prog(fn(locals_=("Int",), ins=(
@@ -256,3 +253,7 @@ if __name__ == "__main__":
                 with patch("mx.runtime_v2.validate_ir"):
                     with self.assertRaisesRegex(RuntimeV2Error, "Invalid local slot"):
                         run_ir_v2(p, [4])
+
+
+if __name__ == "__main__":
+    unittest.main()
