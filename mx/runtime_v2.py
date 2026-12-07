@@ -3,7 +3,7 @@
 MXBC v1 remains untouched. Integers use checked signed 64-bit arithmetic.
 """
 from .ir_v2 import validate_ir
-from .opcodes_v2 import MAX_OPERAND_STACK_DEPTH
+from .opcodes_v2 import MAX_OPERAND_STACK_DEPTH, MAX_CALL_DEPTH, MAX_EXECUTED_INSTRUCTIONS
 from .runtime_safety_v2 import checked_local_type, validate_local_value
 
 
@@ -13,8 +13,8 @@ class RuntimeV2Error(ValueError):
 
 INT_MIN = -(2 ** 63)
 INT_MAX = (2 ** 63) - 1
-DEFAULT_MAX_STEPS = 100_000
-DEFAULT_MAX_CALL_DEPTH = 64
+DEFAULT_MAX_STEPS = MAX_EXECUTED_INSTRUCTIONS
+DEFAULT_MAX_CALL_DEPTH = MAX_CALL_DEPTH
 
 
 def _checked_int(value):
@@ -43,9 +43,9 @@ def run_ir_v2(program, args=(), *, max_steps=DEFAULT_MAX_STEPS,
     validate_ir(program)
     if type(args) not in (tuple, list):
         raise RuntimeV2Error("Entry arguments must be a list or tuple")
-    if type(max_steps) is not int or not 1 <= max_steps <= 10_000_000:
+    if type(max_steps) is not int or not 1 <= max_steps <= MAX_EXECUTED_INSTRUCTIONS:
         raise RuntimeV2Error("Invalid instruction budget")
-    if type(max_call_depth) is not int or not 1 <= max_call_depth <= 256:
+    if type(max_call_depth) is not int or not 1 <= max_call_depth <= MAX_CALL_DEPTH:
         raise RuntimeV2Error("Invalid call-depth limit")
 
     functions = {fn.name: fn for fn in program.functions}
