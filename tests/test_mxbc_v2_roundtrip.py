@@ -289,3 +289,83 @@ fn main() -> Int { return recurse(0) }
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class MXBCV2RuntimeLocalDefenseTests(unittest.TestCase):
+    def forged(self, instructions, *, local_types=("Int",), params=(), entry_args=()):
+        block = BasicBlock(0, tuple(instructions), Instruction("RETURN"))
+        program = CFGProgram(2, (
+            CFGFunction("main", tuple(params), "Int", tuple(local_types), 0, (block,)),
+        ), "main")
+        return patch("mx.runtime_mxbc_v2.decode_mxbc_v2", return_value=(program, ())), entry_args
+
+    def run_forged(self, instructions, *, local_types=("Int",), params=(), entry_args=()):
+        mocked, args = self.forged(
+            instructions, local_types=local_types, params=params, entry_args=entry_args
+        )
+        with mocked:
+            return run_mxbc_v2(b"forged-runtime-input", args)
+
+    def test_load_store_kill_reject_negative_out_of_range_bool_and_malformed_indices(self):
+        invalid = (-1, 1, True, "0")
+        for opcode in ("LOAD_LOCAL", "STORE_LOCAL", "KILL_LOCAL"):
+            for index in invalid:
+                instructions = []
+                if opcode == "STORE_LOCAL":
+                    instructions.append(Instruction("CONST_INT", 5))
+                with self.subTest(opcode=opcode, index=index):
+                    with self.assertRaisesRegex(MXBCV2RuntimeError, "Invalid local slot"):
+                        self.run_forged(
+                            instructions + [Instruction(opcode, index)],
+                            local_types=("Int",), params=("Int",), entry_args=(3,)
+                        )
+
+    def test_load_local_rejects_uninitialized_and_actual_declared_type_mismatch(self):
+        with self.assertRaisesRegex(MXBCV2RuntimeError, "uninitialized"):
+            self.run_forged((Instruction("LOAD_LOCAL", 0),), local_types=("Int",))
+        # Decoder/static verifier is deliberately bypassed: parameter metadata
+        # initializes slot 0 with Bool while its forged local declaration says Int.
+        with self.assertRaisesRegex(MXBCV2RuntimeError, "declared type"):
+            self.run_forged(
+                (Instruction("LOAD_LOCAL", 0),),
+                local_types=("Int",), params=("Bool",), entry_args=(True,)
+            )
+
+    def test_store_local_rejects_int_bool_cross_type_and_stack_underflow(self):
+        cases = (
+            ((Instruction("CONST_BOOL", True), Instruction("STORE_LOCAL", 0)), ("Int",)),
+            ((Instruction("CONST_INT", 1), Instruction("STORE_LOCAL", 0)), ("Bool",)),
+            ((Instruction("STORE_LOCAL", 0),), ("Int",)),
+        )
+        for instructions, local_types in cases:
+            with self.subTest(local_types=local_types, instructions=instructions):
+                expected = "Stack underflow" if not instructions[0].opcode.startswith("CONST") else "wrong local type"
+                with self.assertRaisesRegex(MXBCV2RuntimeError, expected):
+                    self.run_forged(instructions, local_types=local_types)
+
+    def test_kill_local_requires_initialized_slot_and_kill_then_load_rejects(self):
+        with self.assertRaisesRegex(MXBCV2RuntimeError, "Kill of uninitialized"):
+            self.run_forged((Instruction("KILL_LOCAL", 0),), local_types=("Int",))
+        with self.assertRaisesRegex(MXBCV2RuntimeError, "uninitialized"):
+            self.run_forged((
+                Instruction("CONST_INT", 4), Instruction("STORE_LOCAL", 0),
+                Instruction("KILL_LOCAL", 0), Instruction("LOAD_LOCAL", 0),
+            ), local_types=("Int",))
+
+    def test_kill_local_accepts_initialized_slot(self):
+        result = self.run_forged((
+            Instruction("CONST_INT", 4), Instruction("STORE_LOCAL", 0),
+            Instruction("KILL_LOCAL", 0), Instruction("CONST_INT", 9),
+        ), local_types=("Int",))
+        self.assertEqual(result["value"], 9)
+
+    def test_malformed_forged_call_and_local_metadata_do_not_leak_host_exceptions(self):
+        program = CFGProgram(2, (
+            CFGFunction("main", (), "Int", ("Int",), 0, (
+                BasicBlock(0, (Instruction("CALL", ("missing", 0)),),
+                           Instruction("RETURN")),
+            )),
+        ), "main")
+        with patch("mx.runtime_mxbc_v2.decode_mxbc_v2", return_value=(program, ())):
+            with self.assertRaises(MXBCV2RuntimeError):
+                run_mxbc_v2(b"forged")
