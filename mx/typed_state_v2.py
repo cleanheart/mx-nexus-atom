@@ -1,9 +1,9 @@
 """Shared typed abstract-state transfer rules for ATOM v0.2 IR and CFG.
 
-This module is the single authority for operand-stack limits, primitive types,
-integer bounds, and instruction-level abstract interpretation.
+The frozen MXBC v2 opcode registry is the single resource-limit authority.
 """
-MAX_OPERAND_STACK_DEPTH = 1024
+from .opcodes_v2 import MAX_OPERAND_STACK_DEPTH
+
 INT_MIN = -(2 ** 63)
 INT_MAX = (2 ** 63) - 1
 TYPES = frozenset(("Int", "Bool"))
