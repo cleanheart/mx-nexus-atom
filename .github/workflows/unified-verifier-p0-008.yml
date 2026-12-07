@@ -1,0 +1,173 @@
+name: MX-ATOM Unified Verifier P0-008
+
+on:
+  push:
+    branches:
+      - fix/unified-verifier-p0-008
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout exact candidate SHA
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Record exact environment and source identity
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          python --version | tee evidence/environment.txt
+          python -m pip freeze | tee -a evidence/environment.txt
+          git rev-parse HEAD | tee evidence/source-sha.txt
+          git status --short | tee evidence/worktree-status.txt
+
+      - name: Full repository regression
+        run: |
+          set -o pipefail
+          python -m unittest discover -s tests -v 2>&1 | tee evidence/full-suite.txt
+
+      - name: Focused unified verifier and compatibility regression
+        run: |
+          set -o pipefail
+          python -m unittest tests.test_ir_v2_validation -v 2>&1 | tee evidence/linear-verifier.txt
+          python -m unittest tests.test_control_flow_v2 -v 2>&1 | tee evidence/cfg-verifier.txt
+          python -m unittest tests.test_language_v2 -v 2>&1 | tee evidence/language-v2.txt
+          python -m unittest tests.test_execution_v2 -v 2>&1 | tee evidence/runtime-v2.txt
+          python -m unittest tests.test_bytecode -v 2>&1 | tee evidence/mxbc-regression.txt
+
+      - name: Five executable unified-verifier demonstrations
+        run: |
+          set -euo pipefail
+          python - <<'PY' 2>&1 | tee evidence/demos.txt
+          from unittest.mock import patch
+          from mx.ir_v2 import Instruction as I
+          from mx.control_flow_v2 import BasicBlock as B, CFGFunction as F, CFGProgram as P, verify_cfg
+          from mx.runtime_v2 import run_cfg_v2, RuntimeV2Error
+          from mx.typed_state_v2 import MAX_OPERAND_STACK_DEPTH
+
+          def cfg(blocks, *, params=(), locals_=(), result="Int"):
+              return P(2, (F("main", tuple(params), result, tuple(locals_), 0, tuple(blocks)),), "main")
+
+          print("=== DEMO A: VALID CFG ===")
+          a = cfg((
+              B(0, (I("LOAD_LOCAL", 0),), I("BRANCH", (1, 2))),
+              B(1, (I("CONST_INT", 7),), I("RETURN")),
+              B(2, (I("CONST_INT", 9),), I("RETURN")),
+          ), params=("Bool",), locals_=("Bool",))
+          print("Input IR:", a)
+          print("Expected: ACCEPT; runtime True->7, False->9")
+          print("Validator:", verify_cfg(a))
+          print("Runtime True:", run_cfg_v2(a, [True])["value"])
+          print("Runtime False:", run_cfg_v2(a, [False])["value"])
+
+          print("=== DEMO B: FORGED CFG ===")
+          b = cfg((
+              B(0, (I("CONST_BOOL", True),), I("BRANCH", (1, 99))),
+              B(1, (I("CONST_INT", 1),), I("RETURN")),
+          ))
+          print("Input IR:", b)
+          try:
+              verify_cfg(b)
+              print("Actual: UNEXPECTED ACCEPT")
+              raise SystemExit(1)
+          except ValueError as exc:
+              print("Expected/Actual: REJECTED", type(exc).__name__, str(exc))
+          try:
+              run_cfg_v2(b)
+              print("Runtime: UNEXPECTED EXECUTION")
+              raise SystemExit(1)
+          except ValueError as exc:
+              print("Runtime: BLOCKED", type(exc).__name__, str(exc))
+
+          print("=== DEMO C: STACK JOIN ===")
+          c = cfg((
+              B(0, (I("CONST_BOOL", True),), I("BRANCH", (1, 2))),
+              B(1, (I("CONST_INT", 4),), I("JUMP", 3)),
+              B(2, (), I("JUMP", 3)),
+              B(3, (), I("RETURN")),
+          ))
+          print("Input IR:", c)
+          try:
+              verify_cfg(c)
+              print("Actual: UNEXPECTED ACCEPT")
+              raise SystemExit(1)
+          except ValueError as exc:
+              print("Expected/Actual: REJECTED", type(exc).__name__, str(exc))
+          try:
+              run_cfg_v2(c)
+              print("Runtime: UNEXPECTED EXECUTION")
+              raise SystemExit(1)
+          except ValueError as exc:
+              print("Runtime: BLOCKED", type(exc).__name__, str(exc))
+
+          print("=== DEMO D: BOOL EQUALITY ===")
+          for left, right, expected in ((True, True, True), (False, False, True), (True, False, False)):
+              d = cfg((B(0, (I("CONST_BOOL", left), I("CONST_BOOL", right), I("EQ")), I("RETURN")),), result="Bool")
+              verify_cfg(d)
+              actual = run_cfg_v2(d)["value"]
+              print(f"{left} == {right}: expected={expected}; actual={actual}")
+              assert actual is expected
+          mixed = cfg((B(0, (I("CONST_INT", 1), I("CONST_BOOL", True), I("EQ")), I("RETURN")),), result="Bool")
+          try:
+              verify_cfg(mixed)
+              raise SystemExit("Mixed Int/Bool equality was incorrectly accepted")
+          except ValueError as exc:
+              print("Mixed Int/Bool equality: REJECTED", type(exc).__name__, str(exc))
+
+          print("=== DEMO E: STACK LIMIT ===")
+          depth = MAX_OPERAND_STACK_DEPTH
+          locals_ = ("Int",) * (depth - 1)
+          e_ok = cfg((B(0,
+              tuple(I("CONST_INT", 1) for _ in range(depth)) +
+              tuple(I("STORE_LOCAL", i) for i in range(depth - 1)),
+              I("RETURN")),), locals_=locals_)
+          print("Input IR: stack depth", depth)
+          print("Expected: ACCEPT at 1024; Runtime value 1")
+          print("Validator:", verify_cfg(e_ok))
+          print("Runtime:", run_cfg_v2(e_ok)["value"])
+          over = depth + 1
+          e_bad = cfg((B(0,
+              tuple(I("CONST_INT", 1) for _ in range(over)),
+              I("RETURN")),))
+          try:
+              verify_cfg(e_bad)
+              raise SystemExit("Static verifier accepted depth 1025")
+          except ValueError as exc:
+              print("Depth 1025 static: REJECTED", type(exc).__name__, str(exc))
+          with patch("mx.control_flow_v2.verify_cfg"):
+              try:
+                  run_cfg_v2(e_bad)
+                  raise SystemExit("Runtime accepted depth 1025")
+              except RuntimeV2Error as exc:
+                  print("Depth 1025 runtime defense: REJECTED", type(exc).__name__, str(exc))
+          print("All five demonstrations completed.")
+          PY
+
+      - name: Hash evidence
+        if: always()
+        run: |
+          set +e
+          find evidence -type f ! -name SHA256SUMS.txt -print0 | sort -z | xargs -0 sha256sum | tee evidence/SHA256SUMS.txt
+          exit 0
+
+      - name: Upload exact-SHA evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: MX-ATOM-UNIFIED-VERIFIER-P0-008-EVIDENCE
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 90
