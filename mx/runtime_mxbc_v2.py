@@ -1,7 +1,7 @@
 """Execution engine for semantically verified MXBC v2.0 CFG artifacts."""
 from .bytecode_v2 import decode_mxbc_v2, MXBCV2Error
 from .runtime_v2 import INT_MIN, INT_MAX
-from .opcodes_v2 import MAX_CALL_DEPTH, MAX_EXECUTED_INSTRUCTIONS
+from .opcodes_v2 import MAX_CALL_DEPTH, MAX_EXECUTED_INSTRUCTIONS, MAX_OPERAND_STACK_DEPTH
 
 
 class MXBCV2RuntimeError(ValueError):
@@ -119,6 +119,10 @@ def run_mxbc_v2(data, args=(), *, max_steps=MAX_EXECUTED_INSTRUCTIONS, max_call_
                         elif op == "GE": value = left >= right
                         else: raise MXBCV2RuntimeError("Unsupported opcode")
                         stack.append(_int(value) if type(value) is int else value)
+                if len(stack) > MAX_OPERAND_STACK_DEPTH:
+                    raise MXBCV2RuntimeError(
+                        f"Maximum operand stack depth {MAX_OPERAND_STACK_DEPTH} exceeded"
+                    )
             term = block.terminator
             steps += 1
             if steps > max_steps:
