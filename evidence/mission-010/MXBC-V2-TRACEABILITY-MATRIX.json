@@ -1,0 +1,209 @@
+{
+  "schema": "mx-atom-mxbc-v2-contract-traceability/v1",
+  "mission_id": "MX-ATOM-MXBC-CANONICAL-CONTRACT-RECONCILIATION-P0-010",
+  "generated_on": "2026-12-07",
+  "canonical": {
+    "repository": "cleanheart/mx-nexus-atom",
+    "ref": "main",
+    "observed_head": "7f2d7894e438123684e755031c279aa95191b69a",
+    "path": "docs/architecture/mxbc-v2-binary-contract-v1.0.md",
+    "blob_sha": "c01268d49cda864254cd70cc012f9d88e3df7fac"
+  },
+  "divergent_copy": {
+    "branch": "fix/mxbc-canonical-contract-reconciliation-p0-010",
+    "observed_head": "1bb1523b8027a22d503e473829b091bbbc1e1e0b",
+    "path": "docs/architecture/mxbc-v2-binary-contract-v1.0.md",
+    "blob_sha": "b4b17deb4b117779618c1a7a75c89f56b7e2d05e"
+  },
+  "equality": {
+    "blob_equal": false,
+    "content_equal": false,
+    "canonical_lines": 236,
+    "branch_lines": 135,
+    "unchanged_lines": 40,
+    "added_lines": 95,
+    "removed_lines": 196
+  },
+  "history": {
+    "divergent_copy_introduced_by_commit": "bb287956907cec833645eb0fc53a5605a9de0def",
+    "message": "integrate(mxbc): reuse PR11 v2 contract and VM sources",
+    "observed_commit_date": "2026-12-07T10:04:13Z",
+    "canonical_freeze_commit": "7f2d7894e438123684e755031c279aa95191b69a",
+    "mission010_reference_head": "dc6ee807fd33fe04ffea0bdefef1899d9c1a0fe7",
+    "baseline_snapshot": "c1cd5769b0762752a9988aebd7a0a39f2f01bd90",
+    "copy_commit_is_ancestor_of_reference_head": true,
+    "reference_head_to_snapshot_commits": 1
+  },
+  "findings": [
+    {
+      "id": "F-010-01",
+      "area": "CONSTANTS",
+      "status": "FAIL",
+      "canonical_reference": "§4.1 L50-L61",
+      "branch_reference": "§4 L40-L47",
+      "canonical_requirement": "u32 count; 16-byte records: type_id u8, reserved[7] zero, value[8]",
+      "branch_requirement": "u32 count; 12-byte records: type_id u8, reserved[3] zero, value[8]",
+      "exact_difference": "Branch record is 4 bytes shorter.",
+      "implementation_impact": "Encoder/decoder payload length, offsets, bounds checks and fixtures differ.",
+      "root_cause": "Divergent PR11 candidate contract lineage introduced by bb287956907cec833645eb0fc53a5605a9de0def.",
+      "recommended_resolution": "Use frozen main blob as authority; Owner selects A/B/C before any reconciliation.",
+      "test_requirements": [
+        "16-byte golden record",
+        "multiple-record offset checks",
+        "reserved-byte rejection",
+        "truncation/extra-byte rejection",
+        "Int/Bool round-trip"
+      ]
+    },
+    {
+      "id": "F-010-02",
+      "area": "TYPES",
+      "status": "FAIL",
+      "canonical_reference": "§4.2 L63-L69",
+      "branch_reference": "§5 L49-L51",
+      "canonical_requirement": "u16 count plus two (type_id u8,reserved u8) records; 6-byte payload",
+      "branch_requirement": "u16 count plus two one-byte IDs; 4-byte payload",
+      "exact_difference": "Branch omits one reserved byte per type.",
+      "implementation_impact": "Encoder/decoder payload length and type-table validation differ.",
+      "root_cause": "Same divergent PR11 candidate contract lineage.",
+      "recommended_resolution": "Implement canonical 6-byte payload without modifying frozen spec.",
+      "test_requirements": [
+        "6-byte golden fixture",
+        "reserved-byte enforcement",
+        "wrong count/order/type",
+        "truncation/trailing bytes"
+      ]
+    },
+    {
+      "id": "F-010-03",
+      "area": "FUNCTIONS",
+      "status": "FAIL",
+      "canonical_reference": "§4.3 L71-L94",
+      "branch_reference": "§6 L53-L75",
+      "canonical_requirement": "function_count + entry_function_id; function record order: function_id,name_length,name,parameter_count u16,parameter type IDs,result type,local count/types,entry block,block count,block descriptors",
+      "branch_requirement": "Adds program_entry_function_id; parameter_count u8; fixed prefix adds result/reserved and code_start/code_count; name/type arrays moved after prefix.",
+      "exact_difference": "Different parameter width, field order, extra fields and variable-array placement.",
+      "implementation_impact": "Offsets, parsing, record lengths and CODE range derivation differ.",
+      "root_cause": "Candidate serialization design from PR11 lineage.",
+      "recommended_resolution": "Use exact frozen field sequence and derive contiguous CODE coverage from block descriptors.",
+      "test_requirements": [
+        "u16 parameter count",
+        "multiple functions and variable names",
+        "block ranges no gaps/overlap",
+        "round-trip and malformed offsets"
+      ]
+    },
+    {
+      "id": "F-010-04",
+      "area": "DEBUG",
+      "status": "FAIL",
+      "canonical_reference": "§4.5 L109-L120",
+      "branch_reference": "§8 L91-L100",
+      "canonical_requirement": "24-byte records with six u32 fields incl. source_start_byte and source_end_byte",
+      "branch_requirement": "16-byte records: function_id u32,instruction_index u32,source_byte_offset u32,line u16,column u16",
+      "exact_difference": "Source span collapsed to one offset; line/column narrowed.",
+      "implementation_impact": "Stride, source mapping fidelity, numeric ranges and bounds checks differ.",
+      "root_cause": "Candidate DEBUG format from PR11 lineage.",
+      "recommended_resolution": "Use canonical 24-byte record.",
+      "test_requirements": [
+        "24-byte fixture",
+        "start<=end",
+        "u32 line/column bounds",
+        "ordering/reference validation",
+        "truncation"
+      ]
+    },
+    {
+      "id": "F-010-05",
+      "area": "INTEGRITY",
+      "status": "FAIL",
+      "canonical_reference": "§4.6 L122-L129",
+      "branch_reference": "§9 L102-L108",
+      "canonical_requirement": "36-byte payload: algorithm_id u16=1,digest_length u16=32,digest[32]",
+      "branch_requirement": "36-byte payload: algorithm_id u32=1,digest[32]",
+      "exact_difference": "Same total payload size, different metadata partition; no digest_length field.",
+      "implementation_impact": "Digest metadata parsing and malformed-payload validation differ.",
+      "root_cause": "Candidate integrity header from divergent contract copy.",
+      "recommended_resolution": "Use <HH32s>; require algorithm 1 and length 32; preserve coverage.",
+      "test_requirements": [
+        "36-byte golden fixture",
+        "wrong algorithm/length",
+        "digest corruption",
+        "covered-byte mutation",
+        "exclude integrity envelope"
+      ]
+    },
+    {
+      "id": "F-010-06",
+      "area": "CONSTANT_ORDERING",
+      "status": "FAIL",
+      "canonical_reference": "§4.1 L61; §6 L177",
+      "branch_reference": "§4 L47",
+      "canonical_requirement": "Sort (type_id,value), Int ascending signed numeric; Bool false then true.",
+      "branch_requirement": "Sort by (type_id,canonical value bytes).",
+      "exact_difference": "LE signed i64 byte order differs from signed numeric order.",
+      "implementation_impact": "Constant indices and canonical bytes differ; decoder may reject correct order.",
+      "root_cause": "Snapshot encoder sorts raw LE value bytes and decoder validates same byte key.",
+      "recommended_resolution": "Sort/validate decoded Int values numerically; Bool false then true.",
+      "test_requirements": [
+        "-2,-1,0,1,2",
+        "INT64_MIN/MAX",
+        "negative/positive boundaries",
+        "dedup",
+        "encoder/decoder agreement"
+      ]
+    },
+    {
+      "id": "F-010-07",
+      "area": "KILL_LOCAL",
+      "status": "FAIL",
+      "canonical_reference": "§5 L141; semantics L163",
+      "branch_reference": "§10 L112",
+      "canonical_requirement": "Verifier clears abstract initialized bit; VM deterministic no-op; no operand-stack effect.",
+      "branch_requirement": "Says KILL_LOCAL clears an initialized local, without canonical verifier/runtime split.",
+      "exact_difference": "Does not preserve explicit VM no-op semantics.",
+      "implementation_impact": "Runtime value mutation violates contract; verifier/runtime duties may be conflated.",
+      "root_cause": "Snapshot runtime assigns None to locals_[arg] at mx/runtime_mxbc_v2.py L96-L101.",
+      "recommended_resolution": "Runtime no-op; verifier independently clears initialized bit.",
+      "test_requirements": [
+        "STORE→KILL→LOAD rejects",
+        "STORE→KILL→STORE→LOAD accepts",
+        "runtime value unchanged",
+        "stack unchanged",
+        "separate abstract/concrete state tests"
+      ]
+    }
+  ],
+  "additional_differences": [
+    "Status/authority changes to owner-authorized candidate and normative claim.",
+    "Additional program entry and function-level code range fields.",
+    "Frozen opcode table replaced by source pointer.",
+    "Resource limits, gates and full test matrix rewritten/omitted."
+  ],
+  "source_evidence": [
+    {
+      "path": "mx/bytecode_v2.py",
+      "blob_sha": "db7bb9198dedaa12ca17140c3811612229a825ce",
+      "lines": "102-105, 252-274",
+      "observations": "raw-byte constant sorting; 12-byte constants; 4-byte TYPES payload; candidate decoder checks"
+    },
+    {
+      "path": "mx/bytecode_v2.py",
+      "blob_sha": "db7bb9198dedaa12ca17140c3811612229a825ce",
+      "lines": "FUNCTIONS parser",
+      "observations": "u8 parameter count and code_start/code_count candidate fields"
+    },
+    {
+      "path": "mx/bytecode_v2.py",
+      "blob_sha": "db7bb9198dedaa12ca17140c3811612229a825ce",
+      "lines": "394-410",
+      "observations": "DEBUG decoder expects 16-byte records"
+    },
+    {
+      "path": "mx/runtime_mxbc_v2.py",
+      "blob_sha": "61109f6887291dba215561247e316a7b40ac8779",
+      "lines": "96-101",
+      "observations": "KILL_LOCAL validates then sets locals_[arg] = None"
+    }
+  ]
+}
