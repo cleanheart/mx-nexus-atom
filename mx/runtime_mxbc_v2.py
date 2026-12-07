@@ -34,7 +34,10 @@ def run_mxbc_v2(data, args=(), *, max_steps=MAX_EXECUTED_INSTRUCTIONS, max_call_
         raise MXBCV2RuntimeError("Invalid instruction budget")
     if type(max_call_depth) is not int or not 1 <= max_call_depth <= MAX_CALL_DEPTH:
         raise MXBCV2RuntimeError("Invalid call-depth limit")
-    functions = {fn.name: fn for fn in program.functions}
+    try:
+        functions = {fn.name: fn for fn in program.functions}
+    except (IndexError, KeyError, TypeError, AttributeError, ValueError) as exc:
+        raise MXBCV2RuntimeError("Malformed MXBC function table") from exc
     steps, trace = 0, []
 
     def invoke(name, call_args, depth):
