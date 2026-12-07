@@ -233,13 +233,13 @@ class CFGRuntimeLocalDefenseTests(unittest.TestCase):
                     params=("Int",), args=(1,)
                 )
                 with self.subTest(index=index, opcode=opcode):
-                    with patch("mx.runtime_v2.verify_cfg"):
+                    with patch("mx.control_flow_v2.verify_cfg"):
                         with self.assertRaisesRegex(RuntimeV2Error, "Invalid local slot"):
                             run_cfg_v2(program, args)
 
     def test_cfg_runtime_kill_requires_initialized_local(self):
         program, args = self.forged((Instruction("KILL_LOCAL", 0),))
-        with patch("mx.runtime_v2.verify_cfg"):
+        with patch("mx.control_flow_v2.verify_cfg"):
             with self.assertRaisesRegex(RuntimeV2Error, "Kill of uninitialized local"):
                 run_cfg_v2(program, args)
 
@@ -248,6 +248,6 @@ class CFGRuntimeLocalDefenseTests(unittest.TestCase):
             Instruction("CONST_INT", 3), Instruction("STORE_LOCAL", 0),
             Instruction("KILL_LOCAL", 0), Instruction("LOAD_LOCAL", 0),
         ))
-        with patch("mx.runtime_v2.verify_cfg"):
+        with patch("mx.control_flow_v2.verify_cfg"):
             with self.assertRaisesRegex(RuntimeV2Error, "Read of uninitialized local"):
                 run_cfg_v2(program, args)
