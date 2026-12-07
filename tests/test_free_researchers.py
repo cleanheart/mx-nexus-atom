@@ -137,4 +137,14 @@ class FreeResearchers(unittest.TestCase):
                         catalog["data"].reverse()
                     self.assertNotIn(MODEL, free_text_models(catalog))
 
+    def test_live_inference_fails_closed(self):
+        from unittest.mock import patch
+        with patch("mx.free_researchers.urlopen", side_effect=AssertionError("network forbidden")) as network:
+            with self.assertRaisesRegex(ResearchError, "live_inference_disabled"):
+                call_free_model(MODEL, "prompt", "fake")
+            report = research_report([MODEL], key="fake", enabled=True)
+            self.assertEqual(report["members"][0]["reason"], "live_inference_disabled")
+            self.assertEqual(report["active_verified"], 0)
+            network.assert_not_called()
+
 if __name__=="__main__":unittest.main()
