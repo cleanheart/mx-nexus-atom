@@ -1,6 +1,7 @@
 name: Temporary PR5 Remote Validator Reproduction
 
 on:
+  workflow_dispatch:
   push:
     branches:
       - mission/pr5-remote-repro-006
