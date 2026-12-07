@@ -398,3 +398,37 @@ class MXBCV2RuntimeContractTests(unittest.TestCase):
             "fn main() -> Bool { let flag: Bool = true return flag }"
         )
         self.assertIs(run_mxbc_v2(artifact)["value"], True)
+
+
+    def test_cfg_and_mxbc_runtime_contract_match_for_calls_returns_and_underflow(self):
+        callee = CFGFunction("callee", ("Int",), "Int", ("Int",), 0, (
+            BasicBlock(0, (Instruction("LOAD_LOCAL", 0),), Instruction("RETURN")),
+        ))
+        cases = (
+            ("wrong-count", CFGFunction("main", (), "Int", (), 0, (
+                BasicBlock(0, (Instruction("CALL", ("callee", 0)),), Instruction("RETURN")),
+            )), "Wrong argument count"),
+            ("wrong-type", CFGFunction("main", (), "Int", (), 0, (
+                BasicBlock(0, (Instruction("CONST_BOOL", True),
+                               Instruction("CALL", ("callee", 1))), Instruction("RETURN")),
+            )), "Argument 0 of 'callee' has wrong type"),
+            ("wrong-return", CFGFunction("main", (), "Int", (), 0, (
+                BasicBlock(0, (Instruction("CONST_BOOL", True),), Instruction("RETURN")),
+            )), "Return value has wrong type"),
+            ("underflow", CFGFunction("main", (), "Int", (), 0, (
+                BasicBlock(0, (Instruction("ADD"),), Instruction("RETURN")),
+            )), "Stack underflow"),
+        )
+        for label, main_fn, expected in cases:
+            functions = (main_fn, callee) if label in ("wrong-count", "wrong-type") else (main_fn,)
+            program = CFGProgram(2, functions, "main")
+            with self.subTest(case=label):
+                with patch("mx.control_flow_v2.verify_cfg"), patch(
+                    "mx.runtime_mxbc_v2.decode_mxbc_v2", return_value=(program, ())
+                ):
+                    with self.assertRaises(RuntimeV2Error) as cfg_error:
+                        run_cfg_v2(program)
+                    with self.assertRaises(MXBCV2RuntimeError) as mxbc_error:
+                        run_mxbc_v2(b"forged")
+                self.assertEqual(str(cfg_error.exception), expected)
+                self.assertEqual(str(mxbc_error.exception), expected)
