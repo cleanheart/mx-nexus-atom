@@ -9,7 +9,7 @@ from mx.bytecode_v2 import encode_mxbc_v2, decode_mxbc_v2, verify_mxbc_v2, MXBCV
 from mx.runtime_mxbc_v2 import run_mxbc_v2, MXBCV2RuntimeError
 from mx.opcodes_v2 import MAX_OPERAND_STACK_DEPTH, MAX_CALL_DEPTH, MAX_EXECUTED_INSTRUCTIONS
 from mx.compiler_v2 import compile_v2
-from mx.runtime_v2 import run_ir_v2
+from mx.runtime_v2 import run_ir_v2, run_cfg_v2, RuntimeV2Error
 from mx.bytecode import encode_sum_even
 from mx.control_flow_v2 import BasicBlock, CFGFunction, CFGProgram, CFGValidationError, verify_cfg
 from mx.ir_v2 import Instruction
@@ -384,3 +384,17 @@ class MXBCV2RuntimeContractTests(unittest.TestCase):
         with patch("mx.runtime_mxbc_v2.decode_mxbc_v2", return_value=(program, ())):
             with self.assertRaisesRegex(MXBCV2RuntimeError, "Malformed MXBC function table"):
                 run_mxbc_v2(b"forged")
+
+
+    def test_cfg_runtime_uses_the_same_canonical_resource_caps(self):
+        program = self.compile("fn main() -> Int { return 1 }")
+        with self.assertRaisesRegex(RuntimeV2Error, "Invalid instruction budget"):
+            run_cfg_v2(program, max_steps=MAX_EXECUTED_INSTRUCTIONS + 1)
+        with self.assertRaisesRegex(RuntimeV2Error, "Invalid call-depth limit"):
+            run_cfg_v2(program, max_call_depth=MAX_CALL_DEPTH + 1)
+
+    def test_bool_local_load_store_and_mxbc_execution(self):
+        artifact = compile_source_mxbc_v2(
+            "fn main() -> Bool { let flag: Bool = true return flag }"
+        )
+        self.assertIs(run_mxbc_v2(artifact)["value"], True)
