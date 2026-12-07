@@ -214,3 +214,40 @@ class CFGUnifiedVerifierTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class CFGRuntimeLocalDefenseTests(unittest.TestCase):
+    def forged(self, instructions, *, local_types=("Int",), params=(), args=()):
+        program = fn((BasicBlock(0, tuple(instructions), Instruction("RETURN")),),
+                     locals_=local_types, params=params)
+        return program, args
+
+    def test_cfg_runtime_rejects_invalid_local_indices_even_when_verifier_is_bypassed(self):
+        for index in (-1, 1, True, "0"):
+            for opcode in ("LOAD_LOCAL", "STORE_LOCAL", "KILL_LOCAL"):
+                instructions = []
+                if opcode == "STORE_LOCAL":
+                    instructions.append(Instruction("CONST_INT", 5))
+                program, args = self.forged(
+                    instructions + [Instruction(opcode, index)],
+                    params=("Int",), args=(1,)
+                )
+                with self.subTest(index=index, opcode=opcode):
+                    with patch("mx.runtime_v2.verify_cfg"):
+                        with self.assertRaisesRegex(RuntimeV2Error, "Invalid local slot"):
+                            run_cfg_v2(program, args)
+
+    def test_cfg_runtime_kill_requires_initialized_local(self):
+        program, args = self.forged((Instruction("KILL_LOCAL", 0),))
+        with patch("mx.runtime_v2.verify_cfg"):
+            with self.assertRaisesRegex(RuntimeV2Error, "Kill of uninitialized local"):
+                run_cfg_v2(program, args)
+
+    def test_cfg_runtime_kill_then_read_rejects(self):
+        program, args = self.forged((
+            Instruction("CONST_INT", 3), Instruction("STORE_LOCAL", 0),
+            Instruction("KILL_LOCAL", 0), Instruction("LOAD_LOCAL", 0),
+        ))
+        with patch("mx.runtime_v2.verify_cfg"):
+            with self.assertRaisesRegex(RuntimeV2Error, "Read of uninitialized local"):
+                run_cfg_v2(program, args)
