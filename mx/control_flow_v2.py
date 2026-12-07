@@ -137,9 +137,10 @@ def verify_cfg(program):
                 or type(fn.blocks) is not tuple
                 or type(fn.entry_block) is not int):
             _fail("Malformed CFG function fields")
-        if fn.return_type not in TYPES:
+        if type(fn.return_type) is not str or fn.return_type not in TYPES:
             _fail(f"Invalid return type in {fn.name}")
-        if any(t not in TYPES for t in fn.parameter_types + fn.local_types):
+        if any(type(t) is not str or t not in TYPES
+               for t in fn.parameter_types + fn.local_types):
             _fail(f"Unknown parameter/local type in {fn.name}")
         if len(fn.local_types) < len(fn.parameter_types):
             _fail(f"Missing parameter locals in {fn.name}")
