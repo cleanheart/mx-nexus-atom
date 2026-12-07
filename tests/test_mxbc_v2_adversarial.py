@@ -60,7 +60,7 @@ class MXBCV2AdversarialDecoderTests(unittest.TestCase):
             self.assertIn(message, str(caught.exception))
 
     def test_forged_local_index_and_uninitialized_local_rejected(self):
-        source = "fn main() -> Int { let x: Int = 4 return x }"
+        source = "fn main() -> Int { let x: Int = 4\n return x }"
         program, _ = decode_mxbc_v2(compile_source_mxbc_v2(source))
         load_index = _flat_index(program, "LOAD_LOCAL")
         self.assert_decoder_rejects(
