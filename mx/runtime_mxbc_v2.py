@@ -54,7 +54,7 @@ def run_mxbc_v2(data, args=(), *, max_steps=MAX_EXECUTED_INSTRUCTIONS, max_call_
             raise MXBCV2RuntimeError("Maximum call depth exceeded")
         fn = functions[name]
         if len(call_args) != len(fn.parameter_types):
-            raise MXBCV2RuntimeError("Wrong argument count")
+            raise MXBCV2RuntimeError(f"Wrong argument count for {name!r}")
         locals_ = [None] * len(fn.local_types)
         stack = []
         for i, (value, typ) in enumerate(zip(call_args, fn.parameter_types)):
