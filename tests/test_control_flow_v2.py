@@ -99,5 +99,78 @@ class CFGStructureTests(unittest.TestCase):
         self.assertTrue(verify_cfg(program))
 
 
+class CFGUnifiedVerifierTests(unittest.TestCase):
+    def test_bool_equality_and_inequality_are_accepted(self):
+        for left, right, opcode in (
+            (True, True, "EQ"), (False, False, "EQ"),
+            (True, False, "EQ"), (True, False, "NE"),
+        ):
+            with self.subTest(left=left, right=right, opcode=opcode):
+                program = fn((BasicBlock(0, (
+                    Instruction("CONST_BOOL", left),
+                    Instruction("CONST_BOOL", right),
+                    Instruction(opcode),
+                ), Instruction("RETURN")),), result="Bool")
+                self.assertTrue(verify_cfg(program))
+
+    def test_mixed_int_bool_equality_is_rejected(self):
+        for opcode in ("EQ", "NE"):
+            program = fn((BasicBlock(0, (
+                Instruction("CONST_INT", 1),
+                Instruction("CONST_BOOL", True),
+                Instruction(opcode),
+            ), Instruction("RETURN")),), result="Bool")
+            with self.assertRaisesRegex(CFGValidationError, "same type"):
+                verify_cfg(program)
+
+    def test_stack_depth_boundaries_1023_and_1024_are_accepted(self):
+        from mx.typed_state_v2 import MAX_OPERAND_STACK_DEPTH
+        for depth in (MAX_OPERAND_STACK_DEPTH - 1, MAX_OPERAND_STACK_DEPTH):
+            locals_ = ("Int",) * (depth - 1)
+            instructions = (
+                tuple(Instruction("CONST_INT", 1) for _ in range(depth))
+                + tuple(Instruction("STORE_LOCAL", i) for i in range(depth - 1))
+            )
+            program = fn((BasicBlock(0, instructions, Instruction("RETURN")),),
+                         locals_=locals_)
+            with self.subTest(depth=depth):
+                self.assertTrue(verify_cfg(program))
+
+    def test_stack_depth_1025_is_rejected(self):
+        from mx.typed_state_v2 import MAX_OPERAND_STACK_DEPTH
+        depth = MAX_OPERAND_STACK_DEPTH + 1
+        locals_ = ("Int",) * (depth - 1)
+        instructions = (
+            tuple(Instruction("CONST_INT", 1) for _ in range(depth))
+            + tuple(Instruction("STORE_LOCAL", i) for i in range(depth - 1))
+        )
+        program = fn((BasicBlock(0, instructions, Instruction("RETURN")),),
+                     locals_=locals_)
+        with self.assertRaisesRegex(CFGValidationError, "Maximum operand stack depth"):
+            verify_cfg(program)
+
+    def test_reject_join_with_same_depth_but_different_types(self):
+        program = fn((
+            BasicBlock(0, (Instruction("CONST_BOOL", True),),
+                       Instruction("BRANCH", (1, 2))),
+            BasicBlock(1, (Instruction("CONST_INT", 1),), Instruction("JUMP", 3)),
+            BasicBlock(2, (Instruction("CONST_BOOL", False),), Instruction("JUMP", 3)),
+            BasicBlock(3, (), Instruction("RETURN")),
+        ))
+        with self.assertRaisesRegex(CFGValidationError, "Incompatible"):
+            verify_cfg(program)
+
+    def test_reject_malformed_cfg_records_without_host_exception(self):
+        malformed_block = CFGProgram(2, (
+            CFGFunction("main", (), "Int", (), 0, (None,)),
+        ), "main")
+        with self.assertRaises(CFGValidationError):
+            verify_cfg(malformed_block)
+        malformed_instruction = fn((
+            BasicBlock(0, (None,), Instruction("RETURN")),
+        ))
+        with self.assertRaises(CFGValidationError):
+            verify_cfg(malformed_instruction)
+
 if __name__ == "__main__":
     unittest.main()
