@@ -34,7 +34,7 @@ class IRValidationError(ValueError):
 
 
 _ALLOWED = {
-    "CONST_INT", "CONST_BOOL", "LOAD_LOCAL", "STORE_LOCAL",
+    "CONST_INT", "CONST_BOOL", "LOAD_LOCAL", "STORE_LOCAL", "KILL_LOCAL",
     "NEG", "POS", "ADD", "SUB", "MUL", "DIV", "MOD",
     "EQ", "NE", "LT", "LE", "GT", "GE", "CALL", "RETURN",
 }
