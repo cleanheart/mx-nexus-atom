@@ -53,7 +53,7 @@ jobs:
       - name: Five executable adversarial demonstrations
         run: |
           set -o pipefail
-          python scripts/mission_009_runtime_security_demo.py 2>&1 | tee evidence/mission-009/five-demos.txt
+          PYTHONPATH=. python scripts/mission_009_runtime_security_demo.py 2>&1 | tee evidence/mission-009/five-demos.txt
 
       - name: Source identity and evidence manifest
         if: always()
