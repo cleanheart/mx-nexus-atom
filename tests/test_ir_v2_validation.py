@@ -1,4 +1,5 @@
 import unittest
+from unittest.mock import patch
 
 from mx.ir_v2 import (
     Instruction, IRFunction, IRProgram, IRValidationError,
@@ -149,13 +150,37 @@ class IRTypeSafetyTests(unittest.TestCase):
             ins=(I("CONST_INT", 1), I("RETURN")),
         ), entry=""))
 
-    def test_runtime_rechecks_store_local_type(self):
+    def test_runtime_defensively_rechecks_store_local_type(self):
         p = prog(fn(locals_=("Int",), ins=(
             I("CONST_BOOL", True), I("STORE_LOCAL", 0),
             I("CONST_INT", 0), I("RETURN"),
         )))
-        with self.assertRaises(IRValidationError):
-            run_ir_v2(p)
+        with patch("mx.runtime_v2.validate_ir"):
+            with self.assertRaisesRegex(RuntimeV2Error, "Stored value has wrong local type"):
+                run_ir_v2(p)
+
+    def test_runtime_defensively_rechecks_load_local_type(self):
+        p = prog(fn(params=("Int",), ret="Int", locals_=("Bool",), ins=(
+            I("LOAD_LOCAL", 0), I("RETURN"),
+        )))
+        with patch("mx.runtime_v2.validate_ir"):
+            with self.assertRaisesRegex(RuntimeV2Error, "Local value has wrong declared type"):
+                run_ir_v2(p, [7])
+
+    def test_runtime_defensively_rechecks_call_argument_type(self):
+        callee = fn("callee", ("Int",), "Int", ("Int",), (
+            I("LOAD_LOCAL", 0), I("RETURN"),
+        ))
+        main = fn(ins=(I("CONST_BOOL", True), I("CALL", ("callee", 1)), I("RETURN")))
+        with patch("mx.runtime_v2.validate_ir"):
+            with self.assertRaisesRegex(RuntimeV2Error, "Call argument has wrong type"):
+                run_ir_v2(prog(main, callee))
+
+    def test_runtime_defensively_rechecks_return_type(self):
+        p = prog(fn(ins=(I("CONST_BOOL", True), I("RETURN"))))
+        with patch("mx.runtime_v2.validate_ir"):
+            with self.assertRaisesRegex(RuntimeV2Error, "Return value has wrong type"):
+                run_ir_v2(p)
 
 
 if __name__ == "__main__":
