@@ -193,9 +193,9 @@ def verify_cfg(program):
             pending.extend(successors[bid])
         if reachable != set(blocks):
             _fail(f"Unreachable block in {fn.name}")
+        order = _topological_order(blocks, successors, fn.entry_block)
         if predecessors[fn.entry_block]:
             _fail(f"Entry block has predecessors in {fn.name}")
-        order = _topological_order(blocks, successors, fn.entry_block)
 
         # One canonical abstract state: (operand stack types, initialized locals).
         incoming = {
