@@ -173,9 +173,9 @@ def run_cfg_v2(program, args=(), *, max_steps=DEFAULT_MAX_STEPS,
     verify_cfg(program)
     if type(args) not in (tuple, list):
         raise RuntimeV2Error("Entry arguments must be a list or tuple")
-    if type(max_steps) is not int or not 1 <= max_steps <= 10_000_000:
+    if type(max_steps) is not int or not 1 <= max_steps <= MAX_EXECUTED_INSTRUCTIONS:
         raise RuntimeV2Error("Invalid instruction budget")
-    if type(max_call_depth) is not int or not 1 <= max_call_depth <= 256:
+    if type(max_call_depth) is not int or not 1 <= max_call_depth <= MAX_CALL_DEPTH:
         raise RuntimeV2Error("Invalid call-depth limit")
 
     functions = {fn.name: fn for fn in program.functions}
