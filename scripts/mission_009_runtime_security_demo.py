@@ -48,7 +48,7 @@ def main():
 
     print("=== DEMO B — RUNTIME CONSISTENCY ===")
     p, a = program((I("LOAD_LOCAL", -1),), params=("Int",), entry_args=(8,))
-    with patch("mx.runtime_v2.verify_cfg"):
+    with patch("mx.control_flow_v2.verify_cfg"):
         cfg_message = expect_error("CFG Runtime", lambda: run_cfg_v2(p, a), RuntimeV2Error)
     mxbc_message = expect_error("MXBC Runtime", lambda: run_forged(p, a), MXBCV2RuntimeError)
     assert cfg_message == mxbc_message == "Invalid local slot"
