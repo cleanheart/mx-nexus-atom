@@ -1,0 +1,73 @@
+name: MX-ATOM Independent Verifier Review P0-009
+
+on:
+  push:
+    branches:
+      - fix/independent-verifier-review-p0-009
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  security-review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout exact candidate SHA
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Record exact source identity and environment
+        run: |
+          set -euo pipefail
+          mkdir -p evidence/mission-009
+          git rev-parse HEAD | tee evidence/mission-009/source-sha.txt
+          git status --short | tee evidence/mission-009/worktree-status.txt
+          python --version | tee evidence/mission-009/environment.txt
+          python -m pip freeze | tee -a evidence/mission-009/environment.txt
+          git rev-parse 086a2459e63973e54dcfcfd143118d2ba274418c | tee evidence/mission-009/mission-008-baseline.txt
+
+      - name: Full repository regression
+        run: |
+          set -o pipefail
+          python -m unittest discover -s tests -v 2>&1 | tee evidence/mission-009/full-suite.txt
+
+      - name: Focused runtime and verifier regression
+        run: |
+          set -euo pipefail
+          set -o pipefail
+          python -m unittest tests.test_ir_v2_validation -v 2>&1 | tee evidence/mission-009/linear-type-safety.txt
+          python -m unittest tests.test_control_flow_v2 -v 2>&1 | tee evidence/mission-009/cfg-verifier-runtime.txt
+          python -m unittest tests.test_mxbc_v2_roundtrip -v 2>&1 | tee evidence/mission-009/mxbc-v2-adversarial.txt
+          python -m unittest tests.test_bytecode -v 2>&1 | tee evidence/mission-009/mxbc-v1-regression.txt
+          python -m unittest tests.test_execution_v2 -v 2>&1 | tee evidence/mission-009/execution-v2-regression.txt
+
+      - name: Five executable adversarial demonstrations
+        run: |
+          set -o pipefail
+          python scripts/mission_009_runtime_security_demo.py 2>&1 | tee evidence/mission-009/five-demos.txt
+
+      - name: Source identity and evidence manifest
+        if: always()
+        run: |
+          set +e
+          git rev-parse HEAD > evidence/mission-009/checked-out-sha.txt
+          find evidence/mission-009 -type f ! -name SHA256SUMS.txt -print0 | sort -z | xargs -0 sha256sum | tee evidence/mission-009/SHA256SUMS.txt
+          exit 0
+
+      - name: Upload exact-SHA evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: MX-ATOM-INDEPENDENT-VERIFIER-REVIEW-P0-009
+          path: evidence/mission-009/
+          if-no-files-found: error
+          retention-days: 90
