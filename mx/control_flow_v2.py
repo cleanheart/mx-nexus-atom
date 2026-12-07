@@ -1,11 +1,16 @@
-"""Structured CFG and typed stack-state verifier for ATOM v0.2/v2.
+"""CFG structural verifier backed by the shared ATOM typed abstract interpreter.
 
-This module is additive: it does not alter the legacy linear IR or MXBC v1.
+The v2.0 CFG contract is acyclic. Cyclic control flow is rejected explicitly;
+loop support requires a separately specified fixed-point/convergence contract.
 """
 from collections import deque
 from dataclasses import dataclass
 
-from .runtime_v2 import INT_MIN, INT_MAX
+from .ir_v2 import Instruction
+from .typed_state_v2 import (
+    INT_MIN, INT_MAX, MAX_OPERAND_STACK_DEPTH, TYPES,
+    TypedStateError, transfer_instruction,
+)
 
 
 class CFGValidationError(ValueError):
@@ -36,12 +41,20 @@ class CFGProgram:
     entry: str
 
 
+_NO_OPERAND = {
+    "NEG", "POS", "ADD", "SUB", "MUL", "DIV", "MOD",
+    "EQ", "NE", "LT", "LE", "GT", "GE",
+}
+
+
 def _fail(message):
     raise CFGValidationError(message)
 
 
 def _successors(block):
     term = block.terminator
+    if type(term) is not Instruction or type(term.opcode) is not str:
+        _fail("Malformed CFG terminator record")
     if term.opcode == "JUMP":
         if type(term.operand) is not int:
             _fail("JUMP target must be an integer block id")
@@ -75,8 +88,8 @@ def _topological_order(blocks, successors, entry):
             if indegree[target] == 0:
                 ready.append(target)
     if len(order) != len(blocks):
-        _fail("CFG cycle detected; loops are not supported in v1.0")
-    if order[0] != entry:
+        _fail("CFG cycle detected; cyclic control flow is unsupported by the v2.0 verifier")
+    if not order or order[0] != entry:
         _fail("Entry block must be the unique source block")
     return order
 
@@ -90,101 +103,103 @@ def _pop(stack, expected, where):
 
 
 def _transfer(ins, stack, initialized, fn, signatures, where):
-    op, arg = ins.opcode, ins.operand
-    binary_int = {"ADD", "SUB", "MUL", "DIV", "MOD"}
-    comparisons = {"EQ", "NE", "LT", "LE", "GT", "GE"}
-    if op == "CONST_INT":
-        if type(arg) is not int or not INT_MIN <= arg <= INT_MAX:
-            _fail(f"Invalid Int constant at {where}")
-        stack.append("Int")
-    elif op == "CONST_BOOL":
-        if type(arg) is not bool:
-            _fail(f"Invalid Bool constant at {where}")
-        stack.append("Bool")
-    elif op in ("LOAD_LOCAL", "STORE_LOCAL"):
-        if type(arg) is not int or not 0 <= arg < len(fn.local_types):
-            _fail(f"Invalid local slot at {where}")
-        expected = fn.local_types[arg]
-        if op == "LOAD_LOCAL":
-            if arg not in initialized:
-                _fail(f"Read of uninitialized local at {where}")
-            stack.append(expected)
-        else:
-            _pop(stack, expected, where)
-            initialized.add(arg)
-    elif op in ("NEG", "POS"):
-        _pop(stack, "Int", where)
-        stack.append("Int")
-    elif op in binary_int or op in comparisons:
-        _pop(stack, "Int", where)
-        _pop(stack, "Int", where)
-        stack.append("Bool" if op in comparisons else "Int")
-    elif op == "CALL":
-        if (type(arg) is not tuple or len(arg) != 2
-                or type(arg[0]) is not str or type(arg[1]) is not int):
-            _fail(f"Malformed CALL at {where}")
-        target, argc = arg
-        if target not in signatures or argc != len(signatures[target][0]):
-            _fail(f"Invalid CALL target/arity at {where}")
-        params, result = signatures[target]
-        for expected in reversed(params):
-            _pop(stack, expected, where)
-        stack.append(result)
-    else:
-        _fail(f"Unknown non-terminator opcode {op!r} at {where}")
+    if type(ins) is not Instruction or type(ins.opcode) is not str:
+        _fail(f"Malformed instruction record at {where}")
+    op, operand = ins.opcode, ins.operand
+    if op in ("JUMP", "BRANCH", "RETURN"):
+        _fail(f"Terminator inside instruction list at {where}")
+    if op in _NO_OPERAND and operand is not None:
+        _fail(f"Unexpected operand for {op} at {where}")
+    try:
+        transfer_instruction(
+            op, operand, stack, initialized, fn.local_types, signatures, where
+        )
+    except TypedStateError as exc:
+        _fail(str(exc))
 
 
 def verify_cfg(program):
-    """Validate structure and prove exact abstract-state agreement at every join."""
-    if type(program) is not CFGProgram or program.version != 2:
+    """Validate CFG structure and exact typed-state agreement at every join."""
+    if (type(program) is not CFGProgram or type(program.version) is not int
+            or program.version != 2):
         _fail("Expected CFGProgram version 2")
-    names = [fn.name for fn in program.functions]
-    if not names or len(names) != len(set(names)) or program.entry not in names:
-        _fail("Duplicate functions or missing entry function")
-    signatures = {fn.name: (fn.parameter_types, fn.return_type) for fn in program.functions}
+    if (type(program.functions) is not tuple or not program.functions
+            or type(program.entry) is not str or not program.entry):
+        _fail("Malformed CFG program record")
 
+    names = []
     for fn in program.functions:
-        if fn.return_type not in ("Int", "Bool"):
+        if type(fn) is not CFGFunction:
+            _fail("Malformed CFG function record")
+        if (type(fn.name) is not str or not fn.name
+                or type(fn.parameter_types) is not tuple
+                or type(fn.local_types) is not tuple
+                or type(fn.blocks) is not tuple
+                or type(fn.entry_block) is not int):
+            _fail("Malformed CFG function fields")
+        if fn.return_type not in TYPES:
             _fail(f"Invalid return type in {fn.name}")
+        if any(t not in TYPES for t in fn.parameter_types + fn.local_types):
+            _fail(f"Unknown parameter/local type in {fn.name}")
         if len(fn.local_types) < len(fn.parameter_types):
             _fail(f"Missing parameter locals in {fn.name}")
         if tuple(fn.local_types[:len(fn.parameter_types)]) != tuple(fn.parameter_types):
             _fail(f"Parameter/local type mismatch in {fn.name}")
-        if any(t not in ("Int", "Bool") for t in fn.local_types):
-            _fail(f"Unknown local type in {fn.name}")
-        blocks = {b.block_id: b for b in fn.blocks}
-        if len(blocks) != len(fn.blocks) or fn.entry_block not in blocks:
-            _fail(f"Duplicate block or missing entry in {fn.name}")
+        if not fn.blocks:
+            _fail(f"Function {fn.name} has no basic blocks")
+        names.append(fn.name)
+
+    if len(names) != len(set(names)) or program.entry not in names:
+        _fail("Duplicate functions or missing entry function")
+    signatures = {
+        fn.name: (tuple(fn.parameter_types), fn.return_type)
+        for fn in program.functions
+    }
+
+    for fn in program.functions:
+        blocks = {}
+        for block in fn.blocks:
+            if type(block) is not BasicBlock:
+                _fail(f"Malformed basic block in {fn.name}")
+            if (type(block.block_id) is not int or block.block_id < 0
+                    or type(block.instructions) is not tuple):
+                _fail(f"Malformed block fields in {fn.name}")
+            if block.block_id in blocks:
+                _fail(f"Duplicate block id {block.block_id} in {fn.name}")
+            blocks[block.block_id] = block
+        if fn.entry_block not in blocks:
+            _fail(f"Missing entry block in {fn.name}")
+
         successors = {}
         predecessors = {bid: [] for bid in blocks}
         for bid, block in blocks.items():
-            if type(bid) is not int or bid < 0 or type(block.instructions) is not tuple:
-                _fail(f"Malformed block {bid!r}")
-            for ins in block.instructions:
-                if ins.opcode in ("JUMP", "BRANCH", "RETURN"):
-                    _fail(f"Terminator inside instruction list in block {bid}")
+            for index, ins in enumerate(block.instructions):
+                _transfer_shape_only(ins, f"{fn.name}:{bid}:{index}")
             targets = _successors(block)
             successors[bid] = targets
             for target in targets:
                 if target not in blocks:
                     _fail(f"Missing target block {target} in {fn.name}")
                 predecessors[target].append(bid)
-        order = _topological_order(blocks, successors, fn.entry_block)
-        if predecessors[fn.entry_block]:
-            _fail(f"Entry block has predecessors in {fn.name}")
+
         reachable = set()
-        work = [fn.entry_block]
-        while work:
-            bid = work.pop()
+        pending = [fn.entry_block]
+        while pending:
+            bid = pending.pop()
             if bid in reachable:
                 continue
             reachable.add(bid)
-            work.extend(successors[bid])
+            pending.extend(successors[bid])
         if reachable != set(blocks):
             _fail(f"Unreachable block in {fn.name}")
+        if predecessors[fn.entry_block]:
+            _fail(f"Entry block has predecessors in {fn.name}")
+        order = _topological_order(blocks, successors, fn.entry_block)
 
-        # Abstract state is (operand stack types, initialized local slots).
-        incoming = {fn.entry_block: ((), frozenset(range(len(fn.parameter_types))))}
+        # One canonical abstract state: (operand stack types, initialized locals).
+        incoming = {
+            fn.entry_block: ((), frozenset(range(len(fn.parameter_types))))
+        }
         for bid in order:
             if bid not in incoming:
                 _fail(f"Missing incoming state for block {bid}")
@@ -192,16 +207,20 @@ def verify_cfg(program):
             stack, initialized = list(stack_in), set(init_in)
             block = blocks[bid]
             for index, ins in enumerate(block.instructions):
-                _transfer(ins, stack, initialized, fn, signatures, f"{fn.name}:{bid}:{index}")
+                _transfer(ins, stack, initialized, fn, signatures,
+                          f"{fn.name}:{bid}:{index}")
             term = block.terminator
             if term.opcode == "BRANCH":
                 _pop(stack, "Bool", f"{fn.name}:{bid}:BRANCH")
-            elif term.opcode == "JUMP":
-                pass
             elif term.opcode == "RETURN":
                 if len(stack) != 1 or stack[0] != fn.return_type:
                     _fail(f"RETURN stack/result mismatch in {fn.name}:{bid}")
                 stack.clear()
+            if len(stack) > MAX_OPERAND_STACK_DEPTH:
+                _fail(
+                    f"Maximum operand stack depth {MAX_OPERAND_STACK_DEPTH} "
+                    f"exceeded at {fn.name}:{bid}"
+                )
             state = (tuple(stack), frozenset(initialized))
             for target in successors[bid]:
                 previous = incoming.get(target)
@@ -209,7 +228,17 @@ def verify_cfg(program):
                     incoming[target] = state
                 elif previous != state:
                     _fail(f"Incompatible stack/local state at join {fn.name}:{target}")
+
         if any(blocks[bid].terminator.opcode != "RETURN" and not successors[bid]
                for bid in blocks):
             _fail(f"Reachable path does not return in {fn.name}")
     return True
+
+
+def _transfer_shape_only(ins, where):
+    if type(ins) is not Instruction or type(ins.opcode) is not str:
+        _fail(f"Malformed instruction record at {where}")
+    if ins.opcode in ("JUMP", "BRANCH", "RETURN"):
+        _fail(f"Terminator inside instruction list at {where}")
+    if ins.opcode in _NO_OPERAND and ins.operand is not None:
+        _fail(f"Unexpected operand for {ins.opcode} at {where}")
