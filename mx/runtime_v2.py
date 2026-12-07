@@ -2,7 +2,7 @@
 
 MXBC v1 remains untouched. Integers use checked signed 64-bit arithmetic.
 """
-from .ir_v2 import validate_ir
+from .ir_v2 import validate_ir, MAX_STACK_DEPTH
 
 
 class RuntimeV2Error(ValueError):
@@ -19,6 +19,14 @@ def _checked_int(value):
     if type(value) is not int or not INT_MIN <= value <= INT_MAX:
         raise RuntimeV2Error("Integer overflow or invalid Int value")
     return value
+
+
+def _matches_type(value, expected):
+    if expected == "Int":
+        return type(value) is int and INT_MIN <= value <= INT_MAX
+    if expected == "Bool":
+        return type(value) is bool
+    return False
 
 
 def _trunc_div(a, b):
@@ -51,12 +59,9 @@ def run_ir_v2(program, args=(), *, max_steps=DEFAULT_MAX_STEPS,
             raise RuntimeV2Error(f"Wrong argument count for {name!r}")
         locals_ = [None] * len(fn.local_types)
         for index, (value, expected) in enumerate(zip(call_args, fn.parameter_types)):
-            if expected == "Int":
-                locals_[index] = _checked_int(value)
-            elif expected == "Bool" and type(value) is bool:
-                locals_[index] = value
-            else:
+            if not _matches_type(value, expected):
                 raise RuntimeV2Error(f"Argument {index} of {name!r} has wrong type")
+            locals_[index] = value
 
         stack = []
         for pc, ins in enumerate(fn.instructions):
@@ -75,11 +80,16 @@ def run_ir_v2(program, args=(), *, max_steps=DEFAULT_MAX_STEPS,
                 value = locals_[operand]
                 if value is None:
                     raise RuntimeV2Error("Read of uninitialized local")
+                if not _matches_type(value, fn.local_types[operand]):
+                    raise RuntimeV2Error("Local value has wrong declared type")
                 stack.append(value)
             elif op == "STORE_LOCAL":
                 if not stack:
                     raise RuntimeV2Error("Stack underflow")
-                locals_[operand] = stack.pop()
+                value = stack.pop()
+                if not _matches_type(value, fn.local_types[operand]):
+                    raise RuntimeV2Error("Stored value has wrong local type")
+                locals_[operand] = value
             elif op in ("NEG", "POS"):
                 if not stack:
                     raise RuntimeV2Error("Stack underflow")
@@ -94,17 +104,18 @@ def run_ir_v2(program, args=(), *, max_steps=DEFAULT_MAX_STEPS,
                 call_values = stack[-count:] if count else []
                 if count:
                     del stack[-count:]
+                target_fn = functions[target]
+                if any(not _matches_type(value, expected)
+                       for value, expected in zip(call_values, target_fn.parameter_types)):
+                    raise RuntimeV2Error("Call argument has wrong type")
                 stack.append(invoke(target, call_values, depth + 1))
             elif op == "RETURN":
                 if len(stack) != 1:
                     raise RuntimeV2Error("RETURN requires exactly one stack value")
                 value = stack.pop()
-                expected = fn.return_type
-                if expected == "Int":
-                    return _checked_int(value)
-                if expected == "Bool" and type(value) is bool:
-                    return value
-                raise RuntimeV2Error("Return value has wrong type")
+                if not _matches_type(value, fn.return_type):
+                    raise RuntimeV2Error("Return value has wrong type")
+                return value
             else:
                 if len(stack) < 2:
                     raise RuntimeV2Error("Stack underflow")
@@ -127,6 +138,8 @@ def run_ir_v2(program, args=(), *, max_steps=DEFAULT_MAX_STEPS,
                 else:
                     raise RuntimeV2Error(f"Unsupported opcode {op!r}")
                 stack.append(_checked_int(value) if type(value) is int else value)
+            if len(stack) > MAX_STACK_DEPTH:
+                raise RuntimeV2Error(f"Maximum operand stack depth {MAX_STACK_DEPTH} exceeded")
         raise RuntimeV2Error(f"Function {name!r} did not return")
 
     result = invoke(program.entry, tuple(args), 1)
