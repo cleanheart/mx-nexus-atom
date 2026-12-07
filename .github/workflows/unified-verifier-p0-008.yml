@@ -47,6 +47,7 @@ jobs:
           python -m unittest tests.test_language_v2 -v 2>&1 | tee evidence/language-v2.txt
           python -m unittest tests.test_execution_v2 -v 2>&1 | tee evidence/runtime-v2.txt
           python -m unittest tests.test_bytecode -v 2>&1 | tee evidence/mxbc-regression.txt
+          python -m unittest tests.test_mxbc_v2_roundtrip -v 2>&1 | tee evidence/mxbc-v2-roundtrip.txt
 
       - name: Five executable unified-verifier demonstrations
         run: |
