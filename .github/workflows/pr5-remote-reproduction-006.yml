@@ -1,0 +1,124 @@
+name: Temporary PR5 Remote Validator Reproduction
+
+on:
+  push:
+    branches:
+      - mission/pr5-remote-repro-006
+
+permissions:
+  contents: read
+
+jobs:
+  reproduce:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout exact unchanged PR5 source
+        uses: actions/checkout@v4
+        with:
+          ref: 6dc78dc372448e7f066db1bc4099116107f04f50
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Record environment
+        run: |
+          python --version
+          python -m pip freeze
+          git rev-parse HEAD
+
+      - name: Import real validator and execute forged IR cases
+        shell: bash
+        run: |
+          set +e
+          python - <<'PY' 2>&1 | tee pr5-forged-ir-results.txt
+          import json, platform, traceback
+          from mx.ir_v2 import Instruction, IRFunction, IRProgram, validate_ir, IRValidationError
+          from mx.runtime_v2 import run_ir_v2, RuntimeV2Error
+
+          def fn(name="main", params=(), ret="Int", locals_=(), ins=()):
+              return IRFunction(name, tuple(params), ret, tuple(locals_), tuple(ins))
+          def prog(*functions, entry="main"):
+              return IRProgram(2, tuple(functions), entry)
+          def I(op, operand=None):
+              return Instruction(op, operand)
+
+          cases = []
+          def add(test_id, forged, expected, args=()):
+              cases.append((test_id, forged, expected, args))
+
+          add("F01_int_local_store_bool", prog(fn(locals_=("Int",), ins=(I("CONST_BOOL", True), I("STORE_LOCAL", 0), I("CONST_INT", 0), I("RETURN")))), "REJECT")
+          add("F02_bool_local_store_int", prog(fn(ret="Bool", locals_=("Bool",), ins=(I("CONST_INT", 9), I("STORE_LOCAL", 0), I("CONST_BOOL", True), I("RETURN")))), "REJECT")
+          add("F03_uninitialized_local_read", prog(fn(locals_=("Int",), ins=(I("LOAD_LOCAL", 0), I("RETURN")))), "REJECT")
+          add("F04_incompatible_return_type", prog(fn(ret="Int", ins=(I("CONST_BOOL", True), I("RETURN")))), "REJECT")
+          add("F05_wrong_operand_type", prog(fn(ins=(I("CONST_BOOL", True), I("CONST_INT", 1), I("ADD"), I("RETURN")))), "REJECT")
+          callee_bool = fn("callee", ("Bool",), "Bool", ("Bool",), (I("LOAD_LOCAL", 0), I("RETURN")))
+          add("F06_invalid_call_argument_type", prog(fn(ins=(I("CONST_INT", 1), I("CALL", ("callee", 1)), I("RETURN"))), callee_bool), "REJECT")
+          callee_int = fn("callee", ("Int",), "Int", ("Int",), (I("LOAD_LOCAL", 0), I("RETURN")))
+          add("F07_wrong_call_arity", prog(fn(ins=(I("CONST_INT", 1), I("CALL", ("callee", 0)), I("RETURN"))), callee_int), "REJECT")
+          add("F08_invalid_local_slot", prog(fn(locals_=("Int",), ins=(I("LOAD_LOCAL", 1), I("RETURN")))), "REJECT")
+          add("F09_stack_underflow", prog(fn(ins=(I("ADD"), I("RETURN")))), "REJECT")
+          add("F10_excessive_stack_depth_2000", prog(fn(ins=tuple([I("CONST_INT", n) for n in range(2000)] + [I("RETURN")]))), "REJECT")
+
+          # Additional coverage
+          add("A01_parameter_local_type_mismatch", prog(fn(params=("Bool",), ret="Int", locals_=("Int",), ins=(I("LOAD_LOCAL", 0), I("RETURN")))), "REJECT", (True,))
+          add("A02_extra_stack_value_at_return", prog(fn(ins=(I("CONST_INT", 1), I("CONST_INT", 2), I("RETURN")))), "REJECT")
+          add("A03_incompatible_repeated_local_stores", prog(fn(locals_=("Int",), ins=(I("CONST_BOOL", True), I("STORE_LOCAL", 0), I("CONST_INT", 7), I("STORE_LOCAL", 0), I("LOAD_LOCAL", 0), I("RETURN")))), "REJECT")
+          inner = fn("inner", ("Int",), "Int", ("Int",), (I("LOAD_LOCAL", 0), I("RETURN")))
+          middle = fn("middle", (), "Int", (), (I("CONST_BOOL", True), I("CALL", ("inner", 1)), I("RETURN")))
+          add("A04_nested_call_wrong_argument_type", prog(fn(ins=(I("CALL", ("middle", 0)), I("RETURN"))), middle, inner), "REJECT")
+          add("A05_no_int_bool_implicit_conversion", prog(fn(ins=(I("CONST_BOOL", True), I("CONST_INT", 1), I("ADD"), I("RETURN")))), "REJECT")
+          add("A06_malformed_instruction_record", prog(fn(ins=(None,))), "REJECT")
+          for depth in (1999, 2000, 2001):
+              add(f"A07_stack_depth_probe_{depth}", prog(fn(ins=tuple([I("CONST_INT", n) for n in range(depth)] + [I("RETURN")]))), "REJECT")
+          add("A08_invalid_empty_function_signature", prog(fn(name="", params=("Float",), ret="Void", locals_=("Float",), ins=(I("CONST_INT", 1), I("RETURN"))), entry=""), "REJECT")
+
+          report = {"source_sha": "6dc78dc372448e7f066db1bc4099116107f04f50", "python": platform.python_version(), "cases": []}
+          for test_id, forged, expected, args in cases:
+              row = {"test_id": test_id, "expected_validator": expected}
+              try:
+                  validate_ir(forged)
+                  row["actual_validator"] = "ACCEPTED"
+                  row["validator_exception"] = None
+              except Exception as exc:
+                  row["actual_validator"] = "REJECTED"
+                  row["validator_exception"] = f"{type(exc).__name__}: {exc}"
+                  row["traceback"] = traceback.format_exc()
+              try:
+                  row["runtime_result"] = run_ir_v2(forged, args)
+                  row["runtime_exception"] = None
+              except Exception as exc:
+                  row["runtime_result"] = None
+                  row["runtime_exception"] = f"{type(exc).__name__}: {exc}"
+              report["cases"].append(row)
+              print(json.dumps(row, default=str, sort_keys=True))
+          with open("pr5-forged-ir-report.json", "w", encoding="utf-8") as f:
+              json.dump(report, f, indent=2, default=str)
+          print("CASE_COUNT", len(cases))
+          PY
+          code=${PIPESTATUS[0]}
+          echo "FORGED_IR_EXIT_CODE=$code" | tee -a pr5-forged-ir-results.txt
+          exit "$code"
+
+      - name: Run existing full repository suite
+        run: python -m unittest discover -s tests -v
+
+      - name: Run existing ATOM v0.2 suites
+        run: |
+          python -m unittest tests.test_language_v2 -v
+          python -m unittest tests.test_execution_v2 -v
+          python -m unittest tests.test_bytecode -v
+
+      - name: Upload reproduction evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: MX-ATOM-TYPE-SAFETY-REMOTE-EXECUTION-REPORT-006
+          path: |
+            pr5-forged-ir-results.txt
+            pr5-forged-ir-report.json
+          if-no-files-found: warn
+          retention-days: 30
