@@ -2,7 +2,8 @@
 
 MXBC v1 remains untouched. Integers use checked signed 64-bit arithmetic.
 """
-from .ir_v2 import validate_ir, MAX_STACK_DEPTH
+from .ir_v2 import validate_ir
+from .opcodes_v2 import MAX_OPERAND_STACK_DEPTH
 
 
 class RuntimeV2Error(ValueError):
@@ -143,8 +144,8 @@ def run_ir_v2(program, args=(), *, max_steps=DEFAULT_MAX_STEPS,
                     else:
                         raise RuntimeV2Error(f"Unsupported opcode {op!r}")
                 stack.append(_checked_int(value) if type(value) is int else value)
-            if len(stack) > MAX_STACK_DEPTH:
-                raise RuntimeV2Error(f"Maximum operand stack depth {MAX_STACK_DEPTH} exceeded")
+            if len(stack) > MAX_OPERAND_STACK_DEPTH:
+                raise RuntimeV2Error(f"Maximum operand stack depth {MAX_OPERAND_STACK_DEPTH} exceeded")
         raise RuntimeV2Error(f"Function {name!r} did not return")
 
     result = invoke(program.entry, tuple(args), 1)
@@ -267,9 +268,9 @@ def run_cfg_v2(program, args=(), *, max_steps=DEFAULT_MAX_STEPS,
                         else:
                             raise RuntimeV2Error(f"Unsupported opcode {op!r}")
                     stack.append(_checked_int(value) if type(value) is int else value)
-                if len(stack) > MAX_STACK_DEPTH:
+                if len(stack) > MAX_OPERAND_STACK_DEPTH:
                     raise RuntimeV2Error(
-                        f"Maximum operand stack depth {MAX_STACK_DEPTH} exceeded"
+                        f"Maximum operand stack depth {MAX_OPERAND_STACK_DEPTH} exceeded"
                     )
 
             term = block.terminator
