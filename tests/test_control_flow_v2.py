@@ -137,6 +137,7 @@ class CFGUnifiedVerifierTests(unittest.TestCase):
                          locals_=locals_)
             with self.subTest(depth=depth):
                 self.assertTrue(verify_cfg(program))
+                self.assertEqual(run_cfg_v2(program)["value"], 1)
 
     def test_stack_depth_1025_is_rejected(self):
         from mx.typed_state_v2 import MAX_OPERAND_STACK_DEPTH
@@ -195,7 +196,7 @@ class CFGUnifiedVerifierTests(unittest.TestCase):
             Instruction("CONST_INT", 1)
             for _ in range(MAX_OPERAND_STACK_DEPTH + 1)
         ), Instruction("RETURN")),))
-        with patch("mx.runtime_v2.verify_cfg"):
+        with patch("mx.control_flow_v2.verify_cfg"):
             with self.assertRaisesRegex(RuntimeV2Error, "Maximum operand stack depth"):
                 run_cfg_v2(program)
 
