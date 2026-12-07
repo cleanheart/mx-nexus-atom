@@ -15,6 +15,14 @@ def _int(value):
     return value
 
 
+def _matches_type(value, expected):
+    if expected == "Int":
+        return type(value) is int and INT_MIN <= value <= INT_MAX
+    if expected == "Bool":
+        return type(value) is bool
+    return False
+
+
 def _div(a, b):
     if b == 0:
         raise MXBCV2RuntimeError("Division by zero")
@@ -50,12 +58,9 @@ def run_mxbc_v2(data, args=(), *, max_steps=MAX_EXECUTED_INSTRUCTIONS, max_call_
         locals_ = [None] * len(fn.local_types)
         stack = []
         for i, (value, typ) in enumerate(zip(call_args, fn.parameter_types)):
-            if typ == "Int":
-                locals_[i] = _int(value)
-            elif typ == "Bool" and type(value) is bool:
-                locals_[i] = value
-            else:
-                raise MXBCV2RuntimeError("Argument type mismatch")
+            if not _matches_type(value, typ):
+                raise MXBCV2RuntimeError(f"Argument {i} of {name!r} has wrong type")
+            locals_[i] = value
         blocks = {b.block_id: b for b in fn.blocks}
         block_id = fn.entry_block
         while True:
@@ -153,11 +158,9 @@ def run_mxbc_v2(data, args=(), *, max_steps=MAX_EXECUTED_INSTRUCTIONS, max_call_
                 if len(stack) != 1:
                     raise MXBCV2RuntimeError("RETURN requires exactly one value")
                 value = stack.pop()
-                if fn.return_type == "Int":
-                    return _int(value)
-                if fn.return_type == "Bool" and type(value) is bool:
-                    return value
-                raise MXBCV2RuntimeError("Return type mismatch")
+                if not _matches_type(value, fn.return_type):
+                    raise MXBCV2RuntimeError("Return value has wrong type")
+                return _int(value) if fn.return_type == "Int" else value
 
     try:
         result = invoke(program.entry, tuple(args), 1)
