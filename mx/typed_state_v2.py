@@ -99,5 +99,5 @@ def transfer_instruction(op, operand, stack, initialized, local_types,
 
     if len(stack) > MAX_OPERAND_STACK_DEPTH:
         raise TypedStateError(
-            f"Maximum operand stack depth {MAX_OPERAND_STACK_DEPTH} exceeded at {where}"
+            f"Maximum operand stack depth exceeded (stack limit {MAX_OPERAND_STACK_DEPTH}) at {where}"
         )
