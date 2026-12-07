@@ -1,0 +1,27 @@
+# Mission 010 — Contract Traceability Matrix (Read-Only)
+
+**Baseline:** frozen main contract blob `c01268d49cda864254cd70cc012f9d88e3df7fac`  
+**Candidate implementation:** Mission 009 branch, tested source SHA `0918cc71ff0f8410f4d71aeeb005e50dbf7d2954`  
+**Status:** Audit findings only; no implementation decision is implied.
+
+| Field | Normative Specification (main frozen contract) | Candidate Encoder | Candidate Decoder / Verifier | Runtime | Existing Evidence / Test | Classification |
+|---|---|---|---|---|---|---|
+| Header | 24 bytes; magic/version/flags/count/reserved/total size | 24-byte header | Validates major/minor, size, flags, count | Decoder gates execution | v2 round-trip and adversarial suites | No mismatch identified in this field during current pass |
+| Section envelope | 8 bytes: u16 ID, u16 flags, u32 payload length; ordered IDs | 8-byte envelope | Enforces order, flags, lengths, required sections | Decode before execution | Adversarial decoder suite | No mismatch identified in this field during current pass |
+| CONSTANTS | u32 count; 16-byte record: u8 type + 7 reserved + 8-byte value | 12-byte record: u8 type + 3 reserved + 8-byte value | Requires 12-byte records and 3 zero reserved bytes | Consumes decoded values | Round-trip/adversarial tests validate candidate format, not frozen format | SPECIFICATION_DEFECT is not established; ENCODER_DEFECT and DECODER_DEFECT against frozen contract |
+| CONSTANTS ordering | Type ID then canonical value; Int signed numeric ascending; Bool false then true | Sort key uses raw 8-byte value encoding | Compares raw encoded keys | Uses decoded table index | No evidence that signed-order boundary vector is covered | ENCODER_DEFECT; DECODER_DEFECT if accepted-order validation also follows raw bytes |
+| TYPES | u16 count + two 2-byte records (type_id, reserved); total 6 bytes | u16 count + two one-byte IDs; total 4 bytes | Requires exact 4-byte payload `02 00 01 02` | Uses Int/Bool mapping | Existing round-trip tests are candidate-specific | ENCODER_DEFECT and DECODER_DEFECT |
+| FUNCTIONS | Function record order: ID, name length, name, u16 parameter count, parameter IDs, result ID, local count/types, entry block, block count, block descriptors (12 bytes) | Uses packed fixed header with u8 parameter count, result ID early, reserved u16, explicit code_start/code_count; then name/params/locals/descriptors | Parses the candidate layout and uses explicit code ranges | Executes reconstructed CFG | Existing candidate tests; no frozen-layout fixture | ENCODER_DEFECT and DECODER_DEFECT |
+| Function code ranges | Frozen contract derives contiguous global coverage from ordered block descriptors; no explicit function code_start/code_count fields | Emits explicit code_start and code_count | Requires these fields | Runtime uses decoded block structures | No independent proof these fields are needed | OWNER_DECISION_REQUIRED only if proposing a contract change; preferred correction is derive ranges from block descriptors |
+| CODE | u32 count + 16-byte instruction records; three u32 operands, reserved/unused zero | 16-byte records | Strictly validates opcode/flags/reserved/unused operands | Executes after semantic verification | Candidate differential and adversarial tests | No wire-width mismatch identified in current pass |
+| DEBUG | u32 count + 24-byte records: function, instruction, source start, source end, line u32, column u32 | 16-byte records: function, instruction, source offset, line u16, column u16 | Requires 16-byte records | Debug metadata discarded/does not alter execution | Candidate debug tests validate 16-byte form | ENCODER_DEFECT and DECODER_DEFECT |
+| INTEGRITY | 36-byte payload: algorithm u16=1, digest length u16=32, SHA-256[32] | 36-byte payload: algorithm u32=1 + digest[32] | Parses u32 algorithm and assumes 32-byte digest | Digest checked before semantic verification | Candidate integrity tests validate u32 form | ENCODER_DEFECT and DECODER_DEFECT |
+| Integrity meaning | SHA-256 byte integrity; not producer authentication | SHA-256 over prefix before INTEGRITY envelope | Verifies digest | No execution until decode passes | Mission 009 tests | Documentation must state integrity != authenticity; current main text does |
+| KILL_LOCAL | Verifier clears initialized bit; VM execution is deterministic no-op | No wire-level distinction; opcode preserved | Typed verifier clears initialized state | Candidate runtime clears value and rejects uninitialized kill | Mission 009 tests exercise clear/uninitialize behavior | RUNTIME_SEMANTIC_DEFECT against frozen text; OWNER_DECISION_REQUIRED for changing normative semantics |
+| Unknown/reserved fields | Reject unknown IDs, nonzero reserved/unused fields | Emits zero for candidate layout | Strict candidate-layout checks | No silent fallback | Adversarial tests | Re-test against corrected frozen layout required |
+
+## Notes
+
+- The table distinguishes a format disagreement from a defect classification. Because main's document is the normative baseline under the current directive, candidate encoder/decoder deviations are implementation defects relative to that baseline.
+- The candidate document on the Mission 009 branch is not the same blob as main's frozen document. It must not be silently substituted as the normative specification.
+- No source changes were made during this audit. The next phase is gated by the owner decisions in `OWNER-DECISION-PROPOSAL.md`.
