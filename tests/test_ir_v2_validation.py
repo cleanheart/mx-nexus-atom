@@ -144,6 +144,40 @@ class IRTypeSafetyTests(unittest.TestCase):
                 + [I("RETURN")])
         self.assert_rejected(prog(fn(ins=tuple(over))))
 
+    def test_bool_equality_and_inequality_semantics(self):
+        cases = (
+            (True, True, "EQ", True),
+            (False, False, "EQ", True),
+            (True, False, "EQ", False),
+            (False, True, "EQ", False),
+            (True, False, "NE", True),
+            (False, False, "NE", False),
+        )
+        for left, right, opcode, expected in cases:
+            with self.subTest(left=left, right=right, opcode=opcode):
+                p = prog(fn(ret="Bool", ins=(
+                    I("CONST_BOOL", left), I("CONST_BOOL", right),
+                    I(opcode), I("RETURN"),
+                )))
+                validate_ir(p)
+                self.assertIs(run_ir_v2(p)["value"], expected)
+
+    def test_reject_mixed_int_bool_equality(self):
+        for opcode in ("EQ", "NE"):
+            with self.subTest(opcode=opcode):
+                self.assert_rejected(prog(fn(ret="Bool", ins=(
+                    I("CONST_INT", 1), I("CONST_BOOL", True),
+                    I(opcode), I("RETURN"),
+                ))))
+
+    def test_runtime_defensively_enforces_stack_depth(self):
+        p = prog(fn(ins=tuple(
+            [I("CONST_INT", 1)] * (MAX_STACK_DEPTH + 1) + [I("RETURN")]
+        )))
+        with patch("mx.runtime_v2.validate_ir"):
+            with self.assertRaisesRegex(RuntimeV2Error, "Maximum operand stack depth"):
+                run_ir_v2(p)
+
     def test_reject_invalid_function_signature(self):
         self.assert_rejected(prog(fn(
             name="", params=("Float",), ret="Void", locals_=("Float",),
