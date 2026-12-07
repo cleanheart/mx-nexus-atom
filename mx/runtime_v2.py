@@ -120,23 +120,28 @@ def run_ir_v2(program, args=(), *, max_steps=DEFAULT_MAX_STEPS,
                 if len(stack) < 2:
                     raise RuntimeV2Error("Stack underflow")
                 right, left = stack.pop(), stack.pop()
-                if type(left) is not int or type(right) is not int:
-                    raise RuntimeV2Error("Binary operation requires Int operands")
-                if op == "ADD": value = left + right
-                elif op == "SUB": value = left - right
-                elif op == "MUL": value = left * right
-                elif op == "DIV": value = _trunc_div(left, right)
-                elif op == "MOD":
-                    quotient = _trunc_div(left, right)
-                    value = left - quotient * right
-                elif op == "EQ": value = left == right
-                elif op == "NE": value = left != right
-                elif op == "LT": value = left < right
-                elif op == "LE": value = left <= right
-                elif op == "GT": value = left > right
-                elif op == "GE": value = left >= right
+                if op in ("EQ", "NE"):
+                    if type(left) is not type(right) or type(left) not in (int, bool):
+                        raise RuntimeV2Error(
+                            "Equality requires two operands of the same type (Int or Bool)"
+                        )
+                    value = (left == right) if op == "EQ" else (left != right)
                 else:
-                    raise RuntimeV2Error(f"Unsupported opcode {op!r}")
+                    if type(left) is not int or type(right) is not int:
+                        raise RuntimeV2Error("Binary operation requires Int operands")
+                    if op == "ADD": value = left + right
+                    elif op == "SUB": value = left - right
+                    elif op == "MUL": value = left * right
+                    elif op == "DIV": value = _trunc_div(left, right)
+                    elif op == "MOD":
+                        quotient = _trunc_div(left, right)
+                        value = left - quotient * right
+                    elif op == "LT": value = left < right
+                    elif op == "LE": value = left <= right
+                    elif op == "GT": value = left > right
+                    elif op == "GE": value = left >= right
+                    else:
+                        raise RuntimeV2Error(f"Unsupported opcode {op!r}")
                 stack.append(_checked_int(value) if type(value) is int else value)
             if len(stack) > MAX_STACK_DEPTH:
                 raise RuntimeV2Error(f"Maximum operand stack depth {MAX_STACK_DEPTH} exceeded")
