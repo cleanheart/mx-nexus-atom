@@ -207,7 +207,7 @@ class IRTypeSafetyTests(unittest.TestCase):
         ))
         main = fn(ins=(I("CONST_BOOL", True), I("CALL", ("callee", 1)), I("RETURN")))
         with patch("mx.runtime_v2.validate_ir"):
-            with self.assertRaisesRegex(RuntimeV2Error, "Call argument has wrong type"):
+            with self.assertRaisesRegex(RuntimeV2Error, "Argument 0 of 'callee' has wrong type"):
                 run_ir_v2(prog(main, callee))
 
     def test_runtime_defensively_rechecks_return_type(self):
