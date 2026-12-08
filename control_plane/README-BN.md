@@ -22,7 +22,7 @@ The two workers must run as separate processes. Worker 1 records a real model re
 ## API
 
 - `GET /health` — service health.
-- `GET /api/v1/agents` — minimal agent/worker status for the 3D view. Five external seats remain unverified until their exact identities are found.
+- `GET /api/v1/agents` — minimal agent/worker status for the 3D view. The five additional seats are the recovered Coordinator, Contract/Architecture, Implementation, Adversarial Verification and ChatGPT External Reviewer roles; they remain unverified for live execution until platform receipts exist.
 - `POST /api/v1/missions` — owner-authenticated mission creation; requires a 40-character pinned Git commit SHA.
 - `GET /api/v1/missions/{uuid}` — owner-authenticated mission/evidence retrieval.
 - `POST /api/v1/workers/research/claim` — Worker 1 claims queued work.
