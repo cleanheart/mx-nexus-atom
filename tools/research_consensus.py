@@ -70,8 +70,12 @@ def main():
         agent_rows.append({
             "agent_id":item.get("agent_id"),
             "model_identifier":item.get("model_identifier"),
+            "task_id":item.get("task_id"),
+            "mission_id":item.get("mission_id"),
             "admission_status":item.get("admission_status"),
             "admission_path":item.get("admission_path"),
+            "first_lesson_response_sha256":item.get("first_lesson_response_sha256"),
+            "lesson_repair_response_sha256":item.get("lesson_repair_response_sha256"),
             "task_status":item.get("status"),
             "response_sha256":item.get("response_sha256"),
             "lesson_quality":item.get("lesson_quality"),
