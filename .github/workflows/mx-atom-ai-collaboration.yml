@@ -8,6 +8,7 @@ on:
       - 'tools/agent_admission_run.py'
       - 'tools/cross_agent_review.py'
       - 'tests/test_agent_admission.py'
+      - 'tests/test_agent_registry.py'
       - 'agents/registry.json'
       - 'agents/admission-policy.md'
       - 'agents/roles.yml'
@@ -54,7 +55,7 @@ jobs:
         with:
           python-version: '3.12'
       - name: Run admission protocol unit tests
-        run: python -m unittest discover -s tests -p 'test_agent_admission.py' -v
+        run: python -m unittest discover -s tests -p 'test_agent_*.py' -v
       - name: Install pinned CPU inference runtime
         run: |
           set -euo pipefail
