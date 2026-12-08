@@ -35,6 +35,14 @@ Status: `PARTIAL — IMPLEMENTATION AND EXACT-SHA CI PASS; INDEPENDENT REVIEW PE
 - PR #11 source/base branch: unchanged.
 - Owner acceptance: pending.
 
+## Evidence branch
+
+The seven required evidence documents are committed on `evidence/mission-language-advancement-p0-002`: [open evidence folder](https://github.com/cleanheart/mx-nexus-atom/tree/evidence/mission-language-advancement-p0-002/evidence/mission-language-advancement-p0-002).
+
+## Next ATOM Language vertical slice
+
+Selected next P0 slice: **source-level semantic validation through typed CFG/IR to MXBC and verified runtime for local-lifetime and branch-join correctness**. Mission 002 completed the KILL_LOCAL runtime/verifier vertical slice. The next increment should add source-level diagnostics and adversarial branch-join cases (including lifetime killed on only one predecessor), then prove IR/MXBC differential behavior. This is a selected development target, not claimed as implemented by this mission.
+
 ## Remaining blockers
 
 1. Independent reviewer submission.
