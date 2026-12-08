@@ -4,7 +4,7 @@ This is an additive path. The legacy linear IR and MXBC v1 compiler remain uncha
 """
 from dataclasses import dataclass
 
-from .ast_v2 import Assign, Binary, BoolLiteral, Call, IntLiteral, Let, Name, Return, Unary, IfStatement
+from .ast_v2 import Assign, Binary, BoolLiteral, Call, IntLiteral, Let, Name, Return, Unary, IfStatement, WhileStatement
 from .control_flow_v2 import BasicBlock, CFGFunction, CFGProgram, verify_cfg
 from .ir_v2 import Instruction
 from .typecheck_v2 import check_program
@@ -111,6 +111,19 @@ class _FunctionLowerer:
                 self.expression(statement.value, current, nested_scopes)
                 self.terminate(current, "RETURN")
                 current = None
+            elif isinstance(statement, WhileStatement):
+                # A loop is a CFG cycle: current -> condition -> body/exit,
+                # with every non-returning body path jumping back to condition.
+                condition_id = self.new_block()
+                body_id = self.new_block()
+                exit_id = self.new_block()
+                self.terminate(current, "JUMP", condition_id)
+                self.expression(statement.condition, condition_id, nested_scopes)
+                self.terminate(condition_id, "BRANCH", (body_id, exit_id))
+                body_exit = self.lower_block(statement.body.statements, body_id, nested_scopes)
+                if body_exit is not None:
+                    self.terminate(body_exit, "JUMP", condition_id)
+                current = exit_id
             elif isinstance(statement, IfStatement):
                 self.expression(statement.condition, current, nested_scopes)
                 # Allocate the complete then-region before the else-region.
