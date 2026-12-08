@@ -258,3 +258,55 @@ class ForLoopP010Tests(unittest.TestCase):
                 )
                 self.assertEqual(caught.exception.span.line, 3)
                 self.assertEqual(caught.exception.span.column, 8)
+
+    def test_quoted_for_header_delimiters_rejected_with_exact_utf8_spans(self):
+        cases = (
+            ("opening-parenthesis", 'for "(" let café: Int=0; café<1; café=café+1) {}'),
+            ("first-semicolon", 'for (let café: Int=0 ";" café<1; café=café+1) {}'),
+            ("second-semicolon", 'for (let café: Int=0; café<1 ";" café=café+1) {}'),
+            ("closing-parenthesis", 'for (let café: Int=0; café<1; café=café+1 ")" {}'),
+        )
+        for newline in ("\\n", "\\r\\n"):
+            for label, header in cases:
+                with self.subTest(newline=repr(newline), delimiter=label):
+                    source = newline.join((
+                        "fn main() -> Int {",
+                        "  " + header,
+                        "  return 0",
+                        "}",
+                    ))
+                    token_start = source.index('"')
+                    line_start = source.rfind("\\n", 0, token_start) + 1
+                    expected = (
+                        len(source[:token_start].encode("utf-8")),
+                        len(source[:token_start + 3].encode("utf-8")),
+                        2,
+                        token_start - line_start + 1,
+                        2,
+                        token_start - line_start + 4,
+                    )
+                    with self.assertRaises(ParseError) as caught:
+                        parse_v2(source)
+                    span = caught.exception.span
+                    actual = (
+                        span.start_offset, span.end_offset, span.line,
+                        span.column, span.end_line, span.end_column,
+                    )
+                    self.assertEqual(actual, expected)
+
+    def test_quoted_punctuation_cannot_replace_grammar_tokens(self):
+        invalid_sources = (
+            'fn add(a: Int \",\" b: Int) -> Int { return a }',
+            'fn add(a: Int, b: Int) -> Int { return a }\\n'
+            'fn main() -> Int { return add(1 \",\" 2) }',
+            'fn main() -> Int { \"return\" 1 }',
+            'fn main() -> Int { let a: Int = 1 \";\" return a }',
+            'fn main() -> Int { let a: Int = 1; a \"=\" 2; return a }',
+            'fn main() -> Int { return 1 \"+\" 2 }',
+            'fn main() -> Int { return \"(\" 2) }',
+        )
+        for source in invalid_sources:
+            with self.subTest(source=source):
+                with self.assertRaises(ParseError):
+                    parse_v2(source)
+
