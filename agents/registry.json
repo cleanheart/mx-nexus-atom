@@ -428,5 +428,6 @@
       "replaces": "MXA-10",
       "reason": "initial admission prefix failed; replacement candidate"
     }
-  ]
+  ],
+  "admission_policy_version": "2"
 }
