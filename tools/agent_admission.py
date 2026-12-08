@@ -121,7 +121,7 @@ def task_prompt(model, role, mission_id=None, research_question=None,
         "For every important claim give evidence/provenance, confidence and a falsifiable test. "
         "Identify one thing you can teach another agent, one thing you need to learn, "
         "and one question for a peer. Do not merely agree with the coordinator.",
-        "Include one positive and one negative/counterexample test with expected results, "
+        "Include one positive test and one negative test/counterexample with expected results, "
         "one concrete MX-ATOM proposal, limitations and untested claims.",
         "Use these exact headings in your response: KNOWLEDGE I CAN TEACH; KNOWLEDGE I NEED TO LEARN; "
         "PEER QUESTION; EVIDENCE AND TESTS; DISAGREEMENTS OR UNCERTAINTIES.",
