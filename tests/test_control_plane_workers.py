@@ -55,7 +55,7 @@ class ControlPlaneFlowTests(unittest.TestCase):
     def test_unverified_five_seats_never_active_without_heartbeat(self):
         status,body=self.request("GET","/api/v1/agents")
         self.assertEqual(status,200)
-        external=[x for x in body["agents"] if x["id"].startswith("external-")]
+        external=[x for x in body["agents"] if x["id"] in ("coordinator-agent","contract-architecture-agent","implementation-agent","adversarial-verification-agent","chatgpt-external-reviewer")]
         self.assertEqual(len(external),5)
         self.assertTrue(all(x["status"]=="unverified" for x in external))
     def test_github_runs_endpoint_requires_server_token(self):
