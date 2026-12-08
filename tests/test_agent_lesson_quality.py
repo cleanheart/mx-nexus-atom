@@ -28,6 +28,10 @@ class LessonQualityTests(unittest.TestCase):
         result=evaluate_lesson(GOOD+" ATOM is a Python/JavaScript DSL. Type checking at runtime.")
         self.assertTrue(any(x.startswith("forbidden_claim:") for x in result["reasons"]))
 
+    def test_correct_negative_dsl_statement_is_not_rejected(self):
+        result=evaluate_lesson(GOOD+" ATOM is not a Python/JavaScript DSL.")
+        self.assertNotIn("forbidden_claim:python/javascript dsl",result["reasons"])
+
     def test_missing_sections_fail(self):
         result=evaluate_lesson("A compiler transforms source text.")
         self.assertEqual(result["status"],"STRUCTURE_FAIL")
