@@ -88,9 +88,11 @@ class AgentSessionP006Tests(unittest.TestCase):
         self.assertEqual(fields(denied)["action"], 202)
         self.assertEqual(fields(denied)["authorization"], 0)
         self.assertEqual(fields(denied)["sequence"], 1)
+        self.assertEqual(self.call("session_step_status", (self.call("session_init"), 2, 0)), 1)
 
-    def test_invalid_input_preserves_exact_previous_session(self):
+    def test_invalid_input_is_explicitly_rejected_and_preserves_session(self):
         initial = self.call("session_init")
+        self.assertEqual(self.call("session_step_status", (initial, 77, 1)), 0)
         self.assertEqual(self.call("session_step", (initial, 77, 1)), initial)
 
     def test_invalid_authorization_is_rejected(self):
