@@ -15,6 +15,11 @@ on:
       - 'agents/admission-policy.md'
       - 'agents/roles.yml'
       - 'agents/coding-curriculum.md'
+      - 'tests/test_agent_consensus.py'
+      - 'tools/research_consensus.py'
+      - 'tools/reviewer_gate.py'
+      - 'agents/commitment-protocol.md'
+      - 'agents/arabic-quranic-formalization-curriculum.md'
       - 'agents/task-contract.md'
   workflow_dispatch:
 permissions:
@@ -85,26 +90,52 @@ jobs:
   cross-agent-review:
     if: always()
     needs: [agent-research]
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        include:
+          - {slot: '01', model: 'Qwen/Qwen2.5-0.5B-Instruct-GGUF:Q4_K_M'}
+          - {slot: '02', model: 'Qwen/Qwen2.5-Coder-0.5B-Instruct-GGUF:Q4_K_M'}
+          - {slot: '03', model: 'Antigma/Qwen3-0.6B-GGUF:Q4_K_M'}
+          - {slot: '04', model: 'unsloth/SmolLM2-360M-Instruct-GGUF:Q4_K_M'}
+          - {slot: '05', model: 'second-state/TinyLlama-1.1B-Chat-v1.0-GGUF:Q4_K_M'}
+          - {slot: '06', model: 'LiquidAI/LFM2-350M-GGUF:Q4_K_M'}
+          - {slot: '07', model: 'LiquidAI/LFM2.5-1.2B-Instruct-GGUF:Q4_K_M'}
+          - {slot: '08', model: 'gguf-org/gemma-3-270m-it-gguf:Q4_K_M'}
+          - {slot: '09', model: 'TheBloke/deepseek-coder-1.3b-instruct-GGUF:Q4_K_M'}
+          - {slot: '10', model: 'ibm-granite/granite-3.3-2b-instruct-GGUF:Q4_K_M'}
+          - {slot: '11', model: 'Qwen/Qwen2.5-1.5B-Instruct-GGUF:Q4_K_M'}
+          - {slot: '12', model: 'bartowski/Phi-3-mini-4k-instruct-GGUF:Q4_K_M'}
+          - {slot: '13', model: 'bartowski/SmolLM2-1.7B-Instruct-GGUF:Q4_K_M'}
+          - {slot: '14', model: 'Qwen/Qwen2.5-Coder-1.5B-Instruct-GGUF:Q4_K_M'}
+          - {slot: '15', model: 'ibm-research/granite-3.2-2b-instruct-GGUF:Q4_K_M'}
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 25
+    env:
+      REVIEWER_SLOT: ${{ matrix.slot }}
+      REVIEW_MODEL: ${{ matrix.model }}
     steps:
       - uses: actions/checkout@v4
-      - name: Download two agent evidence records
+      - name: Download all agent lesson evidence
         uses: actions/download-artifact@v4
         with:
-          pattern: mx-agent-0[17]
+          pattern: mx-agent-[0-9][0-9]
           path: output/inputs
           merge-multiple: false
         continue-on-error: true
+      - name: Check whether this model passed admission and produced a lesson
+        id: gate
+        run: python -m tools.reviewer_gate
       - name: Install pinned CPU inference runtime
+        if: steps.gate.outputs.eligible == 'true'
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/mx-llama"
           curl -fsSL --retry 4 --retry-delay 2 --max-time 120 'https://github.com/ggml-org/llama.cpp/releases/download/b12846/llama-b12846-bin-ubuntu-x64.tar.gz' -o "$RUNNER_TEMP/llama.tgz"
           tar -xzf "$RUNNER_TEMP/llama.tgz" -C "$RUNNER_TEMP/mx-llama"
-      - name: Ask admitted Agent 07 to review Agent 01
-        env:
-          REVIEW_MODEL: 'LiquidAI/LFM2.5-1.2B-Instruct-GGUF:Q4_K_M'
+      - name: Review every other admitted model lesson
+        if: steps.gate.outputs.eligible == 'true'
         shell: bash
         run: |
           set -euo pipefail
@@ -112,13 +143,48 @@ jobs:
           test -n "$EXE"
           chmod +x "$EXE"
           export LD_LIBRARY_PATH="$(dirname "$EXE"):${LD_LIBRARY_PATH:-}"
-          "$EXE" -hf "$REVIEW_MODEL" -c 2048 -t 2 -np 1 --alias mx-reviewer --host 127.0.0.1 --port 8080 >"$RUNNER_TEMP/reviewer.log" 2>&1 &
-          python -m tools.cross_agent_review || (tail -80 "$RUNNER_TEMP/reviewer.log"; exit 1)
-      - name: Preserve cross-agent review evidence
+          "$EXE" -hf "$REVIEW_MODEL" -c 2048 -t 2 -np 1 --alias mx-peer-reviewer --host 127.0.0.1 --port 8080 >"$RUNNER_TEMP/reviewer.log" 2>&1 &
+          python -m tools.cross_agent_review || (tail -100 "$RUNNER_TEMP/reviewer.log"; exit 1)
+      - name: Preserve independent peer-review evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: mx-agent-cross-review
-          path: output/cross-agent-review.json
-          if-no-files-found: warn
+          name: mx-agent-review-${{ matrix.slot }}
+          path: output/reviews/reviewer-${{ matrix.slot }}.json
+          if-no-files-found: ignore
           retention-days: 14
+
+  research-consensus:
+    if: always()
+    needs: [agent-research, cross-agent-review]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download agent artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: mx-agent-[0-9][0-9]
+          path: output/inputs
+          merge-multiple: false
+        continue-on-error: true
+      - name: Download peer-review artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: mx-agent-review-*
+          path: output/review-inputs
+          merge-multiple: false
+        continue-on-error: true
+      - name: Run collaboration integrity tests and summarize evidence
+        run: |
+          set -euo pipefail
+          python -m unittest discover -s tests -p 'test_agent_*.py' -v
+          python -m tools.research_consensus
+      - name: Preserve individual and collective decisions
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mx-atom-research-consensus
+          path: output/consensus/
+          if-no-files-found: warn
+          retention-days: 30
