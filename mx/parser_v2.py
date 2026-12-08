@@ -176,7 +176,7 @@ class Parser:
             operator = self.advance().text
             precedence = self._PRECEDENCE[operator]
             right = self.expression(precedence + 1)
-            left = Binary(operator, left, right)
+            left = self._mark(Binary(operator, left, right), start, self.last.end)
         return self._mark(left, start, self.last.end)
 
     def prefix(self):
