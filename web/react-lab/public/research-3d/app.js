@@ -10,7 +10,13 @@ const known=[
 ["deepseekR1","DeepSeek R1 Distill","Semantics","local GGUF"],
 ["granite","Granite 3.3 2B","Verification","local GGUF"]
 ];
-const seats=[...known.map((a,i)=>({id:a[0],name:a[1],role:a[2],provider:a[3],status:"not_connected",evidence:"No live worker receipt."})),...Array.from({length:5},(_,i)=>({id:"external-"+(i+11),name:"External Agent Slot "+(i+11),role:"Identity discovery required",provider:"Unverified",status:"unverified",evidence:"Exact prior GitHub agent identity has not yet been verified."}))];
+const seats=[...known.map((a,i)=>({id:a[0],name:a[1],role:a[2],provider:a[3],status:"not_connected",evidence:"No live worker receipt."})),...[
+{id:"coordinator-agent",name:"Coordinator Agent",role:"Mission orchestration",provider:"Execution role",status:"unverified",evidence:"Architecture role is registered; independent runner identity and execution receipt still required."},
+{id:"contract-architecture-agent",name:"Contract / Architecture Agent",role:"Independent specification review",provider:"Execution role",status:"unverified",evidence:"Architecture role is registered; independent runner identity and execution receipt still required."},
+{id:"implementation-agent",name:"Implementation Agent",role:"Isolated patch preparation",provider:"Execution role",status:"unverified",evidence:"Architecture role is registered; independent runner identity and patch receipt still required."},
+{id:"adversarial-verification-agent",name:"Adversarial Verification Agent",role:"Independent patch and test review",provider:"Execution role",status:"unverified",evidence:"Architecture role is registered; independent runner identity and verifier receipt still required."},
+{id:"chatgpt-external-reviewer",name:"ChatGPT External Reviewer",role:"External review and gate assessment",provider:"External reviewer",status:"unverified",evidence:"External reviewer role; not counted as a GitHub runner or autonomous worker."}
+]];
 const $=id=>document.getElementById(id);let selected=seats[0].id;let apiBase=location.origin;
 function statusLabel(s){return ({active:"ACTIVE · HEARTBEAT",busy:"WORKING",completed:"COMPLETED · VERIFIED RECEIPT",not_connected:"NOT CONNECTED",unverified:"UNVERIFIED"})[s]||String(s||"UNKNOWN").toUpperCase()}
 function render(){
