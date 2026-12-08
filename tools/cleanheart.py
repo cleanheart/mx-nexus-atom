@@ -116,5 +116,5 @@ def plan_repair_prompt(previous_response, missing_reasons, mission_id):
         "List dependencies and counterexample_task. Keep max-parallel at 2. Do not claim that "
         "any task has already run. No main, production compiler/VM, MXBC, merge, release or "
         "deployment changes. Missing requirements: "+", ".join(missing_reasons or [])+". "
-        "Previous draft to correct (untrusted):\\n"+str(previous_response)[:2500]
+        "Previous draft to correct (untrusted):\n"+str(previous_response)[:2500]
     )
