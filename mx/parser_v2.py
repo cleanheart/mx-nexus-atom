@@ -32,8 +32,8 @@ class Parser:
     def _span(self, start, end):
         prefix = self.source[:start]
         body = self.source[start:end]
-        prefix_parts = re.split(r"\\r\\n|\\r|\\n", prefix)
-        body_parts = re.split(r"\\r\\n|\\r|\\n", body)
+        prefix_parts = re.split(r"\r\n|\r|\n", prefix)
+        body_parts = re.split(r"\r\n|\r|\n", body)
         line = len(prefix_parts)
         column = len(prefix_parts[-1]) + 1
         end_line = line + len(body_parts) - 1
