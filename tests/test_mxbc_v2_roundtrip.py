@@ -5,7 +5,7 @@ import unittest
 from mx.parser_v2 import parse_v2
 from mx.control_flow_compiler_v2 import compile_cfg_v2
 from mx.bytecode_v2 import encode_mxbc_v2, decode_mxbc_v2, verify_mxbc_v2, MXBCV2Error, compile_source_mxbc_v2
-from mx.runtime_mxbc_v2 import run_mxbc_v2
+from mx.runtime_mxbc_v2 import run_mxbc_v2, _kill_local_noop
 from mx.compiler_v2 import compile_v2
 from mx.runtime_v2 import run_ir_v2
 from mx.bytecode import encode_sum_even
@@ -90,10 +90,108 @@ fn main() -> Int { return helper(21) }
 
     def test_debug_records_round_trip(self):
         program = self.compile("fn main() -> Int { return 7 }")
-        artifact = encode_mxbc_v2(program, debug_records=((0, 0, 12, 1, 4),))
+        artifact = encode_mxbc_v2(program, debug_records=((0, 0, 12, 12, 1, 4),))
         decoded, debug = decode_mxbc_v2(artifact)
         self.assertEqual(decoded, program)
-        self.assertEqual(debug, ((0, 0, 12, 1, 4),))
+        self.assertEqual(debug, ((0, 0, 12, 12, 1, 4),))
+
+    def test_kill_local_preserves_concrete_local_value(self):
+        concrete_locals = [73]
+        before = tuple(concrete_locals)
+        self.assertIsNone(_kill_local_noop(concrete_locals, 0))
+        self.assertEqual(concrete_locals, list(before))
+        self.assertEqual(concrete_locals[0], 73)
+
+    def test_kill_local_preserves_runtime_operand_stack(self):
+        program = CFGProgram(2, (
+            CFGFunction("main", (), "Int", ("Int",), 0, (
+                BasicBlock(0, (
+                    Instruction("CONST_INT", 5),
+                    Instruction("STORE_LOCAL", 0),
+                    Instruction("CONST_INT", 42),
+                    Instruction("KILL_LOCAL", 0),
+                ), Instruction("RETURN")),
+            )),
+        ), "main")
+        artifact = encode_mxbc_v2(program)
+        result = run_mxbc_v2(artifact)
+        self.assertEqual(result["value"], 42)
+        self.assertIn(("main", 0, 3, "KILL_LOCAL"), result["trace"])
+
+    def test_signed_int_constants_are_sorted_numerically(self):
+        program = CFGProgram(2, (
+            CFGFunction("main", (), "Int", (), 0, (
+                BasicBlock(0, (
+                    Instruction("CONST_INT", 1),
+                    Instruction("CONST_INT", -2),
+                    Instruction("ADD"),
+                ), Instruction("RETURN")),
+            )),
+        ), "main")
+        artifact = encode_mxbc_v2(program)
+        pos = 24
+        constants = None
+        while pos < len(artifact):
+            sid, _flags, length = struct.unpack_from("<HHI", artifact, pos)
+            start = pos + 8
+            if sid == 1:
+                constants = artifact[start:start + length]
+                break
+            pos = start + length
+        count, = struct.unpack_from("<I", constants)
+        self.assertEqual(count, 2)
+        values = [
+            struct.unpack_from("<q", constants, 4 + index * 16 + 8)[0]
+            for index in range(count)
+        ]
+        self.assertEqual(values, [-2, 1])
+        self.assertEqual(decode_mxbc_v2(artifact)[0], program)
+
+    def test_wire_record_widths_match_frozen_mxbc_v2_contract(self):
+        program = self.compile("fn main() -> Int { return 7 }")
+        artifact = encode_mxbc_v2(program, debug_records=((0, 0, 0, 0, 1, 1),))
+        sections = {}
+        pos = 24
+        while pos < len(artifact):
+            sid, flags, length = struct.unpack_from("<HHI", artifact, pos)
+            self.assertEqual(flags, 0)
+            start = pos + 8
+            sections[sid] = artifact[start:start + length]
+            pos = start + length
+
+        constants = sections[1]
+        count, = struct.unpack_from("<I", constants)
+        self.assertEqual(count, 1)
+        self.assertEqual(len(constants), 4 + count * 16)
+        self.assertEqual(constants[5:12], bytes(7))
+
+        functions = sections[3]
+        fcount, entry_id = struct.unpack_from("<II", functions)
+        self.assertEqual((fcount, entry_id), (1, 0))
+        offset = 8
+        function_id, name_length = struct.unpack_from("<IH", functions, offset)
+        offset += 6
+        self.assertEqual(function_id, 0)
+        offset += name_length
+        parameter_count, = struct.unpack_from("<H", functions, offset)
+        offset += 2 + parameter_count
+        result_type = functions[offset]
+        offset += 1
+        local_count, = struct.unpack_from("<H", functions, offset)
+        offset += 2 + local_count
+        entry_block, block_count = struct.unpack_from("<II", functions, offset)
+        offset += 8
+        self.assertEqual((result_type, entry_block, block_count), (1, 0, 1))
+        self.assertEqual(len(functions) - offset, block_count * 12)
+
+        self.assertEqual(sections[2], b"\x02\x00\x01\x00\x02\x00")
+
+        debug = sections[5]
+        debug_count, = struct.unpack_from("<I", debug)
+        self.assertEqual(debug_count, 1)
+        self.assertEqual(len(debug), 4 + debug_count * 24)
+        self.assertEqual(struct.unpack_from("<HH", sections[6]), (1, 32))
+        self.assertEqual(len(sections[6]), 36)
 
     def test_semantic_invalid_program_cannot_be_encoded(self):
         program = self.compile("fn main() -> Int { return 7 }")
@@ -154,7 +252,7 @@ fn first() -> Int { return 1 }
 fn main() -> Int { return 2 }
 """, entry="main")
         with self.assertRaisesRegex(MXBCV2Error, "does not belong"):
-            encode_mxbc_v2(program, debug_records=((0, 2, 0, 1, 1),))
+            encode_mxbc_v2(program, debug_records=((0, 2, 0, 0, 1, 1),))
 
     def test_section_flags_and_order_are_rejected(self):
         artifact = encode_mxbc_v2(self.compile("fn main() -> Int { return 1 }"))
@@ -181,7 +279,7 @@ fn main() -> Int {
     def test_debug_records_cannot_duplicate_instruction_key(self):
         program = self.compile("fn main() -> Int { return 1 }")
         with self.assertRaisesRegex(MXBCV2Error, "strictly sorted and unique"):
-            encode_mxbc_v2(program, debug_records=((0, 0, 0, 1, 1), (0, 0, 1, 1, 2)))
+            encode_mxbc_v2(program, debug_records=((0, 0, 0, 0, 1, 1), (0, 0, 1, 1, 1, 2)))
 
     def test_false_branch_and_merge_path_execute(self):
         program = self.compile("""

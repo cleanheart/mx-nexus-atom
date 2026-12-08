@@ -129,6 +129,19 @@ class CFGStructureTests(unittest.TestCase):
         with self.assertRaisesRegex(CFGValidationError, "uninitialized"):
             verify_cfg(program)
 
+    def test_kill_local_then_store_reinitializes_local(self):
+        program = fn((
+            BasicBlock(0, (
+                Instruction("CONST_INT", 3),
+                Instruction("STORE_LOCAL", 0),
+                Instruction("KILL_LOCAL", 0),
+                Instruction("CONST_INT", 9),
+                Instruction("STORE_LOCAL", 0),
+                Instruction("LOAD_LOCAL", 0),
+            ), Instruction("RETURN")),
+        ), locals_=("Int",))
+        self.assertTrue(verify_cfg(program))
+
     def test_reject_unexpected_operand_for_zero_operand_instruction(self):
         program = fn((
             BasicBlock(0, (
