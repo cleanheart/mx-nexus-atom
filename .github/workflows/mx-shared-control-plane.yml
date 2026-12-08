@@ -7,6 +7,7 @@ on:
       - 'control-plane/**'
       - 'control_plane/**'
       - 'tests/test_control_plane_workers.py'
+      - 'tests/test_github_automation.py'
       - 'web/react-lab/public/research-3d/**'
       - '.github/workflows/mx-shared-control-plane.yml'
 permissions:
@@ -30,7 +31,9 @@ jobs:
           MX_OWNER_TOKEN: ci-owner-token
           MX_WORKER_TOKEN: ci-worker-token
           MX_CONTROL_DB: ${{ runner.temp }}/mx-control-test.sqlite3
-        run: python -m unittest discover -s tests -p 'test_control_plane_workers.py' -v
+        run: |
+          python -m unittest discover -s tests -p 'test_control_plane_workers.py' -v
+          python -m unittest discover -s tests -p 'test_github_automation.py' -v
       - name: Validate 3D model JavaScript syntax
         run: node --check web/react-lab/public/research-3d/app.js
       - name: Upload test evidence
@@ -41,6 +44,7 @@ jobs:
           path: |
             control_plane/
             tests/test_control_plane_workers.py
+            tests/test_github_automation.py
             web/react-lab/public/research-3d/
           retention-days: 14
   react-lab-build:
