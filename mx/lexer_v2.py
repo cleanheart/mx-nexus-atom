@@ -78,6 +78,35 @@ def lex_v2(source: str) -> tuple[Token, ...]:
             column += 1
             tokens.append(Token("SYMBOL", ch, start, i, start_line, start_column))
             continue
+        if ch == '"':
+            i += 1
+            value = []
+            escapes = {'"': '"', '\\': '\\', 'n': '\n', 'r': '\r', 't': '\t'}
+            closed = False
+            while i < len(source):
+                current = source[i]
+                if current == '"':
+                    i += 1
+                    closed = True
+                    break
+                if current in "\r\n" or ord(current) < 0x20:
+                    raise LexError("Raw control character in string literal", source, start, i + 1)
+                if current == '\\':
+                    if i + 1 >= len(source) or source[i + 1] not in escapes:
+                        raise LexError("Invalid string escape", source, i, min(i + 2, len(source)))
+                    value.append(escapes[source[i + 1]])
+                    i += 2
+                    continue
+                value.append(current)
+                i += 1
+            if not closed:
+                raise LexError("Unterminated string literal", source, start, len(source))
+            decoded = "".join(value)
+            if len(decoded.encode("utf-8")) > 65536:
+                raise LexError("String literal exceeds 65536 UTF-8 bytes", source, start, i)
+            column += i - start
+            tokens.append(Token("STRING", decoded, start, i, start_line, start_column))
+            continue
         if ch.isascii() and ch.isdigit():
             i += 1
             while i < len(source) and source[i].isascii() and source[i].isdigit():

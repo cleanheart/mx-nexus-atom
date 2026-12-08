@@ -2,6 +2,7 @@
 from .ast_v2 import Binary, BoolLiteral, Call, IntLiteral, Let, Name, Return, Unary
 from .ir_v2 import Instruction, IRFunction, IRProgram, validate_ir
 from .typecheck_v2 import check_program
+from .constant_folding_v2 import fold_string_constants
 
 
 class CompileError(ValueError):
@@ -16,6 +17,7 @@ _BINOPS = {
 
 def compile_v2(program, entry=None):
     check_program(program)
+    program = fold_string_constants(program)
     names = {fn.name for fn in program.functions}
     if entry is None:
         entry = program.functions[-1].name

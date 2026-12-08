@@ -8,6 +8,7 @@ from .ast_v2 import Binary, BoolLiteral, Call, IntLiteral, Let, Name, Return, Un
 from .control_flow_v2 import BasicBlock, CFGFunction, CFGProgram, verify_cfg
 from .ir_v2 import Instruction
 from .typecheck_v2 import check_program
+from .constant_folding_v2 import fold_string_constants
 
 
 class CFGCompileError(ValueError):
@@ -150,6 +151,7 @@ class _FunctionLowerer:
 def compile_cfg_v2(program, entry=None):
     """Compile source AST to CFG and reject it unless the CFG verifier accepts it."""
     check_program(program)
+    program = fold_string_constants(program)
     names = {fn.name for fn in program.functions}
     if entry is None:
         entry = program.functions[-1].name

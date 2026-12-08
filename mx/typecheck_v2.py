@@ -1,6 +1,6 @@
 """Static type and lexical-scope checker for ATOM v0.2."""
 from dataclasses import dataclass
-from .ast_v2 import Binary, BoolLiteral, Call, IntLiteral, Name, Unary, Let, Return, Block, IfStatement
+from .ast_v2 import Binary, BoolLiteral, Call, IntLiteral, StringLiteral, Name, Unary, Let, Return, Block, IfStatement
 
 
 class TypeCheckError(ValueError):
@@ -107,6 +107,8 @@ def _expr_type(expr, scope, signatures):
         return "Int"
     if isinstance(expr, BoolLiteral):
         return "Bool"
+    if isinstance(expr, StringLiteral):
+        return "String"
     if isinstance(expr, Name):
         if expr.identifier not in scope:
             raise TypeCheckError(f"Unknown local {expr.identifier!r}",
@@ -126,6 +128,8 @@ def _expr_type(expr, scope, signatures):
                 raise TypeCheckError("Equality operands must have the same type",
                                      span=expr.span, category="type")
             return "Bool"
+        if expr.operator == "+" and left == right == "String":
+            return "String"
         if left != "Int" or right != "Int":
             raise TypeCheckError("Arithmetic/ordering operands must be Int",
                                  span=expr.span, category="type")

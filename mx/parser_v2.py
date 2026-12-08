@@ -5,7 +5,7 @@ from .lexer_v2 import lex_v2, LexError
 from .diagnostics_v2 import DiagnosticError
 from .ast_v2 import (
     Binary, BoolLiteral, Call, Function, IntLiteral, Let, Name, Parameter, Program,
-    Return, TypeName, Unary, Block, IfStatement, SourceSpan,
+    Return, TypeName, Unary, Block, IfStatement, SourceSpan, StringLiteral,
 )
 
 
@@ -190,7 +190,10 @@ class Parser:
             self.expect(")")
             return self._mark(value, opening.start, self.last.end)
         token = self.current
-        if token.kind == "INT":
+        if token.kind == "STRING":
+            self.advance()
+            value = StringLiteral(token.text)
+        elif token.kind == "INT":
             self.advance()
             if len(token.text) > MAX_INTEGER_DIGITS:
                 raise ParseError(f"Integer literal exceeds {MAX_INTEGER_DIGITS} digits", self.source, token.start, token.end)

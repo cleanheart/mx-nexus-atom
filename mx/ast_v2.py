@@ -38,6 +38,12 @@ class BoolLiteral:
 
 
 @dataclass(frozen=True)
+class StringLiteral:
+    value: str
+    span: SourceSpan | None = None
+
+
+@dataclass(frozen=True)
 class Name:
     identifier: str
     span: SourceSpan | None = None
