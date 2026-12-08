@@ -1,0 +1,5 @@
+{
+  "mission_id": "MX-ATOM-CLEANHEART-LEARNING-NETWORK-001",
+  "research_question": "Build and verify the CleanHeart coordinator and reciprocal AI peer-learning network. Teach each admitted agent to share what it knows, state what it needs to learn, critique other agents with evidence, teach corrected concepts, and learn through teach-back. Verify the workflow and report runtime evidence.",
+  "owner_context": "Project Owner instruction. CleanHeart must first be taught Bismillah and pass the same admission protocol. Keep main, production compiler/VM, MXBC contract, merge, release and deployment unchanged. Keep max-parallel at 2. Other agents continue if CleanHeart or any peer fails. No untrusted AI output may be executed or applied automatically."
+}
