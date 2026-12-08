@@ -79,6 +79,8 @@ def main():
             "cleanheart_plan_status":item.get("cleanheart_plan_status"),
             "cleanheart_plan_sha256":item.get("cleanheart_plan_sha256"),
             "cleanheart_plan_valid":item.get("cleanheart_plan_valid"),
+            "cleanheart_plan_repair_status":item.get("cleanheart_plan_repair_status"),
+            "lesson_repair_status":item.get("lesson_repair_status"),
             "mission_id":item.get("mission_id"),
             "failure":item.get("failure")
         })
