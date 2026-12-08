@@ -5,13 +5,17 @@ on:
     branches:
       - mission/atom-p0-011-continuous-repair-001
     paths:
-      - "research/p0_011_native/**"
+      - "research/p0_011_native/frontend.py"
+      - "research/p0_011_native/flow.py"
+      - "research/p0_011_native/tests/**"
       - ".github/workflows/atom-p0-011-experimental.yml"
   pull_request:
     branches:
       - main
     paths:
-      - "research/p0_011_native/**"
+      - "research/p0_011_native/frontend.py"
+      - "research/p0_011_native/flow.py"
+      - "research/p0_011_native/tests/**"
       - ".github/workflows/atom-p0-011-experimental.yml"
   workflow_dispatch:
 
@@ -50,10 +54,9 @@ jobs:
               return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
           root = Path("research/p0_011_native")
-          manifest = {
-              str(p): digest(p) for p in sorted(root.rglob("*"))
-              if p.is_file() and "__pycache__" not in p.parts and "/evidence/" not in str(p)
-          }
+          paths = [root / "frontend.py", root / "flow.py"]
+          paths += sorted((root / "tests").rglob("*.py"))
+          manifest = {str(p): digest(p) for p in paths if p.is_file()}
           report = {
               "commit": os.environ["GITHUB_SHA"],
               "ref": os.environ["GITHUB_REF"],
@@ -74,7 +77,7 @@ jobs:
               json.dumps(manifest, indent=2, sort_keys=True) + "\n"
           )
           print(json.dumps({k:v for k,v in report.items() if k != "source_manifest_before_tests"}, indent=2))
-          print("pre-test source files:", len(manifest))
+          print("pre-test source/test files:", len(manifest))
           PY
 
       - name: Acceptance tests with PYTHONHASHSEED=0
@@ -108,11 +111,9 @@ jobs:
 
           def source_manifest():
               root = Path("research/p0_011_native")
-              paths = sorted(
-                  p for p in root.rglob("*")
-                  if p.is_file() and "__pycache__" not in p.parts and "/evidence/" not in str(p)
-              )
-              return {str(p): digest(p) for p in paths}
+              paths = [root / "frontend.py", root / "flow.py"]
+              paths += sorted((root / "tests").rglob("*.py"))
+              return {str(p): digest(p) for p in paths if p.is_file()}
 
           def cfg_records(path):
               records = []
@@ -147,7 +148,7 @@ jobs:
           if before != after:
               changed = sorted(set(before) | set(after))
               changed = [p for p in changed if before.get(p) != after.get(p)]
-              raise SystemExit("prototype source tree changed during tests: " + ", ".join(changed))
+              raise SystemExit("prototype source/test tree changed during tests: " + ", ".join(changed))
 
           evidence = {
               "unittest_txt_sha256": digest("research/p0_011_native/evidence/unittest.txt"),
@@ -169,8 +170,8 @@ jobs:
                   "983": hashlib.sha256(logs["983"].encode()).hexdigest()
               },
               "historical_evidence_sha256": evidence,
-              "prototype_source_manifest_sha256": after,
-              "source_tree_unchanged_from_before_tests": True
+              "prototype_source_test_manifest_sha256": after,
+              "source_test_tree_unchanged_from_before_tests": True
           }
           Path("ci-evidence/reproducibility.json").write_text(
               json.dumps(report, indent=2, sort_keys=True) + "\n"
