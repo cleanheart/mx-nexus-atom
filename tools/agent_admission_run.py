@@ -1,9 +1,9 @@
 """Real inference runner: initial admission -> salam -> coaching -> retry -> lesson."""
-import datetime, json, os, pathlib, re, sys, time, urllib.request
+import datetime, json, os, pathlib, sys, time, urllib.request
 from tools.lesson_quality import evaluate_lesson
 from tools.agent_admission import (
     admitted, admission_outcome, coaching_prompt, digest, prompt,
-    retry_prompt, salam_prompt, task_prompt
+    retry_prompt, salam_prompt, task_prompt, commitment_status
 )
 
 MODEL=os.environ["MX_MODEL_REF"]
@@ -117,14 +117,11 @@ try:
     if not lesson:
         raise RuntimeError("empty_training_lesson_response")
     quality=evaluate_lesson(lesson)
-    commitment=re.search(
-        r"(?im)^\s*Commitment\s*:\s*(ACCEPT WITH CONDITIONS|ACCEPT|DECLINE)\b",
-        lesson
-    )
+    commitment=commitment_status(lesson)
     r.update(status="responded",response=lesson[:7000],response_sha256=digest(lesson),
              lesson_quality=quality,
-             commitment_status=commitment.group(1).upper() if commitment else "UNDECLARED",
-             commitment_evidence_sha256=digest(lesson) if commitment else None)
+             commitment_status=commitment,
+             commitment_evidence_sha256=digest(lesson) if commitment!="UNDECLARED" else None)
     if quality.get("status")!="STRUCTURE_PASS_REVIEW_REQUIRED":
         r["status"]="lesson_structure_fail"
         save()
