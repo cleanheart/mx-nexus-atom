@@ -21,7 +21,7 @@ class LessonQualityTests(unittest.TestCase):
         self.assertFalse(result["execution_verified"])
 
     def test_python_code_fence_is_rejected(self):
-        result=evaluate_lesson(GOOD+"\n\`\`\`python\nprint('not ATOM')\n")
+        result=evaluate_lesson(GOOD+"\n"+chr(96)*3+"python\nprint('not ATOM')\n")
         self.assertIn("foreign_language_code_fence",result["reasons"])
 
     def test_dsl_and_runtime_type_claims_are_rejected(self):
