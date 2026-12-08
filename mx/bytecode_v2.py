@@ -446,11 +446,17 @@ def compile_source_mxbc_v2(source, *, entry=None, debug_records=(), filename="<s
     Semantic diagnostics retain their AST UTF-8 source span and are rendered
     against the exact source text and caller-supplied filename.
     """
-    from .parser_v2 import parse_v2
+    from .parser_v2 import parse_v2, ParseError
+    from .lexer_v2 import LexError
     from .control_flow_compiler_v2 import compile_cfg_v2
     from .typecheck_v2 import TypeCheckError
     try:
         program = compile_cfg_v2(parse_v2(source), entry=entry)
+    except (LexError, ParseError) as exc:
+        exc.filename = filename
+        exc.source = source
+        exc.formatted = exc.format_diagnostic(source, filename)
+        raise
     except TypeCheckError as exc:
         exc.filename = filename
         exc.source = source
