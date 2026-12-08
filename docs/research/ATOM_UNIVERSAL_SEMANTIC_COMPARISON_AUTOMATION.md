@@ -176,3 +176,51 @@ Acceptance requires a reproducible run, test fixtures, known counterexamples, pe
 ## 12. Central design principle
 
 **ATOM preserves what a sentence means separately from how each language chooses to say it.** Word order and grammatical labels are evidence about meaning, not substitutes for semantic relations.
+
+
+## 13. Arabic grammar as a first-class language system
+
+Arabic grammar must have full representational space inside ATOM's language architecture. It must not be reduced to English grammatical labels or treated as a thin translation layer.
+
+### 13.1 Important clarification: musnad ilayhi and fāʿil
+
+The intended Arabic term is **فَاعِل (fāʿil)**, not a computer file. In a verbal sentence such as `كَتَبَ زَيْدٌ الدَّرْسَ`, `زَيْدٌ` is the **fāʿil** (فاعل), and it is also the entity about which the verbal predication is made (المسند إليه) in the relevant rhetorical analysis. In a nominal sentence such as `زَيْدٌ قَائِمٌ`, `زَيْدٌ` is the **mubtadaʾ** (مبتدأ), while `قَائِمٌ` is the **khabar** (خبر). The grammatical labels are construction-dependent; ATOM must preserve the exact analysis rather than globally equating fāʿil, mubtadaʾ, grammatical subject, agent, and musnad ilayhi.
+
+### 13.2 Arabic analysis layers
+
+The Arabic adapter/research module must be able to represent, with source-token alignment and uncertainty:
+
+- **Naḥw (النحو):** الجملة الاسمية والجملة الفعلية; مبتدأ وخبر; فعل وفاعل ونائب الفاعل; مفعول به and other objects/complements; اسم كان وخبر كان; اسم إن وخبر إن; إضافة; نعت وعطف وتوكيد وبدل; جار ومجرور; حال وتمييز واستثناء; شرط وجواب الشرط; نفي واستفهام ونداء; تقديم وتأخير; حذف وتقدير; and العامل والمعمول where relevant.
+- **Iʿrāb (الإعراب):** رفع، نصب، جر، جزم; overt and estimated case/mood signs; محل الإعراب; البناء; agreement and governing relations.
+- **Ṣarf (الصرف):** roots and patterns where applicable; derivation; verb forms; tense/aspect/voice; person, number and gender; inflection; weak/hamzated/geminate forms; and attached pronouns/clitics.
+- **Balāghah (البلاغة):** المعاني، البيان، البديع; emphasis, restriction, ellipsis, fronting/postponement, metaphor, metonymy, simile, and rhetorical effects, with context and interpretive confidence.
+- **Qirāʾāt and orthographic/recitation variation:** where the research scope and source authority support it, preserve the reading/recitation identifier and do not silently normalize variants.
+- **Lexical and contextual interpretation:** root/lemma, polysemy, collocation, idiom, register, classical/modern usage, and dialect distinctions.
+
+This is a research coverage list, not a claim that every category has already been implemented or that all Arabic schools of grammatical analysis agree on one annotation.
+
+### 13.3 No forced one-to-one mapping
+
+ATOM must maintain separate but linked fields for:
+1. Arabic grammatical function (e.g. فاعل، مبتدأ، نائب الفاعل);
+2. rhetorical predication relation (e.g. مسند إليه، مسند);
+3. semantic role (e.g. AGENT، EXPERIENCER، THEME، ATTRIBUTE);
+4. discourse role (e.g. TOPIC، FOCUS);
+5. surface position and morphological case.
+
+For example, a fāʿil is often an agent in a prototypical active clause, but not every semantic agent is expressed as a fāʿil, and not every fāʿil should be blindly labelled AGENT without examining predicate meaning and construction. Passive constructions, copular/nominal clauses, كان وأخواتها, إن وأخواتها, and fronting/ellipsis must be tested separately.
+
+### 13.4 Arabic-specific acceptance tests
+
+The prototype test set must include:
+- `كَتَبَ زَيْدٌ الدَّرْسَ` versus `كُتِبَ الدَّرْسُ` (active/passive role and case changes);
+- `زَيْدٌ قَائِمٌ` (mubtadaʾ/khabar and nominal predication);
+- `كَانَ زَيْدٌ قَائِمًا` (كان construction and case marking);
+- `إِنَّ زَيْدًا قَائِمٌ` (إن construction and case marking);
+- fronting/postponement, attached pronouns, omitted arguments, negation, question, condition, and at least one context-sensitive rhetorical example.
+
+Each test must be reviewed by a competent Arabic grammarian. Store variant analyses when legitimate grammatical traditions differ; do not erase disagreement.
+
+## 14. Updated design principle
+
+**ATOM's universal semantic core must be broad enough to preserve every language's own grammar, not narrow enough to force every language into one grammar.** Arabic Naḥw, Ṣarf, Iʿrāb, and Balāghah are first-class research domains within the system. The shared semantic representation connects language analyses; it does not replace them.
