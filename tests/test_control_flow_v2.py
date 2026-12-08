@@ -206,13 +206,13 @@ class CFGStructureTests(unittest.TestCase):
 
     def test_nested_branch_join_definite_initialization(self):
         program = fn((
-            BasicBlock(0, (Instruction("CONST_BOOL", True),), Instruction("BRANCH", (1, 6))),
+            BasicBlock(0, (Instruction("CONST_BOOL", True),), Instruction("BRANCH", (1, 5))),
             BasicBlock(1, (Instruction("CONST_BOOL", False),), Instruction("BRANCH", (2, 3))),
-            BasicBlock(2, (Instruction("CONST_INT", 2), Instruction("STORE_LOCAL", 0)), Instruction("JUMP", 5)),
-            BasicBlock(3, (Instruction("CONST_INT", 3), Instruction("STORE_LOCAL", 0)), Instruction("JUMP", 5)),
-            BasicBlock(5, (), Instruction("JUMP", 7)),
-            BasicBlock(6, (Instruction("CONST_INT", 6), Instruction("STORE_LOCAL", 0)), Instruction("JUMP", 7)),
-            BasicBlock(7, (Instruction("LOAD_LOCAL", 0),), Instruction("RETURN")),
+            BasicBlock(2, (Instruction("CONST_INT", 2), Instruction("STORE_LOCAL", 0)), Instruction("JUMP", 4)),
+            BasicBlock(3, (Instruction("CONST_INT", 3), Instruction("STORE_LOCAL", 0)), Instruction("JUMP", 4)),
+            BasicBlock(4, (), Instruction("JUMP", 6)),
+            BasicBlock(5, (Instruction("CONST_INT", 6), Instruction("STORE_LOCAL", 0)), Instruction("JUMP", 6)),
+            BasicBlock(6, (Instruction("LOAD_LOCAL", 0),), Instruction("RETURN")),
         ), locals_=("Int",))
         self.assertTrue(verify_cfg(program))
 
