@@ -107,7 +107,7 @@ def encode_mxbc_v2(program, *, debug_records=()):
     c_payload = struct.pack("<I", len(constants)) + b"".join(
         struct.pack("<B7x", typ) + raw for typ, raw in constants
     )
-    t_payload = struct.pack("<H", 2) + bytes((1, 2))
+    t_payload = struct.pack("<H", 2) + bytes((1, 0, 2, 0))
 
     code_records = []
     function_records = [struct.pack("<II", len(program.functions), function_ids[program.entry])]
@@ -276,7 +276,7 @@ def decode_mxbc_v2(data):
         previous = key
         constants.append((typ, value))
     tp = sections[2]
-    if tp != b"\x02\x00\x01\x02":
+    if tp != b"\x02\x00\x01\x00\x02\x00":
         _fail("Unsupported/noncanonical TYPES table")
 
     fp = sections[3]
