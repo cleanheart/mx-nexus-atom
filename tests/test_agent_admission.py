@@ -81,7 +81,20 @@ class AdmissionTests(unittest.TestCase):
                      "Qur'anic Arabic", "formal representation", "Commitment: ACCEPT"):
             self.assertIn(term, value)
 
-    def test_commitment_requires_explicit_line(self):
+
+    def test_live_mission_and_peer_learning_context_are_injected(self):
+        value = task_prompt(
+            "vendor/model", "verification", mission_id="M-77",
+            research_question="Check CFG join correctness",
+            owner_context="Mirror only",
+            coordinator_plan="Workstream W1: inspect joins",
+            knowledge_pack="Teacher candidate: verified-by-peers only"
+        )
+        for phrase in ("M-77", "Check CFG join correctness", "Mirror only",
+                       "Workstream W1", "Teacher candidate", "KNOWLEDGE I CAN TEACH",
+                       "KNOWLEDGE I NEED TO LEARN", "PEER QUESTION"):
+            self.assertIn(phrase, value)
+\n    def test_commitment_requires_explicit_line(self):
         self.assertEqual(commitment_status("Commitment: ACCEPT"), "ACCEPT")
         self.assertEqual(commitment_status("Commitment: ACCEPT WITH CONDITIONS"), "ACCEPT WITH CONDITIONS")
         self.assertEqual(commitment_status("Commitment: DECLINE"), "DECLINE")
