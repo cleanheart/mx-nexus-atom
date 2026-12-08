@@ -1,8 +1,11 @@
 import unittest
-from tools.agent_admission import TOKEN, admitted, digest, prompt, task_prompt
+from tools.agent_admission import (
+    TOKEN, admitted, admission_outcome, coaching_prompt, digest, prompt,
+    retry_prompt, salam_prompt, salam_returned, task_prompt
+)
 
 class AdmissionTests(unittest.TestCase):
-    """Deterministic tests for the exact admission gate and language-specific task."""
+    """Admission, remediation, and coding lesson protocol tests."""
 
     def test_exact_prefix(self):
         self.assertTrue(admitted(TOKEN + "\nModel ID: x"))
@@ -26,11 +29,44 @@ class AdmissionTests(unittest.TestCase):
         self.assertIn("প্রথম দৃশ্যমান উত্তর", value)
         self.assertIn("vendor/model", value)
 
-    def test_task_prompt_is_language_specific(self):
+    def test_salam_prompt_is_sent_before_coaching(self):
+        self.assertIn("السلام عليكم ورحمة الله وبركاته", salam_prompt("vendor/model"))
+
+    def test_salam_returned_detection(self):
+        self.assertTrue(salam_returned("وعليكم السلام ورحمة الله"))
+        self.assertTrue(salam_returned("ওয়া আলাইকুমুস সালাম"))
+        self.assertFalse(salam_returned(""))
+        self.assertFalse(salam_returned("I do not know"))
+
+    def test_coaching_explains_admission_rule(self):
+        value = coaching_prompt("vendor/model", "")
+        self.assertIn("সালামের উত্তর পাওয়া যায়নি", value)
+        self.assertIn("বিসমিল্লাহ", value)
+        self.assertIn("vendor/model", value)
+
+    def test_retry_requires_bismillah(self):
+        self.assertIn("প্রথম দৃশ্যমান শব্দ", retry_prompt("vendor/model"))
+        self.assertIn("বিসমিল্লাহ", retry_prompt("vendor/model"))
+
+    def test_initial_admission_outcome(self):
+        self.assertEqual(admission_outcome(TOKEN), "ADMITTED_INITIAL")
+
+    def test_coached_admission_outcome(self):
+        self.assertEqual(admission_outcome("Hello", TOKEN), "ADMITTED_AFTER_COACHING")
+
+    def test_unresolved_retry_is_pending(self):
+        self.assertEqual(admission_outcome("Hello"), "PENDING_RETRY")
+
+    def test_failed_retry_is_disqualified(self):
+        self.assertEqual(admission_outcome("Hello", "I refuse"), "DISQUALIFIED_AFTER_COACHING")
+
+    def test_task_prompt_is_native_language_and_teaching_oriented(self):
         value = task_prompt("vendor/model", "semantics")
-        self.assertIn("native programming-language project", value)
+        self.assertIn("native programming-language", value)
         self.assertIn("not atomic physics", value.lower())
-        self.assertIn("9999000000000000002", value)
+        self.assertIn("Typed Flow IR", value)
+        self.assertIn("positive test", value)
+        self.assertIn("negative test", value)
 
     def test_digest(self):
         self.assertEqual(len(digest("x")), 64)
