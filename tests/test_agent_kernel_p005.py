@@ -109,7 +109,7 @@ class FirstNativeAgentP005Tests(unittest.TestCase):
         self.assertEqual(caught.exception.span.column, source.index("@") + 1)
 
     def test_parser_diagnostic_line_mapping_handles_lf_crlf_and_cr(self):
-        for newline in ("\\n", "\\r\\n", "\\r"):
+        for newline in ("\n", "\r\n", "\r"):
             source = "fn f() -> Int {" + newline + "  return )" + newline + "}"
             with self.subTest(newline=repr(newline)):
                 with self.assertRaises(ParseError) as caught:
