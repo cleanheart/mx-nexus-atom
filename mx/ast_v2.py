@@ -107,6 +107,13 @@ class IfStatement:
 
 
 @dataclass(frozen=True)
+class WhileStatement:
+    condition: object
+    body: Block
+    span: SourceSpan | None = None
+
+
+@dataclass(frozen=True)
 class Function:
     name: str
     parameters: tuple[Parameter, ...]
