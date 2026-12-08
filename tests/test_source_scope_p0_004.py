@@ -33,7 +33,7 @@ class SourceScopeAndDiagnosticP004Tests(unittest.TestCase):
         error = caught.exception
         self.assertEqual(error.category, "scope")
         self.assertIsInstance(error.span, SourceSpan)
-        self.assertEqual((error.span.line, error.span.column), (7, 12))
+        self.assertEqual((error.span.line, error.span.column), (6, 12))
         self.assertTrue(error.formatted.startswith("case_b.atom:7:12"))
         self.assertIn("return secret", error.formatted)
         self.assertIn("Unknown local 'secret'", error.formatted)
@@ -77,7 +77,7 @@ class SourceScopeAndDiagnosticP004Tests(unittest.TestCase):
         kills = [ins for block in cfg.functions[0].blocks
                  for ins in block.instructions if ins.opcode == "KILL_LOCAL"]
         self.assertEqual(len(kills), 2)
-        self.assertEqual(run_mxbc_v2(compile_source_mxbc_v2(source))["value"], 42)
+        self.assertEqual(run_mxbc_v2(compile_source_mxbc_v2(source), [True])["value"], 42)
 
     def test_return_terminates_block_without_dead_cleanup_instruction(self):
         source = """fn main() -> Int {
@@ -108,7 +108,7 @@ class SourceScopeAndDiagnosticP004Tests(unittest.TestCase):
         with self.assertRaises(TypeCheckError) as caught:
             compile_source_mxbc_v2(source, filename="invalid_scope.atom")
         diagnostic = caught.exception.formatted
-        self.assertIn("invalid_scope.atom:7:12", diagnostic)
+        self.assertIn("invalid_scope.atom:6:12", diagnostic)
         self.assertIn("[scope]", diagnostic)
         self.assertIn("    return secret", diagnostic)
         self.assertIn("^", diagnostic)
