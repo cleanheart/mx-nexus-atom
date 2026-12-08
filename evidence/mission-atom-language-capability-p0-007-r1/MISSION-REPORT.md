@@ -53,3 +53,19 @@ No main, Frozen Contract, or P0-003 through P0-006 branch changes. No merge, rel
 - Independent technical review and Project Owner acceptance remain outstanding.
 
 Overall status: PARTIAL. CI and evidence reconciliation pass; R1 cannot be declared PASS until independent review and Owner acceptance are recorded.
+
+## Finalization Verification Addendum — Run #185
+
+Finalization Commit CI:
+- Run #185 / 47986019162.
+- Tested SHA: 0f2e244b4f3ce721173e50a2e86b9e7102f829e1.
+- Job ID: 147206575882; all 15 job steps SUCCESS.
+- Raw job log independently confirms full suite: 442 tests run, 442 passed, 0 failures/errors/skips ("Ran 442 tests in 1.486s").
+- Run #185 is distinct from Run #180 (70970499a3147ca9fb33080bade5f43b3eacc3e2; SUCCESS; 442/442) and Run #181 (592536d863371b0c07192bf3d746ef8eb351bf6a; SUCCESS; exact tested SHA; 442/442). No totals are combined.
+- Run #179's four assertion failures remain documented as historical FAILURE; no history is erased.
+
+This addendum records CI evidence only. No source, example, test, grammar, compiler, runtime, or MXBC implementation was changed. Frozen contract blob SHA remains c01268d49cda864254cd70cc012f9d88e3df7fac; compatibility boundary remains unchanged.
+
+Independent technical review: INDEPENDENT_REVIEW_PENDING (no separate reviewer/agent available; coordinator is not represented as independent).
+Project Owner acceptance: PENDING.
+Run #185: https://github.com/cleanheart/mx-nexus-atom/actions/runs/47986019162
