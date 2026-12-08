@@ -20,7 +20,10 @@ COACHING_INSTRUCTION = (
 )
 
 def admitted(response):
-    return isinstance(response, str) and bool(response.lstrip()) and response.lstrip().split()[0] == TOKEN
+    if not isinstance(response, str) or not response.lstrip():
+        return False
+    first = response.lstrip().split()[0].strip(".,!?;:।—-()[]{}\"'")
+    return first == TOKEN
 
 def salam_returned(response):
     if not isinstance(response, str) or not response.strip():
@@ -81,11 +84,16 @@ def task_prompt(model, role):
     return (
         "MX-ATOM Native Language Engineering — Lesson 1: compiler foundations. "
         "ATOM is a native programming language, not atomic physics and not a Python/JS DSL. "
-        "Pipeline: source text → lexer/tokens → parser/AST → binding → type checking → "
-        "Typed Flow IR → CFG/dataflow → lowering → bytecode contract → VM. "
-        "Teach one step from first principles, give a precise definition and a human-body "
-        "analogy, then provide one tiny ATOM example (label pseudocode if not implemented), "
-        "one implementation exercise, one positive test, one negative test, expected results, "
-        "and limitations. Role: " + role + ". Model: " + model + ". "
-        "Do not claim execution. Never edit protected production files. Keep under 220 words."
+        "Pipeline: source text → lexer/tokens → parser/AST → binding/scopes → type checking → "
+        "Typed Flow IR → CFG/dataflow → lowering → bytecode contract → VM. Full course: "
+        "programming foundations; Git/testing; language architecture; Unicode lexing; grammar "
+        "and parsing; AST/source spans; symbol tables/binding; type systems; typed IR; CFG and "
+        "nested control flow; MustInit/MayInit dataflow; scope cleanup/KILL; lowering; bytecode "
+        "and VM; unit/property/fuzz/differential tests; diagnostics; security; reproducible "
+        "evidence. Start with Lesson 1: compiler pipeline and tokenization. Teach from first "
+        "principles, give a precise definition and human-body analogy, a tiny ATOM example "
+        "(label pseudocode if not implemented), one implementation exercise, one positive test, "
+        "one negative test, expected results, common bug and limitations. Role: " + role + ". "
+        "Model: " + model + ". Do not claim execution. Never edit protected production files. "
+        "Keep under 260 words."
     )
