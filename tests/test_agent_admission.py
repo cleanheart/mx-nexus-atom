@@ -94,7 +94,8 @@ class AdmissionTests(unittest.TestCase):
                        "Workstream W1", "Teacher candidate", "KNOWLEDGE I CAN TEACH",
                        "KNOWLEDGE I NEED TO LEARN", "PEER QUESTION"):
             self.assertIn(phrase, value)
-\n    def test_commitment_requires_explicit_line(self):
+
+    def test_commitment_requires_explicit_line(self):
         self.assertEqual(commitment_status("Commitment: ACCEPT"), "ACCEPT")
         self.assertEqual(commitment_status("Commitment: ACCEPT WITH CONDITIONS"), "ACCEPT WITH CONDITIONS")
         self.assertEqual(commitment_status("Commitment: DECLINE"), "DECLINE")
