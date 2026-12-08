@@ -18,7 +18,7 @@ const seats=[...known.map((a,i)=>({id:a[0],name:a[1],role:a[2],provider:a[3],sta
 {id:"chatgpt-external-reviewer",name:"ChatGPT External Reviewer",role:"External review and gate assessment",provider:"External reviewer",status:"unverified",evidence:"External reviewer role; not counted as a GitHub runner or autonomous worker."}
 ]];
 const $=id=>document.getElementById(id);let selected=seats[0].id;let apiBase=location.origin;
-function statusLabel(s){return ({active:"ACTIVE · HEARTBEAT",busy:"WORKING",completed:"COMPLETED · VERIFIED RECEIPT",not_connected:"NOT CONNECTED",unverified:"UNVERIFIED"})[s]||String(s||"UNKNOWN").toUpperCase()}
+function statusLabel(s){return ({active:"ACTIVE · HEARTBEAT",busy:"WORKING",completed:"COMPLETED · VERIFIED RECEIPT",not_connected:"NOT CONNECTED",unverified:"ROLE KNOWN · EXECUTION UNVERIFIED"})[s]||String(s||"UNKNOWN").toUpperCase()}
 function render(){
  const root=$("nodes"),list=$("list");root.replaceChildren();list.replaceChildren();
  seats.forEach((a,i)=>{
