@@ -23,7 +23,7 @@ def evaluate_lesson(text):
     for label,needles in required.items():
         if not any(n in lower for n in needles):
             reasons.append("missing_"+label)
-    if re.search(r"\`\`\`\s*(python|javascript|js)\b", lower):
+    if re.search(r"```\s*(python|javascript|js)\b", lower):
         reasons.append("foreign_language_code_fence")
     forbidden=(
         "python/javascript dsl","python/js dsl","atom is a python",
