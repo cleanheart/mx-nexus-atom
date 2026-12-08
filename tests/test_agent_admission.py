@@ -65,7 +65,7 @@ class AdmissionTests(unittest.TestCase):
 
     def test_task_prompt_is_native_language_and_teaching_oriented(self):
         value = task_prompt("vendor/model", "semantics")
-        self.assertIn("native programming-language", value)
+        self.assertIn("native programming language", value)
         self.assertIn("not atomic physics", value.lower())
         self.assertIn("Typed Flow IR", value)
         self.assertIn("positive test", value)
