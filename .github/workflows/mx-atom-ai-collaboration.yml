@@ -29,6 +29,7 @@ on:
       - 'tests/test_knowledge_exchange.py'
       - 'tools/load_mission.py'
       - 'tests/test_load_mission.py'
+      - 'tests/test_registry_snapshot.py'
       - 'missions/active-mission.json'
   workflow_dispatch:
     inputs:
