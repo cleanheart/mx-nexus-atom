@@ -69,6 +69,8 @@ jobs:
           python-version: '3.12'
       - name: Run CleanHeart and collaboration unit tests
         run: python -m unittest discover -s tests -p 'test_agent_*.py' -v
+          python -m unittest discover -s tests -p 'test_cleanheart.py' -v
+          python -m unittest discover -s tests -p 'test_knowledge_exchange.py' -v
       - name: Load prior peer-learning pack when available
         env:
           GH_TOKEN: ${{ github.token }}
@@ -286,7 +288,7 @@ jobs:
       - name: Run collaboration integrity tests and summarize evidence
         run: |
           set -euo pipefail
-          python -m unittest discover -s tests -p 'test_agent_*.py' -v
+          python -m unittest discover -s tests -p 'test_*.py' -v
           python -m tools.research_consensus
           python -m tools.knowledge_exchange
       - name: Preserve individual and collective decisions
