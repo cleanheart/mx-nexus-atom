@@ -5,7 +5,7 @@ from tools.agent_admission import (
     admitted, admission_outcome, coaching_prompt, digest, prompt,
     retry_prompt, salam_prompt, task_prompt, commitment_status, lesson_repair_prompt
 )
-from tools.cleanheart import CLEANHEART_FIRST_LESSON, cleanheart_prompt, validate_plan, plan_evidence
+from tools.cleanheart import CLEANHEART_FIRST_LESSON, cleanheart_prompt, validate_plan, plan_evidence, plan_repair_prompt
 
 MODEL=os.environ["MX_MODEL_REF"]
 SLOT=os.environ["MX_MODEL_SLOT"]
@@ -191,19 +191,44 @@ try:
         ),1100)
         if not raw_plan:
             raise RuntimeError("cleanheart_plan_response_empty")
-        parsed=None
-        try:
-            parsed=json.loads(raw_plan)
-        except ValueError:
-            import re
-            match=re.search(r"\{.*\}",raw_plan,re.S)
-            if match:
-                try:
-                    parsed=json.loads(match.group(0))
-                except ValueError:
-                    parsed=None
+        initial_raw_plan=raw_plan
+        def parse_plan_response(value):
+            try:
+                return json.loads(value)
+            except ValueError:
+                import re
+                match=re.search(r"\{.*\}",value,re.S)
+                if match:
+                    try:
+                        return json.loads(match.group(0))
+                    except ValueError:
+                        return None
+                return None
+        parsed=parse_plan_response(raw_plan)
         validation=validate_plan(parsed,MISSION_ID)
+        plan_repair_status="NOT_NEEDED"
+        if not validation["valid"]:
+            plan_repair_status="ATTEMPTED"
+            repaired_raw=ask(plan_repair_prompt(raw_plan,validation["reasons"],MISSION_ID),900)
+            if repaired_raw:
+                repaired_parsed=parse_plan_response(repaired_raw)
+                repaired_validation=validate_plan(repaired_parsed,MISSION_ID)
+                if repaired_validation["valid"]:
+                    raw_plan=repaired_raw
+                    parsed=repaired_parsed
+                    validation=repaired_validation
+                    plan_repair_status="PASS"
+                else:
+                    raw_plan=repaired_raw
+                    parsed=repaired_parsed
+                    validation=repaired_validation
+                    plan_repair_status="FAILED"
+            else:
+                plan_repair_status="FAILED_EMPTY_RESPONSE"
         evidence=plan_evidence(raw_plan,parsed,validation)
+        evidence["initial_raw_response"]=initial_raw_plan
+        evidence["initial_raw_response_sha256"]=digest(initial_raw_plan)
+        evidence["repair_status"]=plan_repair_status
         cleanheart_dir=pathlib.Path("output/cleanheart")
         cleanheart_dir.mkdir(parents=True,exist_ok=True)
         (cleanheart_dir/"mission-plan.json").write_text(
@@ -212,6 +237,7 @@ try:
         r["cleanheart_plan_status"]=evidence["status"]
         r["cleanheart_plan_sha256"]=evidence["raw_response_sha256"]
         r["cleanheart_plan_valid"]=validation["valid"]
+        r["cleanheart_plan_repair_status"]=plan_repair_status
         save()
     if lesson_failed:
         save()
