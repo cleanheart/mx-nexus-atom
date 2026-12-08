@@ -177,9 +177,10 @@ class ForLoopP010Tests(unittest.TestCase):
         expected_column = expected_offset - source.rfind("\n", 0, expected_offset)
         with self.assertRaises(TypeCheckError) as caught:
             check_program(parse_v2(source))
-        self.assertEqual(caught.exception.span.start, len(source[:expected_offset].encode("utf-8")))
+        self.assertEqual(caught.exception.span.start_offset, len(source[:expected_offset].encode("utf-8")))
         self.assertEqual(caught.exception.span.column, expected_column)
         diagnostic = caught.exception.format_diagnostic(source)
+        print("P0-010-R1 DUPLICATE DIAGNOSTIC AFTER:\\n" + diagnostic)
         self.assertIn(f":3:{expected_column} — Variable 'index' already declared", diagnostic)
 
     def test_unknown_for_initializer_assignment_diagnostic_points_to_target(self):
@@ -191,9 +192,10 @@ class ForLoopP010Tests(unittest.TestCase):
         expected_column = expected_offset - source.rfind("\n", 0, expected_offset)
         with self.assertRaises(TypeCheckError) as caught:
             check_program(parse_v2(source))
-        self.assertEqual(caught.exception.span.start, len(source[:expected_offset].encode("utf-8")))
+        self.assertEqual(caught.exception.span.start_offset, len(source[:expected_offset].encode("utf-8")))
         self.assertEqual(caught.exception.span.column, expected_column)
         diagnostic = caught.exception.format_diagnostic(source)
+        print("P0-010-R1 UNKNOWN-INITIALIZER DIAGNOSTIC AFTER:\\n" + diagnostic)
         self.assertIn(f":2:{expected_column} — Unknown local 'missing'", diagnostic)
 
     def test_infinite_counted_for_stops_at_instruction_budget(self):
