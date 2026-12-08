@@ -118,7 +118,7 @@ try:
         raise RuntimeError("empty_training_lesson_response")
     quality=evaluate_lesson(lesson)
     commitment=re.search(
-        r"(?im)^\\s*Commitment\\s*:\\s*(ACCEPT WITH CONDITIONS|ACCEPT|DECLINE)\\b",
+        r"(?im)^\s*Commitment\s*:\s*(ACCEPT WITH CONDITIONS|ACCEPT|DECLINE)\b",
         lesson
     )
     r.update(status="responded",response=lesson[:7000],response_sha256=digest(lesson),
