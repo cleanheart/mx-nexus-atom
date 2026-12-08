@@ -15,9 +15,12 @@ class CleanHeartTests(unittest.TestCase):
 
 
     def test_plan_repair_is_one_bounded_json_correction(self):
-        value=plan_repair_prompt("invalid plan",["missing_verification_workstream"],"M-1")
+        value=plan_repair_prompt("invalid plan",["missing_verification_workstream"],"M-1",
+                                "Check parser semantics","Mirror only")
         self.assertIn("one plan-repair task",value)
         self.assertIn("M-1",value)
+        self.assertIn("Check parser semantics",value)
+        self.assertIn("Mirror only",value)
         self.assertIn("verification",value)
         self.assertIn("counterexample",value)
         self.assertIn("Return a complete JSON object only",value)
