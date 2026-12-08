@@ -174,7 +174,7 @@ class ForLoopP010Tests(unittest.TestCase):
   return index
 }"""
         expected_offset = source.index("let index", source.index("for ("))
-        expected_column = expected_offset - source.rfind("\\n", 0, expected_offset)
+        expected_column = expected_offset - source.rfind("\n", 0, expected_offset)
         with self.assertRaises(TypeCheckError) as caught:
             check_program(parse_v2(source))
         self.assertEqual(caught.exception.span.start, len(source[:expected_offset].encode("utf-8")))
@@ -188,7 +188,7 @@ class ForLoopP010Tests(unittest.TestCase):
   return 0
 }"""
         expected_offset = source.index("missing", source.index("for ("))
-        expected_column = expected_offset - source.rfind("\\n", 0, expected_offset)
+        expected_column = expected_offset - source.rfind("\n", 0, expected_offset)
         with self.assertRaises(TypeCheckError) as caught:
             check_program(parse_v2(source))
         self.assertEqual(caught.exception.span.start, len(source[:expected_offset].encode("utf-8")))
