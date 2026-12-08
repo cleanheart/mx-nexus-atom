@@ -1,6 +1,6 @@
 """Static type and lexical-scope checker for ATOM v0.2."""
 from dataclasses import dataclass
-from .ast_v2 import Assign, Binary, BoolLiteral, Call, IntLiteral, StringLiteral, Name, Unary, Let, Return, Block, IfStatement, WhileStatement
+from .ast_v2 import Assign, Binary, BoolLiteral, Call, IntLiteral, StringLiteral, Name, Unary, Let, Return, Block, IfStatement, WhileStatement, ForStatement
 
 
 class TypeCheckError(ValueError):
@@ -98,6 +98,50 @@ def _check_block(block, inherited_scope, signatures, return_type):
                 raise TypeCheckError(f"Return: expected {return_type}, got {actual}",
                                      span=statement.value.span, category="type")
             returned = True
+        elif isinstance(statement, ForStatement):
+            # Initializer, condition, update and body share a loop-owned scope.
+            # The body itself receives a nested block scope.
+            loop_scope = dict(scope)
+            initializer = statement.initializer
+            if isinstance(initializer, Let):
+                if initializer.name in loop_scope:
+                    raise TypeCheckError(f"Variable {initializer.name!r} already declared",
+                                         span=initializer.span, category="scope")
+                declared = initializer.type_name.name
+                if declared not in BUILTIN_TYPES:
+                    raise TypeCheckError(f"Unknown variable type {declared!r}",
+                                         span=initializer.type_name.span, category="type")
+                actual = _expr_type(initializer.value, loop_scope, signatures)
+                if actual != declared:
+                    raise TypeCheckError(f"Variable {initializer.name!r}: expected {declared}, got {actual}",
+                                         span=initializer.value.span, category="type")
+                loop_scope[initializer.name] = declared
+            elif isinstance(initializer, Assign):
+                if initializer.name not in loop_scope:
+                    raise TypeCheckError(f"Unknown local {initializer.name!r}",
+                                         span=initializer.span, category="scope")
+                actual = _expr_type(initializer.value, loop_scope, signatures)
+                expected = loop_scope[initializer.name]
+                if actual != expected:
+                    raise TypeCheckError(f"Assignment to {initializer.name!r}: expected {expected}, got {actual}",
+                                         span=initializer.value.span, category="type")
+            else:
+                raise TypeCheckError("for initializer must be a declaration or assignment",
+                                     span=statement.span, category="syntax")
+            condition_type = _expr_type(statement.condition, loop_scope, signatures)
+            if condition_type != "Bool":
+                raise TypeCheckError(f"for condition must be Bool, got {condition_type}",
+                                     span=statement.condition.span, category="type")
+            update = statement.update
+            if update.name not in loop_scope:
+                raise TypeCheckError(f"Unknown local {update.name!r}",
+                                     span=update.span, category="scope")
+            update_type = _expr_type(update.value, loop_scope, signatures)
+            expected = loop_scope[update.name]
+            if update_type != expected:
+                raise TypeCheckError(f"Assignment to {update.name!r}: expected {expected}, got {update_type}",
+                                     span=update.value.span, category="type")
+            _check_block(statement.body, loop_scope, signatures, return_type)
         elif isinstance(statement, WhileStatement):
             condition_type = _expr_type(statement.condition, scope, signatures)
             if condition_type != "Bool":

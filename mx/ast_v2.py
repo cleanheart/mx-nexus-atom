@@ -114,6 +114,15 @@ class WhileStatement:
 
 
 @dataclass(frozen=True)
+class ForStatement:
+    initializer: object
+    condition: object
+    update: Assign
+    body: Block
+    span: SourceSpan | None = None
+
+
+@dataclass(frozen=True)
 class Function:
     name: str
     parameters: tuple[Parameter, ...]

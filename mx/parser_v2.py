@@ -5,7 +5,7 @@ from .lexer_v2 import lex_v2, LexError
 from .diagnostics_v2 import DiagnosticError
 from .ast_v2 import (
     Assign, Binary, BoolLiteral, Call, Function, IntLiteral, Let, Name, Parameter, Program,
-    Return, TypeName, Unary, Block, IfStatement, WhileStatement, SourceSpan, StringLiteral,
+    Return, TypeName, Unary, Block, IfStatement, WhileStatement, ForStatement, SourceSpan, StringLiteral,
 )
 
 
@@ -162,6 +162,31 @@ class Parser:
             self.expect(")")
             body = self.block()
             return self._mark(WhileStatement(condition, body), start, self.last.end)
+        if self.accept("for"):
+            self.expect("(")
+            if self.accept("let"):
+                init_name = self.identifier()
+                self.expect(":")
+                init_type = self.type_name()
+                self.expect("=")
+                init_value = self.expression()
+                initializer = self._mark(Let(init_name, init_type, init_value), start, self.last.end)
+            else:
+                init_name = self.identifier()
+                self.expect("=")
+                init_value = self.expression()
+                initializer = self._mark(Assign(init_name, init_value), start, self.last.end)
+            self.expect(";")
+            condition = self.expression()
+            self.expect(";")
+            update_start = self.current.start
+            update_name = self.identifier()
+            self.expect("=")
+            update_value = self.expression()
+            update = self._mark(Assign(update_name, update_value), update_start, self.last.end)
+            self.expect(")")
+            body = self.block()
+            return self._mark(ForStatement(initializer, condition, update, body), start, self.last.end)
         if self.accept("if"):
             self.expect("(")
             condition = self.expression()
@@ -175,7 +200,7 @@ class Parser:
             return self._mark(IfStatement(condition, then_block, else_block),
                               start, self.last.end)
         token = self.current
-        raise ParseError("Expected let, assignment, return, if, while, or }", self.source, token.start, token.end)
+        raise ParseError("Expected let, assignment, return, if, while, for, or }", self.source, token.start, token.end)
 
     _PRECEDENCE = {"==": 1, "!=": 1, "<": 1, "<=": 1, ">": 1, ">=": 1,
                    "+": 2, "-": 2, "*": 3, "/": 3, "%": 3}

@@ -6,7 +6,7 @@ This is an additive path. The legacy linear IR and MXBC v1 compiler remain uncha
 """
 from dataclasses import dataclass
 
-from .ast_v2 import Assign, Binary, BoolLiteral, Call, IntLiteral, Let, Name, Return, Unary, IfStatement, WhileStatement
+from .ast_v2 import Assign, Binary, BoolLiteral, Call, IntLiteral, Let, Name, Return, Unary, IfStatement, WhileStatement, ForStatement
 from .control_flow_v2 import BasicBlock, CFGFunction, CFGProgram, verify_cfg
 from .ir_v2 import Instruction
 from .typecheck_v2 import check_program
@@ -113,6 +113,57 @@ class _FunctionLowerer:
                 self.expression(statement.value, current, nested_scopes)
                 self.terminate(current, "RETURN")
                 current = None
+            elif isinstance(statement, ForStatement):
+                # A counted loop routes each normally completed body path through
+                # its update block before returning to the condition block.
+                loop_scope = {}
+                loop_scopes = nested_scopes + [loop_scope]
+                initializer = statement.initializer
+                loop_slots = []
+                if isinstance(initializer, Let):
+                    self.expression(initializer.value, current, nested_scopes)
+                    slot = len(self.local_types)
+                    self.local_types.append(initializer.type_name.name)
+                    loop_scope[initializer.name] = slot
+                    loop_slots.append(slot)
+                    self.emit(current, "STORE_LOCAL", slot)
+                elif isinstance(initializer, Assign):
+                    slot = None
+                    for scope in reversed(nested_scopes):
+                        if initializer.name in scope:
+                            slot = scope[initializer.name]
+                            break
+                    if slot is None:
+                        raise CFGCompileError(f"Unknown local {initializer.name!r}")
+                    self.expression(initializer.value, current, nested_scopes)
+                    self.emit(current, "STORE_LOCAL", slot)
+                else:
+                    raise CFGCompileError("Unsupported for initializer")
+
+                condition_id = self.new_block()
+                body_id = self.new_block()
+                self.terminate(current, "JUMP", condition_id)
+                self.expression(statement.condition, condition_id, loop_scopes)
+                body_exit = self.lower_block(statement.body.statements, body_id, loop_scopes)
+                if body_exit is not None:
+                    update_id = self.new_block()
+                    self.terminate(body_exit, "JUMP", update_id)
+                    update = statement.update
+                    slot = None
+                    for scope in reversed(loop_scopes):
+                        if update.name in scope:
+                            slot = scope[update.name]
+                            break
+                    if slot is None:
+                        raise CFGCompileError(f"Unknown local {update.name!r}")
+                    self.expression(update.value, update_id, loop_scopes)
+                    self.emit(update_id, "STORE_LOCAL", slot)
+                    self.terminate(update_id, "JUMP", condition_id)
+                exit_id = self.new_block()
+                self.terminate(condition_id, "BRANCH", (body_id, exit_id))
+                for slot in reversed(loop_slots):
+                    self.emit(exit_id, "KILL_LOCAL", slot)
+                current = exit_id
             elif isinstance(statement, WhileStatement):
                 # A loop is a CFG cycle: current -> condition -> body/exit,
                 # with every non-returning body path jumping back to condition.

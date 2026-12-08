@@ -32,5 +32,5 @@ Expected semantic behavior: initialize once; test condition before each iteratio
 - Runtime instruction budget remains the termination guard for non-terminating loops.
 
 ## Safety and current status
-This branch was created from the evidence-reconciled P0-009 branch HEAD. No source implementation, tests, or CI have been changed or run in P0-010 yet. This file records the discovery/design starting point only.
+This branch was created from the evidence-reconciled P0-009 branch HEAD. Native ForStatement implementation is added across AST, dedicated parser header, type checker, and CFG lowering. The loop-owned initializer binding is visible to condition, update, and nested body, then killed on the false-condition exit. The body has a nested lexical scope. A normally completed body reaches update; a return path bypasses update. Existing BRANCH/JUMP and MXBC v2.0 instructions are reused.
 Do not alter main, Frozen MXBC v2.0, or P0-009 source. No merge, release, deployment, or promotion.
