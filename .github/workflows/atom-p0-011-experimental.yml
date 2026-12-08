@@ -9,7 +9,7 @@ on:
       - ".github/workflows/atom-p0-011-experimental.yml"
   pull_request:
     branches:
-      - mission/atom-p0-011-continuous-repair-001
+      - main
     paths:
       - "research/p0_011_native/**"
       - ".github/workflows/atom-p0-011-experimental.yml"
@@ -24,7 +24,9 @@ concurrency:
 
 jobs:
   acceptance-and-reproducibility:
-    if: github.ref == 'refs/heads/mission/atom-p0-011-continuous-repair-001'
+    if: >-
+      (github.event_name == 'push' && github.ref == 'refs/heads/mission/atom-p0-011-continuous-repair-001') ||
+      (github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'mission/atom-p0-011-continuous-repair-001')
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
