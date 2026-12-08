@@ -103,6 +103,22 @@ class SourceScopeAndDiagnosticP004Tests(unittest.TestCase):
         self.assertEqual(returned.value.span.end_offset - expected, len("café".encode("utf-8")))
         self.assertEqual((returned.value.span.line, returned.value.span.column), (1, source.rindex("café") + 1))
 
+    def test_emit_ast_cfg_and_diagnostic_evidence_snapshots(self):
+        # CI stdout is retained as an auditable AST/Typed-CFG/diagnostic snapshot.
+        for case in ("a_nested_scope", "d_independent_branch_locals",
+                     "e_nested_branch_lifetime"):
+            source = read_case(f"p004_case_{case}.atom")
+            ast = parse_v2(source)
+            cfg = compile_cfg_v2(ast)
+            print(f"AST_SNAPSHOT[{case}]={ast!r}")
+            print(f"TYPED_CFG_SNAPSHOT[{case}]={cfg!r}")
+        for case in ("b_scope_escape_invalid", "c_branch_isolation_invalid",
+                     "f_nested_escape_invalid"):
+            source = read_case(f"p004_case_{case}.atom")
+            with self.assertRaises(TypeCheckError) as caught:
+                compile_source_mxbc_v2(source, filename=f"{case}.atom")
+            print(f"DIAGNOSTIC_SNAPSHOT[{case}]={caught.exception.formatted}")
+
     def test_source_compilation_diagnostic_has_filename_fragment_and_category(self):
         source = read_case("p004_case_b_scope_escape_invalid.atom")
         with self.assertRaises(TypeCheckError) as caught:
