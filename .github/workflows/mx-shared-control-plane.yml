@@ -1,7 +1,6 @@
 name: MX NEXUS Shared Control Plane + Research Workers + 3D UI
 on:
-  push:
-    branches: [mirror/mx-shared-backend-research-workers-3d-001]
+  workflow_dispatch:
   pull_request:
     paths:
       - 'control-plane/**'
