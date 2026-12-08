@@ -37,3 +37,21 @@ Frozen MXBC v2.0 contract blob SHA: c01268d49cda864254cd70cc012f9d88e3df7fac (un
 
 Independent review: INDEPENDENT_REVIEW_PENDING.
 Owner acceptance: PENDING.
+
+## Finalization Verification Addendum — Run #185
+
+- Run #185 / 47986019162; Finalization Commit CI.
+- Tested SHA: 0f2e244b4f3ce721173e50a2e86b9e7102f829e1.
+- Job ID: 147206575882; 15/15 job steps SUCCESS.
+- Raw job log: "Ran 442 tests in 1.486s", followed by "OK". Full suite: 442/442 PASS; 0 failures, 0 errors, 0 skips.
+- Grouped commands separately logged 17, 11, 13, 31, 14 and 4 tests. These overlap the full suite and must not be added to 442.
+
+Run #180: tested SHA 70970499a3147ca9fb33080bade5f43b3eacc3e2; SUCCESS; 442/442.
+Run #181: tested SHA 592536d863371b0c07192bf3d746ef8eb351bf6a; SUCCESS; exact tested SHA verified; 442/442.
+Run #185: tested SHA 0f2e244b4f3ce721173e50a2e86b9e7102f829e1; SUCCESS; 442/442.
+All three results remain separate. Run #179 remains a historical FAILURE with four assertion failures; corrections were made before Run #180.
+
+Frozen contract blob SHA: c01268d49cda864254cd70cc012f9d88e3df7fac (unchanged).
+Independent review: INDEPENDENT_REVIEW_PENDING.
+Owner acceptance: PENDING.
+Raw Run #185 log: https://github.com/cleanheart/mx-nexus-atom/actions/runs/47986019162
