@@ -1,7 +1,7 @@
 import unittest
 from tools.agent_admission import (
     TOKEN, admitted, admission_outcome, coaching_prompt, commitment_status, digest, prompt,
-    retry_prompt, salam_prompt, salam_returned, task_prompt
+    retry_prompt, salam_prompt, salam_returned, task_prompt, lesson_repair_prompt
 )
 
 class AdmissionTests(unittest.TestCase):
@@ -97,11 +97,19 @@ class AdmissionTests(unittest.TestCase):
 
     def test_commitment_requires_explicit_line(self):
         self.assertEqual(commitment_status("Commitment: ACCEPT"), "ACCEPT")
+        self.assertEqual(commitment_status("**Commitment: ACCEPT**"), "ACCEPT")
         self.assertEqual(commitment_status("Commitment: ACCEPT WITH CONDITIONS"), "ACCEPT WITH CONDITIONS")
         self.assertEqual(commitment_status("Commitment: DECLINE"), "DECLINE")
         self.assertEqual(commitment_status("I am happy to help"), "UNDECLARED")
 
-    def test_digest(self):
+
+    def test_lesson_repair_is_bounded_and_does_not_repeat_admission(self):
+        value = lesson_repair_prompt("incomplete lesson", ["missing_analogy"], "cleanheart-coordinator")
+        self.assertIn("NOT a new admission test", value)
+        self.assertIn("missing_analogy", value)
+        self.assertIn("synthetic Arabic example", value)
+        self.assertIn("EXPECTED RESULTS", value)
+\n    def test_digest(self):
         self.assertEqual(len(digest("x")), 64)
 
 if __name__ == "__main__":
