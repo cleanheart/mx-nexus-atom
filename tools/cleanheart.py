@@ -104,12 +104,14 @@ def plan_evidence(raw, parsed, validation):
     }
 
 
-def plan_repair_prompt(previous_response, missing_reasons, mission_id):
+def plan_repair_prompt(previous_response, missing_reasons, mission_id,
+                       research_question="", owner_context=""):
     """One bounded repair of an admitted CleanHeart coordinator's invalid plan."""
     return (
         "بسم الله. Your Bismillah admission is already recorded; this is one plan-repair task, "
         "not a new admission. Return a complete JSON object only. Mission ID must be exactly "
-        +str(mission_id)+". Required top-level keys: mission_id, mission_summary, workstreams, "
+        +str(mission_id)+". Exact Owner research command: "+str(research_question)+". "
+        "Owner constraints: "+str(owner_context)+". Required top-level keys: mission_id, mission_summary, workstreams, "
         "shared_constraints, unknowns, owner_update. Each workstream must include id, topic, "
         "lead_role, task, deliverable, acceptance_criteria. Include a workstream with lead_role "
         "containing 'verification' and another containing 'counterexample'. Use unique IDs. "
