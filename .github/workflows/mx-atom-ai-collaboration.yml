@@ -12,6 +12,7 @@ on:
       - 'agents/admission-policy.md'
       - 'agents/roles.yml'
       - 'agents/coding-curriculum.md'
+      - 'agents/task-contract.md'
   workflow_dispatch:
 permissions:
   contents: read
