@@ -125,7 +125,7 @@ try:
     knowledge_path=os.getenv("MX_KNOWLEDGE_PACK_PATH","")
     knowledge_pack=""
     if knowledge_path and pathlib.Path(knowledge_path).is_file():
-        knowledge_pack=pathlib.Path(knowledge_path).read_text(encoding="utf-8")[:3000]
+        knowledge_pack=pathlib.Path(knowledge_path).read_text(encoding="utf-8")[:1800]
     coordinator_plan=""
     plan_path=os.getenv("MX_CLEANHEART_PLAN_PATH","")
     if plan_path and pathlib.Path(plan_path).is_file():
@@ -134,7 +134,7 @@ try:
             coordinator_plan=json.dumps(prior.get("parsed_plan") or prior,
                                         ensure_ascii=False,indent=2)
         except (ValueError,OSError):
-            coordinator_plan=pathlib.Path(plan_path).read_text(encoding="utf-8")[:3000]
+            coordinator_plan=pathlib.Path(plan_path).read_text(encoding="utf-8")[:1800]
     lesson=ask(task_prompt(
         MODEL,ROLE,mission_id=MISSION_ID,research_question=RESEARCH_QUESTION,
         owner_context=OWNER_CONTEXT,coordinator_plan=coordinator_plan,
