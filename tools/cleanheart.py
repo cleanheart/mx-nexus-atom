@@ -75,6 +75,15 @@ def validate_plan(value, expected_mission_id):
         for key in PLAN_SCHEMA["workstream_required"]:
             if not isinstance(row.get(key),str) or not row[key].strip():
                 reasons.append("workstream_"+str(i)+"_missing_"+key)
+    workstream_ids=[row.get("id") for row in workstreams if isinstance(row,dict)]
+    if len(workstream_ids)!=len(set(workstream_ids)):
+        reasons.append("duplicate_workstream_id")
+    lead_roles=[str(row.get("lead_role","")).casefold()
+                for row in workstreams if isinstance(row,dict)]
+    if not any("verif" in role for role in lead_roles):
+        reasons.append("missing_verification_workstream")
+    if not any("counterexample" in role for role in lead_roles):
+        reasons.append("missing_counterexample_workstream")
     for key in ("shared_constraints","unknowns"):
         if not isinstance(value.get(key),list):
             reasons.append(key+"_must_be_array")
