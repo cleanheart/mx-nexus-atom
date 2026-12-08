@@ -54,3 +54,8 @@ A model's lesson response is training evidence, not proof of competence. Compete
 ## Arabic sciences and formal systems
 
 All admitted collaborators must also complete [Arabic Sciences → Formal Systems](arabic-quranic-formalization-curriculum.md), covering Nahw, Sarf, Fasaaha, Balagha and Mantiq. This course formalizes linguistic features without claiming Qur'anic meaning is reducible to mathematics. See [Voluntary Agent Commitment Protocol](commitment-protocol.md).
+
+
+## Reciprocal peer learning
+
+Every admitted model must identify knowledge it can teach, knowledge it needs to learn, and a precise peer question. Reviewers must provide a corrected teaching note, teach-back exercise, answer key, counterexample and falsifiable test. See [Peer Learning Protocol](peer-learning-protocol.md). The [CleanHeart coordinator](cleanheart-charter.md) decomposes each Owner mission and injects prior peer-reviewed learning packs into the next run.
