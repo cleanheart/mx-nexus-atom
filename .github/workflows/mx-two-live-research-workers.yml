@@ -78,7 +78,7 @@ jobs:
           BODY=$(python -c 'import json,os;print(json.dumps({"task":"Review MX ATOM exact integer semantics. Propose one falsifiable test and one counterexample; do not claim execution.","source_sha":os.environ["GITHUB_SHA"]}))')
           RESPONSE=$(curl -fsS -X POST http://127.0.0.1:8787/api/v1/missions -H "Authorization: Bearer $MX_OWNER_TOKEN" -H 'Content-Type: application/json' -d "$BODY")
           echo "$RESPONSE" | tee "$RUNNER_TEMP/mission-created.json"
-          echo "$RESEARCH_MISSION_ID=$(python -c 'import json,sys;print(json.load(sys.stdin)["mission_id"])' <<< "$RESPONSE")" >> "$GITHUB_ENV"
+          echo "RESEARCH_MISSION_ID=$(python -c 'import json,sys;print(json.load(sys.stdin)["mission_id"])' <<< "$RESPONSE")" >> "$GITHUB_ENV"
       - name: Start Worker 2 verifier, then Worker 1 real model executor
         shell: bash
         run: |
