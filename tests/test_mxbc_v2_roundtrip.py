@@ -184,7 +184,7 @@ fn main() -> Int { return helper(21) }
         self.assertEqual((result_type, entry_block, block_count), (1, 0, 1))
         self.assertEqual(len(functions) - offset, block_count * 12)
 
-        self.assertEqual(sections[2], b"\\x02\\x00\\x01\\x00\\x02\\x00")
+        self.assertEqual(sections[2], b"\x02\x00\x01\x00\x02\x00")
 
         debug = sections[5]
         debug_count, = struct.unpack_from("<I", debug)
