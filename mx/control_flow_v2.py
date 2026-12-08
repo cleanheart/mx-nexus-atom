@@ -208,6 +208,8 @@ def verify_cfg(program):
         reachable = _reachable_blocks(successors, fn.entry_block)
         if reachable != set(blocks):
             _fail(f"Unreachable block in {fn.name}")
+        if not any(blocks[bid].terminator.opcode == "RETURN" for bid in reachable):
+            _fail(f"CFG has no reachable RETURN in {fn.name}")
 
         # Forward must-analysis: exact stack agreement plus intersection of
         # definitely-initialized locals at every join.
