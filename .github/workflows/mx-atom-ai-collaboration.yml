@@ -39,7 +39,7 @@ jobs:
           - {slot: '10', role: 'verification', model: 'ibm-granite/granite-3.3-2b-instruct-GGUF:Q4_K_M'}
           # Standby replacements for models that remain disqualified or runtime-incompatible.
           - {slot: '11', role: 'logic-replacement', model: 'Qwen/Qwen2.5-1.5B-Instruct-GGUF:Q4_K_M'}
-          - {slot: '12', role: 'security-replacement', model: 'microsoft/Phi-3-mini-4k-instruct-gguf:Q4_K_M'}
+          - {slot: '12', role: 'security-replacement', model: 'bartowski/Phi-3-mini-4k-instruct-GGUF:Q4_K_M'}
           - {slot: '13', role: 'counterexamples-replacement', model: 'bartowski/SmolLM2-1.7B-Instruct-GGUF:Q4_K_M'}
           - {slot: '14', role: 'semantics-replacement', model: 'Qwen/Qwen2.5-Coder-1.5B-Instruct-GGUF:Q4_K_M'}
           - {slot: '15', role: 'verification-replacement', model: 'ibm-research/granite-3.2-2b-instruct-GGUF:Q4_K_M'}
