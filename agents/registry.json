@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.1.0",
+  "schema_version": "1.2.0",
   "repository": "cleanheart/mx-nexus-atom",
   "baseline_sha": "7f2d7894e438123684e755031c279aa95191b69a",
   "models": [
@@ -322,7 +322,7 @@
       "model_identifier": "Qwen/Qwen2.5-1.5B-Instruct-GGUF:Q4_K_M",
       "provider_or_repo": "Qwen",
       "runtime": "llama.cpp CPU / Hugging Face GGUF",
-      "role": "logic-replacement",
+      "role": "cleanheart-coordinator",
       "admission_status": "NOT_TESTED",
       "admission_policy_version": "2",
       "replacement_for": "MXA-03",
@@ -331,7 +331,10 @@
       "latest_task_id": null,
       "latest_admission": null,
       "failure_history": [],
-      "test_review_status": "NOT_TESTED"
+      "test_review_status": "NOT_TESTED",
+      "display_name": "CleanHeart",
+      "coordinator": true,
+      "notes": "Dedicated coordinator candidate. Must pass the same Bismillah admission gate and produce an evidence-backed plan. Not yet verified or admitted."
     },
     {
       "agent_id": "MXA-12",
