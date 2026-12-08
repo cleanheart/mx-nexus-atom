@@ -1,5 +1,5 @@
 import unittest
-from tools.knowledge_exchange import build_knowledge_pack
+from tools.knowledge_exchange import build_knowledge_pack, render_knowledge_brief
 
 def agent(agent_id,model):
     return {"agent_id":agent_id,"model_identifier":model,"admission_status":"ADMITTED",
@@ -32,7 +32,17 @@ class KnowledgeExchangeTests(unittest.TestCase):
         self.assertEqual(item["status"],"PEER_REVIEWED_TEACHER_CANDIDATE")
         self.assertFalse(item["safe_to_execute"])
 
-    def test_one_reviewer_is_not_enough(self):
+
+    def test_compact_brief_contains_provisional_teacher_and_teaching_note(self):
+        agents=[agent("MXA-01","model/a"),agent("MXA-02","model/b"),agent("MXA-03","model/c")]
+        reviews=[review("MXA-02","model/b","MXA-01"),review("MXA-03","model/c","MXA-01")]
+        pack=build_knowledge_pack(agents,reviews,"M-1")
+        brief=render_knowledge_brief(pack)
+        self.assertIn("PEER_REVIEWED_TEACHER_CANDIDATE",brief)
+        self.assertIn("A clear corrected explanation",brief)
+        self.assertIn("Answer key",brief)
+        self.assertIn("not execution-verified",brief)
+\n    def test_one_reviewer_is_not_enough(self):
         pack=build_knowledge_pack(
             [agent("MXA-01","model/a"),agent("MXA-02","model/b")],
             [review("MXA-02","model/b","MXA-01")],"M-1")
