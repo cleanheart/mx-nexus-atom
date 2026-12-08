@@ -235,7 +235,7 @@ class Acceptance(unittest.TestCase):
             self.assertTrue(kills)
             self.assertEqual(len(kills), len(set(kills)))
         counts = Counter(e.slot for e in result.trace if e.kind.lower() == "kill")
-        self.assertEqual(sorted(counts.values()), [1, 2])  # for-init once, body local twice
+        self.assertEqual(sorted(counts.values()), [1, 1, 2])  # function/for locals once, body local twice
 
     def test_11_valid_unreachable_subtree_not_bound(self):
         source = "fn main() -> Int { return 7; let a: Missing = unknown }"
