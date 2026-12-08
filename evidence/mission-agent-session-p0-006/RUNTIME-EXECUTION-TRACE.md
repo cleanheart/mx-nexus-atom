@@ -1,6 +1,6 @@
 # Runtime Execution Trace
 
-Expected values asserted by the dedicated test module; final exact-SHA CI is pending at the time this document is authored.
+These values are asserted by passing P0-006 runtime tests. Each call is a separate compiler/runtime invocation; returned token integers are explicitly passed by the test caller to the next invocation.
 
 - Init: token = 1,000,000,000,000,000.
 - Inspect + authorize: sequence=1, state=0, action=101, authorization=1, result=0 (PENDING).
@@ -10,4 +10,6 @@ Expected values asserted by the dedicated test module; final exact-SHA CI is pen
 - Resume after denial with Advance + authorize: sequence=3, state=1, action=202, authorization=1, result=0.
 - Caller supplies result=2: sequence=3, state=1, action=202, authorization=1, result=2.
 
-The test caller passes each returned integer to a separately compiled/runtime-invoked entry point, demonstrating caller-carried resume. A supplied result code is not proof of external action execution.
+An unsupported command returns the exact previous session integer and status 0. An authorization value outside 0/1 returns -2. A reported action failure does not advance logical state.
+
+The test caller supplies the result code; this demonstrates the result-receipt protocol, not a real external action execution.
