@@ -76,6 +76,10 @@ def main():
             "lesson_quality":item.get("lesson_quality"),
             "commitment_status":item.get("commitment_status","UNDECLARED"),
             "commitment_evidence_sha256":item.get("commitment_evidence_sha256"),
+            "cleanheart_plan_status":item.get("cleanheart_plan_status"),
+            "cleanheart_plan_sha256":item.get("cleanheart_plan_sha256"),
+            "cleanheart_plan_valid":item.get("cleanheart_plan_valid"),
+            "mission_id":item.get("mission_id"),
             "failure":item.get("failure")
         })
     builder_summaries=[summarize_builder(x.get("agent_id"),reviewers) for x in agents
@@ -102,6 +106,7 @@ def main():
                              "reviews":len(x.get("reviews",[])),
                              "failure":x.get("failure")} for x in reviewers],
         "builder_consensus":builder_summaries,
+        "cleanheart_coordinator":next((row for row in agent_rows if row.get("agent_id")=="MXA-11"),None),
         "overall_status":"EVIDENCE_COLLECTED_OWNER_REVIEW_REQUIRED",
         "production_or_main_changes_authorized":False
     }
