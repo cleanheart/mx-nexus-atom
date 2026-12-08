@@ -8,6 +8,10 @@ on:
       - 'tools/agent_admission_run.py'
       - 'tools/cross_agent_review.py'
       - 'tests/test_agent_admission.py'
+      - 'agents/registry.json'
+      - 'agents/admission-policy.md'
+      - 'agents/roles.yml'
+      - 'agents/coding-curriculum.md'
   workflow_dispatch:
 permissions:
   contents: read
@@ -31,6 +35,12 @@ jobs:
           - {slot: '08', role: 'counterexamples', model: 'gguf-org/gemma-3-270m-it-gguf:Q4_K_M'}
           - {slot: '09', role: 'semantics', model: 'TheBloke/deepseek-coder-1.3b-instruct-GGUF:Q4_K_M'}
           - {slot: '10', role: 'verification', model: 'ibm-granite/granite-3.3-2b-instruct-GGUF:Q4_K_M'}
+          # Standby replacements for models that remain disqualified or runtime-incompatible.
+          - {slot: '11', role: 'logic-replacement', model: 'Qwen/Qwen2.5-1.5B-Instruct-GGUF:Q4_K_M'}
+          - {slot: '12', role: 'security-replacement', model: 'microsoft/Phi-3-mini-4k-instruct-gguf:Q4_K_M'}
+          - {slot: '13', role: 'counterexamples-replacement', model: 'bartowski/SmolLM2-1.7B-Instruct-GGUF:Q4_K_M'}
+          - {slot: '14', role: 'semantics-replacement', model: 'Qwen/Qwen2.5-Coder-1.5B-Instruct-GGUF:Q4_K_M'}
+          - {slot: '15', role: 'verification-replacement', model: 'ibm-granite/granite-3.2-2b-instruct-GGUF:Q4_K_M'}
     runs-on: ubuntu-latest
     timeout-minutes: 12
     env:
@@ -50,7 +60,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/mx-llama"
           curl -fsSL --retry 4 --retry-delay 2 --max-time 120 'https://github.com/ggml-org/llama.cpp/releases/download/b12846/llama-b12846-bin-ubuntu-x64.tar.gz' -o "$RUNNER_TEMP/llama.tgz"
           tar -xzf "$RUNNER_TEMP/llama.tgz" -C "$RUNNER_TEMP/mx-llama"
-      - name: Enforce admission before assigning research task
+      - name: Salam, coach, and enforce admission before assigning lesson
         shell: bash
         run: |
           set -euo pipefail
@@ -60,7 +70,7 @@ jobs:
           export LD_LIBRARY_PATH="$(dirname "$EXE"):${LD_LIBRARY_PATH:-}"
           "$EXE" -hf "$MX_MODEL_REF" -c 1536 -t 2 -np 1 --alias mx-current --host 127.0.0.1 --port 8080 >"$RUNNER_TEMP/model-server.log" 2>&1 &
           python -m tools.agent_admission_run || (tail -80 "$RUNNER_TEMP/model-server.log"; exit 1)
-      - name: Preserve agent response or gate failure
+      - name: Preserve initial, salam, coaching, retry and lesson evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
