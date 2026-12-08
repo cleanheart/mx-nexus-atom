@@ -99,7 +99,9 @@ def encode_mxbc_v2(program, *, debug_records=()):
         _fail("Instruction limit exceeded")
     if len(constants) > MAX_CONSTANTS:
         _fail("Constant limit exceeded")
-    constants = sorted(constants)
+    constants = sorted(constants, key=lambda item: (
+        item[0], struct.unpack('<q', item[1])[0] if item[0] == 1 else item[1][0]
+    ))
     const_ids = {item: i for i, item in enumerate(constants)}
 
     c_payload = struct.pack("<I", len(constants)) + b"".join(
@@ -268,7 +270,7 @@ def decode_mxbc_v2(data):
             if raw[0] not in (0, 1) or raw[1:] != bytes(7):
                 _fail("Noncanonical Bool constant")
             value = bool(raw[0])
-        key = (typ, raw)
+        key = (typ, struct.unpack('<q', raw)[0] if typ == 1 else raw[0])
         if previous is not None and key <= previous:
             _fail("Constants not strictly canonical")
         previous = key
