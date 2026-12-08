@@ -123,6 +123,8 @@ class SourceScopeAndDiagnosticP004Tests(unittest.TestCase):
         for case in ("b_scope_escape_invalid", "c_branch_isolation_invalid",
                      "f_nested_escape_invalid"):
             source = read_case(f"p004_case_{case}.atom")
+            ast = parse_v2(source)
+            print(f"AST_SNAPSHOT[{case}]={ast!r}")
             with self.assertRaises(TypeCheckError) as caught:
                 compile_source_mxbc_v2(source, filename=f"{case}.atom")
             print(f"DIAGNOSTIC_SNAPSHOT[{case}]={caught.exception.formatted}")
