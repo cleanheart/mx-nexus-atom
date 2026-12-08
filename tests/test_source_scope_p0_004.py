@@ -104,7 +104,7 @@ class SourceScopeAndDiagnosticP004Tests(unittest.TestCase):
         self.assertEqual((returned.value.span.line, returned.value.span.column), (1, source.rindex("café") + 1))
 
     def test_source_spans_handle_lf_crlf_and_cr_line_endings(self):
-        for newline in ("\\n", "\\r\\n", "\\r"):
+        for newline in ("\n", "\r\n", "\r"):
             source = ("fn main(flag: Bool) -> Int {" + newline +
                       "  if (flag) { return 1 } else { return 0 }" + newline + "}")
             condition = parse_v2(source).functions[0].body[0].condition
