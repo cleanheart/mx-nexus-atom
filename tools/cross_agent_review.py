@@ -90,10 +90,10 @@ def main():
                 "assessment (correct|incorrect|mixed|unclear), specific_counterexample, "
                 "falsifiable_test, lesson_quality_issues (array), commitment_assessment, "
                 "confidence (0..1 or short text), reviewer_recommendation "
-                "(ACCEPT_LESSON|REVISE_LESSON|REJECT_LESSON).\\n\\nBUILDER_ID: "
-                +str(builder.get("agent_id"))+"\\nBUILDER_MODEL: "
-                +str(builder.get("model_identifier"))+"\\nBUILDER_RESPONSE_SHA256: "
-                +str(builder.get("response_sha256"))+"\\nBUILDER LESSON:\\n"
+                "(ACCEPT_LESSON|REVISE_LESSON|REJECT_LESSON).\n\nBUILDER_ID: "
+                +str(builder.get("agent_id"))+"\nBUILDER_MODEL: "
+                +str(builder.get("model_identifier"))+"\nBUILDER_RESPONSE_SHA256: "
+                +str(builder.get("response_sha256"))+"\nBUILDER LESSON:\n"
                 +str(builder.get("response",""))[:6500]
             )
             raw=ask(prompt)
