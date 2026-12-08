@@ -40,7 +40,7 @@ class MissionLoaderTests(unittest.TestCase):
     def test_github_env_is_single_line_safe(self):
         with tempfile.TemporaryDirectory() as directory:
             path=Path(directory)/"env"
-            write_github_env({"MX_OWNER_CONTEXT":"line1\\nline2"},path)
+            write_github_env({"MX_OWNER_CONTEXT":"line1"+chr(10)+"line2"},path)
             self.assertEqual(path.read_text(encoding="utf-8"),"MX_OWNER_CONTEXT=line1 line2\n")
 
 if __name__=="__main__":
