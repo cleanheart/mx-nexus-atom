@@ -22,7 +22,13 @@ KNOWN_AGENTS = [
     ("tinyllama","TinyLlama 1.1B","runtime"),("lfm2","LFM2 350M","security"),
     ("lfm25","LFM2.5 1.2B","interoperability"),("gemma3","Gemma 3 270M","counterexamples"),
     ("deepseekR1","DeepSeek R1 Distill Qwen 1.5B","semantics"),("granite","Granite 3.3 2B","verification")
-] + [(f"external-{i}",f"External Agent Slot {i}","identity-discovery-required") for i in range(11,16)]
+] + [
+    ("coordinator-agent","Coordinator Agent","mission-orchestration"),
+    ("contract-architecture-agent","Contract / Architecture Agent","independent-specification-review"),
+    ("implementation-agent","Implementation Agent","isolated-patch-preparation"),
+    ("adversarial-verification-agent","Adversarial Verification Agent","independent-patch-verification"),
+    ("chatgpt-external-reviewer","ChatGPT External Reviewer","external-review-not-runner")
+]
 
 def connect():
     DB_PATH.parent.mkdir(parents=True, exist_ok=True)
