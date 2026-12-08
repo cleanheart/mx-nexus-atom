@@ -42,7 +42,8 @@ class KnowledgeExchangeTests(unittest.TestCase):
         self.assertIn("A clear corrected explanation",brief)
         self.assertIn("Answer key",brief)
         self.assertIn("not execution-verified",brief)
-\n    def test_one_reviewer_is_not_enough(self):
+
+    def test_one_reviewer_is_not_enough(self):
         pack=build_knowledge_pack(
             [agent("MXA-01","model/a"),agent("MXA-02","model/b")],
             [review("MXA-02","model/b","MXA-01")],"M-1")
