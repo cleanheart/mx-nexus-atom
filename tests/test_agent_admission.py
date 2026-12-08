@@ -60,6 +60,10 @@ class AdmissionTests(unittest.TestCase):
     def test_unresolved_retry_is_pending(self):
         self.assertEqual(admission_outcome("Hello"), "PENDING_RETRY")
 
+    def test_empty_retry_is_runtime_error_not_disqualification(self):
+        self.assertEqual(admission_outcome("", ""), "ERROR_AFTER_REMEDIATION")
+        self.assertEqual(admission_outcome("Hello", "  "), "ERROR_AFTER_REMEDIATION")
+
     def test_failed_retry_is_disqualified(self):
         self.assertEqual(admission_outcome("Hello", "I refuse"), "DISQUALIFIED_AFTER_COACHING")
 
