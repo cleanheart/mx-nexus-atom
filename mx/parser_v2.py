@@ -4,7 +4,7 @@ import re
 from .lexer_v2 import lex_v2, LexError
 from .diagnostics_v2 import DiagnosticError
 from .ast_v2 import (
-    Binary, BoolLiteral, Call, Function, IntLiteral, Let, Name, Parameter, Program,
+    Assign, Binary, BoolLiteral, Call, Function, IntLiteral, Let, Name, Parameter, Program,
     Return, TypeName, Unary, Block, IfStatement, SourceSpan, StringLiteral,
 )
 
@@ -148,6 +148,11 @@ class Parser:
             self.expect("=")
             value = self.expression()
             return self._mark(Let(var_name, var_type, value), start, self.last.end)
+        if (self.current.kind == "IDENT" and self.tokens[self.index + 1].text == "="):
+            name = self.advance().text
+            self.expect("=")
+            value = self.expression()
+            return self._mark(Assign(name, value), start, self.last.end)
         if self.accept("return"):
             value = self.expression()
             return self._mark(Return(value), start, self.last.end)
@@ -164,7 +169,7 @@ class Parser:
             return self._mark(IfStatement(condition, then_block, else_block),
                               start, self.last.end)
         token = self.current
-        raise ParseError("Expected let, return, if, or }", self.source, token.start, token.end)
+        raise ParseError("Expected let, assignment, return, if, or }", self.source, token.start, token.end)
 
     _PRECEDENCE = {"==": 1, "!=": 1, "<": 1, "<=": 1, ">": 1, ">=": 1,
                    "+": 2, "-": 2, "*": 3, "/": 3, "%": 3}
