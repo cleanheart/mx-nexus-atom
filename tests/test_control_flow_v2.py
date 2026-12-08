@@ -172,5 +172,70 @@ class CFGStructureTests(unittest.TestCase):
         self.assertTrue(verify_cfg(program))
 
 
+    def test_branch_join_intersects_initialized_locals(self):
+        # Both predecessors initialize slot 0: the join may load it.
+        program = fn((
+            BasicBlock(0, (Instruction("CONST_BOOL", True),), Instruction("BRANCH", (1, 2))),
+            BasicBlock(1, (Instruction("CONST_INT", 11), Instruction("STORE_LOCAL", 0)), Instruction("JUMP", 3)),
+            BasicBlock(2, (Instruction("CONST_INT", 22), Instruction("STORE_LOCAL", 0)), Instruction("JUMP", 3)),
+            BasicBlock(3, (Instruction("LOAD_LOCAL", 0),), Instruction("RETURN")),
+        ), locals_=("Int",))
+        self.assertTrue(verify_cfg(program))
+
+    def test_branch_join_rejects_one_predecessor_kill(self):
+        program = fn((
+            BasicBlock(0, (Instruction("CONST_INT", 1), Instruction("STORE_LOCAL", 0),
+                           Instruction("CONST_BOOL", True)), Instruction("BRANCH", (1, 2))),
+            BasicBlock(1, (), Instruction("JUMP", 3)),
+            BasicBlock(2, (Instruction("KILL_LOCAL", 0),), Instruction("JUMP", 3)),
+            BasicBlock(3, (Instruction("LOAD_LOCAL", 0),), Instruction("RETURN")),
+        ), locals_=("Int",))
+        with self.assertRaisesRegex(CFGValidationError, "uninitialized"):
+            verify_cfg(program)
+
+    def test_branch_join_store_reinitializes_after_join(self):
+        program = fn((
+            BasicBlock(0, (Instruction("CONST_INT", 1), Instruction("STORE_LOCAL", 0),
+                           Instruction("CONST_BOOL", True)), Instruction("BRANCH", (1, 2))),
+            BasicBlock(1, (), Instruction("JUMP", 3)),
+            BasicBlock(2, (Instruction("KILL_LOCAL", 0),), Instruction("JUMP", 3)),
+            BasicBlock(3, (Instruction("CONST_INT", 8), Instruction("STORE_LOCAL", 0),
+                           Instruction("LOAD_LOCAL", 0)), Instruction("RETURN")),
+        ), locals_=("Int",))
+        self.assertTrue(verify_cfg(program))
+
+    def test_nested_branch_join_definite_initialization(self):
+        program = fn((
+            BasicBlock(0, (Instruction("CONST_BOOL", True),), Instruction("BRANCH", (1, 6))),
+            BasicBlock(1, (Instruction("CONST_BOOL", False),), Instruction("BRANCH", (2, 3))),
+            BasicBlock(2, (Instruction("CONST_INT", 2), Instruction("STORE_LOCAL", 0)), Instruction("JUMP", 5)),
+            BasicBlock(3, (Instruction("CONST_INT", 3), Instruction("STORE_LOCAL", 0)), Instruction("JUMP", 5)),
+            BasicBlock(5, (), Instruction("JUMP", 7)),
+            BasicBlock(6, (Instruction("CONST_INT", 6), Instruction("STORE_LOCAL", 0)), Instruction("JUMP", 7)),
+            BasicBlock(7, (Instruction("LOAD_LOCAL", 0),), Instruction("RETURN")),
+        ), locals_=("Int",))
+        self.assertTrue(verify_cfg(program))
+
+    def test_loop_back_edge_fixed_point_converges(self):
+        program = fn((
+            BasicBlock(0, (Instruction("CONST_INT", 1), Instruction("STORE_LOCAL", 0),
+                           Instruction("CONST_BOOL", True)), Instruction("BRANCH", (1, 2))),
+            BasicBlock(1, (Instruction("KILL_LOCAL", 0), Instruction("CONST_INT", 9),
+                           Instruction("STORE_LOCAL", 0)), Instruction("JUMP", 0)),
+            BasicBlock(2, (Instruction("LOAD_LOCAL", 0),), Instruction("RETURN")),
+        ), locals_=("Int",))
+        self.assertTrue(verify_cfg(program))
+
+    def test_loop_back_edge_cannot_hide_uninitialized_exit(self):
+        program = fn((
+            BasicBlock(0, (Instruction("CONST_BOOL", True),), Instruction("BRANCH", (1, 2))),
+            BasicBlock(1, (Instruction("CONST_INT", 9), Instruction("STORE_LOCAL", 0)), Instruction("JUMP", 0)),
+            BasicBlock(2, (Instruction("LOAD_LOCAL", 0),), Instruction("RETURN")),
+        ), locals_=("Int",))
+        with self.assertRaisesRegex(CFGValidationError, "uninitialized"):
+            verify_cfg(program)
+
+
+
 if __name__ == "__main__":
     unittest.main()
