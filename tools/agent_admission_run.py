@@ -5,10 +5,14 @@ from tools.agent_admission import (
     admitted, admission_outcome, coaching_prompt, digest, prompt,
     retry_prompt, salam_prompt, task_prompt, commitment_status
 )
+from tools.cleanheart import cleanheart_prompt, validate_plan, plan_evidence
 
 MODEL=os.environ["MX_MODEL_REF"]
 SLOT=os.environ["MX_MODEL_SLOT"]
 ROLE=os.environ["MX_RESEARCH_ROLE"]
+MISSION_ID=os.getenv("MX_MISSION_ID","MX-ATOM-AI-COLLAB-FOUNDATION-001")
+RESEARCH_QUESTION=os.getenv("MX_RESEARCH_QUESTION","Develop the MX-ATOM AI collaboration network.")
+OWNER_CONTEXT=os.getenv("MX_OWNER_CONTEXT","")
 OUT=pathlib.Path("output")/("agent-"+SLOT+".json")
 OUT.parent.mkdir(exist_ok=True,parents=True)
 
@@ -30,7 +34,9 @@ def ask(text,tokens=220):
 r={
  "agent_id":"MXA-"+SLOT,"model_identifier":MODEL,"role":ROLE,
  "runtime":"llama.cpp CPU/Hugging Face GGUF",
- "task_id":"MX-ATOM-AI-COLLAB-FOUNDATION-001-"+SLOT,
+ "task_id":MISSION_ID+"-"+SLOT,
+ "mission_id":MISSION_ID,
+ "research_question":RESEARCH_QUESTION,
  "github_sha":os.getenv("GITHUB_SHA"),"run_id":os.getenv("GITHUB_RUN_ID"),
  "timestamp_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),
  "admission_status":"PENDING","admission_path":None,"status":"not_started",
@@ -113,13 +119,32 @@ try:
 
     save()
     # Only an admitted model receives the engineering lesson/task.
-    lesson=ask(task_prompt(MODEL,ROLE),950)
+    knowledge_path=os.getenv("MX_KNOWLEDGE_PACK_PATH","")
+    knowledge_pack=""
+    if knowledge_path and pathlib.Path(knowledge_path).is_file():
+        knowledge_pack=pathlib.Path(knowledge_path).read_text(encoding="utf-8")[:9000]
+    coordinator_plan=""
+    plan_path=os.getenv("MX_CLEANHEART_PLAN_PATH","")
+    if plan_path and pathlib.Path(plan_path).is_file():
+        try:
+            prior=json.loads(pathlib.Path(plan_path).read_text(encoding="utf-8"))
+            coordinator_plan=json.dumps(prior.get("parsed_plan") or prior,
+                                        ensure_ascii=False,indent=2)
+        except (ValueError,OSError):
+            coordinator_plan=pathlib.Path(plan_path).read_text(encoding="utf-8")[:7000]
+    lesson=ask(task_prompt(
+        MODEL,ROLE,mission_id=MISSION_ID,research_question=RESEARCH_QUESTION,
+        owner_context=OWNER_CONTEXT,coordinator_plan=coordinator_plan,
+        knowledge_pack=knowledge_pack
+    ),1500)
     if not lesson:
         raise RuntimeError("empty_training_lesson_response")
     quality=evaluate_lesson(lesson)
     commitment=commitment_status(lesson)
-    r.update(status="responded",response=lesson[:7000],response_sha256=digest(lesson),
+    r.update(status="responded",response=lesson[:9000],response_sha256=digest(lesson),
              lesson_quality=quality,
+             knowledge_pack_sha256=digest(knowledge_pack) if knowledge_pack else None,
+             coordinator_plan_sha256=digest(coordinator_plan) if coordinator_plan else None,
              commitment_status=commitment,
              commitment_evidence_sha256=digest(lesson) if commitment!="UNDECLARED" else None)
     if quality.get("status")!="STRUCTURE_PASS_REVIEW_REQUIRED":
@@ -128,6 +153,34 @@ try:
         print(json.dumps({"agent":r["agent_id"],"status":r["status"],
                           "reasons":quality.get("reasons",[])}),flush=True)
         sys.exit(1)
+    if ROLE=="cleanheart-coordinator":
+        raw_plan=ask(cleanheart_prompt(
+            MISSION_ID,RESEARCH_QUESTION,OWNER_CONTEXT,knowledge_pack
+        ),1100)
+        if not raw_plan:
+            raise RuntimeError("cleanheart_plan_response_empty")
+        parsed=None
+        try:
+            parsed=json.loads(raw_plan)
+        except ValueError:
+            import re
+            match=re.search(r"\\{.*\\}",raw_plan,re.S)
+            if match:
+                try:
+                    parsed=json.loads(match.group(0))
+                except ValueError:
+                    parsed=None
+        validation=validate_plan(parsed,MISSION_ID)
+        evidence=plan_evidence(raw_plan,parsed,validation)
+        cleanheart_dir=pathlib.Path("output/cleanheart")
+        cleanheart_dir.mkdir(parents=True,exist_ok=True)
+        (cleanheart_dir/"mission-plan.json").write_text(
+            json.dumps(evidence,ensure_ascii=False,indent=2),encoding="utf-8"
+        )
+        r["cleanheart_plan_status"]=evidence["status"]
+        r["cleanheart_plan_sha256"]=evidence["raw_response_sha256"]
+        r["cleanheart_plan_valid"]=validation["valid"]
+        save()
 except Exception as e:
     r.update(status="error",failure=type(e).__name__+":"+str(e)[:180])
     save()
