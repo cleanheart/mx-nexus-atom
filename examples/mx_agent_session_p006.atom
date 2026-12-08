@@ -1,0 +1,217 @@
+# MX-ATOM P0-006 Native Agent Session Protocol v1.
+# Int-only protocol: no String, collection, record, loop, I/O or persistent-storage feature.
+# Session integer layout:
+# 1e15 + sequence*1e9 + agent_state*1e7 + action*1e4 + authorization*1e3 + result
+# sequence: 0..999999; agent_state: 0..99; action: 0,101,202,900
+# authorization: 0=denied, 1=authorized; result: 0=not received, 1=success, 2=failure.
+# Negative return codes: -1 invalid session, -2 invalid authorization/result,
+# -3 sequence exhausted, -4 state exhausted, -5 pending/invalid action result.
+
+fn session_init() -> Int {
+  return 1000000000000000
+}
+
+fn session_sequence(session: Int) -> Int {
+  return (session / 1000000000) % 1000000
+}
+
+fn session_state(session: Int) -> Int {
+  return (session / 10000000) % 100
+}
+
+fn session_action(session: Int) -> Int {
+  return (session / 10000) % 1000
+}
+
+fn session_authorization(session: Int) -> Int {
+  return (session / 1000) % 10
+}
+
+fn session_result(session: Int) -> Int {
+  return session % 1000
+}
+
+fn valid_action(action: Int) -> Int {
+  if (action == 0) {
+    return 1
+  } else {
+    if (action == 101) {
+      return 1
+    } else {
+      if (action == 202) {
+        return 1
+      } else {
+        if (action == 900) {
+          return 1
+        } else {
+          return 0
+        }
+      }
+    }
+  }
+}
+
+fn session_valid(session: Int) -> Int {
+  if (session < 1000000000000000) {
+    return 0
+  } else {
+    if (session >= 2000000000000000) {
+      return 0
+    } else {
+      let sequence: Int = session_sequence(session)
+      let state: Int = session_state(session)
+      let action: Int = session_action(session)
+      let authorization: Int = session_authorization(session)
+      let result: Int = session_result(session)
+      if (sequence > 999999) {
+        return 0
+      } else {
+        if (state > 99) {
+          return 0
+        } else {
+          if (valid_action(action) == 0) {
+            return 0
+          } else {
+            if (authorization > 1) {
+              return 0
+            } else {
+              if (result > 2) {
+                return 0
+              } else {
+                if (action == 0) {
+                  if (authorization == 0) {
+                    if (result == 0) { return 1 } else { return 0 }
+                  } else { return 0 }
+                } else {
+                  if (authorization == 1) {
+                    return 1
+                  } else {
+                    if (result == 0) { return 1 } else { return 0 }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+fn classify_command(input: Int) -> Int {
+  if (input == 1) {
+    return 1
+  } else {
+    if (input == 2) {
+      return 2
+    } else {
+      return 0
+    }
+  }
+}
+
+fn command_action(intent: Int) -> Int {
+  if (intent == 1) {
+    return 101
+  } else {
+    if (intent == 2) {
+      return 202
+    } else {
+      return 900
+    }
+  }
+}
+
+fn pack_session(sequence: Int, state: Int, action: Int, authorization: Int, result: Int) -> Int {
+  return 1000000000000000 + sequence * 1000000000 + state * 10000000 + action * 10000 + authorization * 1000 + result
+}
+
+# session_step: 1=Inspect, 2=Advance. Authorization is caller-supplied 0/1.
+# A valid authorized request becomes PENDING; it does not execute an external action.
+# Invalid command returns the exact previous session integer.
+fn session_step(session: Int, input: Int, authorization: Int) -> Int {
+  if (session_valid(session) == 0) {
+    return -1
+  } else {
+    if (authorization < 0) {
+      return -2
+    } else {
+      if (authorization > 1) {
+        return -2
+      } else {
+        if (session_authorization(session) == 1) {
+          if (session_result(session) == 0) {
+            return -5
+          } else {
+            return session_step_ready(session, input, authorization)
+          }
+        } else {
+          return session_step_ready(session, input, authorization)
+        }
+      }
+    }
+  }
+}
+
+fn session_step_ready(session: Int, input: Int, authorization: Int) -> Int {
+  let sequence: Int = session_sequence(session)
+  let state: Int = session_state(session)
+  let intent: Int = classify_command(input)
+  if (intent == 0) {
+    return session
+  } else {
+    if (sequence >= 999999) {
+      return -3
+    } else {
+      let action: Int = command_action(intent)
+      return pack_session(sequence + 1, state, action, authorization, 0)
+    }
+  }
+}
+
+# Called only after the caller/adapter supplies a result code.
+# 1=reported success, 2=reported failure. This function does not execute the action.
+fn record_action_result(session: Int, result: Int) -> Int {
+  if (session_valid(session) == 0) {
+    return -1
+  } else {
+    if (result != 1) {
+      if (result != 2) {
+        return -2
+      } else {
+        return record_action_result_checked(session, result)
+      }
+    } else {
+      return record_action_result_checked(session, result)
+    }
+  }
+}
+
+fn record_action_result_checked(session: Int, result: Int) -> Int {
+  let action: Int = session_action(session)
+  let authorization: Int = session_authorization(session)
+  let previous_result: Int = session_result(session)
+  let sequence: Int = session_sequence(session)
+  let state: Int = session_state(session)
+  if (action == 0) {
+    return -5
+  } else {
+    if (authorization != 1) {
+      return -5
+    } else {
+      if (previous_result != 0) {
+        return -5
+      } else {
+        if (result == 1) {
+          if (state >= 99) {
+            return -4
+          } else {
+            return pack_session(sequence, state + 1, action, authorization, result)
+          }
+        } else {
+          return pack_session(sequence, state, action, authorization, result)
+        }
+      }
+    }
+  }
+}
