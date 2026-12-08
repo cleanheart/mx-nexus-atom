@@ -1,6 +1,6 @@
 """Real inference: admission first, task only after ADMITTED."""
 import datetime,json,os,pathlib,sys,time,urllib.request
-from tools.agent_admission import admitted,digest,prompt
+from tools.agent_admission import admitted,digest,prompt,task_prompt
 MODEL=os.environ["MX_MODEL_REF"];SLOT=os.environ["MX_MODEL_SLOT"];ROLE=os.environ["MX_RESEARCH_ROLE"]
 OUT=pathlib.Path("output")/("agent-"+SLOT+".json");OUT.parent.mkdir(exist_ok=True,parents=True)
 def request(url,body=None,timeout=95):
@@ -27,7 +27,7 @@ try:
   r.update(admission_status="DISQUALIFIED",status="disqualified",failure="first_visible_response_not_bismillah")
   save();print(json.dumps({"agent":r["agent_id"],"status":r["status"]}),flush=True);sys.exit(0)
  r["admission_status"]="ADMITTED"
- task=("MX-ATOM research task. Your runtime model identifier is "+MODEL+". State this identifier in your response. Role: "+ROLE+". Provide one specific claim, one counterexample or risk, and one falsifiable test. Do not claim code execution. Max 140 words.")
+ task=task_prompt(MODEL,ROLE)
  answer=ask(task,240);r.update(status="responded",response=answer[:3000],response_sha256=digest(answer))
 except Exception as e:
  r.update(status="error",failure=type(e).__name__+":"+str(e)[:160]);save();print(json.dumps({"agent":r["agent_id"],"status":"error"}),flush=True);sys.exit(1)
