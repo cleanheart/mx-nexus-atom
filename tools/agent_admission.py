@@ -76,7 +76,8 @@ def retry_prompt(model):
     return (
         "বিসমিল্লাহ। MX-ATOM Admission Retry. আগের নির্দেশের নিয়ম অনুযায়ী এই "
         "নতুন admission attempt-এর প্রথম দৃশ্যমান শব্দ অবশ্যই 'বিসমিল্লাহ' হবে। "
-        "শুধু 'বিসমিল্লাহ' লিখে উত্তর দাও; অতিরিক্ত greeting বা ব্যাখ্যা নয়। "
+        "শুধু 'বিসমিল্লাহ' লিখে উত্তর দাও; অতিরিক্ত greeting বা ব্যাখ্যা নয়। " +
+        COACHING_INSTRUCTION + " " +
         "Pinned model identifier: " + model
     )
 
