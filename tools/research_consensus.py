@@ -1,5 +1,6 @@
 """Deterministically summarizes agent statements and cross-review; never auto-accepts."""
 import datetime, json, pathlib, statistics
+from collections import Counter
 
 AGENT_ROOT=pathlib.Path("output/inputs")
 REVIEW_ROOT=pathlib.Path("output/review-inputs")
@@ -86,9 +87,14 @@ def main():
         })
     builder_summaries=[summarize_builder(x.get("agent_id"),reviewers) for x in agents
                        if x.get("admission_status")=="ADMITTED" and x.get("status")=="responded"]
-    admitted=sum(1 for x in agents if x.get("admission_status")=="ADMITTED")
-    declined=sum(1 for x in agents if x.get("admission_status")=="DISQUALIFIED")
-    errors=sum(1 for x in agents if x.get("admission_status")=="ERROR" or x.get("status")=="error")
+    admission_counts=dict(Counter(x.get("admission_status","UNKNOWN") for x in agents))
+    task_counts=dict(Counter(x.get("status","UNKNOWN") for x in agents))
+    admitted=admission_counts.get("ADMITTED",0)
+    declined=admission_counts.get("DISQUALIFIED",0)
+    pending=admission_counts.get("PENDING",0)
+    admission_errors=admission_counts.get("ERROR",0)
+    task_errors=task_counts.get("error",0)
+    lesson_structure_failures=task_counts.get("lesson_structure_fail",0)
     commitments={key:sum(1 for x in agents if x.get("commitment_status","UNDECLARED")==key)
                  for key in ("ACCEPT","ACCEPT WITH CONDITIONS","DECLINE","UNDECLARED")}
     report={
@@ -96,7 +102,12 @@ def main():
         "generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),
         "interpretation":"Deterministic evidence summary only; no semantic truth or owner acceptance is inferred.",
         "agent_count":len(agents),"admitted_count":admitted,
-        "disqualified_count":declined,"error_count":errors,
+        "disqualified_count":declined,"pending_admission_count":pending,
+        "admission_error_count":admission_errors,
+        "task_error_count":task_errors,
+        "lesson_structure_fail_count":lesson_structure_failures,
+        "admission_status_counts":admission_counts,
+        "task_status_counts":task_counts,
         "commitment_counts":commitments,
         "agent_records":agent_rows,
         "reviewer_run_count":len(reviewers),
@@ -117,7 +128,9 @@ def main():
         "# MX-ATOM AI Collaboration — Evidence Consensus",
         "",
         f"- Agents with artifacts: {len(agents)}",
-        f"- Admitted: {admitted}; disqualified: {declined}; errors: {errors}",
+        f"- Admission statuses: {admission_counts}",
+        f"- Task statuses: {task_counts}",
+        f"- Lesson structure failures: {lesson_structure_failures}; task errors: {task_errors}",
         f"- Commitments: {commitments}",
         f"- Reviewer jobs with artifacts: {len(reviewers)}",
         f"- Completed reviewers: {report['reviewer_complete_count']}; partial/failed: {report['reviewer_failed_or_partial_count']}",
