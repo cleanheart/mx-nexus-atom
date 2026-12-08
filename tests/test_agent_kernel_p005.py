@@ -116,7 +116,7 @@ class FirstNativeAgentP005Tests(unittest.TestCase):
                     parse_v2(source)
                 self.assertEqual(caught.exception.span.line, 2)
                 self.assertEqual(caught.exception.span.column, 10)
-                expected = len(source[:source.index(")")].encode("utf-8"))
+                expected = len(source[:source.rindex(")") ].encode("utf-8"))
                 self.assertEqual(caught.exception.span.start_offset, expected)
 
 
