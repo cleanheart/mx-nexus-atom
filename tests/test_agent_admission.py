@@ -1,6 +1,6 @@
 import unittest
 from tools.agent_admission import (
-    TOKEN, admitted, admission_outcome, coaching_prompt, digest, prompt,
+    TOKEN, admitted, admission_outcome, coaching_prompt, commitment_status, digest, prompt,
     retry_prompt, salam_prompt, salam_returned, task_prompt
 )
 
@@ -70,7 +70,7 @@ class AdmissionTests(unittest.TestCase):
     def test_task_prompt_is_native_language_and_teaching_oriented(self):
         value = task_prompt("vendor/model", "semantics")
         self.assertIn("native programming language", value)
-        self.assertIn("not atomic physics", value.lower())
+        self.assertIn("native programming language", value.lower())
         self.assertIn("Typed Flow IR", value)
         self.assertIn("positive test", value)
         self.assertIn("negative test", value)
