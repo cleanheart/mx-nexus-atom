@@ -16,11 +16,17 @@ class CleanHeartTests(unittest.TestCase):
     def test_valid_plan_is_still_untrusted(self):
         plan={
             "mission_id":"M-1","mission_summary":"A bounded mission",
-            "workstreams":[{
-                "id":"W1","topic":"parser","lead_role":"syntax","task":"Inspect parser",
-                "deliverable":"Findings","acceptance_criteria":"Reproducible tests",
-                "dependencies":[],"counterexample_task":"Try malformed input"
-            }],
+            "workstreams":[
+                {"id":"W1","topic":"parser","lead_role":"syntax","task":"Inspect parser",
+                 "deliverable":"Findings","acceptance_criteria":"Reproducible tests",
+                 "dependencies":[],"counterexample_task":"Try malformed input"},
+                {"id":"W2","topic":"verification","lead_role":"verification","task":"Verify claims",
+                 "deliverable":"Test report","acceptance_criteria":"Re-run tests",
+                 "dependencies":["W1"],"counterexample_task":"Falsify one claim"},
+                {"id":"W3","topic":"counterexamples","lead_role":"counterexamples","task":"Find edge cases",
+                 "deliverable":"Counterexample set","acceptance_criteria":"Expected failure evidence",
+                 "dependencies":["W1"],"counterexample_task":"Find a breaking case"}
+            ],
             "shared_constraints":["No main changes"],"unknowns":["Runtime not measured"],
             "owner_update":"Report evidence"
         }
@@ -29,7 +35,18 @@ class CleanHeartTests(unittest.TestCase):
         self.assertFalse(result["safe_to_execute"])
         self.assertTrue(result["owner_approval_required"])
 
-    def test_wrong_mission_and_missing_workstream_fields_fail(self):
+
+    def test_plan_requires_verification_and_counterexample_roles(self):
+        plan={
+            "mission_id":"M-1","mission_summary":"Bounded",
+            "workstreams":[{"id":"W1","topic":"x","lead_role":"syntax","task":"x",
+                            "deliverable":"x","acceptance_criteria":"x"}],
+            "shared_constraints":[],"unknowns":[],"owner_update":"Update"
+        }
+        result=validate_plan(plan,"M-1")
+        self.assertIn("missing_verification_workstream",result["reasons"])
+        self.assertIn("missing_counterexample_workstream",result["reasons"])
+\n    def test_wrong_mission_and_missing_workstream_fields_fail(self):
         result=validate_plan({"mission_id":"M-2","workstreams":[{}]},"M-1")
         self.assertFalse(result["valid"])
         self.assertIn("mission_id_mismatch",result["reasons"])
