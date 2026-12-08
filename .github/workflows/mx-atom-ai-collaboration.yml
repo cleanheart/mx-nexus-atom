@@ -1,7 +1,7 @@
 name: MX-ATOM AI Collaboration — Admission and Cross-Review
 on:
   push:
-    branches: [mission/mx-atom-ai-collaboration-foundation-001]
+    branches: [mission/mx-atom-cleanheart-learning-network-001]
     paths:
       - '.github/workflows/mx-atom-ai-collaboration.yml'
       - 'tools/agent_admission.py'
@@ -21,14 +21,101 @@ on:
       - 'agents/commitment-protocol.md'
       - 'agents/arabic-quranic-formalization-curriculum.md'
       - 'agents/task-contract.md'
+      - 'agents/cleanheart-charter.md'
+      - 'agents/peer-learning-protocol.md'
+      - 'tools/cleanheart.py'
+      - 'tools/knowledge_exchange.py'
+      - 'tests/test_cleanheart.py'
+      - 'tests/test_knowledge_exchange.py'
   workflow_dispatch:
+    inputs:
+      mission_id:
+        description: 'MX-ATOM mission identifier'
+        required: true
+        type: string
+        default: 'MX-ATOM-RESEARCH-001'
+      research_question:
+        description: 'Exact research command from the Project Owner'
+        required: true
+        type: string
+        default: 'Establish and verify the MX-ATOM collaborative AI engineering network.'
+      owner_context:
+        description: 'Optional bounded context and constraints'
+        required: false
+        type: string
+        default: 'Mirror/research branch only. No main, production, MXBC, merge, release or deployment changes.'
 permissions:
   contents: read
+  actions: read
 concurrency:
   group: mx-atom-ai-collaboration
   cancel-in-progress: false
 jobs:
+  cleanheart-coordinator:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      MX_MODEL_REF: 'Qwen/Qwen2.5-1.5B-Instruct-GGUF:Q4_K_M'
+      MX_MODEL_SLOT: '11'
+      MX_RESEARCH_ROLE: 'cleanheart-coordinator'
+      MX_MISSION_ID: ${{ inputs.mission_id || 'MX-ATOM-RESEARCH-001' }}
+      MX_RESEARCH_QUESTION: ${{ inputs.research_question || 'Establish and verify the MX-ATOM collaborative AI engineering network.' }}
+      MX_OWNER_CONTEXT: ${{ inputs.owner_context || '' }}
+      MX_KNOWLEDGE_PACK_PATH: output/knowledge/knowledge-pack.json
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run CleanHeart and collaboration unit tests
+        run: python -m unittest discover -s tests -p 'test_agent_*.py' -v
+      - name: Load prior peer-learning pack when available
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p output/knowledge
+          PREVIOUS=$(gh run list --workflow mx-atom-ai-collaboration.yml --branch "$GITHUB_REF_NAME" --json databaseId,conclusion --limit 20 | jq -r --arg current "$GITHUB_RUN_ID" '[.[] | select(.conclusion == "success" and (.databaseId|tostring) != $current)][0].databaseId // empty')
+          if [[ -n "$PREVIOUS" ]]; then
+            gh run download "$PREVIOUS" --name mx-atom-knowledge-exchange --dir output/knowledge || true
+          fi
+      - name: Install pinned CPU inference runtime
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/mx-llama"
+          curl -fsSL --retry 4 --retry-delay 2 --max-time 120 'https://github.com/ggml-org/llama.cpp/releases/download/b12846/llama-b12846-bin-ubuntu-x64.tar.gz' -o "$RUNNER_TEMP/llama.tgz"
+          tar -xzf "$RUNNER_TEMP/llama.tgz" -C "$RUNNER_TEMP/mx-llama"
+      - name: Teach CleanHeart Bismillah, admit, then create the mission plan
+        shell: bash
+        run: |
+          set -euo pipefail
+          EXE=$(find "$RUNNER_TEMP/mx-llama" -type f -name llama-server | head -1)
+          test -n "$EXE"
+          chmod +x "$EXE"
+          export LD_LIBRARY_PATH="$(dirname "$EXE"):${LD_LIBRARY_PATH:-}"
+          "$EXE" -hf "$MX_MODEL_REF" -c 4096 -t 2 -np 1 --alias mx-current --host 127.0.0.1 --port 8080 >"$RUNNER_TEMP/cleanheart-server.log" 2>&1 &
+          python -m tools.agent_admission_run || (tail -100 "$RUNNER_TEMP/cleanheart-server.log"; exit 1)
+      - name: Preserve CleanHeart admission, lesson and mission plan
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mx-agent-11
+          path: output/agent-11.json
+          if-no-files-found: warn
+          retention-days: 30
+      - name: Publish CleanHeart mission brief for peers
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cleanheart-mission-brief
+          path: output/cleanheart/mission-plan.json
+          if-no-files-found: ignore
+          retention-days: 30
+
   agent-research:
+    if: always()
+    needs: [cleanheart-coordinator]
     strategy:
       fail-fast: false
       max-parallel: 2
@@ -45,7 +132,6 @@ jobs:
           - {slot: '09', role: 'semantics', model: 'TheBloke/deepseek-coder-1.3b-instruct-GGUF:Q4_K_M'}
           - {slot: '10', role: 'verification', model: 'ibm-granite/granite-3.3-2b-instruct-GGUF:Q4_K_M'}
           # Standby replacements for models that remain disqualified or runtime-incompatible.
-          - {slot: '11', role: 'logic-replacement', model: 'Qwen/Qwen2.5-1.5B-Instruct-GGUF:Q4_K_M'}
           - {slot: '12', role: 'security-replacement', model: 'bartowski/Phi-3-mini-4k-instruct-GGUF:Q4_K_M'}
           - {slot: '13', role: 'counterexamples-replacement', model: 'bartowski/SmolLM2-1.7B-Instruct-GGUF:Q4_K_M'}
           - {slot: '14', role: 'semantics-replacement', model: 'Qwen/Qwen2.5-Coder-1.5B-Instruct-GGUF:Q4_K_M'}
@@ -56,11 +142,33 @@ jobs:
       MX_MODEL_REF: ${{ matrix.model }}
       MX_MODEL_SLOT: ${{ matrix.slot }}
       MX_RESEARCH_ROLE: ${{ matrix.role }}
+      MX_MISSION_ID: ${{ inputs.mission_id || 'MX-ATOM-RESEARCH-001' }}
+      MX_RESEARCH_QUESTION: ${{ inputs.research_question || 'Establish and verify the MX-ATOM collaborative AI engineering network.' }}
+      MX_OWNER_CONTEXT: ${{ inputs.owner_context || '' }}
+      MX_CLEANHEART_PLAN_PATH: output/cleanheart-input/mission-plan.json
+      MX_KNOWLEDGE_PACK_PATH: output/knowledge/knowledge-pack.json
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Download CleanHeart mission plan
+        uses: actions/download-artifact@v4
+        with:
+          name: cleanheart-mission-brief
+          path: output/cleanheart-input
+        continue-on-error: true
+      - name: Load prior peer-learning pack when available
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p output/knowledge
+          PREVIOUS=$(gh run list --workflow mx-atom-ai-collaboration.yml --branch "$GITHUB_REF_NAME" --json databaseId,conclusion --limit 20 | jq -r --arg current "$GITHUB_RUN_ID" '[.[] | select(.conclusion == "success" and (.databaseId|tostring) != $current)][0].databaseId // empty')
+          if [[ -n "$PREVIOUS" ]]; then
+            gh run download "$PREVIOUS" --name mx-atom-knowledge-exchange --dir output/knowledge || true
+          fi
       - name: Run admission protocol unit tests
         run: python -m unittest discover -s tests -p 'test_agent_*.py' -v
       - name: Install pinned CPU inference runtime
@@ -180,6 +288,7 @@ jobs:
           set -euo pipefail
           python -m unittest discover -s tests -p 'test_agent_*.py' -v
           python -m tools.research_consensus
+          python -m tools.knowledge_exchange
       - name: Preserve individual and collective decisions
         if: always()
         uses: actions/upload-artifact@v4
@@ -188,3 +297,11 @@ jobs:
           path: output/consensus/
           if-no-files-found: warn
           retention-days: 30
+      - name: Preserve peer-learning knowledge pack
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mx-atom-knowledge-exchange
+          path: output/knowledge-exchange/
+          if-no-files-found: warn
+          retention-days: 90
