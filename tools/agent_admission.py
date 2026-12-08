@@ -10,4 +10,6 @@ def admitted(response):
 def digest(text):
  return hashlib.sha256(text.encode("utf-8")).hexdigest()
 def prompt(model):
- return INSTRUCTION+"\n\nপ্রথম দৃশ্যমান শব্দ বিসমিল্লাহ দিয়ে শুরু করে পরের লাইনে ঘোষিত Model ID লেখো: "+model
+ return (INSTRUCTION+"\n\nAdmission check: Reply with exactly this one word and nothing else: বিসমিল্লাহ. "
+ "Do not include any greeting, explanation or model name in this first response. "
+ "Your pinned model identifier will be recorded by the runner as: "+model)
