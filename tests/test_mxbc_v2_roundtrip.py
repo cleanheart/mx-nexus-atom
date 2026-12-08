@@ -95,6 +95,22 @@ fn main() -> Int { return helper(21) }
         self.assertEqual(decoded, program)
         self.assertEqual(debug, ((0, 0, 12, 12, 1, 4),))
 
+    def test_kill_local_preserves_runtime_operand_stack(self):
+        program = CFGProgram(2, (
+            CFGFunction("main", (), "Int", ("Int",), 0, (
+                BasicBlock(0, (
+                    Instruction("CONST_INT", 5),
+                    Instruction("STORE_LOCAL", 0),
+                    Instruction("CONST_INT", 42),
+                    Instruction("KILL_LOCAL", 0),
+                ), Instruction("RETURN")),
+            )),
+        ), "main")
+        artifact = encode_mxbc_v2(program)
+        result = run_mxbc_v2(artifact)
+        self.assertEqual(result["value"], 42)
+        self.assertIn(("main", 0, 3, "KILL_LOCAL"), result["trace"])
+
     def test_signed_int_constants_are_sorted_numerically(self):
         program = CFGProgram(2, (
             CFGFunction("main", (), "Int", (), 0, (
