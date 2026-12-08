@@ -9,3 +9,9 @@ roles:
   - {id: MXA-08, role: counterexamples, duties: [falsifying cases]}
   - {id: MXA-09, role: semantics, duties: [language semantic rules]}
   - {id: MXA-10, role: verification, duties: [testable claims, evidence checks]}
+
+  - {id: MXA-11, role: logic-replacement, replaces: MXA-03, duties: [control-flow semantics, loop-transfer counterexamples]}
+  - {id: MXA-12, role: security-replacement, replaces: MXA-06, duties: [adversarial review, trust boundaries]}
+  - {id: MXA-13, role: counterexamples-replacement, replaces: MXA-08, duties: [negative tests, falsifying cases]}
+  - {id: MXA-14, role: semantics-replacement, replaces: MXA-09, duties: [native language semantics, integer and type rules]}
+  - {id: MXA-15, role: verification-replacement, replaces: MXA-10, duties: [testable claims, deterministic verification]}
