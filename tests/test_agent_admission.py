@@ -73,6 +73,9 @@ class AdmissionTests(unittest.TestCase):
         self.assertIn("Typed Flow IR", value)
         self.assertIn("positive test", value)
         self.assertIn("negative test", value)
+        self.assertIn("كَتَبَ الطَّالِبُ الدَّرْسَ", value)
+        self.assertIn("Ma'ani", value)
+        self.assertIn("compile-time semantics", value)
 
 
     def test_task_prompt_teaches_arabic_sciences_and_quranic_formalization(self):
