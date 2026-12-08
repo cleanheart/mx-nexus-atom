@@ -21,7 +21,8 @@ class CleanHeartTests(unittest.TestCase):
         self.assertIn("verification",value)
         self.assertIn("counterexample",value)
         self.assertIn("Return a complete JSON object only",value)
-\n    def test_valid_plan_is_still_untrusted(self):
+
+    def test_valid_plan_is_still_untrusted(self):
         plan={
             "mission_id":"M-1","mission_summary":"A bounded mission",
             "workstreams":[
