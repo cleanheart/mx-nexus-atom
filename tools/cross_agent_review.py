@@ -66,6 +66,8 @@ def main():
     try:
         if not reviewer:
             raise RuntimeError("reviewer_not_admitted_or_no_valid_lesson")
+        if reviewer.get("model_identifier")!=MODEL:
+            raise RuntimeError("reviewer_model_identity_mismatch")
         builders=[x for x in reviewers if x.get("agent_id")!=reviewer.get("agent_id")
                   and x.get("model_identifier")!=reviewer.get("model_identifier")]
         record["eligible_builder_count"]=len(builders)
