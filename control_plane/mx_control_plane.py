@@ -109,7 +109,7 @@ class Handler(BaseHTTPRequestHandler):
                 live=bool(hb and now-hb["last_seen"]<45)
                 rows.append({"id":aid,"name":name,"role":role,
                   "status":"busy" if live and hb["current_mission"] else "active" if live else
-                           "unverified" if aid.startswith("external-") else "not_connected",
+                           "unverified" if aid in ("coordinator-agent","contract-architecture-agent","implementation-agent","adversarial-verification-agent","chatgpt-external-reviewer") else "not_connected",
                   "last_heartbeat":hb["last_seen"] if hb else None,
                   "current_task":hb["current_mission"] if hb else None})
             self.send_json(200,{"agents":rows,"generated_at":now});return
