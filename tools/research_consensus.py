@@ -1,5 +1,5 @@
 """Deterministically summarizes agent statements and cross-review; never auto-accepts."""
-import datetime, json, pathlib, statistics
+import datetime, json, os, pathlib, statistics
 from collections import Counter
 
 AGENT_ROOT=pathlib.Path("output/inputs")
@@ -60,6 +60,64 @@ def summarize_builder(builder_id,reviews):
     return {"builder_agent_id":builder_id,"review_count":len(selected),
             "collective_review_status":status,"individual_reviews":selected,
             "owner_acceptance_required":True}
+
+
+def build_registry_snapshot(base_registry,agents,builder_summaries,run_id,head_sha):
+    """Create a run-specific registry snapshot; never writes back to tracked registry."""
+    import copy
+    snapshot=copy.deepcopy(base_registry)
+    by_id={x.get("agent_id"):x for x in agents}
+    reviews_by_id={x.get("builder_agent_id"):x for x in builder_summaries}
+    for model in snapshot.get("models",[]):
+        item=by_id.get(model.get("agent_id"))
+        if not item:
+            continue
+        admission=item.get("admission_status","UNKNOWN")
+        task_status=item.get("status","UNKNOWN")
+        model["admission_status"]=admission
+        model["latest_task_id"]=item.get("task_id")
+        model["latest_response_sha256"]=item.get("response_sha256")
+        model["latest_admission"]={
+            "run_id":run_id,
+            "head_sha":head_sha,
+            "mission_id":item.get("mission_id"),
+            "task_id":item.get("task_id"),
+            "admission_status":admission,
+            "admission_path":item.get("admission_path"),
+            "initial_response_sha256":item.get("initial_response_sha256"),
+            "salam_response_sha256":item.get("salam_response_sha256"),
+            "coaching_response_sha256":item.get("coaching_response_sha256"),
+            "retry_response_sha256":item.get("retry_response_sha256"),
+            "response_sha256":item.get("response_sha256"),
+        }
+        model["test_review_status"]=task_status.upper()
+        model["remediation_status"]={
+            "lesson_repair":item.get("lesson_repair_status","NOT_RUN"),
+            "plan_repair":item.get("cleanheart_plan_repair_status","NOT_APPLICABLE"),
+        }
+        review=reviews_by_id.get(model.get("agent_id"))
+        if review:
+            model["test_review_status"]=review.get("collective_review_status")
+            model["latest_review_count"]=review.get("review_count",0)
+        else:
+            model["latest_review_count"]=0
+        failure=item.get("failure")
+        if failure or admission=="DISQUALIFIED" or task_status in {"error","lesson_structure_fail"}:
+            history=model.setdefault("failure_history",[])
+            history.append({
+                "run_id":run_id,"head_sha":head_sha,"task_id":item.get("task_id"),
+                "admission_status":admission,"task_status":task_status,
+                "failure":failure,
+                "lesson_repair_status":item.get("lesson_repair_status"),
+            })
+        model["latest_plan_status"]=item.get("cleanheart_plan_status")
+    snapshot["last_run_id"]=run_id
+    snapshot["last_head_sha"]=head_sha
+    snapshot["last_mission_id"]=next(
+        (x.get("mission_id") for x in agents if x.get("mission_id")),None
+    )
+    snapshot["registry_snapshot_type"]="RUN_EVIDENCE_SNAPSHOT_NOT_CANONICAL"
+    return snapshot
 
 def main():
     agents=collect_agents()
@@ -127,6 +185,14 @@ def main():
         "production_or_main_changes_authorized":False
     }
     (OUT/"consensus.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
+    base_registry=json.loads(pathlib.Path("agents/registry.json").read_text(encoding="utf-8"))
+    registry_snapshot=build_registry_snapshot(
+        base_registry,agents,builder_summaries,
+        os.getenv("GITHUB_RUN_ID",""),os.getenv("GITHUB_SHA","")
+    )
+    (OUT/"registry-snapshot.json").write_text(
+        json.dumps(registry_snapshot,ensure_ascii=False,indent=2),encoding="utf-8"
+    )
     lines=[
         "# MX-ATOM AI Collaboration — Evidence Consensus",
         "",
