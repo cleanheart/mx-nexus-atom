@@ -103,6 +103,48 @@ def build_knowledge_pack(agents,reviews,mission_id=""):
     }
     return pack
 
+
+def render_knowledge_brief(pack,max_resources=5):
+    """Render a compact, explicitly provisional teaching pack for the next mission."""
+    lines=[
+        "# MX-ATOM Peer-Learning Brief",
+        "",
+        "Status: provisional teaching material. Peer review is not proof of truth or execution correctness.",
+        "Only candidates accepted by at least two distinct model identities are included below.",
+        "A domain-specific test and Project Owner acceptance are still required.",
+        "",
+    ]
+    resources=pack.get("teacher_candidates",[])[:max_resources]
+    if not resources:
+        lines.append("No teacher candidate met the two-distinct-model acceptance threshold in the previous run.")
+    for resource in resources:
+        lines.extend([
+            "## "+str(resource.get("topic","general"))+" — "+str(resource.get("teacher_candidate_agent_id")),
+            "Model: "+str(resource.get("teacher_candidate_model")),
+            "Status: PEER_REVIEWED_TEACHER_CANDIDATE (not execution-verified)",
+            "Source response SHA256: "+str(resource.get("source_response_sha256")),
+        ])
+        for review in resource.get("reviews",[])[:2]:
+            lines.extend([
+                "### Teaching note from "+str(review.get("reviewer_agent_id")),
+                str(review.get("teaching_note",""))[:500],
+                "Exercise: "+str(review.get("learner_exercise",""))[:300],
+                "Answer key: "+str(review.get("answer_key",""))[:300],
+                "Counterexample: "+str(review.get("counterexample",""))[:300],
+                "Test: "+str(review.get("falsifiable_test",""))[:300],
+            ])
+        lines.append("")
+    if pack.get("disputed_or_revision_required"):
+        lines.append("## Disputed material to re-check")
+        for item in pack["disputed_or_revision_required"][:5]:
+            lines.append(
+                "- "+str(item.get("builder_agent_id"))+" reviewed by "
+                +str(item.get("reviewer_agent_id"))+": "
+                +str(item.get("recommendation"))+" / "+str(item.get("assessment"))
+                +"; "+str(item.get("counterexample",""))[:220]
+            )
+    return "\n".join(lines)+"\n"
+
 def main():
     agents=collect_agents()
     reviews=collect_reviews()
