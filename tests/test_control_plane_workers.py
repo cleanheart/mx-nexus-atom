@@ -43,7 +43,7 @@ class ControlPlaneFlowTests(unittest.TestCase):
         status,verify_claim=self.request("POST","/api/v1/workers/verify/claim",{},api.WORKER_TOKEN)
         self.assertEqual(status,200)
         verdict=verify_result(verify_claim["mission"])
-        self.assertEqual(verdict["verdict"],"verified")
+        self.assertEqual(verdict["verdict"],"verified",msg=repr(verdict))
         status,done=self.request("POST",f"/api/v1/missions/{mid}/verification",verdict,api.WORKER_TOKEN)
         self.assertEqual(status,200);self.assertEqual(done["status"],"verified")
     def test_owner_auth_required(self):
