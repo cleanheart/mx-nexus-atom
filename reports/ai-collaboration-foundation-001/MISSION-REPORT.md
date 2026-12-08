@@ -60,8 +60,8 @@ Admission is not task-quality acceptance. Several admitted models produced incom
 - Run #26 cross-agent job completed and produced artifact `16198311029`.
 - The first reviewer response was not a substantive critique; it largely repeated its own generic proposal and contained incorrect binary64 claims. It is recorded as a review-quality failure, not Independent Review PASS.
 - A repair was applied: the cross-review prompt now requires structured JSON fields (specific builder claim, assessment, counterexample, falsifiable test, confidence), and the artifact also includes deterministic arithmetic checks for Int64 and binary64.
-- Run #27 uses an interim reviewer mapping and is still being processed at report time.
-- Run #28 contains the corrected reviewer script and is pending/queued at report time. It must be inspected before accepting cross-agent review.
+- Run #27 completed with cross-review failure: the workflow downloaded Agent 01 and Agent 07, while the interim script still attempted to load Agent 02. This was a path/contract mismatch, not a model response failure.
+- Run #28 contains the corrected Agent 07 reviewer mapping and structured critique gate. It is still queued/pending at the latest check and must be inspected before accepting cross-agent review.
 
 ## 5. Failure and repair history
 
