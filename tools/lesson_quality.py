@@ -4,7 +4,7 @@ import re
 def _affirmative_phrase(text, phrase):
     for match in re.finditer(re.escape(phrase), text):
         prefix=text[max(0,match.start()-40):match.start()]
-        if not re.search(r"\\bnot\\b|\\bnever\\b|\\bno\\b",prefix):
+        if not re.search(r"\bnot\b|\bnever\b|\bno\b",prefix):
             return True
     return False
 
@@ -34,7 +34,7 @@ def evaluate_lesson(text):
     for label,needles in required.items():
         if not any(n in lower for n in needles):
             reasons.append("missing_"+label)
-    if re.search(r"\\x60{3}\\s*(python|javascript|js)\\b",lower):
+    if re.search(r"\x60{3}\s*(python|javascript|js)\b",lower):
         reasons.append("foreign_language_code_fence")
     forbidden=(
         "python/javascript dsl","python/js dsl","type checking at runtime",
