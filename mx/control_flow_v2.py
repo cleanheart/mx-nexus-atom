@@ -62,25 +62,16 @@ def _successors(block):
     _fail(f"Invalid terminator {term.opcode!r}")
 
 
-def _topological_order(blocks, successors, entry):
-    indegree = {bid: 0 for bid in blocks}
-    for targets in successors.values():
-        for target in targets:
-            indegree[target] += 1
-    ready = deque(sorted(bid for bid, degree in indegree.items() if degree == 0))
-    order = []
-    while ready:
-        bid = ready.popleft()
-        order.append(bid)
-        for target in successors[bid]:
-            indegree[target] -= 1
-            if indegree[target] == 0:
-                ready.append(target)
-    if len(order) != len(blocks):
-        _fail("CFG cycle detected; loops are not supported in v1.0")
-    if order[0] != entry:
-        _fail("Entry block must be the unique source block")
-    return order
+def _reachable_blocks(successors, entry):
+    reachable = set()
+    pending = [entry]
+    while pending:
+        bid = pending.pop()
+        if bid in reachable:
+            continue
+        reachable.add(bid)
+        pending.extend(successors[bid])
+    return reachable
 
 
 def _pop(stack, expected, where):
@@ -91,7 +82,7 @@ def _pop(stack, expected, where):
         _fail(f"Expected {expected} on stack at {where}, got {actual}")
 
 
-def _transfer(ins, stack, initialized, fn, signatures, where):
+def _transfer(ins, stack, initialized, fn, signatures, where, *, strict=True):
     op, arg = ins.opcode, ins.operand
     binary_int = {"ADD", "SUB", "MUL", "DIV", "MOD"}
     comparisons = {"EQ", "NE", "LT", "LE", "GT", "GE"}
@@ -108,7 +99,7 @@ def _transfer(ins, stack, initialized, fn, signatures, where):
             _fail(f"Invalid local slot at {where}")
         expected = fn.local_types[arg]
         if op == "LOAD_LOCAL":
-            if arg not in initialized:
+            if strict and arg not in initialized:
                 _fail(f"Read of uninitialized local at {where}")
             stack.append(expected)
         else:
@@ -136,9 +127,9 @@ def _transfer(ins, stack, initialized, fn, signatures, where):
     elif op == "KILL_LOCAL":
         if type(arg) is not int or not 0 <= arg < len(fn.local_types):
             _fail(f"Invalid local slot at {where}")
-        if arg not in initialized:
+        if strict and arg not in initialized:
             _fail(f"Kill of uninitialized local at {where}")
-        initialized.remove(arg)
+        initialized.discard(arg)
     elif op == "CALL":
         if (type(arg) is not tuple or len(arg) != 2
                 or type(arg[0]) is not str or type(arg[1]) is not int):
@@ -212,48 +203,67 @@ def verify_cfg(program):
                 if target not in blocks:
                     _fail(f"Missing target block {target} in {fn.name}")
                 predecessors[target].append(bid)
-        order = _topological_order(blocks, successors, fn.entry_block)
         if predecessors[fn.entry_block]:
             _fail(f"Entry block has predecessors in {fn.name}")
-        reachable = set()
-        work = [fn.entry_block]
-        while work:
-            bid = work.pop()
-            if bid in reachable:
-                continue
-            reachable.add(bid)
-            work.extend(successors[bid])
+        reachable = _reachable_blocks(successors, fn.entry_block)
         if reachable != set(blocks):
             _fail(f"Unreachable block in {fn.name}")
 
-        # Abstract state is (operand stack types, initialized local slots).
+        # Forward must-analysis: exact stack agreement plus intersection of
+        # definitely-initialized locals at every join.
         incoming = {fn.entry_block: ((), frozenset(range(len(fn.parameter_types))))}
-        for bid in order:
+        queue = deque([fn.entry_block])
+        queued = {fn.entry_block}
+        while queue:
+            bid = queue.popleft()
+            queued.discard(bid)
+            stack_in, init_in = incoming[bid]
+            stack, initialized = list(stack_in), set(init_in)
+            block = blocks[bid]
+            for index, ins in enumerate(block.instructions):
+                _transfer(ins, stack, initialized, fn, signatures,
+                          f"{fn.name}:{bid}:{index}", strict=False)
+                if len(stack) > MAX_OPERAND_STACK_DEPTH:
+                    _fail(f"Operand stack limit exceeded at {fn.name}:{bid}:{index}")
+            term = block.terminator
+            if term.opcode == "BRANCH":
+                _pop(stack, "Bool", f"{fn.name}:{bid}:BRANCH")
+            out_state = (tuple(stack), frozenset(initialized))
+            for target in successors[bid]:
+                previous = incoming.get(target)
+                if previous is None:
+                    merged = out_state
+                else:
+                    if previous[0] != out_state[0]:
+                        _fail(f"Incompatible operand stack state at join {fn.name}:{target}")
+                    merged = (previous[0], previous[1].intersection(out_state[1]))
+                if previous != merged:
+                    incoming[target] = merged
+                    if target not in queued:
+                        queue.append(target)
+                        queued.add(target)
+
+        # Validate local reads/kills only after all predecessors and back-edges
+        # have contributed to the fixed-point state.
+        for bid in sorted(reachable):
             if bid not in incoming:
                 _fail(f"Missing incoming state for block {bid}")
             stack_in, init_in = incoming[bid]
             stack, initialized = list(stack_in), set(init_in)
             block = blocks[bid]
             for index, ins in enumerate(block.instructions):
-                _transfer(ins, stack, initialized, fn, signatures, f"{fn.name}:{bid}:{index}")
+                _transfer(ins, stack, initialized, fn, signatures,
+                          f"{fn.name}:{bid}:{index}", strict=True)
                 if len(stack) > MAX_OPERAND_STACK_DEPTH:
                     _fail(f"Operand stack limit exceeded at {fn.name}:{bid}:{index}")
             term = block.terminator
             if term.opcode == "BRANCH":
                 _pop(stack, "Bool", f"{fn.name}:{bid}:BRANCH")
-            elif term.opcode == "JUMP":
-                pass
             elif term.opcode == "RETURN":
                 if len(stack) != 1 or stack[0] != fn.return_type:
                     _fail(f"RETURN stack/result mismatch in {fn.name}:{bid}")
-                stack.clear()
-            state = (tuple(stack), frozenset(initialized))
-            for target in successors[bid]:
-                previous = incoming.get(target)
-                if previous is None:
-                    incoming[target] = state
-                elif previous != state:
-                    _fail(f"Incompatible stack/local state at join {fn.name}:{target}")
+            elif term.opcode != "JUMP":
+                _fail(f"Invalid terminator {term.opcode!r} in {fn.name}:{bid}")
         if any(blocks[bid].terminator.opcode != "RETURN" and not successors[bid]
                for bid in blocks):
             _fail(f"Reachable path does not return in {fn.name}")
