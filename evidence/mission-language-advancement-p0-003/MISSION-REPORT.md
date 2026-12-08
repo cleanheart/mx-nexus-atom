@@ -1,25 +1,29 @@
 # MX-ATOM LANGUAGE ADVANCEMENT P0-003
 
-Status: PARTIAL — implementation slice and an exact-SHA CI run passed; final evidence revision CI and independent review remain pending.
+Status: PARTIAL — Branch-Join implementation and final exact-SHA CI PASS; independent review pending.
 
-## Verified base
+## Verified base and final candidate
 - Parent candidate: `6dea33cc6f1999b0c0020c4a0db2205261e532d7`
 - Development branch: `mission/atom-branch-join-lifetime-p0-003`
-- Frozen main contract blob: `c01268d49cda864254cd70cc012f9d88e3df7fac`
+- Final implementation SHA: `6b8d46cc1c19c039ff34b31bfc9bceff84d43ced`
+- Frozen MXBC contract blob on main and development branch: `c01268d49cda864254cd70cc012f9d88e3df7fac` (identical).
 
-## Implemented capability
-Forward worklist dataflow with must-initialized intersection at branch joins, fixed-point processing for back-edges, and a post-convergence validation pass. Reachability prevents unreachable blocks from contributing state.
+## New capability implemented
+Forward worklist dataflow over reachable typed CFG blocks. Each block carries operand-stack types and a set of definitely initialized local slots. Join points require exact stack agreement and intersect initialized-local sets. Back-edges participate in fixed-point iteration. A post-convergence validation pass checks LOAD_LOCAL and KILL_LOCAL. Unreachable blocks do not contribute state.
 
 ## Demonstrated
-Cases A-E and an adversarial loop case are implemented as CFG tests. A checked-in ATOM source file is compiled through parser, semantic checking, typed CFG, MXBC v2 encoding, strict decoding/verifier and runtime; both Bool inputs produce 42. A checked-in invalid source file is rejected for an Int if-condition.
+Cases A-E plus an adversarial loop case pass their expected accept/reject outcomes. Checked-in ATOM source is parsed, semantically checked, lowered to typed CFG, encoded to MXBC v2.0, strict-verified and executed; both Bool inputs return 42. Invalid source is rejected with a semantic type diagnostic.
 
-## CI evidence
-Run 47970882403 passed 375/375 full-suite tests on SHA `47ebf1fbad0760a71ccde89fd6543ee53fff19a2`. This is not yet the final SHA after subsequent evidence/test fixture edits.
+## Exact-SHA CI
+- Run: `47971089148`
+- Job: `147157149659`
+- Full suite: `375/375 PASS`
+- Exact SHA: `6b8d46cc1c19c039ff34b31bfc9bceff84d43ced`
+- URL: https://github.com/cleanheart/mx-nexus-atom/actions/runs/47971089148
 
 ## Remaining gates
-- Re-run full CI on final evidence SHA.
-- Independent review pending; no independent Agent A/B/C/D execution is claimed.
-- Exact source byte/line/column diagnostic mapping is not yet implemented; semantic diagnostic exists.
-- Owner acceptance pending.
+- Independent Review: PENDING; no independent Agent A/B/C/D execution is claimed.
+- Source diagnostic byte offset and line/column span mapping: not yet implemented.
+- Owner acceptance: pending.
 
-No merge, release, deployment, or canonical promotion.
+No merge, release, deployment, or canonical promotion was performed.
