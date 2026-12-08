@@ -5,7 +5,7 @@ from .lexer_v2 import lex_v2, LexError
 from .diagnostics_v2 import DiagnosticError
 from .ast_v2 import (
     Assign, Binary, BoolLiteral, Call, Function, IntLiteral, Let, Name, Parameter, Program,
-    Return, TypeName, Unary, Block, IfStatement, SourceSpan, StringLiteral,
+    Return, TypeName, Unary, Block, IfStatement, WhileStatement, SourceSpan, StringLiteral,
 )
 
 
@@ -156,6 +156,12 @@ class Parser:
         if self.accept("return"):
             value = self.expression()
             return self._mark(Return(value), start, self.last.end)
+        if self.accept("while"):
+            self.expect("(")
+            condition = self.expression()
+            self.expect(")")
+            body = self.block()
+            return self._mark(WhileStatement(condition, body), start, self.last.end)
         if self.accept("if"):
             self.expect("(")
             condition = self.expression()
@@ -169,7 +175,7 @@ class Parser:
             return self._mark(IfStatement(condition, then_block, else_block),
                               start, self.last.end)
         token = self.current
-        raise ParseError("Expected let, assignment, return, if, or }", self.source, token.start, token.end)
+        raise ParseError("Expected let, assignment, return, if, while, or }", self.source, token.start, token.end)
 
     _PRECEDENCE = {"==": 1, "!=": 1, "<": 1, "<=": 1, ">": 1, ">=": 1,
                    "+": 2, "-": 2, "*": 3, "/": 3, "%": 3}
