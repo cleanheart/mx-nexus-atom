@@ -29,7 +29,7 @@ class RegistryTests(unittest.TestCase):
         self.assertEqual(item["role"], "cleanheart-coordinator")
         self.assertTrue(item["coordinator"])
         self.assertEqual(item["admission_status"], "NOT_TESTED")
-        self.assertEqual(len([x for x in self.registry["models"] if x["coordinator"]]), 1)
+        self.assertEqual(len([x for x in self.registry["models"] if x.get("coordinator", False)]), 1)
 
     def test_replacements_are_distinct_unverified_candidates(self):
         by_id = {item["agent_id"]: item for item in self.registry["models"]}
