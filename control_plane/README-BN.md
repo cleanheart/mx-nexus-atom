@@ -52,3 +52,22 @@ This is a tested prototype boundary, not a production deployment. Production req
 - Android and Windows client authentication and API integration.
 - Explicit Research/Business database and authorization isolation tests.
 - Live-model worker acceptance on the intended host.
+
+## Local 3D preview with the live API
+
+Terminal 1 — start the API with local-only tokens:
+```bash
+export MX_OWNER_TOKEN='local-owner-token-change-this'
+export MX_WORKER_TOKEN='local-worker-token-change-this'
+export MX_CONTROL_DB='./var/mx-control.sqlite3'
+python -m control_plane.mx_control_plane
+```
+
+Terminal 2 — start the React lab:
+```bash
+cd web/react-lab
+npm install
+npm run dev
+```
+
+Open the local Vite URL and choose “3D Agent Orbit”. Vite proxies /api requests to 127.0.0.1:8787 during development. The model registry will show actual worker heartbeats; no heartbeat means the worker is not active. For static production builds, configure the HTTPS reverse proxy to route /api to the control-plane service on the same origin.
