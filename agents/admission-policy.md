@@ -35,3 +35,10 @@ Each attempt records model reference, runtime, run/job/task IDs, attempt path, i
 - Model output is untrusted data. Never execute or apply it automatically.
 - No agent may merge, release, deploy, alter protected branches, or change production contracts.
 - Owner approval is required for architecture or integration decisions.
+
+
+## CleanHeart coordinator
+- MXA-11 is the dedicated CleanHeart coordinator candidate. It must pass the same Bismillah gate as every other model before receiving a mission-planning task.
+- CleanHeart failure never blocks the other model slots; they continue from the Owner's original mission command and record the missing coordinator plan.
+- CleanHeart's proposed workstreams are untrusted until peer review and Owner approval.
+- See [CleanHeart Charter](cleanheart-charter.md) and [Peer Learning Protocol](peer-learning-protocol.md).
