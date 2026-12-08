@@ -4,10 +4,12 @@ This front-end is additive: legacy v0.1 lexing remains unchanged.
 """
 from dataclasses import dataclass
 import unicodedata
+from .diagnostics_v2 import DiagnosticError
 
 
-class LexError(ValueError):
-    pass
+class LexError(DiagnosticError):
+    def __init__(self, message, source="", start=0, end=None):
+        super().__init__(message, category="lexical", source=source, start=start, end=end)
 
 
 @dataclass(frozen=True)
@@ -35,13 +37,13 @@ def _ident_continue(ch: str) -> bool:
 
 def lex_v2(source: str) -> tuple[Token, ...]:
     if type(source) is not str or not 1 <= len(source) <= 65536:
-        raise LexError("Source must contain 1–65536 Unicode characters")
+        raise LexError("Source must contain 1–65536 Unicode characters", source if type(source) is str else "", 0, 0)
     if unicodedata.normalize("NFC", source) != source:
-        raise LexError("Source must use NFC")
+        raise LexError("Source must use NFC", source, 0, len(source))
     for offset, ch in enumerate(source):
         category = unicodedata.category(ch)
         if category[0] in "CZ" and ch not in " \t\n\r":
-            raise LexError(f"Forbidden Unicode character at offset {offset}")
+            raise LexError(f"Forbidden Unicode character at offset {offset}", source, offset, offset + 1)
 
     tokens = []
     i = 0
@@ -92,6 +94,6 @@ def lex_v2(source: str) -> tuple[Token, ...]:
             column += i - start
             tokens.append(Token("IDENT", value, start, i, start_line, start_column))
             continue
-        raise LexError(f"Unexpected character {ch!r} at line {line}, column {column}")
+        raise LexError(f"Unexpected character {ch!r} at line {line}, column {column}", source, i, i + 1)
     tokens.append(Token("EOF", "", len(source), len(source), line, column))
     return tuple(tokens)
