@@ -22,12 +22,14 @@ The PR #11 candidate codec did not match several normative field layouts in the 
 3. DEBUG: candidate encoded five-field 16-byte records; contract requires six u32 fields in 24-byte records.
 4. INTEGRITY: candidate encoded a 32-bit algorithm value without a separate digest-length field; contract requires u16 algorithm ID, u16 digest length, and 32-byte digest.
 5. Signed Int canonical ordering: candidate sorted little-endian byte strings, which is not equivalent to signed numeric order.
+6. KILL_LOCAL runtime behavior: candidate cleared the concrete local slot, conflicting with the Owner Decision that runtime execution is a deterministic no-op while only verifier abstract initialization state is cleared.
 
 ## Implemented changes in this branch
 
 - Updated `mx/bytecode_v2.py` to use the frozen CONSTANTS, FUNCTIONS, DEBUG, and INTEGRITY layouts.
 - Updated constant canonicalization and decoder validation to use signed numeric Int ordering.
 - Updated `tests/test_mxbc_v2_roundtrip.py` with layout/field-order assertions and signed-order regression coverage; updated DEBUG fixtures to six fields.
+- Updated `mx/runtime_mxbc_v2.py` so KILL_LOCAL leaves concrete locals and operand stack unchanged; added a stack-preservation regression test.
 - No change to the frozen contract document, MXBC v1, Main, PR #11, or other mission branches.
 
 ## Verification state
