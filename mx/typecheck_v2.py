@@ -1,6 +1,6 @@
 """Static type and lexical-scope checker for ATOM v0.2."""
 from dataclasses import dataclass
-from .ast_v2 import Binary, BoolLiteral, Call, IntLiteral, StringLiteral, Name, Unary, Let, Return, Block, IfStatement
+from .ast_v2 import Assign, Binary, BoolLiteral, Call, IntLiteral, StringLiteral, Name, Unary, Let, Return, Block, IfStatement
 
 
 class TypeCheckError(ValueError):
@@ -82,6 +82,16 @@ def _check_block(block, inherited_scope, signatures, return_type):
                 raise TypeCheckError(f"Variable {statement.name!r}: expected {declared}, got {actual}",
                                      span=statement.value.span, category="type")
             scope[statement.name] = declared
+        elif isinstance(statement, Assign):
+            if statement.name not in scope:
+                raise TypeCheckError(f"Unknown local {statement.name!r}",
+                                     span=statement.span, category="scope")
+            actual = _expr_type(statement.value, scope, signatures)
+            expected = scope[statement.name]
+            if actual != expected:
+                raise TypeCheckError(
+                    f"Assignment to {statement.name!r}: expected {expected}, got {actual}",
+                    span=statement.value.span, category="type")
         elif isinstance(statement, Return):
             actual = _expr_type(statement.value, scope, signatures)
             if actual != return_type:
