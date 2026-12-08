@@ -95,6 +95,35 @@ fn main() -> Int { return helper(21) }
         self.assertEqual(decoded, program)
         self.assertEqual(debug, ((0, 0, 12, 12, 1, 4),))
 
+    def test_signed_int_constants_are_sorted_numerically(self):
+        program = CFGProgram(2, (
+            CFGFunction("main", (), "Int", (), 0, (
+                BasicBlock(0, (
+                    Instruction("CONST_INT", 1),
+                    Instruction("CONST_INT", -2),
+                    Instruction("ADD"),
+                ), Instruction("RETURN")),
+            )),
+        ), "main")
+        artifact = encode_mxbc_v2(program)
+        pos = 24
+        constants = None
+        while pos < len(artifact):
+            sid, _flags, length = struct.unpack_from("<HHI", artifact, pos)
+            start = pos + 8
+            if sid == 1:
+                constants = artifact[start:start + length]
+                break
+            pos = start + length
+        count, = struct.unpack_from("<I", constants)
+        self.assertEqual(count, 2)
+        values = [
+            struct.unpack_from("<q", constants, 4 + index * 16 + 8)[0]
+            for index in range(count)
+        ]
+        self.assertEqual(values, [-2, 1])
+        self.assertEqual(decode_mxbc_v2(artifact)[0], program)
+
     def test_wire_record_widths_match_frozen_mxbc_v2_contract(self):
         program = self.compile("fn main() -> Int { return 7 }")
         artifact = encode_mxbc_v2(program, debug_records=((0, 0, 0, 0, 1, 1),))
