@@ -1,0 +1,67 @@
+name: MX NEXUS Shared Control Plane + Research Workers + 3D UI
+on:
+  push:
+    branches: [mirror/mx-shared-backend-research-workers-3d-001]
+  pull_request:
+    paths:
+      - 'control-plane/**'
+      - 'control_plane/**'
+      - 'tests/test_control_plane_workers.py'
+      - 'web/react-lab/public/research-3d/**'
+      - '.github/workflows/mx-shared-control-plane.yml'
+permissions:
+  contents: read
+concurrency:
+  group: mx-shared-control-plane-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  control-plane-and-workers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Compile control plane and worker processes
+        run: python -m compileall -q control_plane
+      - name: Run API and independent worker lifecycle tests
+        env:
+          MX_OWNER_TOKEN: ci-owner-token
+          MX_WORKER_TOKEN: ci-worker-token
+          MX_CONTROL_DB: ${{ runner.temp }}/mx-control-test.sqlite3
+        run: python -m unittest discover -s tests -p 'test_control_plane_workers.py' -v
+      - name: Validate 3D model JavaScript syntax
+        run: node --check web/react-lab/public/research-3d/app.js
+      - name: Upload test evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mx-shared-control-plane-test-evidence-${{ github.run_number }}
+          path: |
+            control_plane/
+            tests/test_control_plane_workers.py
+            web/react-lab/public/research-3d/
+          retention-days: 14
+  react-lab-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install React lab dependencies
+        working-directory: web/react-lab
+        run: npm install --no-audit --no-fund
+      - name: Build existing React lab and publish static 3D model
+        working-directory: web/react-lab
+        run: |
+          npm run build
+          test -s dist/research-3d/index.html
+          test -s dist/research-3d/app.js
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mx-nexus-3d-agent-command-model-${{ github.run_number }}
+          path: web/react-lab/dist/
+          retention-days: 14
