@@ -84,6 +84,7 @@ class Continue:
 class Return:
     block: int
     value: Expression
+    exited: tuple = ()
 
 
 @dataclass(frozen=True)
@@ -201,6 +202,7 @@ class _Builder:
     def __init__(self, bound, fn):
         self.bound, self.fn = bound, fn
         self.blocks = []
+        self.extra_local_types = []
 
     def new(self, role, loop_id=None):
         self.blocks.append([role, loop_id, [], None])
@@ -260,8 +262,7 @@ class _Builder:
 
     def region(self, scope, bid):
         slots = self.slots(scope)
-        return [f if isinstance(f, Return) else replace(f, exited=f.exited + slots)
-                for f in self.seq(scope.statements, bid)]
+        return [replace(f, exited=f.exited + slots) for f in self.seq(scope.statements, bid)]
 
     def stmt(self, stmt, bid):
         if isinstance(stmt, (ast.Let, ast.Assign)):
@@ -310,6 +311,8 @@ class _Builder:
                 normal.append(f)
             elif isinstance(f, Break) and f.loop_id == lid:
                 self.route(replace(f, exited=f.exited + for_slots), stop, lid)
+            elif isinstance(f, Return):
+                abrupt.append(replace(f, exited=f.exited + for_slots))
             else:
                 abrupt.append(f)
         if normal:
@@ -324,18 +327,30 @@ class _Builder:
 
     def build(self):
         fn = self.fn
+        fid = self.bound.function_ids[id(fn)]
+        locals_by_slot = {b.slot: b.type_name for b in self.bound.bindings.values() if b.function == fid}
+        base_local_count = len(locals_by_slot)
         for f in self.seq(fn.body, self.new('entry')):
             if not isinstance(f, Return):
                 raise FlowError("function has a non-returning structural exit")
-            self.finish(f.block, Terminator('RETURN', expr=f.value))
+            # Evaluate the return expression before destroying any lexical scope.
+            # A hidden typed slot preserves the value across cleanup edges.
+            exited = f.exited + self.slots(fn)
+            return_slot = base_local_count + len(self.extra_local_types)
+            self.extra_local_types.append(fn.return_type.name)
+            self.blocks[f.block][2].append(Operation('STORE', return_slot, f.value))
+            return_block = self.new('return')
+            self.finish(return_block, Terminator(
+                'RETURN', expr=Expression('local', fn.return_type.name, return_slot)))
+            destination = self.destination(return_block, exited)
+            self.finish(f.block, Terminator('JUMP', (destination,)))
         if any(term is None for _, _, _, term in self.blocks):
             raise FlowError("unterminated symbolic block")
         blocks = tuple(Block(i, role, lid, tuple(ops), term)
                        for i, (role, lid, ops, term) in enumerate(self.blocks))
-        fid = self.bound.function_ids[id(fn)]
-        locals_by_slot = {b.slot: b.type_name for b in self.bound.bindings.values() if b.function == fid}
         typed = Function(fn.name, tuple(p.type_name.name for p in fn.parameters), fn.return_type.name,
-                         tuple(locals_by_slot[i] for i in range(len(locals_by_slot))), blocks)
+                         tuple(locals_by_slot[i] for i in range(base_local_count))
+                         + tuple(self.extra_local_types), blocks)
         plan = _analyze(typed, internal=True)
         finalized = []
         for block in typed.blocks:
