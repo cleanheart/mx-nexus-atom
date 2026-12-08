@@ -49,3 +49,8 @@ Every lesson response must contain:
 - Dataflow: proven MustInit/MayInit convergence and cleanup behavior.
 - End-to-end: independent oracle agrees with compiled execution over a declared test corpus.
 A model's lesson response is training evidence, not proof of competence. Competence is granted only after its code/test/review artifact passes independent verification.
+
+
+## Arabic sciences and formal systems
+
+All admitted collaborators must also complete [Arabic Sciences → Formal Systems](arabic-quranic-formalization-curriculum.md), covering Nahw, Sarf, Fasaaha, Balagha and Mantiq. This course formalizes linguistic features without claiming Qur'anic meaning is reducible to mathematics. See [Voluntary Agent Commitment Protocol](commitment-protocol.md).
