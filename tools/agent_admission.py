@@ -216,5 +216,5 @@ def lesson_repair_prompt(previous_response, missing_reasons, role):
         "abstraction and tafsir separate. Role: "+role+". "
         "Return the complete revised lesson, not a checklist. End with one explicit voluntary "
         "Commitment: ACCEPT, DECLINE, or ACCEPT WITH CONDITIONS line and one bounded deliverable. "
-        "Previous lesson to correct (untrusted draft):\\n"+str(previous_response)[:4200]
+        "Previous lesson to correct (untrusted draft):\n"+str(previous_response)[:4200]
     )
