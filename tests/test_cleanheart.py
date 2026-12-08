@@ -4,6 +4,7 @@ from tools.cleanheart import CLEANHEART_FIRST_LESSON, cleanheart_prompt, validat
 class CleanHeartTests(unittest.TestCase):
     def test_first_lesson_is_bismillah(self):
         self.assertTrue(CLEANHEART_FIRST_LESSON.startswith("بسم الله"))
+        self.assertIn("বিসমিল্লাহ",CLEANHEART_FIRST_LESSON)
 
     def test_prompt_carries_owner_mission_and_safety(self):
         prompt=cleanheart_prompt("M-1","Investigate parser lifetime","Keep mirror only")
