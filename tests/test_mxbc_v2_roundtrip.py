@@ -1,6 +1,7 @@
 import hashlib
 import struct
 import unittest
+from pathlib import Path
 
 from mx.parser_v2 import parse_v2
 from mx.control_flow_compiler_v2 import compile_cfg_v2
@@ -355,15 +356,8 @@ fn main() -> Int { return recurse(0) }
 
 
     def test_branch_join_source_compiles_to_verified_mxbc_and_executes(self):
-        source = """
-fn main(flag: Bool) -> Int {
-  if (flag) {
-    return 41 + 1
-  } else {
-    return 20 + 22
-  }
-}
-"""
+        source = (Path(__file__).resolve().parents[1] /
+                  "examples" / "branch_join_lifetime.atom").read_text(encoding="utf-8")
         artifact = compile_source_mxbc_v2(source)
         verified = verify_mxbc_v2(artifact)
         self.assertEqual(verified.entry, "main")
@@ -372,11 +366,8 @@ fn main(flag: Bool) -> Int {
 
     def test_invalid_source_reports_semantic_diagnostic(self):
         from mx.typecheck_v2 import TypeCheckError
-        source = """
-fn main() -> Int {
-  if (1) { return 1 } else { return 2 }
-}
-"""
+        source = (Path(__file__).resolve().parents[1] /
+                  "examples" / "invalid_branch_condition.atom").read_text(encoding="utf-8")
         with self.assertRaisesRegex(TypeCheckError, "if condition must be Bool"):
             compile_source_mxbc_v2(source)
 
