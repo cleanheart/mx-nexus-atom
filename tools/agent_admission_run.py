@@ -178,7 +178,8 @@ try:
         commitment_status=commitment_status(lesson),
         commitment_evidence_sha256=digest(lesson) if commitment_status(lesson)!="UNDECLARED" else None
     )
-    if r["status"]!="responded":
+    lesson_failed=r["status"]!="responded"
+    if lesson_failed and ROLE!="cleanheart-coordinator":
         save()
         print(json.dumps({"agent":r["agent_id"],"status":r["status"],
                           "repair_status":repair_status,
@@ -212,6 +213,13 @@ try:
         r["cleanheart_plan_sha256"]=evidence["raw_response_sha256"]
         r["cleanheart_plan_valid"]=validation["valid"]
         save()
+    if lesson_failed:
+        save()
+        print(json.dumps({"agent":r["agent_id"],"status":r["status"],
+                          "repair_status":repair_status,
+                          "reasons":quality.get("reasons",[]),
+                          "cleanheart_plan_status":r.get("cleanheart_plan_status")}),flush=True)
+        sys.exit(1)
 except Exception as e:
     r.update(status="error",failure=type(e).__name__+":"+str(e)[:180])
     save()
