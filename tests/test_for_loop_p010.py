@@ -1,7 +1,7 @@
 import unittest
 
 from mx.ast_v2 import ForStatement
-from mx.parser_v2 import parse_v2, parse_v2 as parse_program, ParseError, Parser
+from mx.parser_v2 import parse_v2, ParseError, Parser
 from mx.typecheck_v2 import check_program, TypeCheckError
 from mx.control_flow_compiler_v2 import compile_cfg_v2
 from mx.control_flow_v2 import verify_cfg
@@ -236,11 +236,11 @@ class ForLoopP010Tests(unittest.TestCase):
     def test_quoted_punctuation_remains_a_string_literal(self):
         for punctuation in ("(", ")", ";", ","):
             with self.subTest(punctuation=punctuation):
-                program = parse_program(f'fn main() -> String {{ return "{punctuation}" }}')
+                program = parse_v2(f'fn main() -> String {{ return "{punctuation}" }}')
                 self.assertEqual(program.functions[0].body[0].value.value, punctuation)
 
     def test_initializer_diagnostic_span_with_unicode_and_line_endings(self):
-        for newline in ("\\n", "\\r\\n"):
+        for newline in ("\n", "\r\n"):
             with self.subTest(newline=repr(newline)):
                 source = newline.join((
                     "# বাংলা comment",
