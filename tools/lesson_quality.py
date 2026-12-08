@@ -3,8 +3,9 @@ import re
 
 def _affirmative_phrase(text, phrase):
     for match in re.finditer(re.escape(phrase), text):
-        prefix=text[max(0,match.start()-40):match.start()]
-        if not re.search(r"\bnot\b|\bnever\b|\bno\b",prefix):
+        sentence_start=max(text.rfind(".",0,match.start()),text.rfind("\\n",0,match.start()))+1
+        prefix=text[sentence_start:match.start()]
+        if not re.search(r"\bnot\b|\bnever\b|\bno\b|\bavoid\b|\bdo not claim\b",prefix):
             return True
     return False
 
