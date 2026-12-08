@@ -13,6 +13,9 @@ class AdmissionTests(unittest.TestCase):
     def test_leading_whitespace(self):
         self.assertTrue(admitted(" \n" + TOKEN + " accepted"))
 
+    def test_bengali_punctuation_after_token_is_allowed(self):
+        self.assertTrue(admitted(TOKEN + "। শুরু করছি"))
+
     def test_english_prefix_fails(self):
         self.assertFalse(admitted("Hello " + TOKEN))
 
