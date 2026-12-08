@@ -1,7 +1,7 @@
 import unittest
 from tools.agent_admission import TOKEN, admitted, digest, prompt, task_prompt
 
-class AdmissionTests(unittest.TestCase):
+class AdmissionTests(unittest.TestCase):\n    """Deterministic tests for the exact admission gate and language-specific task."""
     def test_exact_prefix(self):
         self.assertTrue(admitted(TOKEN + "\\nModel ID: x"))
 
