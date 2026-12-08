@@ -51,6 +51,10 @@ def database():
     db=connect()
     try:
         yield db
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
     finally:
         db.close()
 
