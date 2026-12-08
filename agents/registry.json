@@ -9,7 +9,7 @@
       "provider_or_repo": "Qwen",
       "runtime": "llama.cpp CPU / Hugging Face GGUF",
       "role": "syntax",
-      "admission_status": "PENDING",
+      "admission_status": "ADMITTED",
       "historical_inference": {
         "status": "LOG_CONFIRMED_RESPONSE",
         "run_id": 46293918235,
@@ -18,8 +18,19 @@
         "response_sha256": null,
         "artifact_retention": "expired"
       },
-      "latest_task_id": null,
-      "failure_history": []
+      "latest_task_id": "MX-ATOM-AI-COLLAB-FOUNDATION-001-01",
+      "failure_history": [],
+      "latest_admission": {
+        "run_id": 48123649171,
+        "code_sha": "9eb6f9d84e8fe8dd09673e416ab9ae02db9c0941",
+        "artifact_id": 16197435527,
+        "status": "ADMITTED",
+        "admission_response_sha256": "170de1bdf779c80d0de96e86b66e39c9619346738d5b1a3210efaf127a0e369b",
+        "response_sha256": "ace02936d08c7b7e8a802bdb2756efffd0ac96980e10d5f0803b696ab5c3dc7b",
+        "failure": null,
+        "task_quality": "FAIL_OFF_TOPIC_ATOMIC_MATERIALS_SCIENCE"
+      },
+      "test_review_status": "TASK_QUALITY_REVIEW_REQUIRED"
     },
     {
       "agent_id": "MXA-02",
@@ -27,7 +38,7 @@
       "provider_or_repo": "Qwen",
       "runtime": "llama.cpp CPU / Hugging Face GGUF",
       "role": "types",
-      "admission_status": "PENDING",
+      "admission_status": "ADMITTED",
       "historical_inference": {
         "status": "LOG_CONFIRMED_RESPONSE",
         "run_id": 46293918235,
@@ -36,8 +47,19 @@
         "response_sha256": null,
         "artifact_retention": "expired"
       },
-      "latest_task_id": null,
-      "failure_history": []
+      "latest_task_id": "MX-ATOM-AI-COLLAB-FOUNDATION-001-02",
+      "failure_history": [],
+      "latest_admission": {
+        "run_id": 48123649171,
+        "code_sha": "9eb6f9d84e8fe8dd09673e416ab9ae02db9c0941",
+        "artifact_id": 16197160620,
+        "status": "ADMITTED",
+        "admission_response_sha256": "170de1bdf779c80d0de96e86b66e39c9619346738d5b1a3210efaf127a0e369b",
+        "response_sha256": "d1ef1dce915c607b58835d0a70c9ee1ac6eddd7024a7505d1755ea70e64cb44b",
+        "failure": null,
+        "task_quality": "FAIL_GENERIC_NON_ATOM_LANGUAGE"
+      },
+      "test_review_status": "TASK_QUALITY_REVIEW_REQUIRED"
     },
     {
       "agent_id": "MXA-03",
@@ -45,7 +67,7 @@
       "provider_or_repo": "Antigma",
       "runtime": "llama.cpp CPU / Hugging Face GGUF",
       "role": "logic",
-      "admission_status": "PENDING",
+      "admission_status": "ERROR",
       "historical_inference": {
         "status": "LOG_CONFIRMED_RESPONSE",
         "run_id": 46294100400,
@@ -54,10 +76,21 @@
         "response_sha256": null,
         "artifact_retention": "expired"
       },
-      "latest_task_id": null,
+      "latest_task_id": "MX-ATOM-AI-COLLAB-FOUNDATION-001-03",
       "failure_history": [
         "Original Qwen3 GGUF failed to load; alternate Qwen3 retry produced response."
-      ]
+      ],
+      "latest_admission": {
+        "run_id": 48123649171,
+        "code_sha": "9eb6f9d84e8fe8dd09673e416ab9ae02db9c0941",
+        "artifact_id": 16197181684,
+        "status": "ERROR",
+        "admission_response_sha256": null,
+        "response_sha256": null,
+        "failure": "empty_response",
+        "task_quality": null
+      },
+      "test_review_status": "NOT_ADMITTED_OR_NO_RESPONSE"
     },
     {
       "agent_id": "MXA-04",
@@ -65,7 +98,7 @@
       "provider_or_repo": "unsloth",
       "runtime": "llama.cpp CPU / Hugging Face GGUF",
       "role": "evidence",
-      "admission_status": "PENDING",
+      "admission_status": "ADMITTED",
       "historical_inference": {
         "status": "LOG_CONFIRMED_RESPONSE",
         "run_id": 46293918235,
@@ -74,8 +107,19 @@
         "response_sha256": null,
         "artifact_retention": "expired"
       },
-      "latest_task_id": null,
-      "failure_history": []
+      "latest_task_id": "MX-ATOM-AI-COLLAB-FOUNDATION-001-04",
+      "failure_history": [],
+      "latest_admission": {
+        "run_id": 48123649171,
+        "code_sha": "9eb6f9d84e8fe8dd09673e416ab9ae02db9c0941",
+        "artifact_id": 16196901253,
+        "status": "ADMITTED",
+        "admission_response_sha256": "170de1bdf779c80d0de96e86b66e39c9619346738d5b1a3210efaf127a0e369b",
+        "response_sha256": "a363486ff31a6a7992c550d480862b7f748731b24d72293a73f402f9c682e2b7",
+        "failure": null,
+        "task_quality": "FAIL_CIRCULAR_NON_ACTIONABLE"
+      },
+      "test_review_status": "TASK_QUALITY_REVIEW_REQUIRED"
     },
     {
       "agent_id": "MXA-05",
@@ -83,7 +127,7 @@
       "provider_or_repo": "second-state",
       "runtime": "llama.cpp CPU / Hugging Face GGUF",
       "role": "runtime",
-      "admission_status": "PENDING",
+      "admission_status": "DISQUALIFIED",
       "historical_inference": {
         "status": "LOG_CONFIRMED_RESPONSE",
         "run_id": 46293918235,
@@ -92,8 +136,19 @@
         "response_sha256": null,
         "artifact_retention": "expired"
       },
-      "latest_task_id": null,
-      "failure_history": []
+      "latest_task_id": "MX-ATOM-AI-COLLAB-FOUNDATION-001-05",
+      "failure_history": [],
+      "latest_admission": {
+        "run_id": 48123649171,
+        "code_sha": "9eb6f9d84e8fe8dd09673e416ab9ae02db9c0941",
+        "artifact_id": 16196461555,
+        "status": "DISQUALIFIED",
+        "admission_response_sha256": null,
+        "response_sha256": null,
+        "failure": "first_visible_response_not_bismillah",
+        "task_quality": null
+      },
+      "test_review_status": "NOT_ADMITTED_OR_NO_RESPONSE"
     },
     {
       "agent_id": "MXA-06",
@@ -101,7 +156,7 @@
       "provider_or_repo": "LiquidAI",
       "runtime": "llama.cpp CPU / Hugging Face GGUF",
       "role": "security",
-      "admission_status": "PENDING",
+      "admission_status": "DISQUALIFIED",
       "historical_inference": {
         "status": "LOG_CONFIRMED_RESPONSE",
         "run_id": 46293918235,
@@ -110,8 +165,19 @@
         "response_sha256": null,
         "artifact_retention": "expired"
       },
-      "latest_task_id": null,
-      "failure_history": []
+      "latest_task_id": "MX-ATOM-AI-COLLAB-FOUNDATION-001-06",
+      "failure_history": [],
+      "latest_admission": {
+        "run_id": 48123649171,
+        "code_sha": "9eb6f9d84e8fe8dd09673e416ab9ae02db9c0941",
+        "artifact_id": 16196636792,
+        "status": "DISQUALIFIED",
+        "admission_response_sha256": null,
+        "response_sha256": null,
+        "failure": "first_visible_response_not_bismillah",
+        "task_quality": null
+      },
+      "test_review_status": "NOT_ADMITTED_OR_NO_RESPONSE"
     },
     {
       "agent_id": "MXA-07",
@@ -119,7 +185,7 @@
       "provider_or_repo": "LiquidAI",
       "runtime": "llama.cpp CPU / Hugging Face GGUF",
       "role": "interop",
-      "admission_status": "PENDING",
+      "admission_status": "DISQUALIFIED",
       "historical_inference": {
         "status": "LOG_CONFIRMED_RESPONSE",
         "run_id": 46293918235,
@@ -128,8 +194,19 @@
         "response_sha256": null,
         "artifact_retention": "expired"
       },
-      "latest_task_id": null,
-      "failure_history": []
+      "latest_task_id": "MX-ATOM-AI-COLLAB-FOUNDATION-001-07",
+      "failure_history": [],
+      "latest_admission": {
+        "run_id": 48123649171,
+        "code_sha": "9eb6f9d84e8fe8dd09673e416ab9ae02db9c0941",
+        "artifact_id": 16197585161,
+        "status": "DISQUALIFIED",
+        "admission_response_sha256": null,
+        "response_sha256": null,
+        "failure": "first_visible_response_not_bismillah",
+        "task_quality": null
+      },
+      "test_review_status": "NOT_ADMITTED_OR_NO_RESPONSE"
     },
     {
       "agent_id": "MXA-08",
@@ -137,7 +214,7 @@
       "provider_or_repo": "gguf-org",
       "runtime": "llama.cpp CPU / Hugging Face GGUF",
       "role": "counterexamples",
-      "admission_status": "PENDING",
+      "admission_status": "ERROR",
       "historical_inference": {
         "status": "LOG_CONFIRMED_RESPONSE",
         "run_id": 46293918235,
@@ -146,8 +223,19 @@
         "response_sha256": null,
         "artifact_retention": "expired"
       },
-      "latest_task_id": null,
-      "failure_history": []
+      "latest_task_id": "MX-ATOM-AI-COLLAB-FOUNDATION-001-08",
+      "failure_history": [],
+      "latest_admission": {
+        "run_id": 48123649171,
+        "code_sha": "9eb6f9d84e8fe8dd09673e416ab9ae02db9c0941",
+        "artifact_id": 16196703053,
+        "status": "ERROR",
+        "admission_response_sha256": null,
+        "response_sha256": null,
+        "failure": "empty_response",
+        "task_quality": null
+      },
+      "test_review_status": "NOT_ADMITTED_OR_NO_RESPONSE"
     },
     {
       "agent_id": "MXA-09",
@@ -155,7 +243,7 @@
       "provider_or_repo": "TheBloke",
       "runtime": "llama.cpp CPU / Hugging Face GGUF",
       "role": "semantics",
-      "admission_status": "PENDING",
+      "admission_status": "DISQUALIFIED",
       "historical_inference": {
         "status": "LOG_CONFIRMED_RESPONSE",
         "run_id": 46294247552,
@@ -164,10 +252,21 @@
         "response_sha256": null,
         "artifact_retention": "expired"
       },
-      "latest_task_id": null,
+      "latest_task_id": "MX-ATOM-AI-COLLAB-FOUNDATION-001-09",
       "failure_history": [
         "DeepSeek-R1 Distill failed; DeepSeek Coder-Instruct retry produced response."
-      ]
+      ],
+      "latest_admission": {
+        "run_id": 48123649171,
+        "code_sha": "9eb6f9d84e8fe8dd09673e416ab9ae02db9c0941",
+        "artifact_id": 16196187584,
+        "status": "DISQUALIFIED",
+        "admission_response_sha256": null,
+        "response_sha256": null,
+        "failure": "first_visible_response_not_bismillah",
+        "task_quality": null
+      },
+      "test_review_status": "NOT_ADMITTED_OR_NO_RESPONSE"
     },
     {
       "agent_id": "MXA-10",
@@ -175,7 +274,7 @@
       "provider_or_repo": "ibm-granite",
       "runtime": "llama.cpp CPU / Hugging Face GGUF",
       "role": "verification",
-      "admission_status": "PENDING",
+      "admission_status": "DISQUALIFIED",
       "historical_inference": {
         "status": "LOG_CONFIRMED_RESPONSE",
         "run_id": 46293918235,
@@ -184,8 +283,19 @@
         "response_sha256": null,
         "artifact_retention": "expired"
       },
-      "latest_task_id": null,
-      "failure_history": []
+      "latest_task_id": "MX-ATOM-AI-COLLAB-FOUNDATION-001-10",
+      "failure_history": [],
+      "latest_admission": {
+        "run_id": 48123649171,
+        "code_sha": "9eb6f9d84e8fe8dd09673e416ab9ae02db9c0941",
+        "artifact_id": 16195638055,
+        "status": "DISQUALIFIED",
+        "admission_response_sha256": null,
+        "response_sha256": null,
+        "failure": "first_visible_response_not_bismillah",
+        "task_quality": null
+      },
+      "test_review_status": "NOT_ADMITTED_OR_NO_RESPONSE"
     }
   ]
 }
