@@ -4,7 +4,6 @@ on:
     branches: [mission/mx-atom-ai-collaboration-foundation-001]
     paths:
       - '.github/workflows/mx-atom-ai-collaboration.yml'
-      - 'agents/**'
       - 'tools/agent_admission.py'
       - 'tools/agent_admission_run.py'
       - 'tools/cross_agent_review.py'
