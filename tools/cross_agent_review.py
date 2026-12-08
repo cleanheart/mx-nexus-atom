@@ -10,7 +10,7 @@ OUT.parent.mkdir(parents=True,exist_ok=True)
 def digest(value):
     return hashlib.sha256(value.encode("utf-8")).hexdigest()
 
-def wait_for_server(seconds=120):
+def wait_for_server(seconds=300):
     for _ in range(seconds):
         try:
             with urllib.request.urlopen("http://127.0.0.1:8080/health",timeout=2) as response:
