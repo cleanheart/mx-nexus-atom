@@ -1,5 +1,7 @@
 """Lower structured ATOM v0.2 control flow into verified CFG IR.
 
+While loops lower to BRANCH/JUMP back-edges; the existing CFG fixed-point
+verifier and VM instruction budget provide cyclic-flow safety.
 This is an additive path. The legacy linear IR and MXBC v1 compiler remain unchanged.
 """
 from dataclasses import dataclass
