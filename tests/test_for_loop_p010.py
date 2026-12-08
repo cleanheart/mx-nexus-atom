@@ -29,6 +29,7 @@ class ForLoopP010Tests(unittest.TestCase):
   return total
 }"""
         result, cfg = self.compile_run(source)
+        print("P0-010 VM RESULT:", result)
         self.assertEqual(result["value"], 10)
         self.assertGreater(result["instructions_executed"], 0)
         self.assertTrue(any(b.terminator.opcode == "BRANCH" for b in cfg.functions[0].blocks))
