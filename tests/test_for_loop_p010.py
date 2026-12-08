@@ -1,6 +1,7 @@
 import unittest
 
-from mx.ast_v2 import ForStatement
+from mx.ast_v2 import Binary, BoolLiteral, ForStatement, StringLiteral
+from mx.constant_folding_v2 import fold_string_constants
 from mx.parser_v2 import parse_v2, ParseError, Parser
 from mx.typecheck_v2 import check_program, TypeCheckError
 from mx.control_flow_compiler_v2 import compile_cfg_v2
@@ -258,3 +259,108 @@ class ForLoopP010Tests(unittest.TestCase):
                 )
                 self.assertEqual(caught.exception.span.line, 3)
                 self.assertEqual(caught.exception.span.column, 8)
+
+    def test_s1b_for_string_guard_folds_through_vm(self):
+        for operator, expected in (("==", 7), ("!=", 0)):
+            with self.subTest(operator=operator):
+                source = f'''fn main() -> Int {{
+  for (let i: Int = 0; "a" {operator} "a"; i = i + 1) {{ return 7 }}
+  return 0
+}}'''
+                self.assertEqual(self._s1b_run(source), expected)
+
+    def test_s1b_while_string_guard_folds_through_vm(self):
+        for operator, expected in (("==", 7), ("!=", 0)):
+            with self.subTest(operator=operator):
+                source = f'''fn main() -> Int {{
+  while ("a" {operator} "a") {{ return 7 }}
+  return 0
+}}'''
+                self.assertEqual(self._s1b_run(source), expected)
+
+    def test_s1b_nested_bodies_and_for_headers_fold_through_vm(self):
+        for initializer in ('let active: Bool = "x" == "x"', 'active = "x" == "x"'):
+            with self.subTest(initializer=initializer):
+                outer = "  let active: Bool = false\n" if initializer.startswith("active =") else ""
+                source = f'''fn main() -> Int {{
+{outer}  let total: Int = 0
+  for ({initializer}; active; active = "x" != "x") {{
+    let again: Bool = true
+    while (again) {{
+      if ("a" + "b" == "ab") {{ total = total + 1 }} else {{ total = 99 }}
+      again = "x" != "x"
+    }}
+  }}
+  return total
+}}'''
+                self.assertEqual(self._s1b_run(source), 1)
+
+    def test_s1b_call_under_unary_folds_in_initializer(self):
+        source = '''fn amount(ok: Bool) -> Int {
+  if (ok) { return 7 } else { return 0 }
+}
+fn main() -> Int {
+  for (let i: Int = -amount("a" == "a"); i < 0; i = i + 1) { return i }
+  return 0
+}'''
+        self.assertEqual(self._s1b_run(source), -7)
+
+    def test_s1b_folded_string_limit_counts_nested_utf8_bytes(self):
+        chunk = "é" * 16384
+        within = f'("{chunk}" + "{chunk}")'
+        def source(expr):
+            return f'fn main() -> Int {{ while ({expr} == "") {{ return 1 }}; return 0 }}'
+        with self.subTest(byte_limit=65536):
+            self.assertEqual(self._s1b_run(source(within)), 0)
+        oversized = f'({within} + "x")'
+        program = parse_v2(source(oversized))
+        check_program(program)
+        concat_span = program.functions[0].body[0].condition.left.span
+        with self.assertRaisesRegex(TypeCheckError, "65536 UTF-8 bytes") as error:
+            compile_cfg_v2(program)
+        self.assertEqual(error.exception.category, "constant-fold")
+        self.assertEqual(error.exception.span, concat_span)
+
+    def test_s1b_loop_fold_preserves_spans_and_original_ast(self):
+        source = '''fn main() -> Int {
+  for (let go: Bool = "x" == "x"; "a" != "a"; go = "x" != "x") {
+    while ("c" == "c") { return 1 }
+  }
+  return 0
+}'''
+        program = parse_v2(source)
+        check_program(program)
+        original = program.functions[0].body[0]
+        folded = fold_string_constants(program).functions[0].body[0]
+        self.assertIsInstance(original.condition, Binary)
+        self.assertIsInstance(original.condition.left, StringLiteral)
+        self.assertEqual(folded.span, original.span)
+        self.assertEqual(folded.body.span, original.body.span)
+        pairs = (
+            (original.initializer.value, folded.initializer.value, True),
+            (original.condition, folded.condition, False),
+            (original.update.value, folded.update.value, False),
+            (original.body.statements[0].condition, folded.body.statements[0].condition, True),
+        )
+        for before, after, expected in pairs:
+            self.assertIsInstance(before, Binary)
+            self.assertIsInstance(after, BoolLiteral)
+            self.assertIs(after.value, expected)
+            self.assertEqual(after.span, before.span)
+
+    def _s1b_run(self, source):
+        program = parse_v2(source)
+        check_program(program)
+        cfg = compile_cfg_v2(program)
+        self.assertTrue(verify_cfg(cfg))
+        artifact = encode_mxbc_v2(cfg)
+        decoded, _ = decode_mxbc_v2(artifact)
+        self.assertTrue(verify_cfg(decoded))
+        for program_ir in (cfg, decoded):
+            for fn in program_ir.functions:
+                types = (*fn.parameter_types, *fn.local_types, fn.return_type)
+                self.assertLessEqual(set(types), {"Int", "Bool"})
+                for block in fn.blocks:
+                    for ins in (*block.instructions, block.terminator):
+                        self.assertNotIn("STRING", ins.opcode.upper())
+        return run_mxbc_v2(artifact, max_steps=500)["value"]

@@ -5,13 +5,20 @@ CFG/bytecode lowering; this module never introduces a runtime String value.
 """
 from dataclasses import replace
 
-from .ast_v2 import Binary, BoolLiteral, IfStatement, Let, Program, Return, StringLiteral
+from .ast_v2 import (
+    Assign, Binary, BoolLiteral, Call, ForStatement, IfStatement, Let, Return,
+    StringLiteral, Unary, WhileStatement,
+)
 from .typecheck_v2 import TypeCheckError
 
 MAX_FOLDED_STRING_BYTES = 65536
 
 
 def _fold_expr(expr):
+    if isinstance(expr, Unary):
+        return replace(expr, operand=_fold_expr(expr.operand))
+    if isinstance(expr, Call):
+        return replace(expr, arguments=tuple(_fold_expr(arg) for arg in expr.arguments))
     if isinstance(expr, Binary):
         left = _fold_expr(expr.left)
         right = _fold_expr(expr.right)
@@ -29,23 +36,30 @@ def _fold_expr(expr):
     return expr
 
 
+def _fold_block(block):
+    return replace(block, statements=_fold_statements(block.statements))
+
+
+def _fold_statement(statement):
+    if isinstance(statement, (Let, Assign, Return)):
+        return replace(statement, value=_fold_expr(statement.value))
+    if isinstance(statement, IfStatement):
+        return replace(statement,
+                       condition=_fold_expr(statement.condition),
+                       then_block=_fold_block(statement.then_block),
+                       else_block=_fold_block(statement.else_block))
+    if isinstance(statement, WhileStatement):
+        return replace(statement, condition=_fold_expr(statement.condition),
+                       body=_fold_block(statement.body))
+    if isinstance(statement, ForStatement):
+        return replace(statement, initializer=_fold_statement(statement.initializer),
+                       condition=_fold_expr(statement.condition),
+                       update=_fold_statement(statement.update), body=_fold_block(statement.body))
+    return statement
+
+
 def _fold_statements(statements):
-    result = []
-    for statement in statements:
-        if isinstance(statement, Let):
-            result.append(replace(statement, value=_fold_expr(statement.value)))
-        elif isinstance(statement, Return):
-            result.append(replace(statement, value=_fold_expr(statement.value)))
-        elif isinstance(statement, IfStatement):
-            result.append(replace(
-                statement,
-                condition=_fold_expr(statement.condition),
-                then_block=replace(statement.then_block, statements=_fold_statements(statement.then_block.statements)),
-                else_block=replace(statement.else_block, statements=_fold_statements(statement.else_block.statements)),
-            ))
-        else:
-            result.append(statement)
-    return tuple(result)
+    return tuple(_fold_statement(statement) for statement in statements)
 
 
 def fold_string_constants(program):
