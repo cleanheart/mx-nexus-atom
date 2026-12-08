@@ -86,7 +86,6 @@ def main():
             "cleanheart_plan_valid":item.get("cleanheart_plan_valid"),
             "cleanheart_plan_repair_status":item.get("cleanheart_plan_repair_status"),
             "lesson_repair_status":item.get("lesson_repair_status"),
-            "mission_id":item.get("mission_id"),
             "failure":item.get("failure")
         })
     builder_summaries=[summarize_builder(x.get("agent_id"),reviewers) for x in agents
