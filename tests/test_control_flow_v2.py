@@ -41,7 +41,7 @@ class CFGStructureTests(unittest.TestCase):
             BasicBlock(2, (), Instruction("JUMP", 3)),
             BasicBlock(3, (), Instruction("RETURN")),
         ))
-        with self.assertRaisesRegex(CFGValidationError, "uninitialized"):
+        with self.assertRaisesRegex(CFGValidationError, "Incompatible"):
             verify_cfg(program)
 
     def test_reject_local_initialization_mismatch_at_join(self):
@@ -53,7 +53,7 @@ class CFGStructureTests(unittest.TestCase):
             BasicBlock(2, (), Instruction("JUMP", 3)),
             BasicBlock(3, (Instruction("LOAD_LOCAL", 0),), Instruction("RETURN")),
         ), locals_=("Int",))
-        with self.assertRaisesRegex(CFGValidationError, "Incompatible"):
+        with self.assertRaisesRegex(CFGValidationError, "uninitialized"):
             verify_cfg(program)
 
     def test_reject_uninitialized_local(self):
@@ -103,7 +103,8 @@ class CFGStructureTests(unittest.TestCase):
             verify_cfg(missing)
         cycle = fn((
             BasicBlock(0, (), Instruction("JUMP", 1)),
-            BasicBlock(1, (), Instruction("JUMP", 0)),
+            BasicBlock(1, (), Instruction("JUMP", 2)),
+            BasicBlock(2, (), Instruction("JUMP", 1)),
         ))
         with self.assertRaisesRegex(CFGValidationError, "reachable RETURN"):
             verify_cfg(cycle)
