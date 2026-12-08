@@ -94,6 +94,13 @@ try:
         if outcome=="ADMITTED_AFTER_COACHING":
             r.update(admission_status="ADMITTED",admission_path="COACHED_RETRY",
                      status="admitted_after_coaching")
+        elif outcome=="ERROR_AFTER_REMEDIATION":
+            r.update(admission_status="ERROR",admission_path="COACHED_RETRY",
+                     status="error",failure="empty_response_after_remediation")
+            save()
+            print(json.dumps({"agent":r["agent_id"],"admission":"ERROR",
+                              "path":r["admission_path"]}),flush=True)
+            sys.exit(1)
         else:
             r.update(admission_status="DISQUALIFIED",admission_path="COACHED_RETRY",
                      status="disqualified_after_coaching",
