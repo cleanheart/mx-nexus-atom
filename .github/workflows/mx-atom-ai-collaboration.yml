@@ -27,6 +27,9 @@ on:
       - 'tools/knowledge_exchange.py'
       - 'tests/test_cleanheart.py'
       - 'tests/test_knowledge_exchange.py'
+      - 'tools/load_mission.py'
+      - 'tests/test_load_mission.py'
+      - 'missions/active-mission.json'
   workflow_dispatch:
     inputs:
       mission_id:
@@ -58,8 +61,8 @@ jobs:
       MX_MODEL_REF: 'Qwen/Qwen2.5-1.5B-Instruct-GGUF:Q4_K_M'
       MX_MODEL_SLOT: '11'
       MX_RESEARCH_ROLE: 'cleanheart-coordinator'
-      MX_MISSION_ID: ${{ inputs.mission_id || 'MX-ATOM-RESEARCH-001' }}
-      MX_RESEARCH_QUESTION: ${{ inputs.research_question || 'Establish and verify the MX-ATOM collaborative AI engineering network.' }}
+      MX_MISSION_ID: ${{ inputs.mission_id || '' }}
+      MX_RESEARCH_QUESTION: ${{ inputs.research_question || '' }}
       MX_OWNER_CONTEXT: ${{ inputs.owner_context || '' }}
       MX_KNOWLEDGE_PACK_PATH: output/knowledge/knowledge-pack.json
     steps:
@@ -67,10 +70,15 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Load mission command
+        run: python -m tools.load_mission
       - name: Run CleanHeart and collaboration unit tests
-        run: python -m unittest discover -s tests -p 'test_agent_*.py' -v
+        run: |
+          set -euo pipefail
+          python -m unittest discover -s tests -p 'test_agent_*.py' -v
           python -m unittest discover -s tests -p 'test_cleanheart.py' -v
           python -m unittest discover -s tests -p 'test_knowledge_exchange.py' -v
+          python -m unittest discover -s tests -p 'test_load_mission.py' -v
       - name: Load prior peer-learning pack when available
         env:
           GH_TOKEN: ${{ github.token }}
@@ -144,8 +152,8 @@ jobs:
       MX_MODEL_REF: ${{ matrix.model }}
       MX_MODEL_SLOT: ${{ matrix.slot }}
       MX_RESEARCH_ROLE: ${{ matrix.role }}
-      MX_MISSION_ID: ${{ inputs.mission_id || 'MX-ATOM-RESEARCH-001' }}
-      MX_RESEARCH_QUESTION: ${{ inputs.research_question || 'Establish and verify the MX-ATOM collaborative AI engineering network.' }}
+      MX_MISSION_ID: ${{ inputs.mission_id || '' }}
+      MX_RESEARCH_QUESTION: ${{ inputs.research_question || '' }}
       MX_OWNER_CONTEXT: ${{ inputs.owner_context || '' }}
       MX_CLEANHEART_PLAN_PATH: output/cleanheart-input/mission-plan.json
       MX_KNOWLEDGE_PACK_PATH: output/knowledge/knowledge-pack.json
@@ -154,6 +162,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Load mission command
+        run: python -m tools.load_mission
       - name: Download CleanHeart mission plan
         uses: actions/download-artifact@v4
         with:
