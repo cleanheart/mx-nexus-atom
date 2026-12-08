@@ -205,7 +205,7 @@ jobs:
           test -n "$EXE"
           chmod +x "$EXE"
           export LD_LIBRARY_PATH="$(dirname "$EXE"):${LD_LIBRARY_PATH:-}"
-          "$EXE" -hf "$MX_MODEL_REF" -c 1536 -t 2 -np 1 --alias mx-current --host 127.0.0.1 --port 8080 >"$RUNNER_TEMP/model-server.log" 2>&1 &
+          "$EXE" -hf "$MX_MODEL_REF" -c 3072 -t 2 -np 1 --alias mx-current --host 127.0.0.1 --port 8080 >"$RUNNER_TEMP/model-server.log" 2>&1 &
           python -m tools.agent_admission_run || (tail -80 "$RUNNER_TEMP/model-server.log"; exit 1)
       - name: Preserve initial, salam, coaching, retry and lesson evidence
         if: always()
