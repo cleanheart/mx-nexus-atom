@@ -136,6 +136,9 @@ def task_prompt(model, role, mission_id=None, research_question=None,
             +coordinator_plan[:9000]
         )
         sections.append(
+            "Select the workstream whose lead_role matches your role; if no exact match exists, "
+            "identify yourself as a contributor only when the plan names you, otherwise report "
+            "NO_MATCHING_ASSIGNMENT and propose a bounded task. Work only within that scope. "
             "Use the CleanHeart plan to understand shared work, but identify errors, missing "
             "dependencies and role conflicts. Do not silently accept a flawed assignment."
         )
