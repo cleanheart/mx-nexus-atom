@@ -3,8 +3,8 @@ on:
   push:
     branches: [mirror/mx-shared-backend-research-workers-3d-001]
     paths:
-      - 'control_plane/**'
-      - '.github/workflows/mx-two-live-research-workers.yml'
+      - 'control_plane/mx_control_plane.py'
+      - 'control_plane/workers.py'
   workflow_dispatch:
 permissions:
   contents: read
