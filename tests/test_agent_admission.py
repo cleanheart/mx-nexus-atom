@@ -111,6 +111,8 @@ class AdmissionTests(unittest.TestCase):
         self.assertIn("NOT a new admission test", value)
         self.assertIn("missing_analogy", value)
         self.assertIn("synthetic Arabic example", value)
+        self.assertIn("كَتَبَ الطَّالِبُ الدَّرْسَ", value)
+        self.assertIn("Sarf analyzes root", value)
         self.assertIn("EXPECTED RESULTS", value)
 
     def test_digest(self):
