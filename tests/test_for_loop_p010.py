@@ -266,7 +266,7 @@ class ForLoopP010Tests(unittest.TestCase):
             ("second-semicolon", 'for (let café: Int=0; café<1 ";" café=café+1) {}'),
             ("closing-parenthesis", 'for (let café: Int=0; café<1; café=café+1 ")" {}'),
         )
-        for newline in ("\\n", "\\r\\n"):
+        for newline in ("\n", "\r\n"):
             for label, header in cases:
                 with self.subTest(newline=repr(newline), delimiter=label):
                     source = newline.join((
@@ -276,7 +276,7 @@ class ForLoopP010Tests(unittest.TestCase):
                         "}",
                     ))
                     token_start = source.index('"')
-                    line_start = source.rfind("\\n", 0, token_start) + 1
+                    line_start = source.rfind("\n", 0, token_start) + 1
                     expected = (
                         len(source[:token_start].encode("utf-8")),
                         len(source[:token_start + 3].encode("utf-8")),
@@ -297,7 +297,7 @@ class ForLoopP010Tests(unittest.TestCase):
     def test_quoted_punctuation_cannot_replace_grammar_tokens(self):
         invalid_sources = (
             'fn add(a: Int \",\" b: Int) -> Int { return a }',
-            'fn add(a: Int, b: Int) -> Int { return a }\\n'
+            'fn add(a: Int, b: Int) -> Int { return a }\n'
             'fn main() -> Int { return add(1 \",\" 2) }',
             'fn main() -> Int { \"return\" 1 }',
             'fn main() -> Int { let a: Int = 1 \";\" return a }',
