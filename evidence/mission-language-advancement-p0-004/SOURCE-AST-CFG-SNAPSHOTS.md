@@ -1,13 +1,13 @@
 # P0-004 Source / AST / Typed CFG / Diagnostic Snapshots
 
-These summaries are taken from the successful CI run's emitted AST_SNAPSHOT, TYPED_CFG_SNAPSHOT and DIAGNOSTIC_SNAPSHOT records. Source files are the checked-in `examples/p004_case_*.atom` files.
+Captured from CI run [47973361769](https://github.com/cleanheart/mx-nexus-atom/actions/runs/47973361769), exact SHA `f496c07abe4d2ea2a5b6d1794e4f9dfa53f7be16`. CI stdout contains complete Python repr snapshots for all six ASTs, accepted Typed CFGs and rejected diagnostics. This file records the stable structural form and important source spans.
 
 ## Case A — Nested Scope (ACCEPT)
 
 AST shape:
 `Function main(flag: Bool) -> Int → If(Name(flag), then Block(If(true, then Block(Let inner=40, Return(inner+2)), else Block(Return(0)))), else Block(Return(1)))`
 
-Selected exact spans (UTF-8 byte offsets, end exclusive):
+Selected spans (UTF-8 byte offsets, end exclusive):
 - parameter flag: [7,18), line 1 columns 8–19
 - condition flag: [35,39), line 2 columns 7–11
 - Let inner: [65,84), line 4 columns 7–26
@@ -30,18 +30,16 @@ Runtime: flag=true → 42; flag=false → 1.
 
 AST shape:
 `Function main(flag: Bool) → If(Name(flag), then Block(Let secret=7, Return(secret)), else Block(Return(secret)))`
+The unresolved else-arm Name node has span [107,113), line 6 columns 12–18. The parsed AST is preserved in the CI log. Typed CFG is intentionally not produced because semantic checking rejects the unknown name before lowering.
 
-The else-arm Name node is parsed, but source semantic analysis rejects it because `secret` belongs only to the then-arm environment. Typed CFG is intentionally not produced after semantic rejection.
-
-Diagnostic emitted by CI:
+Diagnostic:
 `b_scope_escape_invalid.atom:6:12 — Unknown local 'secret' [scope]`
 
 ## Case C — Branch Isolation (REJECT)
 
 AST shape:
 `Function main(flag: Bool) → If(Name(flag), then Block(Let left=10, Return(left)), else Block(Return(left)))`
-
-The else-arm cannot resolve the declaration owned by the then-arm. Typed CFG is intentionally not produced.
+The unresolved else-arm Name node has span [104,108), line 6 columns 12–16. Typed CFG is intentionally not produced.
 
 Diagnostic:
 `c_branch_isolation_invalid.atom:6:12 — Unknown local 'left' [scope]`
@@ -51,7 +49,7 @@ Diagnostic:
 AST shape:
 `Function main(flag: Bool) → If(Name(flag), then Block(Let left=40, Return(left+2)), else Block(Let right=20, Return(right+22)))`
 
-Selected exact spans:
+Selected spans:
 - Let left: [47,65), line 3 columns 5–23
 - Name left: [77,81), line 4 columns 12–16
 - Let right: [101,120), line 6 columns 5–24
@@ -72,7 +70,7 @@ Runtime: either branch → 42.
 AST shape:
 `Function main(flag: Bool) → If(Name(flag), then Block(If(true, then Block(Let nested=42, Return(nested)), else Block(Return(0)))), else Block(Return(1)))`
 
-Selected exact spans:
+Selected spans:
 - Let nested: [65,85), line 4 columns 7–27
 - Name nested: [99,105), line 5 columns 14–20
 
@@ -92,8 +90,7 @@ Runtime: flag=true → 42; flag=false → 1.
 
 AST shape:
 `Function main(flag: Bool) → If(Name(flag), then Block(If(true, then Block(Let nested=42), else Block(Let other=0)), Return(nested)), else Block(Return(1)))`
-
-The nested then-arm declaration is not visible after the nested If in its parent block. Typed CFG is intentionally not produced.
+The unresolved parent-block Name has span [141,147), line 8 columns 12–18. The complete parsed AST is in the CI log. Typed CFG is intentionally not produced because source semantic validation rejects the escaped name.
 
 Diagnostic:
 `f_nested_escape_invalid.atom:8:12 — Unknown local 'nested' [scope]`
@@ -101,3 +98,7 @@ Diagnostic:
 ## Scope cleanup and Return behavior
 
 An additional source test compiled two normally completing branch blocks and confirmed exactly two KILL_LOCAL IR instructions before the merge. A separate return-path test confirmed the block terminator is RETURN and no KILL_LOCAL/dead instruction is appended after it.
+
+## Line-ending coverage
+
+AST span mapping tests pass for LF, CRLF and CR input. UTF-8 byte offsets are tested with the NFC non-ASCII identifier `café`.
