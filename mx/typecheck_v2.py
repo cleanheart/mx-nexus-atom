@@ -1,6 +1,6 @@
 """Static type and lexical-scope checker for ATOM v0.2."""
 from dataclasses import dataclass
-from .ast_v2 import Assign, Binary, BoolLiteral, Call, IntLiteral, StringLiteral, Name, Unary, Let, Return, Block, IfStatement
+from .ast_v2 import Assign, Binary, BoolLiteral, Call, IntLiteral, StringLiteral, Name, Unary, Let, Return, Block, IfStatement, WhileStatement
 
 
 class TypeCheckError(ValueError):
@@ -98,6 +98,14 @@ def _check_block(block, inherited_scope, signatures, return_type):
                 raise TypeCheckError(f"Return: expected {return_type}, got {actual}",
                                      span=statement.value.span, category="type")
             returned = True
+        elif isinstance(statement, WhileStatement):
+            condition_type = _expr_type(statement.condition, scope, signatures)
+            if condition_type != "Bool":
+                raise TypeCheckError(f"while condition must be Bool, got {condition_type}",
+                                     span=statement.condition.span, category="type")
+            # The body has its own lexical scope. Its declarations do not escape,
+            # and a loop may execute zero times, so it never proves function return.
+            _check_block(statement.body, scope, signatures, return_type)
         elif isinstance(statement, IfStatement):
             condition_type = _expr_type(statement.condition, scope, signatures)
             if condition_type != "Bool":
