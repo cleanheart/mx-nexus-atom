@@ -239,7 +239,7 @@ jobs:
           - {slot: '14', model: 'Qwen/Qwen2.5-Coder-1.5B-Instruct-GGUF:Q4_K_M'}
           - {slot: '15', model: 'ibm-research/granite-3.2-2b-instruct-GGUF:Q4_K_M'}
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 45
     env:
       REVIEWER_SLOT: ${{ matrix.slot }}
       REVIEW_MODEL: ${{ matrix.model }}
