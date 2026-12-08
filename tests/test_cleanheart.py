@@ -1,5 +1,5 @@
 import unittest
-from tools.cleanheart import CLEANHEART_FIRST_LESSON, cleanheart_prompt, validate_plan, plan_evidence
+from tools.cleanheart import CLEANHEART_FIRST_LESSON, cleanheart_prompt, validate_plan, plan_evidence, plan_repair_prompt
 
 class CleanHeartTests(unittest.TestCase):
     def test_first_lesson_is_bismillah(self):
@@ -13,7 +13,15 @@ class CleanHeartTests(unittest.TestCase):
         self.assertIn("No agent may merge",prompt)
         self.assertIn("Return JSON only",prompt)
 
-    def test_valid_plan_is_still_untrusted(self):
+
+    def test_plan_repair_is_one_bounded_json_correction(self):
+        value=plan_repair_prompt("invalid plan",["missing_verification_workstream"],"M-1")
+        self.assertIn("one plan-repair task",value)
+        self.assertIn("M-1",value)
+        self.assertIn("verification",value)
+        self.assertIn("counterexample",value)
+        self.assertIn("Return a complete JSON object only",value)
+\n    def test_valid_plan_is_still_untrusted(self):
         plan={
             "mission_id":"M-1","mission_summary":"A bounded mission",
             "workstreams":[
