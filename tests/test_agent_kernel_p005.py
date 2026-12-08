@@ -99,6 +99,25 @@ class FirstNativeAgentP005Tests(unittest.TestCase):
         self.assertIsInstance(caught.exception.span, SourceSpan)
         self.assertIn("scope.atom:", caught.exception.formatted)
 
+    def test_lexer_diagnostic_uses_utf8_byte_offsets_after_unicode(self):
+        source = "fn f() -> Int { let café: Int = 1 return @ }"
+        with self.assertRaises(LexError) as caught:
+            parse_v2(source)
+        expected = len(source[:source.index("@")].encode("utf-8"))
+        self.assertEqual(caught.exception.span.start_offset, expected)
+        self.assertEqual(caught.exception.span.end_offset, expected + 1)
+        self.assertEqual(caught.exception.span.column, source.index("@") + 1)
+
+    def test_parser_diagnostic_line_mapping_handles_lf_crlf_and_cr(self):
+        for newline in ("\\n", "\\r\\n", "\\r"):
+            source = "fn f() -> Int {" + newline + "  return 1" + newline + "}"
+            with self.subTest(newline=repr(newline)), self.assertRaises(ParseError) as caught:
+                parse_v2(source)
+            self.assertEqual(caught.exception.span.line, 2)
+            self.assertEqual(caught.exception.span.column, 11)
+            self.assertEqual(caught.exception.span.start_offset,
+                             len(source.encode("utf-8")))
+
 
 if __name__ == "__main__":
     unittest.main()
