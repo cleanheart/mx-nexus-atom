@@ -1,0 +1,191 @@
+{
+  "schema_version": "1.0.0",
+  "repository": "cleanheart/mx-nexus-atom",
+  "baseline_sha": "7f2d7894e438123684e755031c279aa95191b69a",
+  "models": [
+    {
+      "agent_id": "MXA-01",
+      "model_identifier": "Qwen/Qwen2.5-0.5B-Instruct-GGUF:Q4_K_M",
+      "provider_or_repo": "Qwen",
+      "runtime": "llama.cpp CPU / Hugging Face GGUF",
+      "role": "syntax",
+      "admission_status": "PENDING",
+      "historical_inference": {
+        "status": "LOG_CONFIRMED_RESPONSE",
+        "run_id": 46293918235,
+        "job_id": 141443517475,
+        "artifact_id": 15323500029,
+        "response_sha256": null,
+        "artifact_retention": "expired"
+      },
+      "latest_task_id": null,
+      "failure_history": []
+    },
+    {
+      "agent_id": "MXA-02",
+      "model_identifier": "Qwen/Qwen2.5-Coder-0.5B-Instruct-GGUF:Q4_K_M",
+      "provider_or_repo": "Qwen",
+      "runtime": "llama.cpp CPU / Hugging Face GGUF",
+      "role": "types",
+      "admission_status": "PENDING",
+      "historical_inference": {
+        "status": "LOG_CONFIRMED_RESPONSE",
+        "run_id": 46293918235,
+        "job_id": 141443517762,
+        "artifact_id": 15323242306,
+        "response_sha256": null,
+        "artifact_retention": "expired"
+      },
+      "latest_task_id": null,
+      "failure_history": []
+    },
+    {
+      "agent_id": "MXA-03",
+      "model_identifier": "Antigma/Qwen3-0.6B-GGUF:Q4_K_M",
+      "provider_or_repo": "Antigma",
+      "runtime": "llama.cpp CPU / Hugging Face GGUF",
+      "role": "logic",
+      "admission_status": "PENDING",
+      "historical_inference": {
+        "status": "LOG_CONFIRMED_RESPONSE",
+        "run_id": 46294100400,
+        "job_id": null,
+        "artifact_id": 15322349534,
+        "response_sha256": null,
+        "artifact_retention": "expired"
+      },
+      "latest_task_id": null,
+      "failure_history": [
+        "Original Qwen3 GGUF failed to load; alternate Qwen3 retry produced response."
+      ]
+    },
+    {
+      "agent_id": "MXA-04",
+      "model_identifier": "unsloth/SmolLM2-360M-Instruct-GGUF:Q4_K_M",
+      "provider_or_repo": "unsloth",
+      "runtime": "llama.cpp CPU / Hugging Face GGUF",
+      "role": "evidence",
+      "admission_status": "PENDING",
+      "historical_inference": {
+        "status": "LOG_CONFIRMED_RESPONSE",
+        "run_id": 46293918235,
+        "job_id": 141443517769,
+        "artifact_id": 15322854275,
+        "response_sha256": null,
+        "artifact_retention": "expired"
+      },
+      "latest_task_id": null,
+      "failure_history": []
+    },
+    {
+      "agent_id": "MXA-05",
+      "model_identifier": "second-state/TinyLlama-1.1B-Chat-v1.0-GGUF:Q4_K_M",
+      "provider_or_repo": "second-state",
+      "runtime": "llama.cpp CPU / Hugging Face GGUF",
+      "role": "runtime",
+      "admission_status": "PENDING",
+      "historical_inference": {
+        "status": "LOG_CONFIRMED_RESPONSE",
+        "run_id": 46293918235,
+        "job_id": 141443517724,
+        "artifact_id": 15322953783,
+        "response_sha256": null,
+        "artifact_retention": "expired"
+      },
+      "latest_task_id": null,
+      "failure_history": []
+    },
+    {
+      "agent_id": "MXA-06",
+      "model_identifier": "LiquidAI/LFM2-350M-GGUF:Q4_K_M",
+      "provider_or_repo": "LiquidAI",
+      "runtime": "llama.cpp CPU / Hugging Face GGUF",
+      "role": "security",
+      "admission_status": "PENDING",
+      "historical_inference": {
+        "status": "LOG_CONFIRMED_RESPONSE",
+        "run_id": 46293918235,
+        "job_id": 141443517734,
+        "artifact_id": 15323118050,
+        "response_sha256": null,
+        "artifact_retention": "expired"
+      },
+      "latest_task_id": null,
+      "failure_history": []
+    },
+    {
+      "agent_id": "MXA-07",
+      "model_identifier": "LiquidAI/LFM2.5-1.2B-Instruct-GGUF:Q4_K_M",
+      "provider_or_repo": "LiquidAI",
+      "runtime": "llama.cpp CPU / Hugging Face GGUF",
+      "role": "interop",
+      "admission_status": "PENDING",
+      "historical_inference": {
+        "status": "LOG_CONFIRMED_RESPONSE",
+        "run_id": 46293918235,
+        "job_id": 141443517830,
+        "artifact_id": 15322889208,
+        "response_sha256": null,
+        "artifact_retention": "expired"
+      },
+      "latest_task_id": null,
+      "failure_history": []
+    },
+    {
+      "agent_id": "MXA-08",
+      "model_identifier": "gguf-org/gemma-3-270m-it-gguf:Q4_K_M",
+      "provider_or_repo": "gguf-org",
+      "runtime": "llama.cpp CPU / Hugging Face GGUF",
+      "role": "counterexamples",
+      "admission_status": "PENDING",
+      "historical_inference": {
+        "status": "LOG_CONFIRMED_RESPONSE",
+        "run_id": 46293918235,
+        "job_id": 141443517675,
+        "artifact_id": 15323292457,
+        "response_sha256": null,
+        "artifact_retention": "expired"
+      },
+      "latest_task_id": null,
+      "failure_history": []
+    },
+    {
+      "agent_id": "MXA-09",
+      "model_identifier": "TheBloke/deepseek-coder-1.3b-instruct-GGUF:Q4_K_M",
+      "provider_or_repo": "TheBloke",
+      "runtime": "llama.cpp CPU / Hugging Face GGUF",
+      "role": "semantics",
+      "admission_status": "PENDING",
+      "historical_inference": {
+        "status": "LOG_CONFIRMED_RESPONSE",
+        "run_id": 46294247552,
+        "job_id": null,
+        "artifact_id": 15323520864,
+        "response_sha256": null,
+        "artifact_retention": "expired"
+      },
+      "latest_task_id": null,
+      "failure_history": [
+        "DeepSeek-R1 Distill failed; DeepSeek Coder-Instruct retry produced response."
+      ]
+    },
+    {
+      "agent_id": "MXA-10",
+      "model_identifier": "ibm-granite/granite-3.3-2b-instruct-GGUF:Q4_K_M",
+      "provider_or_repo": "ibm-granite",
+      "runtime": "llama.cpp CPU / Hugging Face GGUF",
+      "role": "verification",
+      "admission_status": "PENDING",
+      "historical_inference": {
+        "status": "LOG_CONFIRMED_RESPONSE",
+        "run_id": 46293918235,
+        "job_id": 141443517760,
+        "artifact_id": 15323286481,
+        "response_sha256": null,
+        "artifact_retention": "expired"
+      },
+      "latest_task_id": null,
+      "failure_history": []
+    }
+  ]
+}
