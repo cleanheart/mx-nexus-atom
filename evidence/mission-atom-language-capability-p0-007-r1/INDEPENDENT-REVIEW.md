@@ -2,7 +2,11 @@
 
 Status: INDEPENDENT_REVIEW_PENDING
 
-No independent reviewer has been assigned or returned findings at the time this evidence file was created. Coordinator self-review is not independent review.
+No separate independent technical reviewer has returned findings. Coordinator review and CI are not independent review.
 
 Accepted issues: none recorded.
-Unresolved issues: independent technical review and Owner acceptance remain pending.
+Unresolved issues:
+- Independent review of source, CFG integration, tests and evidence.
+- Project Owner acceptance.
+
+Overall status remains PARTIAL until both are complete.

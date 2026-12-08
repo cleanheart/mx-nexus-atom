@@ -1,11 +1,25 @@
-# Runtime Demonstration
+# Runtime Demonstration — P0-007 / R1
 
-Pipeline for each valid example: Source -> Lexer/Parser -> Semantic Analysis -> String Constant Folding -> CFG -> MXBC v2.0 Encode -> Decode/Verify -> MXBC v2.0 VM.
+## Original P0-007
+Three valid source examples traversed Source -> Lexer/Parser -> Semantic Analysis -> String Constant Folding -> CFG -> MXBC v2.0 Encode -> Decode/Verify -> VM.
+- string_literal_p007.atom: VM result true.
+- string_concat_p007.atom: VM result true.
+- string_equality_p007.atom: VM result true.
+Invalid String + Int was rejected semantically with a source-located diagnostic.
 
-| Example | Compile/Decode | Actual VM output | Evidence |
-|---|---|---|---|
-| examples/string_literal_p007.atom | PASS | true | P0-007 test_ascii_string_literal_folds_to_existing_bool and test_utf8_unicode_literal_full_mxbc_pipeline |
-| examples/string_concat_p007.atom | PASS | true | P0-007 test_string_concatenation_constant_folding_example |
-| examples/string_equality_p007.atom | PASS | true | P0-007 test_string_equality_example |
+Source Implementation SHA: 645151d51b015e24665997cdcdf026b814e3f973
+Evidence Commit SHA: d3ac466ed1a2d66f90366b92d96b04bf501be783
+Exact-SHA CI Run #178: 47981407826
+Tested SHA: d3ac466ed1a2d66f90366b92d96b04bf501be783
+Full suite: 431/431 PASS.
 
-All three values were asserted from run_mxbc_v2 over encoded and decoded MXBC v2.0 artifacts. Exact-SHA Actions run #177 / 47981177761, job 147190594034, tested source SHA 645151d51b015e24665997cdcdf026b814e3f973. The resulting instruction sequence for the literal/equality case is existing CONST_BOOL; no String opcode is present.
+## R1 Structured Control-Flow
+Example: examples/string_condition_p007.atom
+The R1 tests assert actual VM return values after MXBC encoding and decoding:
+- string_true_path: 101 — equality condition true; true branch returned 101.
+- string_false_path: 404 — inequality condition false; else branch returned 404.
+- string_nested_path: 505 — nested concatenation/equality true; true branch returned 505.
+
+The folded condition is BoolLiteral before CFG lowering. CFG entry emits existing CONST_BOOL followed by BRANCH. No String opcode reaches MXBC. The VM follows the selected branch and returns the asserted integer.
+
+R1 Run #180: 47984552939; tested SHA 70970499a3147ca9fb33080bade5f43b3eacc3e2; SUCCESS; 442/442 full suite; 10/10 R1 tests.
