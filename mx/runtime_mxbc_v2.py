@@ -79,9 +79,9 @@ def run_mxbc_v2(data, args=(), *, max_steps=MAX_EXECUTED_INSTRUCTIONS, max_call_
                         raise MXBCV2RuntimeError("Stack underflow")
                     locals_[arg] = stack.pop()
                 elif op == "KILL_LOCAL":
-                    if locals_[arg] is None:
-                        raise MXBCV2RuntimeError("Kill of uninitialized local")
-                    locals_[arg] = None
+                    # The verifier clears only its abstract initialized-state bit.
+                    # Runtime KILL_LOCAL is a deterministic no-op on concrete state.
+                    pass
                 elif op in ("NEG", "POS"):
                     if not stack:
                         raise MXBCV2RuntimeError("Stack underflow")
