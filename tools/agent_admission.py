@@ -101,7 +101,7 @@ def task_prompt(model, role):
         "surah:ayah and preserve exact wording; otherwise use a clearly labeled synthetic "
         "Arabic example. Keep linguistic evidence, formal abstraction and tafsir separate. "
         "Then compare the staged pipeline to ATOM: source→lexer→tokens→parser/AST→binding/"
-        "types→Typed Flow IR→CFG/dataflow→lowering→bytecode→VM. ATOM is a native language, "
+        "types→Typed Flow IR→CFG/dataflow→lowering→bytecode→VM. ATOM is a native programming language, "
         "not a Python/JavaScript DSL. Do not provide Python/JS code examples or invent ATOM "
         "syntax; label pseudocode. Include one positive and one negative/counterexample test "
         "with expected results, one concrete proposal for MX-ATOM, limitations and untested "
