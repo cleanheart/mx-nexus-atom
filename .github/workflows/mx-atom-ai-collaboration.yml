@@ -1,0 +1,106 @@
+name: MX-ATOM AI Collaboration — Admission and Cross-Review
+on:
+  push:
+    branches: [mission/mx-atom-ai-collaboration-foundation-001]
+    paths:
+      - '.github/workflows/mx-atom-ai-collaboration.yml'
+      - 'agents/**'
+      - 'tools/agent_admission.py'
+      - 'tools/agent_admission_run.py'
+      - 'tools/cross_agent_review.py'
+      - 'tests/test_agent_admission.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: mx-atom-ai-collaboration
+  cancel-in-progress: false
+jobs:
+  agent-research:
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        include:
+          - {slot: '01', role: 'syntax', model: 'Qwen/Qwen2.5-0.5B-Instruct-GGUF:Q4_K_M'}
+          - {slot: '02', role: 'types', model: 'Qwen/Qwen2.5-Coder-0.5B-Instruct-GGUF:Q4_K_M'}
+          - {slot: '03', role: 'logic', model: 'Antigma/Qwen3-0.6B-GGUF:Q4_K_M'}
+          - {slot: '04', role: 'evidence', model: 'unsloth/SmolLM2-360M-Instruct-GGUF:Q4_K_M'}
+          - {slot: '05', role: 'runtime', model: 'second-state/TinyLlama-1.1B-Chat-v1.0-GGUF:Q4_K_M'}
+          - {slot: '06', role: 'security', model: 'LiquidAI/LFM2-350M-GGUF:Q4_K_M'}
+          - {slot: '07', role: 'interop', model: 'LiquidAI/LFM2.5-1.2B-Instruct-GGUF:Q4_K_M'}
+          - {slot: '08', role: 'counterexamples', model: 'gguf-org/gemma-3-270m-it-gguf:Q4_K_M'}
+          - {slot: '09', role: 'semantics', model: 'TheBloke/deepseek-coder-1.3b-instruct-GGUF:Q4_K_M'}
+          - {slot: '10', role: 'verification', model: 'ibm-granite/granite-3.3-2b-instruct-GGUF:Q4_K_M'}
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      MX_MODEL_REF: ${{ matrix.model }}
+      MX_MODEL_SLOT: ${{ matrix.slot }}
+      MX_RESEARCH_ROLE: ${{ matrix.role }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned CPU inference runtime
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/mx-llama"
+          curl -fsSL --retry 4 --retry-delay 2 --max-time 120 'https://github.com/ggml-org/llama.cpp/releases/download/b12846/llama-b12846-bin-ubuntu-x64.tar.gz' -o "$RUNNER_TEMP/llama.tgz"
+          tar -xzf "$RUNNER_TEMP/llama.tgz" -C "$RUNNER_TEMP/mx-llama"
+      - name: Enforce admission before assigning research task
+        shell: bash
+        run: |
+          set -euo pipefail
+          EXE=$(find "$RUNNER_TEMP/mx-llama" -type f -name llama-server | head -1)
+          test -n "$EXE"
+          chmod +x "$EXE"
+          export LD_LIBRARY_PATH="$(dirname "$EXE"):${LD_LIBRARY_PATH:-}"
+          "$EXE" -hf "$MX_MODEL_REF" -c 1536 -t 2 -np 1 --alias mx-current --host 127.0.0.1 --port 8080 >"$RUNNER_TEMP/model-server.log" 2>&1 &
+          python -m tools.agent_admission_run || (tail -80 "$RUNNER_TEMP/model-server.log"; exit 1)
+      - name: Preserve agent response or gate failure
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mx-agent-${{ matrix.slot }}
+          path: output/agent-${{ matrix.slot }}.json
+          if-no-files-found: warn
+          retention-days: 14
+  cross-agent-review:
+    if: always()
+    needs: [agent-research]
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download two agent evidence records
+        uses: actions/download-artifact@v4
+        with:
+          pattern: mx-agent-0[12]
+          path: output/inputs
+          merge-multiple: false
+        continue-on-error: true
+      - name: Install pinned CPU inference runtime
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/mx-llama"
+          curl -fsSL --retry 4 --retry-delay 2 --max-time 120 'https://github.com/ggml-org/llama.cpp/releases/download/b12846/llama-b12846-bin-ubuntu-x64.tar.gz' -o "$RUNNER_TEMP/llama.tgz"
+          tar -xzf "$RUNNER_TEMP/llama.tgz" -C "$RUNNER_TEMP/mx-llama"
+      - name: Ask admitted Agent 02 to review Agent 01
+        env:
+          REVIEW_MODEL: 'Qwen/Qwen2.5-Coder-0.5B-Instruct-GGUF:Q4_K_M'
+        shell: bash
+        run: |
+          set -euo pipefail
+          EXE=$(find "$RUNNER_TEMP/mx-llama" -type f -name llama-server | head -1)
+          test -n "$EXE"
+          chmod +x "$EXE"
+          export LD_LIBRARY_PATH="$(dirname "$EXE"):${LD_LIBRARY_PATH:-}"
+          "$EXE" -hf "$REVIEW_MODEL" -c 2048 -t 2 -np 1 --alias mx-reviewer --host 127.0.0.1 --port 8080 >"$RUNNER_TEMP/reviewer.log" 2>&1 &
+          python -m tools.cross_agent_review || (tail -80 "$RUNNER_TEMP/reviewer.log"; exit 1)
+      - name: Preserve cross-agent review evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mx-agent-cross-review
+          path: output/cross-agent-review.json
+          if-no-files-found: warn
+          retention-days: 14
