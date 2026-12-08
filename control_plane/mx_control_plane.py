@@ -4,6 +4,7 @@ Run behind an HTTPS reverse proxy in production. Keep owner/worker tokens server
 """
 from __future__ import annotations
 import hashlib, hmac, json, os, re, sqlite3, threading, time, uuid
+from contextlib import contextmanager
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlparse, parse_qs
@@ -38,6 +39,14 @@ def connect():
       current_mission TEXT)""")
     db.commit()
     return db
+
+@contextmanager
+def database():
+    db=connect()
+    try:
+        yield db
+    finally:
+        db.close()
 
 def digest(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
@@ -86,7 +95,7 @@ class Handler(BaseHTTPRequestHandler):
             return
         if path=="/api/v1/agents":
             now=time.time()
-            with connect() as db:
+            with database() as db:
                 beats={r["worker_id"]:r for r in db.execute("SELECT * FROM heartbeats")}
             rows=[]
             for aid,name,role in KNOWN_AGENTS:
@@ -101,7 +110,7 @@ class Handler(BaseHTTPRequestHandler):
         match=re.fullmatch(r"/api/v1/missions/([a-f0-9-]{36})",path)
         if match:
             if not self.auth("owner"): return
-            with connect() as db: row=db.execute("SELECT * FROM missions WHERE id=?",(match.group(1),)).fetchone()
+            with database() as db: row=db.execute("SELECT * FROM missions WHERE id=?",(match.group(1),)).fetchone()
             if not row:self.send_json(404,{"error":"mission_not_found"});return
             self.send_json(200,dict(row));return
         self.send_json(404,{"error":"not_found"})
@@ -137,7 +146,7 @@ class Handler(BaseHTTPRequestHandler):
             if not isinstance(task,str) or not task.strip() or len(task)>1800 or not isinstance(sha,str) or not re.fullmatch(r"[0-9a-f]{40}",sha):
                 self.send_json(422,{"error":"task_and_pinned_source_sha_required"});return
             mid=str(uuid.uuid4());now=time.time()
-            with connect() as db: db.execute("INSERT INTO missions(id,task,source_sha,status,created,updated) VALUES(?,?,?,?,?,?)",(mid,task.strip(),sha,"queued",now,now))
+            with database() as db: db.execute("INSERT INTO missions(id,task,source_sha,status,created,updated) VALUES(?,?,?,?,?,?)",(mid,task.strip(),sha,"queued",now,now))
             self.send_json(201,{"mission_id":mid,"status":"queued"});return
         if path=="/api/v1/workers/heartbeat":
             if not self.auth("worker"):return
@@ -146,7 +155,7 @@ class Handler(BaseHTTPRequestHandler):
             wid,role=obj.get("worker_id"),obj.get("role")
             if wid not in ("research-worker-1","verification-worker-2") or role not in ("research","verify"):
                 self.send_json(422,{"error":"unknown_worker_identity"});return
-            with connect() as db:db.execute("INSERT INTO heartbeats VALUES(?,?,?,?) ON CONFLICT(worker_id) DO UPDATE SET role=excluded.role,last_seen=excluded.last_seen,current_mission=excluded.current_mission",(wid,role,time.time(),obj.get("current_mission")))
+            with database() as db:db.execute("INSERT INTO heartbeats VALUES(?,?,?,?) ON CONFLICT(worker_id) DO UPDATE SET role=excluded.role,last_seen=excluded.last_seen,current_mission=excluded.current_mission",(wid,role,time.time(),obj.get("current_mission")))
             self.send_json(200,{"ok":True});return
         claim=re.fullmatch(r"/api/v1/workers/(research|verify)/claim",path)
         if claim:
@@ -166,7 +175,7 @@ class Handler(BaseHTTPRequestHandler):
             try:obj=safe_json(self)
             except ValueError as e:self.send_json(400,{"error":str(e)});return
             mid,action=result.groups()
-            with connect() as db:
+            with database() as db:
                 row=db.execute("SELECT * FROM missions WHERE id=?",(mid,)).fetchone()
                 if not row:self.send_json(404,{"error":"mission_not_found"});return
                 if action=="research-result":
