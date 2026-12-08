@@ -16,7 +16,7 @@ OWNER_CONTEXT=os.getenv("MX_OWNER_CONTEXT","")
 OUT=pathlib.Path("output")/("agent-"+SLOT+".json")
 OUT.parent.mkdir(exist_ok=True,parents=True)
 
-def request(url, body=None, timeout=180):
+def request(url, body=None, timeout=300):
     data=None if body is None else json.dumps(body).encode()
     req=urllib.request.Request(url,data=data,headers={"Content-Type":"application/json"},
         method="GET" if body is None else "POST")
