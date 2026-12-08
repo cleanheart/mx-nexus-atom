@@ -102,7 +102,8 @@ def main():
             critique=parse_json(raw)
             required={"builder_claim","assessment","specific_counterexample","falsifiable_test",
                       "lesson_quality_issues","commitment_assessment","confidence",
-                      "reviewer_recommendation"}
+                      "reviewer_recommendation","teaching_note","learner_exercise",
+                      "answer_key","knowledge_topics"}
             if not required.issubset(critique):
                 raise RuntimeError("review_missing_required_fields:"+str(builder.get("agent_id")))
             if critique["assessment"] not in {"correct","incorrect","mixed","unclear"}:
@@ -120,6 +121,11 @@ def main():
                 raise RuntimeError("test_not_falsifiable:"+str(builder.get("agent_id")))
             if not isinstance(critique["lesson_quality_issues"],list):
                 raise RuntimeError("issues_not_array:"+str(builder.get("agent_id")))
+            if not isinstance(critique["knowledge_topics"],list) or not critique["knowledge_topics"]:
+                raise RuntimeError("knowledge_topics_missing:"+str(builder.get("agent_id")))
+            for key in ("teaching_note","learner_exercise","answer_key"):
+                if len(str(critique[key]).strip())<20:
+                    raise RuntimeError(key+"_not_substantive:"+str(builder.get("agent_id")))
             record["reviews"].append({
                 "builder_agent_id":builder.get("agent_id"),
                 "builder_model":builder.get("model_identifier"),
