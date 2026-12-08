@@ -1,7 +1,7 @@
 import unittest
 
 from mx.ast_v2 import ForStatement
-from mx.parser_v2 import parse_v2, ParseError
+from mx.parser_v2 import parse_v2, parse_v2 as parse_program, ParseError, Parser
 from mx.typecheck_v2 import check_program, TypeCheckError
 from mx.control_flow_compiler_v2 import compile_cfg_v2
 from mx.control_flow_v2 import verify_cfg
@@ -222,3 +222,39 @@ class ForLoopP010Tests(unittest.TestCase):
         self.assertIsInstance(node, ForStatement)
         self.assertEqual(node.initializer.name, "i")
         self.assertEqual(node.update.name, "i")
+
+    def test_quoted_delimiters_are_not_structural_tokens(self):
+        for delimiter in ("(", ")", ";", ","):
+            with self.subTest(delimiter=delimiter):
+                parser = Parser(f'"{delimiter}"')
+                self.assertEqual(parser.current.kind, "STRING")
+                self.assertFalse(parser.accept(delimiter))
+                with self.assertRaises(ParseError):
+                    parser.expect(delimiter)
+                self.assertEqual(parser.current.kind, "STRING")
+
+    def test_quoted_punctuation_remains_a_string_literal(self):
+        for punctuation in ("(", ")", ";", ","):
+            with self.subTest(punctuation=punctuation):
+                program = parse_program(f'fn main() -> String {{ return "{punctuation}" }}')
+                self.assertEqual(program.functions[0].body[0].value.value, punctuation)
+
+    def test_initializer_diagnostic_span_with_unicode_and_line_endings(self):
+        for newline in ("\\n", "\\r\\n"):
+            with self.subTest(newline=repr(newline)):
+                source = newline.join((
+                    "# বাংলা comment",
+                    "fn main() -> Int {",
+                    "  for (missing = 0; true; missing = missing + 1) { }",
+                    "  return 0",
+                    "}",
+                ))
+                expected_offset = source.index("missing")
+                with self.assertRaises(TypeCheckError) as caught:
+                    check_program(parse_v2(source))
+                self.assertEqual(
+                    caught.exception.span.start_offset,
+                    len(source[:expected_offset].encode("utf-8")),
+                )
+                self.assertEqual(caught.exception.span.line, 3)
+                self.assertEqual(caught.exception.span.column, 8)
