@@ -27,7 +27,7 @@ try:
   r.update(admission_status="DISQUALIFIED",status="disqualified",failure="first_visible_response_not_bismillah")
   save();print(json.dumps({"agent":r["agent_id"],"status":r["status"]}),flush=True);sys.exit(0)
  r["admission_status"]="ADMITTED"
- task=("MX-ATOM research task. Role: "+ROLE+". Provide one specific claim, one counterexample or risk, and one falsifiable test. Do not claim code execution. Max 140 words.")
+ task=("MX-ATOM research task. Your runtime model identifier is "+MODEL+". State this identifier in your response. Role: "+ROLE+". Provide one specific claim, one counterexample or risk, and one falsifiable test. Do not claim code execution. Max 140 words.")
  answer=ask(task,240);r.update(status="responded",response=answer[:3000],response_sha256=digest(answer))
 except Exception as e:
  r.update(status="error",failure=type(e).__name__+":"+str(e)[:160]);save();print(json.dumps({"agent":r["agent_id"],"status":"error"}),flush=True);sys.exit(1)
