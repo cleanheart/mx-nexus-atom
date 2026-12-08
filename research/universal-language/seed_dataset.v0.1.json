@@ -1,0 +1,177 @@
+{
+  "dataset_id": "MX-ATOM-ULSC-SEED-001",
+  "version": "0.1.0-research",
+  "status": "illustrative_seed_not_gold_standard",
+  "notice": "Examples are research fixtures for annotation and parser development. They are not certified translations or authoritative grammatical judgments. Arabic examples require review by a qualified Arabic grammarian before gold-label use.",
+  "records": [
+    {
+      "id": "ULSC-NOM-001",
+      "intended_meaning": "Zayd is present.",
+      "context": "A simple present-state characterization; no special contrastive focus.",
+      "sentences": [
+        {
+          "language": "ar",
+          "locale": "Modern Standard Arabic",
+          "text": "زَيْدٌ حَاضِرٌ",
+          "construction": "nominal_sentence",
+          "language_specific_analysis": {
+            "mubtada": "زَيْدٌ",
+            "khabar": "حَاضِرٌ",
+            "case_notes": "Both are nominative in this illustrative basic nominal sentence."
+          }
+        },
+        {
+          "language": "bn",
+          "locale": "Standard Bengali",
+          "text": "জায়েদ উপস্থিত।",
+          "construction": "nominal_predication",
+          "language_specific_analysis": {
+            "topic_or_subject": "জায়েদ",
+            "predicate": "উপস্থিত"
+          }
+        },
+        {
+          "language": "en",
+          "locale": "Standard English",
+          "text": "Zayd is present.",
+          "construction": "copular_clause",
+          "language_specific_analysis": {
+            "subject": "Zayd",
+            "copula": "is",
+            "predicative_complement": "present"
+          }
+        }
+      ],
+      "semantic_candidate": {
+        "predicate": "BE_PRESENT",
+        "arguments": [
+          {"id": "x1", "role": "ENTITY", "concept": "PERSON_ZAYD"},
+          {"id": "p1", "role": "STATE", "concept": "PRESENT"}
+        ],
+        "polarity": "positive",
+        "time_reference": "present",
+        "context_id": "ULSC-NOM-001"
+      },
+      "expected_comparison": "equivalent_candidate",
+      "review_status": "needs_human_linguist_review"
+    },
+    {
+      "id": "ULSC-ORDER-001",
+      "intended_meaning": "The teacher wrote the lesson.",
+      "context": "The teacher is the writer; the lesson is the thing written. Compare neutral and object-fronted Arabic/Bengali variants.",
+      "sentences": [
+        {
+          "language": "ar",
+          "locale": "Modern Standard Arabic",
+          "text": "كَتَبَ الْمُعَلِّمُ الدَّرْسَ.",
+          "construction": "verbal_sentence",
+          "language_specific_analysis": {
+            "verb": "كَتَبَ",
+            "fa_il": "الْمُعَلِّمُ",
+            "maf_ul_bihi": "الدَّرْسَ",
+            "fa_il_case": "nominative",
+            "object_case": "accusative"
+          }
+        },
+        {
+          "language": "ar",
+          "locale": "Modern Standard Arabic",
+          "text": "الدَّرْسَ كَتَبَهُ الْمُعَلِّمُ.",
+          "construction": "object_fronting_with_resumptive_pronoun",
+          "language_specific_analysis": {
+            "fronted_object": "الدَّرْسَ",
+            "verb": "كَتَبَ",
+            "resumptive_object_pronoun": "هُ",
+            "fa_il": "الْمُعَلِّمُ",
+            "note": "The fronted object is resumed by the attached object pronoun; information structure differs from the neutral order."
+          }
+        },
+        {
+          "language": "bn",
+          "locale": "Standard Bengali",
+          "text": "শিক্ষক পাঠটি লিখেছেন।",
+          "construction": "subject_object_verb",
+          "language_specific_analysis": {
+            "subject_or_agent_expression": "শিক্ষক",
+            "object": "পাঠটি",
+            "verb": "লিখেছেন"
+          }
+        },
+        {
+          "language": "bn",
+          "locale": "Standard Bengali",
+          "text": "পাঠটি শিক্ষক লিখেছেন।",
+          "construction": "object_or_topic_fronting",
+          "language_specific_analysis": {
+            "fronted_object_or_topic": "পাঠটি",
+            "subject_or_agent_expression": "শিক্ষক",
+            "verb": "লিখেছেন",
+            "note": "Word order and information structure differ; semantic roles are intended to remain stable."
+          }
+        },
+        {
+          "language": "en",
+          "locale": "Standard English",
+          "text": "The teacher wrote the lesson.",
+          "construction": "active_clause",
+          "language_specific_analysis": {
+            "subject": "The teacher",
+            "object": "the lesson",
+            "verb": "wrote"
+          }
+        }
+      ],
+      "semantic_candidate": {
+        "predicate": "WRITE",
+        "arguments": [
+          {"id": "x1", "role": "AGENT", "concept": "TEACHER"},
+          {"id": "x2", "role": "THEME", "concept": "LESSON"}
+        ],
+        "polarity": "positive",
+        "time_reference": "past",
+        "context_id": "ULSC-ORDER-001"
+      },
+      "expected_comparison": "equivalent_proposition_with_information_structure_variation",
+      "review_status": "needs_human_linguist_review"
+    },
+    {
+      "id": "ULSC-VOICE-001",
+      "intended_meaning": "Sara read the book.",
+      "context": "English active/passive alternation. The passive retains the reader in an explicit by-phrase.",
+      "sentences": [
+        {
+          "language": "en",
+          "locale": "Standard English",
+          "text": "Sara read the book.",
+          "construction": "active_clause",
+          "language_specific_analysis": {
+            "subject": "Sara",
+            "object": "the book"
+          }
+        },
+        {
+          "language": "en",
+          "locale": "Standard English",
+          "text": "The book was read by Sara.",
+          "construction": "passive_clause",
+          "language_specific_analysis": {
+            "grammatical_subject": "The book",
+            "by_phrase": "Sara"
+          }
+        }
+      ],
+      "semantic_candidate": {
+        "predicate": "READ",
+        "arguments": [
+          {"id": "x1", "role": "AGENT_OR_READER", "concept": "SARA"},
+          {"id": "x2", "role": "THEME_OR_READ_ENTITY", "concept": "BOOK"}
+        ],
+        "polarity": "positive",
+        "time_reference": "past",
+        "context_id": "ULSC-VOICE-001"
+      },
+      "expected_comparison": "equivalent_proposition_with_voice_variation",
+      "review_status": "needs_human_linguist_review"
+    }
+  ]
+}
