@@ -5,7 +5,7 @@ from tools.agent_admission import (
     admitted, admission_outcome, coaching_prompt, digest, prompt,
     retry_prompt, salam_prompt, task_prompt, commitment_status
 )
-from tools.cleanheart import cleanheart_prompt, validate_plan, plan_evidence
+from tools.cleanheart import CLEANHEART_FIRST_LESSON, cleanheart_prompt, validate_plan, plan_evidence
 
 MODEL=os.environ["MX_MODEL_REF"]
 SLOT=os.environ["MX_MODEL_SLOT"]
@@ -62,7 +62,10 @@ try:
     else:
         raise RuntimeError("model_server_not_ready")
 
-    first=ask(prompt(MODEL),90)
+    initial_prompt=prompt(MODEL)
+    if ROLE=="cleanheart-coordinator":
+        initial_prompt += "\\n\\n"+CLEANHEART_FIRST_LESSON
+    first=ask(initial_prompt,90)
     r["initial_response"]=first[:500] if first else ""
     r["initial_response_sha256"]=digest(first)
     r["admission_response_sha256"]=r["initial_response_sha256"]
