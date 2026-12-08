@@ -1,5 +1,6 @@
 """Recursive-descent declarations + Pratt expression parser for ATOM v0.2."""
 from dataclasses import replace
+import re
 from .lexer_v2 import lex_v2, LexError
 from .ast_v2 import (
     Binary, BoolLiteral, Call, Function, IntLiteral, Let, Name, Parameter, Program,
@@ -31,11 +32,13 @@ class Parser:
     def _span(self, start, end):
         prefix = self.source[:start]
         body = self.source[start:end]
-        line = prefix.count("\n") + 1
-        column = len(prefix.rsplit("\n", 1)[-1]) + 1
-        end_line = line + body.count("\n")
-        end_column = (len(body.rsplit("\n", 1)[-1]) + 1
-                      if "\n" in body else column + len(body))
+        prefix_parts = re.split(r"\\r\\n|\\r|\\n", prefix)
+        body_parts = re.split(r"\\r\\n|\\r|\\n", body)
+        line = len(prefix_parts)
+        column = len(prefix_parts[-1]) + 1
+        end_line = line + len(body_parts) - 1
+        end_column = (len(body_parts[-1]) + 1 if len(body_parts) > 1
+                      else column + len(body))
         return SourceSpan(
             len(self.source[:start].encode("utf-8")),
             len(self.source[:end].encode("utf-8")),
