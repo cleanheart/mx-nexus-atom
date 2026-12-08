@@ -1,18 +1,19 @@
 # P0-003 CI Results
 
-## Successful run
+## Final exact-SHA run
 - Workflow: ATOM compiler and full regression
-- Run ID: `47970882403`
-- Run number: 141
-- Job ID: `147156453202`
-- Exact tested SHA: `47ebf1fbad0760a71ccde89fd6543ee53fff19a2`
+- Run ID: `47971089148`
+- Run number: 143
+- Job ID: `147157149659`
+- Exact tested SHA: `6b8d46cc1c19c039ff34b31bfc9bceff84d43ced`
 - Event: push
+- Status: completed
 - Conclusion: SUCCESS
-- Full suite: 375 tests, all passed.
-- URL: https://github.com/cleanheart/mx-nexus-atom/actions/runs/47970882403
+- Full repository suite: 375 tests, all passed.
+- Dedicated workflow steps: all successful.
+- URL: https://github.com/cleanheart/mx-nexus-atom/actions/runs/47971089148
 
-## Earlier failed runs
-- Run `47970619855`: failed; retained for audit.
-- Run `47970781469`: failed; retained for audit.
-
-The final report update and checked-in-example test adjustment happened after this run; therefore this run is not the final-commit CI. A fresh exact-SHA run is required after evidence finalization.
+## Earlier failed runs preserved
+- Run `47970619855`: failed; 375 tests discovered, 3 failures and 1 error.
+- Run `47970781469`: failed; 375 tests discovered, 3 failures.
+- Final corrections were verified by Run `47971089148` on the exact final implementation SHA.
