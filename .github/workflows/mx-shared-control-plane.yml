@@ -8,6 +8,7 @@ on:
       - 'tests/test_control_plane_workers.py'
       - 'tests/test_github_automation.py'
       - 'web/react-lab/public/research-3d/**'
+      - 'web/react-lab/vite.config.js'
       - '.github/workflows/mx-shared-control-plane.yml'
 permissions:
   contents: read
