@@ -43,7 +43,7 @@ class P007R1StringControlFlowTests(unittest.TestCase):
     def test_string_inequality_selects_false_branch_full_vm_pipeline(self):
         _, cfg, decoded, artifact, result = self.pipeline(self.read_example(), "string_false_path")
         self.assertEqual(result["value"], 404)
-        self.assertEqual(decoded.functions[0].blocks[0].instructions[0].operand, True)
+        self.assertEqual(decoded.functions[0].blocks[0].instructions[0].operand, False)
         self.assertEqual(decoded.functions[0].blocks[0].terminator.opcode, "BRANCH")
 
     def test_string_concatenation_inside_condition(self):
