@@ -1,0 +1,7 @@
+{
+  "mx/ast_v2.py": "8dead916eed634d22b61ff060387aea9698e2a7f",
+  "mx/parser_v2.py": "c91df9cc5033a299b7d952d2dc222db2b3edc1f1",
+  "mx/lexer_v2.py": "12bf47ba2c5538a6873a46e10be0af804ab85e40",
+  "mx/diagnostics_v2.py": "7b3f4469d33142506ab87373a7f42abbd8453cc0",
+  "mx/typecheck_v2.py": "c1b61dc5faf5fa013df8d9c81d20b959ee272166"
+}
