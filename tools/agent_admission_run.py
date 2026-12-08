@@ -64,7 +64,7 @@ try:
 
     initial_prompt=prompt(MODEL)
     if ROLE=="cleanheart-coordinator":
-        initial_prompt += "\\n\\n"+CLEANHEART_FIRST_LESSON
+        initial_prompt += "\n\n"+CLEANHEART_FIRST_LESSON
     first=ask(initial_prompt,90)
     r["initial_response"]=first[:500] if first else ""
     r["initial_response_sha256"]=digest(first)
