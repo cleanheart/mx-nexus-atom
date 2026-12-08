@@ -2,14 +2,16 @@
 from dataclasses import replace
 import re
 from .lexer_v2 import lex_v2, LexError
+from .diagnostics_v2 import DiagnosticError
 from .ast_v2 import (
     Binary, BoolLiteral, Call, Function, IntLiteral, Let, Name, Parameter, Program,
     Return, TypeName, Unary, Block, IfStatement, SourceSpan,
 )
 
 
-class ParseError(ValueError):
-    pass
+class ParseError(DiagnosticError):
+    def __init__(self, message, source="", start=0, end=None):
+        super().__init__(message, category="syntax", source=source, start=start, end=end)
 
 
 MAX_INTEGER_DIGITS = 128
@@ -64,12 +66,12 @@ class Parser:
     def expect(self, text: str):
         if not self.accept(text):
             token = self.current
-            raise ParseError(f"Expected {text!r} at line {token.line}, column {token.column}")
+            raise ParseError(f"Expected {text!r}", self.source, token.start, token.end)
 
     def identifier(self) -> str:
         token = self.current
         if token.kind != "IDENT":
-            raise ParseError(f"Expected identifier at line {token.line}, column {token.column}")
+            raise ParseError("Expected identifier", self.source, token.start, token.end)
         self.advance()
         return token.text
 
@@ -92,17 +94,17 @@ class Parser:
             functions.append(self.function())
             self.separators()
         if not functions:
-            raise ParseError("Program must declare at least one function")
+            raise ParseError("Program must declare at least one function", self.source, start, start)
         names = [fn.name for fn in functions]
         if len(names) != len(set(names)):
-            raise ParseError("Duplicate function declaration")
+            raise ParseError("Duplicate function declaration", self.source, start, len(self.source))
         return self._mark(Program(tuple(functions)), start, len(self.source))
 
     def function(self) -> Function:
         start = self.current.start
         if self.identifier() != "fn":
             token = self.tokens[self.index - 1]
-            raise ParseError(f"Expected 'fn' at line {token.line}, column {token.column}")
+            raise ParseError("Expected function declaration keyword 'fn'", self.source, token.start, token.end)
         name = self.identifier()
         self.expect("(")
         params = []
@@ -121,7 +123,7 @@ class Parser:
         result_type = self.type_name()
         body = self.block()
         if not body.statements or not _definitely_returns(body.statements):
-            raise ParseError(f"Function {name!r} must end with a return on every path")
+            raise ParseError(f"Function {name!r} must end with a return on every path", self.source, start, self.last.end)
         return self._mark(Function(name, tuple(params), result_type, body.statements),
                           start, self.last.end)
 
@@ -132,7 +134,7 @@ class Parser:
         self.separators()
         while not self.accept("}"):
             if self.current.kind == "EOF":
-                raise ParseError("Unclosed block")
+                raise ParseError("Unclosed block: expected '}'", self.source, self.current.start, self.current.end)
             statements.append(self.statement())
             self.separators()
         return self._mark(Block(tuple(statements)), opening.start, self.last.end)
@@ -157,12 +159,12 @@ class Parser:
             self.separators()
             if not self.accept("else"):
                 token = self.current
-                raise ParseError(f"Expected 'else' at line {token.line}, column {token.column}")
+                raise ParseError("Expected 'else'", self.source, token.start, token.end)
             else_block = self.block()
             return self._mark(IfStatement(condition, then_block, else_block),
                               start, self.last.end)
         token = self.current
-        raise ParseError(f"Expected let, return, if, or }} at line {token.line}, column {token.column}")
+        raise ParseError("Expected let, return, if, or }", self.source, token.start, token.end)
 
     _PRECEDENCE = {"==": 1, "!=": 1, "<": 1, "<=": 1, ">": 1, ">=": 1,
                    "+": 2, "-": 2, "*": 3, "/": 3, "%": 3}
@@ -191,7 +193,7 @@ class Parser:
         if token.kind == "INT":
             self.advance()
             if len(token.text) > MAX_INTEGER_DIGITS:
-                raise ParseError(f"Integer literal exceeds {MAX_INTEGER_DIGITS} digits at line {token.line}, column {token.column}")
+                raise ParseError(f"Integer literal exceeds {MAX_INTEGER_DIGITS} digits", self.source, token.start, token.end)
             value = IntLiteral(int(token.text))
         elif token.kind == "IDENT" and token.text in ("true", "false"):
             self.advance()
@@ -210,7 +212,7 @@ class Parser:
             else:
                 value = Name(name)
         else:
-            raise ParseError(f"Expected expression at line {token.line}, column {token.column}")
+            raise ParseError("Expected expression", self.source, token.start, token.end)
         return self._mark(value, token.start, self.last.end)
 
 
