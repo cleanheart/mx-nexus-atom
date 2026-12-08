@@ -80,6 +80,13 @@ class Let:
 
 
 @dataclass(frozen=True)
+class Assign:
+    name: str
+    value: object
+    span: SourceSpan | None = None
+
+
+@dataclass(frozen=True)
 class Return:
     value: object
     span: SourceSpan | None = None
