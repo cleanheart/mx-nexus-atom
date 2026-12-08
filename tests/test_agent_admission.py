@@ -75,6 +75,19 @@ class AdmissionTests(unittest.TestCase):
         self.assertIn("positive test", value)
         self.assertIn("negative test", value)
 
+
+    def test_task_prompt_teaches_arabic_sciences_and_quranic_formalization(self):
+        value = task_prompt("vendor/model", "semantics")
+        for term in ("Nahw", "Sarf", "Fasaaha", "Balagha", "Mantiq",
+                     "Qur'anic Arabic", "formal representation", "Commitment: ACCEPT"):
+            self.assertIn(term, value)
+
+    def test_commitment_requires_explicit_line(self):
+        self.assertEqual(commitment_status("Commitment: ACCEPT"), "ACCEPT")
+        self.assertEqual(commitment_status("Commitment: ACCEPT WITH CONDITIONS"), "ACCEPT WITH CONDITIONS")
+        self.assertEqual(commitment_status("Commitment: DECLINE"), "DECLINE")
+        self.assertEqual(commitment_status("I am happy to help"), "UNDECLARED")
+
     def test_digest(self):
         self.assertEqual(len(digest("x")), 64)
 
