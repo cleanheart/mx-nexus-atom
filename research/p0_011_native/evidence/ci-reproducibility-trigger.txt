@@ -1,0 +1,3 @@
+Mission: MX-ATOM-P0-011-CONTINUOUS-REPAIR-001
+Purpose: trigger the revised isolated CI after adding direct CFG comparison and pre-test source-manifest capture.
+Prototype source files remain unchanged.
