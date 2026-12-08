@@ -21,6 +21,11 @@ def _div(a, b):
     return -q if (a < 0) != (b < 0) else q
 
 
+def _kill_local_noop(locals_, slot):
+    """Apply KILL_LOCAL's concrete-runtime semantics: mutate no concrete state."""
+    return None
+
+
 def run_mxbc_v2(data, args=(), *, max_steps=MAX_EXECUTED_INSTRUCTIONS, max_call_depth=MAX_CALL_DEPTH):
     """Decode, verify, then execute. Raw or unverified bytecode is never executed."""
     try:
@@ -79,9 +84,8 @@ def run_mxbc_v2(data, args=(), *, max_steps=MAX_EXECUTED_INSTRUCTIONS, max_call_
                         raise MXBCV2RuntimeError("Stack underflow")
                     locals_[arg] = stack.pop()
                 elif op == "KILL_LOCAL":
-                    # The verifier clears only its abstract initialized-state bit.
-                    # Runtime KILL_LOCAL is a deterministic no-op on concrete state.
-                    pass
+                    # The verifier clears its abstract bit; the VM preserves concrete state.
+                    _kill_local_noop(locals_, arg)
                 elif op in ("NEG", "POS"):
                     if not stack:
                         raise MXBCV2RuntimeError("Stack underflow")
