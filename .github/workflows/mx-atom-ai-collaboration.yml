@@ -34,14 +34,14 @@ on:
     inputs:
       mission_id:
         description: 'MX-ATOM mission identifier'
-        required: true
+        required: false
         type: string
-        default: 'MX-ATOM-RESEARCH-001'
+        default: ''
       research_question:
         description: 'Exact research command from the Project Owner'
-        required: true
+        required: false
         type: string
-        default: 'Establish and verify the MX-ATOM collaborative AI engineering network.'
+        default: ''
       owner_context:
         description: 'Optional bounded context and constraints'
         required: false
