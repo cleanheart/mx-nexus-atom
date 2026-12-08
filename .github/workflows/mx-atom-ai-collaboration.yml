@@ -143,7 +143,7 @@ jobs:
           test -n "$EXE"
           chmod +x "$EXE"
           export LD_LIBRARY_PATH="$(dirname "$EXE"):${LD_LIBRARY_PATH:-}"
-          "$EXE" -hf "$REVIEW_MODEL" -c 2048 -t 2 -np 1 --alias mx-peer-reviewer --host 127.0.0.1 --port 8080 >"$RUNNER_TEMP/reviewer.log" 2>&1 &
+          "$EXE" -hf "$REVIEW_MODEL" -c 3072 -t 2 -np 1 --alias mx-peer-reviewer --host 127.0.0.1 --port 8080 >"$RUNNER_TEMP/reviewer.log" 2>&1 &
           python -m tools.cross_agent_review || (tail -100 "$RUNNER_TEMP/reviewer.log"; exit 1)
       - name: Preserve independent peer-review evidence
         if: always()
