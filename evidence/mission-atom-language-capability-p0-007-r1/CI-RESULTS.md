@@ -45,3 +45,23 @@ Run #179: https://github.com/cleanheart/mx-nexus-atom/actions/runs/47984421055
 
 Independent review: INDEPENDENT_REVIEW_PENDING.
 Owner acceptance: PENDING.
+
+## Finalization Verification Addendum — Run #185
+
+- Run: #185 / 47986019162 (Finalization Commit CI).
+- Tested SHA: 0f2e244b4f3ce721173e50a2e86b9e7102f829e1.
+- Job ID: 147206575882.
+- Conclusion: SUCCESS.
+- All 15 job steps: SUCCESS (steps 1–12 and post/complete steps 23–25).
+- Full repository suite: 442 tests run, 442 passed, 0 failures, 0 errors, 0 skips. Independently extracted from the raw job log: "Ran 442 tests in 1.486s".
+- The six additional grouped test commands are separate overlapping checks (17, 11, 13, 31, 14, 4); they are not additive to the full-suite count.
+
+Run #180 (tested SHA 70970499a3147ca9fb33080bade5f43b3eacc3e2; SUCCESS; 442/442), Run #181 (tested SHA 592536d863371b0c07192bf3d746ef8eb351bf6a; SUCCESS; exact tested SHA verified; 442/442), and Run #185 (tested SHA 0f2e244b4f3ce721173e50a2e86b9e7102f829e1; SUCCESS; 442/442) are distinct runs and are reported separately. No combined test total is calculated.
+
+Run #179 remains recorded as FAILURE: 442 tests with four assertion failures caused by test-harness defects (incorrect entry-function selection, over-broad BoolLiteral assertion, and incorrect MXBC version-header assertion). It is not reclassified as PASS.
+
+Frozen MXBC v2.0 contract blob SHA remains c01268d49cda864254cd70cc012f9d88e3df7fac. Compatibility boundary unchanged: no String Type ID/opcode, runtime String representation/allocation, String local/parameter/return, section, or wire-format change.
+
+Raw Run #185 job log: https://github.com/cleanheart/mx-nexus-atom/actions/runs/47986019162
+Independent review: INDEPENDENT_REVIEW_PENDING.
+Owner acceptance: PENDING.
