@@ -12,7 +12,7 @@ def ask(text,tokens=220):
  s=x["choices"][0]["message"]["content"]
  if not isinstance(s,str) or not s.strip():raise RuntimeError("empty_response")
  return s.strip()
-r={"agent_id":"MXA-"+SLOT,"model_identifier":MODEL,"role":ROLE,"runtime":"llama.cpp CPU/Hugging Face GGUF","task_id":None,"github_sha":os.getenv("GITHUB_SHA"),"run_id":os.getenv("GITHUB_RUN_ID"),"timestamp_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),"admission_status":"PENDING","status":"not_started","admission_response_sha256":None,"response_sha256":None,"response":None,"failure":None}
+r={"agent_id":"MXA-"+SLOT,"model_identifier":MODEL,"role":ROLE,"runtime":"llama.cpp CPU/Hugging Face GGUF","task_id":"MX-ATOM-AI-COLLAB-FOUNDATION-001-"+SLOT,"github_sha":os.getenv("GITHUB_SHA"),"run_id":os.getenv("GITHUB_RUN_ID"),"timestamp_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),"admission_status":"PENDING","status":"not_started","admission_response_sha256":None,"response_sha256":None,"response":None,"failure":None}
 def save():OUT.write_text(json.dumps(r,ensure_ascii=False,indent=2),encoding="utf-8")
 save()
 try:
