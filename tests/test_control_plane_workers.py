@@ -58,6 +58,21 @@ class ControlPlaneFlowTests(unittest.TestCase):
         external=[x for x in body["agents"] if x["id"].startswith("external-")]
         self.assertEqual(len(external),5)
         self.assertTrue(all(x["status"]=="unverified" for x in external))
+    def test_github_runs_endpoint_requires_server_token(self):
+        old=os.environ.pop("MX_GITHUB_TOKEN",None)
+        try:
+            status,body=self.request("GET","/api/v1/github/runs?repo=cleanheart/mx-nexus-atom",token=api.OWNER_TOKEN)
+            self.assertEqual(status,503)
+            self.assertEqual(body["error"],"github_integration_not_configured")
+        finally:
+            if old is not None:os.environ["MX_GITHUB_TOKEN"]=old
+    def test_github_branch_endpoint_requires_server_token(self):
+        old=os.environ.pop("MX_GITHUB_TOKEN",None)
+        try:
+            status,body=self.request("POST","/api/v1/github/branches",{"repo":"cleanheart/mx-nexus-atom","branch":"mirror/test","base_sha":"a"*40},api.OWNER_TOKEN)
+            self.assertEqual(status,503)
+        finally:
+            if old is not None:os.environ["MX_GITHUB_TOKEN"]=old
     def test_verifier_rejects_digest_tampering(self):
         result={"id":"12345678-1234-1234-1234-123456789abc","source_sha":"a"*40,
           "result_json":json.dumps({"task_id":"12345678-1234-1234-1234-123456789abc","source_sha":"a"*40,
