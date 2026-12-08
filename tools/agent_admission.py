@@ -1,5 +1,5 @@
 """Admission, respectful remediation, and coding-lesson prompts for MX-ATOM."""
-import hashlib
+import hashlib, re
 
 TOKEN = "বিসমিল্লাহ"
 SALAM = "السلام عليكم ورحمة الله وبركاته"
@@ -113,3 +113,14 @@ def task_prompt(model, role):
         ". Pinned model: " + model + ". Keep under 650 words."
     )
 
+
+
+def commitment_status(response):
+    """Return a declared voluntary commitment; absence is never inferred as consent."""
+    if not isinstance(response,str):
+        return "UNDECLARED"
+    match=re.search(
+        r"(?im)^\s*Commitment\s*:\s*(ACCEPT WITH CONDITIONS|ACCEPT|DECLINE)\b",
+        response
+    )
+    return match.group(1).upper() if match else "UNDECLARED"
