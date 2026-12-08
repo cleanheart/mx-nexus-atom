@@ -1,0 +1,52 @@
+# MX-ATOM P0-005 deterministic native Agent Kernel.
+# Inputs: state (non-negative Int), command code (1=inspect, 2=advance).
+# Result encoding: next_state * 100000 + action_code * 100 + status_code.
+# Status: 1=accepted, 0=rejected. Action: 101=inspect, 202=advance, 900=reject.
+
+fn classify_input(input: Int) -> Int {
+  if (input == 1) {
+    return 1
+  } else {
+    if (input == 2) {
+      return 2
+    } else {
+      return 0
+    }
+  }
+}
+
+fn select_action(intent: Int) -> Int {
+  if (intent == 1) {
+    return 101
+  } else {
+    if (intent == 2) {
+      return 202
+    } else {
+      return 900
+    }
+  }
+}
+
+fn transition_state(state: Int, intent: Int) -> Int {
+  if (intent == 0) {
+    return state
+  } else {
+    return state + 1
+  }
+}
+
+fn status_code(intent: Int) -> Int {
+  if (intent == 0) {
+    return 0
+  } else {
+    return 1
+  }
+}
+
+fn agent_step(state: Int, input: Int) -> Int {
+  let intent: Int = classify_input(input)
+  let action: Int = select_action(intent)
+  let next_state: Int = transition_state(state, intent)
+  let status: Int = status_code(intent)
+  return next_state * 100000 + action * 100 + status
+}
