@@ -15,6 +15,7 @@ class ParseError(DiagnosticError):
 
 
 MAX_INTEGER_DIGITS = 128
+_SYMBOLS = frozenset({"->", "==", "!=", "<", "<=", ">", ">=", "+", "-", "*", "/", "%", "=", "(", ")", ":", ",", "{", "}", ";"})
 
 
 class Parser:
@@ -58,7 +59,8 @@ class Parser:
         return token
 
     def accept(self, text: str) -> bool:
-        if self.current.text == text:
+        expected_kind = "SYMBOL" if text in _SYMBOLS else "IDENT"
+        if self.current.kind == expected_kind and self.current.text == text:
             self.advance()
             return True
         return False
@@ -81,7 +83,8 @@ class Parser:
         return self._mark(TypeName(name), token.start, self.last.end)
 
     def separators(self):
-        while self.current.kind == "NEWLINE" or self.current.text == ";":
+        while (self.current.kind == "NEWLINE"
+               or (self.current.kind == "SYMBOL" and self.current.text == ";")):
             self.advance()
 
     def parse(self) -> Program:
@@ -148,7 +151,9 @@ class Parser:
             self.expect("=")
             value = self.expression()
             return self._mark(Let(var_name, var_type, value), start, self.last.end)
-        if (self.current.kind == "IDENT" and self.tokens[self.index + 1].text == "="):
+        if (self.current.kind == "IDENT"
+                and self.tokens[self.index + 1].kind == "SYMBOL"
+                and self.tokens[self.index + 1].text == "="):
             name = self.advance().text
             self.expect("=")
             value = self.expression()
@@ -215,7 +220,9 @@ class Parser:
     def expression(self, minimum=0):
         start = self.current.start
         left = self.prefix()
-        while self.current.text in self._PRECEDENCE and self._PRECEDENCE[self.current.text] >= minimum:
+        while (self.current.kind == "SYMBOL"
+               and self.current.text in self._PRECEDENCE
+               and self._PRECEDENCE[self.current.text] >= minimum):
             operator = self.advance().text
             precedence = self._PRECEDENCE[operator]
             right = self.expression(precedence + 1)
@@ -223,7 +230,7 @@ class Parser:
         return self._mark(left, start, self.last.end)
 
     def prefix(self):
-        if self.current.text in ("-", "+"):
+        if self.current.kind == "SYMBOL" and self.current.text in ("-", "+"):
             token = self.advance()
             operand = self.expression(4)
             return self._mark(Unary(token.text, operand), token.start, self.last.end)
