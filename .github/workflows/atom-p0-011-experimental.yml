@@ -1,0 +1,145 @@
+name: ATOM P0-011 Experimental Prototype CI
+
+on:
+  push:
+    branches:
+      - mission/atom-p0-011-continuous-repair-001
+    paths:
+      - "research/p0_011_native/**"
+      - ".github/workflows/atom-p0-011-experimental.yml"
+  pull_request:
+    branches:
+      - mission/atom-p0-011-continuous-repair-001
+    paths:
+      - "research/p0_011_native/**"
+      - ".github/workflows/atom-p0-011-experimental.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: atom-p0-011-experimental-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  acceptance-and-reproducibility:
+    if: github.ref == 'refs/heads/mission/atom-p0-011-continuous-repair-001'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout exact tested revision
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Record exact source identity and environment
+        run: |
+          python - <<'PY'
+          import json, os, platform, sys
+          report = {
+              "commit": os.environ["GITHUB_SHA"],
+              "ref": os.environ["GITHUB_REF"],
+              "event": os.environ["GITHUB_EVENT_NAME"],
+              "python": sys.version,
+              "implementation": platform.python_implementation(),
+              "platform": platform.platform(),
+              "mission": "MX-ATOM-P0-011-CONTINUOUS-REPAIR-001",
+              "prototype_source_commit": "d23f5eb3d23894bb1a45165dbf78ae6acb0f2d9b",
+              "authorized_baseline": "373275f5153abac907ae693b6709670be1fdae8a"
+          }
+          os.makedirs("ci-evidence", exist_ok=True)
+          with open("ci-evidence/environment.json", "w") as f:
+              json.dump(report, f, indent=2, sort_keys=True)
+              f.write("\n")
+          print(json.dumps(report, indent=2))
+          PY
+
+      - name: Acceptance tests with PYTHONHASHSEED=0
+        env:
+          PYTHONHASHSEED: "0"
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          set -o pipefail
+          python -m unittest research.p0_011_native.tests.test_acceptance -v 2>&1 | tee ci-evidence/hashseed-0.txt
+
+      - name: Acceptance tests with PYTHONHASHSEED=983
+        env:
+          PYTHONHASHSEED: "983"
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          set -o pipefail
+          python -m unittest research.p0_011_native.tests.test_acceptance -v 2>&1 | tee ci-evidence/hashseed-983.txt
+
+      - name: Verify deterministic acceptance output and source/evidence hashes
+        env:
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python - <<'PY'
+          import hashlib, json, os, subprocess
+          from pathlib import Path
+
+          def digest(path):
+              return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+          def source_manifest():
+              paths = sorted(
+                  p for p in Path("research/p0_011_native").rglob("*")
+                  if p.is_file() and "__pycache__" not in p.parts
+              )
+              return {str(p): digest(p) for p in paths if "/evidence/" not in str(p)}
+
+          manifest_before = source_manifest()
+          evidence = {
+              "unittest_txt_sha256": digest("research/p0_011_native/evidence/unittest.txt"),
+              "qa_evidence_jsonl_sha256": digest("research/p0_011_native/evidence/qa-evidence.jsonl")
+          }
+          logs = {}
+          for seed in ("0", "983"):
+              path = Path(f"ci-evidence/hashseed-{seed}.txt")
+              logs[seed] = path.read_text()
+              if "Ran 17 tests" not in logs[seed] or "\nOK\n" not in logs[seed]:
+                  raise SystemExit(f"seed {seed}: expected 17 passing acceptance tests")
+              if "FAILED" in logs[seed] or "ERROR" in logs[seed]:
+                  raise SystemExit(f"seed {seed}: failure marker in test log")
+          manifest_after = source_manifest()
+          if manifest_before != manifest_after:
+              raise SystemExit("prototype source tree changed during CI execution")
+          report = {
+              "tested_commit": os.environ["GITHUB_SHA"],
+              "hashseeds": ["0", "983"],
+              "acceptance_tests_per_seed": 17,
+              "result_per_seed": "PASS",
+              "test_output_sha256": {
+                  "0": hashlib.sha256(logs["0"].encode()).hexdigest(),
+                  "983": hashlib.sha256(logs["983"].encode()).hexdigest()
+              },
+              "historical_evidence_sha256": evidence,
+              "prototype_source_manifest_sha256": {
+                  p: h for p, h in manifest_after.items()
+              },
+              "source_tree_unchanged_during_run": True,
+              "deterministic_cfg_covered_by": "test_16_reproducible_cfg_and_function_boundary"
+          }
+          Path("ci-evidence/reproducibility.json").write_text(
+              json.dumps(report, indent=2, sort_keys=True) + "\n"
+          )
+          print(json.dumps(report, indent=2, sort_keys=True))
+          PY
+
+      - name: Upload test logs and reproducibility evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: atom-p0-011-ci-evidence-${{ github.sha }}
+          path: |
+            ci-evidence/
+            research/p0_011_native/evidence/unittest.txt
+            research/p0_011_native/evidence/qa-evidence.jsonl
+          if-no-files-found: error
+          retention-days: 30
