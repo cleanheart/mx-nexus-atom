@@ -46,7 +46,8 @@ class CleanHeartTests(unittest.TestCase):
         result=validate_plan(plan,"M-1")
         self.assertIn("missing_verification_workstream",result["reasons"])
         self.assertIn("missing_counterexample_workstream",result["reasons"])
-\n    def test_wrong_mission_and_missing_workstream_fields_fail(self):
+
+    def test_wrong_mission_and_missing_workstream_fields_fail(self):
         result=validate_plan({"mission_id":"M-2","workstreams":[{}]},"M-1")
         self.assertFalse(result["valid"])
         self.assertIn("mission_id_mismatch",result["reasons"])
