@@ -1,8 +1,9 @@
 """Recursive-descent declarations + Pratt expression parser for ATOM v0.2."""
+from dataclasses import replace
 from .lexer_v2 import lex_v2, LexError
 from .ast_v2 import (
     Binary, BoolLiteral, Call, Function, IntLiteral, Let, Name, Parameter, Program,
-    Return, TypeName, Unary, Block, IfStatement,
+    Return, TypeName, Unary, Block, IfStatement, SourceSpan,
 )
 
 
@@ -19,16 +20,36 @@ class Parser:
             self.tokens = lex_v2(source)
         except LexError:
             raise
+        self.source = source
         self.index = 0
+        self.last = self.tokens[0]
 
     @property
     def current(self):
         return self.tokens[self.index]
 
+    def _span(self, start, end):
+        prefix = self.source[:start]
+        body = self.source[start:end]
+        line = prefix.count("\n") + 1
+        column = len(prefix.rsplit("\n", 1)[-1]) + 1
+        end_line = line + body.count("\n")
+        end_column = (len(body.rsplit("\n", 1)[-1]) + 1
+                      if "\n" in body else column + len(body))
+        return SourceSpan(
+            len(self.source[:start].encode("utf-8")),
+            len(self.source[:end].encode("utf-8")),
+            line, column, end_line, end_column,
+        )
+
+    def _mark(self, node, start, end):
+        return replace(node, span=self._span(start, end))
+
     def advance(self):
         token = self.current
         if token.kind != "EOF":
             self.index += 1
+        self.last = token
         return token
 
     def accept(self, text: str) -> bool:
@@ -50,15 +71,20 @@ class Parser:
         return token.text
 
     def type_name(self) -> TypeName:
-        return TypeName(self.identifier())
+        token = self.current
+        name = self.identifier()
+        return self._mark(TypeName(name), token.start, self.last.end)
 
     def separators(self):
         while self.current.kind == "NEWLINE" or self.current.text == ";":
             self.advance()
 
     def parse(self) -> Program:
+        start = self.current.start
         functions = []
         self.separators()
+        if self.current.kind != "EOF":
+            start = self.current.start
         while self.current.kind != "EOF":
             functions.append(self.function())
             self.separators()
@@ -67,9 +93,10 @@ class Parser:
         names = [fn.name for fn in functions]
         if len(names) != len(set(names)):
             raise ParseError("Duplicate function declaration")
-        return Program(tuple(functions))
+        return self._mark(Program(tuple(functions)), start, len(self.source))
 
     def function(self) -> Function:
+        start = self.current.start
         if self.identifier() != "fn":
             token = self.tokens[self.index - 1]
             raise ParseError(f"Expected 'fn' at line {token.line}, column {token.column}")
@@ -78,9 +105,12 @@ class Parser:
         params = []
         if not self.accept(")"):
             while True:
+                param_start = self.tokens[self.index - 1].start
                 param_name = self.identifier()
                 self.expect(":")
-                params.append(Parameter(param_name, self.type_name()))
+                param_type = self.type_name()
+                params.append(self._mark(Parameter(param_name, param_type),
+                                         param_start, self.last.end))
                 if self.accept(")"):
                     break
                 self.expect(",")
@@ -89,9 +119,11 @@ class Parser:
         body = self.block()
         if not body.statements or not _definitely_returns(body.statements):
             raise ParseError(f"Function {name!r} must end with a return on every path")
-        return Function(name, tuple(params), result_type, body.statements)
+        return self._mark(Function(name, tuple(params), result_type, body.statements),
+                          start, self.last.end)
 
     def block(self) -> Block:
+        opening = self.current
         self.expect("{")
         statements = []
         self.separators()
@@ -100,17 +132,20 @@ class Parser:
                 raise ParseError("Unclosed block")
             statements.append(self.statement())
             self.separators()
-        return Block(tuple(statements))
+        return self._mark(Block(tuple(statements)), opening.start, self.last.end)
 
     def statement(self):
+        start = self.current.start
         if self.accept("let"):
             var_name = self.identifier()
             self.expect(":")
             var_type = self.type_name()
             self.expect("=")
-            return Let(var_name, var_type, self.expression())
+            value = self.expression()
+            return self._mark(Let(var_name, var_type, value), start, self.last.end)
         if self.accept("return"):
-            return Return(self.expression())
+            value = self.expression()
+            return self._mark(Return(value), start, self.last.end)
         if self.accept("if"):
             self.expect("(")
             condition = self.expression()
@@ -121,7 +156,8 @@ class Parser:
                 token = self.current
                 raise ParseError(f"Expected 'else' at line {token.line}, column {token.column}")
             else_block = self.block()
-            return IfStatement(condition, then_block, else_block)
+            return self._mark(IfStatement(condition, then_block, else_block),
+                              start, self.last.end)
         token = self.current
         raise ParseError(f"Expected let, return, if, or }} at line {token.line}, column {token.column}")
 
@@ -129,22 +165,25 @@ class Parser:
                    "+": 2, "-": 2, "*": 3, "/": 3, "%": 3}
 
     def expression(self, minimum=0):
+        start = self.current.start
         left = self.prefix()
         while self.current.text in self._PRECEDENCE and self._PRECEDENCE[self.current.text] >= minimum:
             operator = self.advance().text
             precedence = self._PRECEDENCE[operator]
             right = self.expression(precedence + 1)
             left = Binary(operator, left, right)
-        return left
+        return self._mark(left, start, self.last.end)
 
     def prefix(self):
         if self.current.text in ("-", "+"):
-            operator = self.advance().text
-            return Unary(operator, self.expression(4))
+            token = self.advance()
+            operand = self.expression(4)
+            return self._mark(Unary(token.text, operand), token.start, self.last.end)
         if self.accept("("):
+            opening = self.tokens[self.index - 1]
             value = self.expression()
             self.expect(")")
-            return value
+            return self._mark(value, opening.start, self.last.end)
         token = self.current
         if token.kind == "INT":
             self.advance()
@@ -169,12 +208,11 @@ class Parser:
                 value = Name(name)
         else:
             raise ParseError(f"Expected expression at line {token.line}, column {token.column}")
-        return value
+        return self._mark(value, token.start, self.last.end)
 
 
 def parse_v2(source: str) -> Program:
     return Parser(source).parse()
-
 
 
 def _definitely_returns(statements):
