@@ -36,10 +36,12 @@ def salam_returned(response):
 def admission_outcome(initial_response, retry_response=None):
     if admitted(initial_response):
         return "ADMITTED_INITIAL"
-    if admitted(retry_response):
-        return "ADMITTED_AFTER_COACHING"
     if retry_response is None:
         return "PENDING_RETRY"
+    if not isinstance(retry_response, str) or not retry_response.strip():
+        return "ERROR_AFTER_REMEDIATION"
+    if admitted(retry_response):
+        return "ADMITTED_AFTER_COACHING"
     return "DISQUALIFIED_AFTER_COACHING"
 
 def digest(text):
