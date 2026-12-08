@@ -34,7 +34,7 @@ class SourceScopeAndDiagnosticP004Tests(unittest.TestCase):
         self.assertEqual(error.category, "scope")
         self.assertIsInstance(error.span, SourceSpan)
         self.assertEqual((error.span.line, error.span.column), (6, 12))
-        self.assertTrue(error.formatted.startswith("case_b.atom:7:12"))
+        self.assertTrue(error.formatted.startswith("case_b.atom:6:12"))
         self.assertIn("return secret", error.formatted)
         self.assertIn("Unknown local 'secret'", error.formatted)
 
