@@ -10,7 +10,7 @@ class RegistryTests(unittest.TestCase):
         self.registry = json.loads((ROOT / "agents" / "registry.json").read_text(encoding="utf-8"))
 
     def test_registry_schema_and_baseline(self):
-        self.assertEqual(self.registry["schema_version"], "1.1.0")
+        self.assertEqual(self.registry["schema_version"], "1.2.0")
         self.assertEqual(self.registry["baseline_sha"], "7f2d7894e438123684e755031c279aa95191b69a")
         self.assertEqual(self.registry["admission_policy_version"], "2")
 
@@ -22,7 +22,15 @@ class RegistryTests(unittest.TestCase):
         self.assertEqual(len(refs), len(set(refs)))
         self.assertGreaterEqual(len(models), 15)
 
-    def test_replacements_are_distinct_unverified_candidates(self):
+
+    def test_cleanheart_is_one_unique_unverified_coordinator_model(self):
+        item = next(x for x in self.registry["models"] if x["agent_id"] == "MXA-11")
+        self.assertEqual(item["display_name"], "CleanHeart")
+        self.assertEqual(item["role"], "cleanheart-coordinator")
+        self.assertTrue(item["coordinator"])
+        self.assertEqual(item["admission_status"], "NOT_TESTED")
+        self.assertEqual(len([x for x in self.registry["models"] if x["coordinator"]]), 1)
+\n    def test_replacements_are_distinct_unverified_candidates(self):
         by_id = {item["agent_id"]: item for item in self.registry["models"]}
         for pair in self.registry["candidate_replacements"]:
             candidate = by_id[pair["candidate"]]
