@@ -109,7 +109,8 @@ class AdmissionTests(unittest.TestCase):
         self.assertIn("missing_analogy", value)
         self.assertIn("synthetic Arabic example", value)
         self.assertIn("EXPECTED RESULTS", value)
-\n    def test_digest(self):
+
+    def test_digest(self):
         self.assertEqual(len(digest("x")), 64)
 
 if __name__ == "__main__":
