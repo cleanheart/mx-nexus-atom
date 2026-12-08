@@ -3,7 +3,7 @@ import datetime, json, os, pathlib, sys, time, urllib.request
 from tools.lesson_quality import evaluate_lesson
 from tools.agent_admission import (
     admitted, admission_outcome, coaching_prompt, digest, prompt,
-    retry_prompt, salam_prompt, task_prompt, commitment_status
+    retry_prompt, salam_prompt, task_prompt, commitment_status, lesson_repair_prompt
 )
 from tools.cleanheart import CLEANHEART_FIRST_LESSON, cleanheart_prompt, validate_plan, plan_evidence
 
@@ -142,18 +142,46 @@ try:
     ),1500)
     if not lesson:
         raise RuntimeError("empty_training_lesson_response")
+    first_lesson=lesson
     quality=evaluate_lesson(lesson)
-    commitment=commitment_status(lesson)
-    r.update(status="responded",response=lesson[:9000],response_sha256=digest(lesson),
-             lesson_quality=quality,
-             knowledge_pack_sha256=digest(knowledge_pack) if knowledge_pack else None,
-             coordinator_plan_sha256=digest(coordinator_plan) if coordinator_plan else None,
-             commitment_status=commitment,
-             commitment_evidence_sha256=digest(lesson) if commitment!="UNDECLARED" else None)
+    repair_status="NOT_NEEDED"
+    repair_response=""
     if quality.get("status")!="STRUCTURE_PASS_REVIEW_REQUIRED":
-        r["status"]="lesson_structure_fail"
+        repair_status="ATTEMPTED"
+        repair_response=ask(
+            lesson_repair_prompt(first_lesson,quality.get("reasons",[]),ROLE),1300
+        )
+        if repair_response:
+            repaired_quality=evaluate_lesson(repair_response)
+            if repaired_quality.get("status")=="STRUCTURE_PASS_REVIEW_REQUIRED":
+                lesson=repair_response
+                quality=repaired_quality
+                repair_status="PASS"
+            else:
+                quality=repaired_quality
+                repair_status="FAILED"
+        else:
+            repair_status="FAILED_EMPTY_RESPONSE"
+    r.update(
+        status="responded" if quality.get("status")=="STRUCTURE_PASS_REVIEW_REQUIRED" else "lesson_structure_fail",
+        first_lesson_response=first_lesson[:7000],
+        first_lesson_response_sha256=digest(first_lesson),
+        lesson_repair_attempts=1 if repair_status!="NOT_NEEDED" else 0,
+        lesson_repair_status=repair_status,
+        lesson_repair_response=repair_response[:7000] if repair_response else None,
+        lesson_repair_response_sha256=digest(repair_response) if repair_response else None,
+        response=lesson[:9000],
+        response_sha256=digest(lesson),
+        lesson_quality=quality,
+        knowledge_pack_sha256=digest(knowledge_pack) if knowledge_pack else None,
+        coordinator_plan_sha256=digest(coordinator_plan) if coordinator_plan else None,
+        commitment_status=commitment_status(lesson),
+        commitment_evidence_sha256=digest(lesson) if commitment_status(lesson)!="UNDECLARED" else None
+    )
+    if r["status"]!="responded":
         save()
         print(json.dumps({"agent":r["agent_id"],"status":r["status"],
+                          "repair_status":repair_status,
                           "reasons":quality.get("reasons",[])}),flush=True)
         sys.exit(1)
     if ROLE=="cleanheart-coordinator":
