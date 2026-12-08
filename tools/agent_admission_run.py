@@ -209,7 +209,7 @@ try:
         plan_repair_status="NOT_NEEDED"
         if not validation["valid"]:
             plan_repair_status="ATTEMPTED"
-            repaired_raw=ask(plan_repair_prompt(raw_plan,validation["reasons"],MISSION_ID),900)
+            repaired_raw=ask(plan_repair_prompt(raw_plan,validation["reasons"],MISSION_ID,RESEARCH_QUESTION,OWNER_CONTEXT),900)
             if repaired_raw:
                 repaired_parsed=parse_plan_response(repaired_raw)
                 repaired_validation=validate_plan(repaired_parsed,MISSION_ID)
