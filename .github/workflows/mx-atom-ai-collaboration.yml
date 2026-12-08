@@ -86,10 +86,14 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p output/knowledge
-          PREVIOUS=$(gh run list --workflow mx-atom-ai-collaboration.yml --branch "$GITHUB_REF_NAME" --json databaseId,conclusion --limit 20 | jq -r --arg current "$GITHUB_RUN_ID" '[.[] | select(.conclusion == "success" and (.databaseId|tostring) != $current)][0].databaseId // empty')
-          if [[ -n "$PREVIOUS" ]]; then
-            gh run download "$PREVIOUS" --name mx-atom-knowledge-exchange --dir output/knowledge || true
-          fi
+          RUNS=$(gh run list --workflow mx-atom-ai-collaboration.yml --branch "$GITHUB_REF_NAME" --json databaseId --limit 20 | jq -r '.[].databaseId')
+          for PREVIOUS in $RUNS; do
+            [[ "$PREVIOUS" == "$GITHUB_RUN_ID" ]] && continue
+            if gh run download "$PREVIOUS" --name mx-atom-knowledge-exchange --dir output/knowledge; then
+              echo "Loaded peer-learning pack from run $PREVIOUS"
+              break
+            fi
+          done
       - name: Install pinned CPU inference runtime
         run: |
           set -euo pipefail
@@ -177,10 +181,14 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p output/knowledge
-          PREVIOUS=$(gh run list --workflow mx-atom-ai-collaboration.yml --branch "$GITHUB_REF_NAME" --json databaseId,conclusion --limit 20 | jq -r --arg current "$GITHUB_RUN_ID" '[.[] | select(.conclusion == "success" and (.databaseId|tostring) != $current)][0].databaseId // empty')
-          if [[ -n "$PREVIOUS" ]]; then
-            gh run download "$PREVIOUS" --name mx-atom-knowledge-exchange --dir output/knowledge || true
-          fi
+          RUNS=$(gh run list --workflow mx-atom-ai-collaboration.yml --branch "$GITHUB_REF_NAME" --json databaseId --limit 20 | jq -r '.[].databaseId')
+          for PREVIOUS in $RUNS; do
+            [[ "$PREVIOUS" == "$GITHUB_RUN_ID" ]] && continue
+            if gh run download "$PREVIOUS" --name mx-atom-knowledge-exchange --dir output/knowledge; then
+              echo "Loaded peer-learning pack from run $PREVIOUS"
+              break
+            fi
+          done
       - name: Run admission protocol unit tests
         run: python -m unittest discover -s tests -p 'test_agent_*.py' -v
       - name: Install pinned CPU inference runtime
