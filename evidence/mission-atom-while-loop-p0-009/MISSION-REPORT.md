@@ -1,38 +1,60 @@
-# MX-ATOM P0-009 — Native While Loop
+# MX-ATOM P0-009 — Final Mission Report
 
 Mission: MX-ATOM-LANGUAGE-ADVANCEMENT-P0-009
+Repository: cleanheart/mx-nexus-atom
 Branch: mission/atom-while-loop-p0-009
 Base SHA: ec734825f61c274a6748fce0337089f6ee049f2d
+Final SHA: d54db485cdce246b74d668e8741d6459a787d74b
 
-## Discovery
-The parser, AST, type checker and CFG source lowerer had no native while statement. The CFG verifier already supported cyclic CFGs using forward fixed-point propagation of operand-stack shape and definitely-initialized locals; pre-existing tests covered back-edge convergence and rejected loop exits that read uninitialized locals. MXBC v2.0 already provides BRANCH and JUMP, so no new loop opcode is needed.
+## Discovery and implementation
+The source AST, parser, type checker and CFG lowering lacked a native while statement. The CFG verifier already handled cyclic CFGs with fixed-point propagation and back-edge checks. MXBC v2.0 already has BRANCH/JUMP, so no new loop opcode or wire-format change was necessary.
 
-The VM already has a bounded execution budget: MAX_EXECUTED_INSTRUCTIONS = 1,000,000. It increments the shared counter for each instruction and each terminator, including repeated loop iterations, and raises MXBCV2RuntimeError("Instruction budget exceeded") when max_steps is exceeded. No additional runtime guard was required.
+Implemented:
+- WhileStatement AST and `while (condition) { body }` parser support.
+- Bool-only loop condition semantic validation.
+- CFG lowering: predecessor JUMP → condition → BRANCH(body/exit), with body back-edge JUMP to condition.
+- Loop-body local reassignment through existing STORE_LOCAL.
+- Zero-iteration semantics: a while loop does not prove function return.
+- End-to-end example and six automated source-to-VM tests.
 
-## Implementation
-- mx/ast_v2.py: immutable WhileStatement node.
-- mx/parser_v2.py: parses while (condition) { body }.
-- mx/typecheck_v2.py: requires Bool condition; checks body in nested lexical scope; loop body does not prove function return because the loop may execute zero times.
-- mx/control_flow_compiler_v2.py: lowers loop to predecessor JUMP → condition block → BRANCH(body, exit); every non-returning body exit JUMPs back to condition. Loop assignments use existing STORE_LOCAL.
-- examples/while_loop_p009.atom: requested sum example.
-- tests/test_while_loop_p009.py: six end-to-end tests.
+The VM already enforces an instruction budget (MAX_EXECUTED_INSTRUCTIONS = 1,000,000); loop terminators are counted. The bounded infinite-loop test confirms execution stops with `Instruction budget exceeded`.
 
-## Verification
-- Exact-SHA CI: Run 47989151334; Job 147216902344; SUCCESS; tested SHA 0bffbc801fda992b7e20c6a0a749f73dc1db3d82.
-- Full repository suite: 454 tests, OK.
-- All six P0-009 tests passed, including requested result 10, zero iteration, nested if/else, Bool type enforcement, and instruction-budget termination.
-- Runtime details: TEST-RESULTS.md and RUNTIME-OUTPUTS.md.
-- Frozen contract verification: FROZEN-CONTRACT-VERIFICATION.md. Frozen MXBC contract blob SHA c01268d49cda864254cd70cc012f9d88e3df7fac is unchanged.
+## Final Exact-SHA CI — authoritative
+- Run #216 / ID 47989463097
+- Job 147217905090 (`compiler`)
+- Tested SHA exactly: d54db485cdce246b74d668e8741d6459a787d74b
+- Conclusion SUCCESS; all 15 steps successful.
+- Full repository suite: 454 tests, 1.444s, all passed.
+- Six P0-009 loop tests: all reported `ok` in raw log.
+- Raw log excerpts saved in RAW-CI-LOG-EXCERPTS.md.
+- Run URL: https://github.com/cleanheart/mx-nexus-atom/actions/runs/47989463097
 
-## Safety
-- main remains at 7f2d7894e438123684e755031c279aa95191b69a.
-- P0-008 branch remains at ec734825f61c274a6748fce0337089f6ee049f2d.
-- Frozen MXBC v2.0 contract unchanged.
-- No merge, release, deployment or promotion.
-- Draft PR #16 is verification-only and remains unmerged.
+## Historical CI — retained, not substituted
+- Run #215 / ID 47989410511 tested SHA 7803ad5b28d2fbbd533f97b9123390cbe3145e39; SUCCESS; 454 tests in 2.910s; six loop tests all `ok`.
+- Run #211 / ID 47989151334 tested SHA 0bffbc801fda992b7e20c6a0a749f73dc1db3d82; SUCCESS; 454 tests; six loop tests all `ok`.
+- These are historical commits. Neither replaces the final exact-HEAD proof from Run #216.
 
-## Agent Capacity
-Four concurrent independent virtual agents were requested. No agent-spawning/delegation tool was available in this execution environment. Actual independent agents used: 0. No simulated agent identities or self-review counted as independent review.
+## Runtime assertions
+- Requested 0..4 sum: 10.
+- Zero iterations: preserves initial value 9.
+- Nested if/else in loop: 6.
+- Bool condition accepted; Int condition rejected.
+- Infinite loop stops at test budget 40 with `MXBCV2RuntimeError: Instruction budget exceeded`.
+The raw CI logs show the six test methods passing; scalar outputs are test assertions, not separately printed VM traces.
 
-## Status
-IMPLEMENTED + EXACT-SHA CI PASS. Independent review and Project Owner acceptance remain pending.
+## Frozen contract and safety
+- Frozen contract blob SHA unchanged: c01268d49cda864254cd70cc012f9d88e3df7fac.
+- Opcode registry unchanged: 8075c5397419decf4316a6f29d550a364d7c3263.
+- CFG verifier unchanged: f6af5c20dda40b3bb938e13bcb85b06b68878fbe.
+- VM runtime unchanged: 6a4437572b2e004fe8505015b25f8a91c4ea1ad9.
+- main remains 7f2d7894e438123684e755031c279aa95191b69a.
+- P0-008 branch remains ec734825f61c274a6748fce0337089f6ee049f2d.
+- No source or frozen-contract changes during this reconciliation.
+- No merge, release, deployment or canonical promotion.
+- Draft PR #16 remains open, draft, and unmerged.
+
+## Independent review and acceptance
+No independent agent/reviewer could be engaged through the available execution environment. Actual independent reviewers: 0. Independent Review: PENDING. Project Owner Acceptance: PENDING.
+
+## Reconciliation status
+FINAL EVIDENCE RECONCILED. No implementation defect was identified that requires rerunning CI. Run #216 is the exact final-SHA CI proof. P0-009 is ready for Project Owner acceptance; no merge or promotion is implied.
