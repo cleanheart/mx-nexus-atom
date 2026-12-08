@@ -102,3 +102,19 @@ def plan_evidence(raw, parsed, validation):
         "status":"STRUCTURE_VALID_UNTRUSTED" if validation["valid"] else "INVALID",
         "safe_to_execute":False,
     }
+
+
+def plan_repair_prompt(previous_response, missing_reasons, mission_id):
+    """One bounded repair of an admitted CleanHeart coordinator's invalid plan."""
+    return (
+        "بسم الله. Your Bismillah admission is already recorded; this is one plan-repair task, "
+        "not a new admission. Return a complete JSON object only. Mission ID must be exactly "
+        +str(mission_id)+". Required top-level keys: mission_id, mission_summary, workstreams, "
+        "shared_constraints, unknowns, owner_update. Each workstream must include id, topic, "
+        "lead_role, task, deliverable, acceptance_criteria. Include a workstream with lead_role "
+        "containing 'verification' and another containing 'counterexample'. Use unique IDs. "
+        "List dependencies and counterexample_task. Keep max-parallel at 2. Do not claim that "
+        "any task has already run. No main, production compiler/VM, MXBC, merge, release or "
+        "deployment changes. Missing requirements: "+", ".join(missing_reasons or [])+". "
+        "Previous draft to correct (untrusted):\\n"+str(previous_response)[:2500]
+    )
