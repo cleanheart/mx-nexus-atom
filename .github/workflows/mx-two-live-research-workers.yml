@@ -1,0 +1,117 @@
+name: MX NEXUS — Two Live Autonomous Research Workers
+on:
+  push:
+    branches: [mirror/mx-shared-backend-research-workers-3d-001]
+    paths:
+      - 'control_plane/**'
+      - '.github/workflows/mx-two-live-research-workers.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: mx-two-live-research-workers
+  cancel-in-progress: false
+jobs:
+  live-two-worker-run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Create ephemeral runner-only credentials
+        shell: bash
+        run: |
+          set -euo pipefail
+          OWNER=$(openssl rand -hex 32)
+          WORKER=$(openssl rand -hex 32)
+          echo "::add-mask::$OWNER"
+          echo "::add-mask::$WORKER"
+          echo "MX_OWNER_TOKEN=$OWNER" >> "$GITHUB_ENV"
+          echo "MX_WORKER_TOKEN=$WORKER" >> "$GITHUB_ENV"
+          echo "MX_CONTROL_DB=$RUNNER_TEMP/mx-control.sqlite3" >> "$GITHUB_ENV"
+          echo "MX_MODEL_REF=Qwen/Qwen2.5-Coder-1.5B-Instruct-GGUF:Q4_K_M" >> "$GITHUB_ENV"
+          echo "MX_MODEL_ENDPOINT=http://127.0.0.1:8080/v1/chat/completions" >> "$GITHUB_ENV"
+      - name: Download pinned CPU inference runtime
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/mx-llama"
+          curl -fsSL --retry 4 --retry-delay 2 --max-time 180 'https://github.com/ggml-org/llama.cpp/releases/download/b12846/llama-b12846-bin-ubuntu-x64.tar.gz' -o "$RUNNER_TEMP/llama.tgz"
+          tar -xzf "$RUNNER_TEMP/llama.tgz" -C "$RUNNER_TEMP/mx-llama"
+          EXE=$(find "$RUNNER_TEMP/mx-llama" -type f -name llama-server | head -1)
+          test -n "$EXE"
+          chmod +x "$EXE"
+          echo "MX_LLAMA_EXE=$EXE" >> "$GITHUB_ENV"
+      - name: Download open-weight Qwen research model
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fL --retry 3 --max-time 600 'https://huggingface.co/Qwen/Qwen2.5-Coder-1.5B-Instruct-GGUF/resolve/main/qwen2.5-coder-1.5b-instruct-q4_k_m.gguf' -o "$RUNNER_TEMP/mx-research-model.gguf"
+          test "$(stat -c '%s' "$RUNNER_TEMP/mx-research-model.gguf")" -gt 800000000
+          sha256sum "$RUNNER_TEMP/mx-research-model.gguf" | tee "$RUNNER_TEMP/model.sha256"
+      - name: Start real local model server and shared API
+        shell: bash
+        run: |
+          set -euo pipefail
+          export LD_LIBRARY_PATH="$(dirname "$MX_LLAMA_EXE"):${LD_LIBRARY_PATH:-}"
+          "$MX_LLAMA_EXE" -m "$RUNNER_TEMP/mx-research-model.gguf" -c 2048 -t 2 -np 1 --alias mx-current --host 127.0.0.1 --port 8080 > "$RUNNER_TEMP/model-server.log" 2>&1 &
+          echo $! > "$RUNNER_TEMP/model.pid"
+          python -m control_plane.mx_control_plane > "$RUNNER_TEMP/control-plane.log" 2>&1 &
+          echo $! > "$RUNNER_TEMP/api.pid"
+          for i in $(seq 1 90); do
+            if curl -fsS http://127.0.0.1:8787/health >/dev/null; then break; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:8787/health
+          for i in $(seq 1 120); do
+            if curl -fsS http://127.0.0.1:8080/health >/dev/null; then break; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:8080/health
+      - name: Create pinned research mission
+        shell: bash
+        run: |
+          set -euo pipefail
+          BODY=$(python -c 'import json,os;print(json.dumps({"task":"Review MX ATOM exact integer semantics. Propose one falsifiable test and one counterexample; do not claim execution.","source_sha":os.environ["GITHUB_SHA"]}))')
+          RESPONSE=$(curl -fsS -X POST http://127.0.0.1:8787/api/v1/missions -H "Authorization: Bearer $MX_OWNER_TOKEN" -H 'Content-Type: application/json' -d "$BODY")
+          echo "$RESPONSE" | tee "$RUNNER_TEMP/mission-created.json"
+          echo "$RESEARCH_MISSION_ID=$(python -c 'import json,sys;print(json.load(sys.stdin)["mission_id"])' <<< "$RESPONSE")" >> "$GITHUB_ENV"
+      - name: Start Worker 2 verifier, then Worker 1 real model executor
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m control_plane.workers verify > "$RUNNER_TEMP/worker-2.log" 2>&1 &
+          VERIFY_PID=$!
+          python -m control_plane.workers research --once > "$RUNNER_TEMP/worker-1.log" 2>&1
+          for i in $(seq 1 90); do
+            STATUS=$(curl -fsS "http://127.0.0.1:8787/api/v1/missions/$RESEARCH_MISSION_ID" -H "Authorization: Bearer $MX_OWNER_TOKEN" | python -c 'import json,sys;print(json.load(sys.stdin)["status"])')
+            if [ "$STATUS" = "verified" ] || [ "$STATUS" = "rejected" ]; then break; fi
+            sleep 2
+          done
+          kill "$VERIFY_PID" 2>/dev/null || true
+          wait "$VERIFY_PID" 2>/dev/null || true
+          echo "Final mission status: $STATUS"
+          test "$STATUS" = "verified"
+      - name: Capture mission, worker logs and model digest
+        if: always()
+        shell: bash
+        run: |
+          mkdir -p output/live-two-worker
+          cp "$RUNNER_TEMP/mission-created.json" output/live-two-worker/ 2>/dev/null || true
+          cp "$RUNNER_TEMP/worker-1.log" output/live-two-worker/ 2>/dev/null || true
+          cp "$RUNNER_TEMP/worker-2.log" output/live-two-worker/ 2>/dev/null || true
+          cp "$RUNNER_TEMP/model.sha256" output/live-two-worker/ 2>/dev/null || true
+          cp "$RUNNER_TEMP/model-server.log" output/live-two-worker/ 2>/dev/null || true
+          cp "$RUNNER_TEMP/control-plane.log" output/live-two-worker/ 2>/dev/null || true
+          if [ -n "${RESEARCH_MISSION_ID:-}" ]; then
+            curl -fsS "http://127.0.0.1:8787/api/v1/missions/$RESEARCH_MISSION_ID" -H "Authorization: Bearer $MX_OWNER_TOKEN" > output/live-two-worker/final-mission.json || true
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mx-two-live-research-workers-${{ github.run_number }}
+          path: output/live-two-worker/
+          retention-days: 14
