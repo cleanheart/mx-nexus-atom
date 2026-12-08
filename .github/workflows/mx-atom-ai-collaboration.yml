@@ -78,7 +78,7 @@ jobs:
       - name: Download two agent evidence records
         uses: actions/download-artifact@v4
         with:
-          pattern: mx-agent-0[12]
+          pattern: mx-agent-0[17]
           path: output/inputs
           merge-multiple: false
         continue-on-error: true
@@ -88,9 +88,9 @@ jobs:
           mkdir -p "$RUNNER_TEMP/mx-llama"
           curl -fsSL --retry 4 --retry-delay 2 --max-time 120 'https://github.com/ggml-org/llama.cpp/releases/download/b12846/llama-b12846-bin-ubuntu-x64.tar.gz' -o "$RUNNER_TEMP/llama.tgz"
           tar -xzf "$RUNNER_TEMP/llama.tgz" -C "$RUNNER_TEMP/mx-llama"
-      - name: Ask admitted Agent 02 to review Agent 01
+      - name: Ask admitted Agent 07 to review Agent 01
         env:
-          REVIEW_MODEL: 'Qwen/Qwen2.5-Coder-0.5B-Instruct-GGUF:Q4_K_M'
+          REVIEW_MODEL: 'LiquidAI/LFM2.5-1.2B-Instruct-GGUF:Q4_K_M'
         shell: bash
         run: |
           set -euo pipefail
