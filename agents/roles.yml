@@ -1,0 +1,11 @@
+roles:
+  - {id: MXA-01, role: syntax, duties: [grammar, syntax edge cases]}
+  - {id: MXA-02, role: types, duties: [type safety, peer critique]}
+  - {id: MXA-03, role: logic, duties: [semantics, control-flow counterexamples]}
+  - {id: MXA-04, role: evidence, duties: [evidence integrity, reproducibility]}
+  - {id: MXA-05, role: runtime, duties: [runtime behavior, edge cases]}
+  - {id: MXA-06, role: security, duties: [trust boundaries, adversarial review]}
+  - {id: MXA-07, role: interop, duties: [format and runtime interoperability]}
+  - {id: MXA-08, role: counterexamples, duties: [falsifying cases]}
+  - {id: MXA-09, role: semantics, duties: [language semantic rules]}
+  - {id: MXA-10, role: verification, duties: [testable claims, evidence checks]}
