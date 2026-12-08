@@ -23,7 +23,7 @@ def wait_for_server(seconds=120):
 
 def ask(prompt):
     body={"model":"mx-peer-reviewer","messages":[{"role":"user","content":prompt}],
-          "stream":False,"temperature":0.1,"max_tokens":520}
+          "stream":False,"temperature":0.1,"max_tokens":950}
     request=urllib.request.Request(
         "http://127.0.0.1:8080/v1/chat/completions",
         data=json.dumps(body).encode(),
