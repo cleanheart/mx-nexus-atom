@@ -440,9 +440,20 @@ def verify_mxbc_v2(data):
     return decode_mxbc_v2(data)[0]
 
 
-def compile_source_mxbc_v2(source, *, entry=None, debug_records=()):
-    """End-to-end ATOM v0.2 source -> verified CFG -> canonical MXBC v2.0."""
+def compile_source_mxbc_v2(source, *, entry=None, debug_records=(), filename="<source>"):
+    """End-to-end ATOM source -> typed CFG -> strict canonical MXBC v2.0.
+
+    Semantic diagnostics retain their AST UTF-8 source span and are rendered
+    against the exact source text and caller-supplied filename.
+    """
     from .parser_v2 import parse_v2
     from .control_flow_compiler_v2 import compile_cfg_v2
-    program = compile_cfg_v2(parse_v2(source), entry=entry)
+    from .typecheck_v2 import TypeCheckError
+    try:
+        program = compile_cfg_v2(parse_v2(source), entry=entry)
+    except TypeCheckError as exc:
+        exc.filename = filename
+        exc.source = source
+        exc.formatted = exc.format_diagnostic(source, filename)
+        raise
     return encode_mxbc_v2(program, debug_records=debug_records)
