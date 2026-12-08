@@ -6,7 +6,8 @@ from __future__ import annotations
 import hashlib, hmac, json, os, re, sqlite3, threading, time, uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import urlparse
+from urllib.parse import urlparse, parse_qs
+from control_plane.github_automation import GitHubAutomation, GitHubAutomationError
 
 DB_PATH = Path(os.environ.get("MX_CONTROL_DB", "var/mx-control.sqlite3"))
 HOST = os.environ.get("MX_CONTROL_HOST", "127.0.0.1")
@@ -71,6 +72,18 @@ class Handler(BaseHTTPRequestHandler):
         path=urlparse(self.path).path
         if path=="/health":
             self.send_json(200,{"ok":True,"service":"mx-nexus-control-plane"});return
+        if path=="/api/v1/github/runs":
+            if not self.auth("owner"): return
+            if not os.environ.get("MX_GITHUB_TOKEN"):
+                self.send_json(503,{"error":"github_integration_not_configured"});return
+            try:
+                query=parse_qs(urlparse(self.path).query)
+                repo=query.get("repo",[""])[0]
+                payload=GitHubAutomation().list_workflow_runs(repo,20)
+                runs=payload.get("workflow_runs",[])
+                self.send_json(200,{"runs":[{"id":x.get("id"),"name":x.get("name"),"status":x.get("status"),"conclusion":x.get("conclusion"),"head_branch":x.get("head_branch"),"head_sha":x.get("head_sha"),"html_url":x.get("html_url")} for x in runs]})
+            except GitHubAutomationError as e:self.send_json(502,{"error":str(e)});return
+            return
         if path=="/api/v1/agents":
             now=time.time()
             with connect() as db:
@@ -94,6 +107,28 @@ class Handler(BaseHTTPRequestHandler):
         self.send_json(404,{"error":"not_found"})
     def do_POST(self):
         path=urlparse(self.path).path
+        if path=="/api/v1/github/branches":
+            if not self.auth("owner"): return
+            if not os.environ.get("MX_GITHUB_TOKEN"):
+                self.send_json(503,{"error":"github_integration_not_configured"});return
+            try: obj=safe_json(self)
+            except ValueError as e:self.send_json(400,{"error":str(e)});return
+            try:
+                payload=GitHubAutomation().create_mirror_branch(obj.get("repo"),obj.get("branch"),obj.get("base_sha"))
+                self.send_json(201,{"created":True,"ref":payload.get("ref"),"sha":payload.get("object",{}).get("sha")})
+            except GitHubAutomationError as e:self.send_json(422,{"error":str(e)})
+            return
+        if path=="/api/v1/github/draft-pr":
+            if not self.auth("owner"): return
+            if not os.environ.get("MX_GITHUB_TOKEN"):
+                self.send_json(503,{"error":"github_integration_not_configured"});return
+            try: obj=safe_json(self)
+            except ValueError as e:self.send_json(400,{"error":str(e)});return
+            try:
+                payload=GitHubAutomation().create_draft_pr(obj.get("repo"),obj.get("title"),obj.get("body",""),obj.get("head"),obj.get("base"))
+                self.send_json(201,{"created":True,"number":payload.get("number"),"html_url":payload.get("html_url"),"draft":payload.get("draft")})
+            except GitHubAutomationError as e:self.send_json(422,{"error":str(e)})
+            return
         if path=="/api/v1/missions":
             if not self.auth("owner"): return
             try: obj=safe_json(self)
