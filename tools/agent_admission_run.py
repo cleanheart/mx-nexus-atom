@@ -164,7 +164,7 @@ try:
             parsed=json.loads(raw_plan)
         except ValueError:
             import re
-            match=re.search(r"\\{.*\\}",raw_plan,re.S)
+            match=re.search(r"\{.*\}",raw_plan,re.S)
             if match:
                 try:
                     parsed=json.loads(match.group(0))
