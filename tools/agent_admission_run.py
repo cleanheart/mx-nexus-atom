@@ -1,6 +1,7 @@
 """Real inference runner: initial admission -> salam -> coaching -> retry -> lesson."""
 import datetime, json, os, pathlib, sys, time, urllib.request
-from tools.lesson_quality import evaluate_lesson\nfrom tools.agent_admission import (
+from tools.lesson_quality import evaluate_lesson
+from tools.agent_admission import (
     admitted, admission_outcome, coaching_prompt, digest, prompt,
     retry_prompt, salam_prompt, task_prompt
 )
@@ -115,7 +116,8 @@ try:
     lesson=ask(task_prompt(MODEL,ROLE),500)
     if not lesson:
         raise RuntimeError("empty_training_lesson_response")
-    r.update(status="responded",response=lesson[:5000],response_sha256=digest(lesson),\n             lesson_quality=evaluate_lesson(lesson))
+    r.update(status="responded",response=lesson[:5000],response_sha256=digest(lesson),
+             lesson_quality=evaluate_lesson(lesson))
 except Exception as e:
     r.update(status="error",failure=type(e).__name__+":"+str(e)[:180])
     save()
