@@ -83,10 +83,16 @@ fn session_valid(session: Int) -> Int {
                     if (result == 0) { return 1 } else { return 0 }
                   } else { return 0 }
                 } else {
-                  if (authorization == 1) {
-                    return 1
+                  if (action == 900) {
+                    if (authorization == 0) {
+                      if (result == 0) { return 1 } else { return 0 }
+                    } else { return 0 }
                   } else {
-                    if (result == 0) { return 1 } else { return 0 }
+                    if (authorization == 1) {
+                      return 1
+                    } else {
+                      if (result == 0) { return 1 } else { return 0 }
+                    }
                   }
                 }
               }
@@ -149,6 +155,45 @@ fn session_step(session: Int, input: Int, authorization: Int) -> Int {
           return session_step_ready(session, input, authorization)
         }
       }
+    }
+  }
+}
+
+
+# Status query makes rejection explicit while session_step preserves the prior token.
+# 1=processable request, 0=unsupported input, negative values are protocol errors.
+fn session_step_status(session: Int, input: Int, authorization: Int) -> Int {
+  if (session_valid(session) == 0) {
+    return -1
+  } else {
+    if (authorization < 0) {
+      return -2
+    } else {
+      if (authorization > 1) {
+        return -2
+      } else {
+        if (session_authorization(session) == 1) {
+          if (session_result(session) == 0) {
+            return -5
+          } else {
+            return session_step_status_ready(session, input)
+          }
+        } else {
+          return session_step_status_ready(session, input)
+        }
+      }
+    }
+  }
+}
+
+fn session_step_status_ready(session: Int, input: Int) -> Int {
+  if (classify_command(input) == 0) {
+    return 0
+  } else {
+    if (session_sequence(session) >= 999999) {
+      return -3
+    } else {
+      return 1
     }
   }
 }
