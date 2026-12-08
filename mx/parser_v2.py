@@ -164,18 +164,25 @@ class Parser:
             return self._mark(WhileStatement(condition, body), start, self.last.end)
         if self.accept("for"):
             self.expect("(")
+            initializer_start = self.current.start
             if self.accept("let"):
                 init_name = self.identifier()
                 self.expect(":")
                 init_type = self.type_name()
                 self.expect("=")
                 init_value = self.expression()
-                initializer = self._mark(Let(init_name, init_type, init_value), start, self.last.end)
+                initializer = self._mark(
+                    Let(init_name, init_type, init_value),
+                    initializer_start, self.last.end,
+                )
             else:
                 init_name = self.identifier()
                 self.expect("=")
                 init_value = self.expression()
-                initializer = self._mark(Assign(init_name, init_value), start, self.last.end)
+                initializer = self._mark(
+                    Assign(init_name, init_value),
+                    initializer_start, self.last.end,
+                )
             self.expect(";")
             condition = self.expression()
             self.expect(";")

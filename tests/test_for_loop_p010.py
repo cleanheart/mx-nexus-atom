@@ -6,7 +6,7 @@ from mx.typecheck_v2 import check_program, TypeCheckError
 from mx.control_flow_compiler_v2 import compile_cfg_v2
 from mx.control_flow_v2 import verify_cfg
 from mx.bytecode_v2 import encode_mxbc_v2, decode_mxbc_v2
-from mx.runtime_mxbc_v2 import run_mxbc_v2
+from mx.runtime_mxbc_v2 import run_mxbc_v2, MXBCV2RuntimeError
 
 
 class ForLoopP010Tests(unittest.TestCase):
@@ -166,6 +166,48 @@ class ForLoopP010Tests(unittest.TestCase):
   return total
 }"""
         self.assertEqual(self.compile_run(source)[0]["value"], 12)
+
+    def test_duplicate_for_initializer_diagnostic_points_to_let_token(self):
+        source = """fn main() -> Int {
+  let index: Int = 9
+  for (let index: Int = 0; index < 1; index = index + 1) { }
+  return index
+}"""
+        expected_offset = source.index("let index", source.index("for ("))
+        expected_column = expected_offset - source.rfind("\\n", 0, expected_offset)
+        with self.assertRaises(TypeCheckError) as caught:
+            check_program(parse_v2(source))
+        self.assertEqual(caught.exception.span.start, len(source[:expected_offset].encode("utf-8")))
+        self.assertEqual(caught.exception.span.column, expected_column)
+        diagnostic = caught.exception.format_diagnostic(source)
+        self.assertIn(f":3:{expected_column} — Variable 'index' already declared", diagnostic)
+
+    def test_unknown_for_initializer_assignment_diagnostic_points_to_target(self):
+        source = """fn main() -> Int {
+  for (missing = 0; true; missing = missing + 1) { }
+  return 0
+}"""
+        expected_offset = source.index("missing", source.index("for ("))
+        expected_column = expected_offset - source.rfind("\\n", 0, expected_offset)
+        with self.assertRaises(TypeCheckError) as caught:
+            check_program(parse_v2(source))
+        self.assertEqual(caught.exception.span.start, len(source[:expected_offset].encode("utf-8")))
+        self.assertEqual(caught.exception.span.column, expected_column)
+        diagnostic = caught.exception.format_diagnostic(source)
+        self.assertIn(f":2:{expected_column} — Unknown local 'missing'", diagnostic)
+
+    def test_infinite_counted_for_stops_at_instruction_budget(self):
+        source = """fn main() -> Int {
+  for (let index: Int = 0; true; index = index + 1) { }
+  return 0
+}"""
+        program = parse_v2(source)
+        check_program(program)
+        cfg = compile_cfg_v2(program)
+        self.assertTrue(verify_cfg(cfg))
+        artifact = encode_mxbc_v2(cfg)
+        with self.assertRaisesRegex(MXBCV2RuntimeError, "Instruction budget exceeded"):
+            run_mxbc_v2(artifact, max_steps=40)
 
     def test_header_requires_both_semicolon_delimiters(self):
         source = "fn main() -> Int { for (let i: Int = 0 i < 2; i = i + 1) { } return 0 }"
