@@ -39,8 +39,9 @@ for (let i: Int = 0; i < 2; i = i + 1) {
 return s
 }"""
 RETURN = """fn main() -> Int {
+let outer: Int = 5;
 for (let i: Int = 0; i < 2; i = i + 1) {
-    while (true) { let local: Int = 7; return local; };
+    while (true) { let local: Int = 7; return local + outer; };
 };
 return 99
 }"""
@@ -181,13 +182,17 @@ class Acceptance(unittest.TestCase):
                            ("for", "body"): 4, ("for", "update"): 2})
 
     def test_07_nested_return_bypasses_update(self):
-        fn, result = self.pair(RETURN, 7,
+        fn, result = self.pair(RETURN, 12,
                  {("for", "init"): 1, ("for", "guard"): 1, ("for", "body"): 1,
                   ("while", "guard"): 1, ("while", "body"): 1})
         visited = {e.block for e in result.trace if e.function == "main"}
         roles = {b.role for b in fn.blocks if b.id in visited}
         self.assertNotIn("for.update", roles)
         self.assertNotIn("for.exit", roles)
+        # Return value is saved before cleanup; body, for-init, and function
+        # locals are each killed exactly once on the return path.
+        kills = Counter(e.slot for e in result.trace if e.kind.lower() == "kill")
+        self.assertEqual(kills, Counter({0: 1, 1: 1, 2: 1}))
 
     def test_08_zero_trip_and_structural_false_edge(self):
         fn, result = self.pair(ZERO, 11, {("for", "init"): 1, ("for", "guard"): 1})
