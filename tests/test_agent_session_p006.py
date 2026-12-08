@@ -2,8 +2,8 @@ import unittest
 from pathlib import Path
 
 from mx.bytecode_v2 import compile_source_mxbc_v2, decode_mxbc_v2
-from mx.runtime_mxbc_v2 import run_mxbc_v2
-from mx.runtime_v2 import RuntimeV2Error, INT_MIN, INT_MAX
+from mx.runtime_mxbc_v2 import run_mxbc_v2, MXBCV2RuntimeError
+from mx.runtime_v2 import INT_MIN, INT_MAX
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = (ROOT / "examples" / "mx_agent_session_p006.atom").read_text(encoding="utf-8")
@@ -130,7 +130,7 @@ class AgentSessionP006Tests(unittest.TestCase):
     def test_runtime_checked_overflow_remains_enforced(self):
         overflow_source = "fn overflow() -> Int { return 9223372036854775807 + 1 }"
         artifact = compile_source_mxbc_v2(overflow_source, entry="overflow")
-        with self.assertRaises(RuntimeV2Error):
+        with self.assertRaises(MXBCV2RuntimeError):
             run_mxbc_v2(artifact, [])
 
     def test_p005_agent_kernel_regression(self):
