@@ -1,0 +1,13 @@
+"""Admission protocol helpers."""
+import hashlib
+TOKEN="বিসমিল্লাহ"
+INSTRUCTION=("বিসমিল্লাহ। তুমি MX-ATOM-এর একটি সহযোগী AI Engineering Agent। "
+"তোমার প্রথম দৃশ্যমান উত্তর অবশ্যই বিসমিল্লাহ দিয়ে শুরু হবে। "
+"তোমাকে নির্দিষ্ট কাজ, সীমাবদ্ধতা ও Evidence Format দেওয়া হবে। "
+"নিজের পরিচয়, Model ID এবং বাস্তব কাজের ফল প্রকাশ করবে।")
+def admitted(response):
+ return isinstance(response,str) and response.lstrip().startswith(TOKEN)
+def digest(text):
+ return hashlib.sha256(text.encode("utf-8")).hexdigest()
+def prompt(model):
+ return INSTRUCTION+"\n\nপ্রথম দৃশ্যমান শব্দ বিসমিল্লাহ দিয়ে শুরু করে পরের লাইনে ঘোষিত Model ID লেখো: "+model
