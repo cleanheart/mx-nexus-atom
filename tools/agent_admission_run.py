@@ -1,5 +1,5 @@
 """Real inference runner: initial admission -> salam -> coaching -> retry -> lesson."""
-import datetime, json, os, pathlib, sys, time, urllib.request
+import datetime, json, os, pathlib, re, sys, time, urllib.request
 from tools.lesson_quality import evaluate_lesson
 from tools.agent_admission import (
     admitted, admission_outcome, coaching_prompt, digest, prompt,
@@ -113,11 +113,24 @@ try:
 
     save()
     # Only an admitted model receives the engineering lesson/task.
-    lesson=ask(task_prompt(MODEL,ROLE),500)
+    lesson=ask(task_prompt(MODEL,ROLE),950)
     if not lesson:
         raise RuntimeError("empty_training_lesson_response")
-    r.update(status="responded",response=lesson[:5000],response_sha256=digest(lesson),
-             lesson_quality=evaluate_lesson(lesson))
+    quality=evaluate_lesson(lesson)
+    commitment=re.search(
+        r"(?im)^\\s*Commitment\\s*:\\s*(ACCEPT WITH CONDITIONS|ACCEPT|DECLINE)\\b",
+        lesson
+    )
+    r.update(status="responded",response=lesson[:7000],response_sha256=digest(lesson),
+             lesson_quality=quality,
+             commitment_status=commitment.group(1).upper() if commitment else "UNDECLARED",
+             commitment_evidence_sha256=digest(lesson) if commitment else None)
+    if quality.get("status")!="STRUCTURE_PASS_REVIEW_REQUIRED":
+        r["status"]="lesson_structure_fail"
+        save()
+        print(json.dumps({"agent":r["agent_id"],"status":r["status"],
+                          "reasons":quality.get("reasons",[])}),flush=True)
+        sys.exit(1)
 except Exception as e:
     r.update(status="error",failure=type(e).__name__+":"+str(e)[:180])
     save()
