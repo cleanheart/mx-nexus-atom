@@ -4,7 +4,7 @@ This is an additive path. The legacy linear IR and MXBC v1 compiler remain uncha
 """
 from dataclasses import dataclass
 
-from .ast_v2 import Binary, BoolLiteral, Call, IntLiteral, Let, Name, Return, Unary, IfStatement
+from .ast_v2 import Assign, Binary, BoolLiteral, Call, IntLiteral, Let, Name, Return, Unary, IfStatement
 from .control_flow_v2 import BasicBlock, CFGFunction, CFGProgram, verify_cfg
 from .ir_v2 import Instruction
 from .typecheck_v2 import check_program
@@ -96,6 +96,16 @@ class _FunctionLowerer:
                 self.local_types.append(statement.type_name.name)
                 local_scope[statement.name] = slot
                 local_slots.append(slot)
+                self.emit(current, "STORE_LOCAL", slot)
+            elif isinstance(statement, Assign):
+                slot = None
+                for scope in reversed(nested_scopes):
+                    if statement.name in scope:
+                        slot = scope[statement.name]
+                        break
+                if slot is None:
+                    raise CFGCompileError(f"Unknown local {statement.name!r}")
+                self.expression(statement.value, current, nested_scopes)
                 self.emit(current, "STORE_LOCAL", slot)
             elif isinstance(statement, Return):
                 self.expression(statement.value, current, nested_scopes)
