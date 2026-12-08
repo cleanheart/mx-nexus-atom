@@ -41,7 +41,7 @@ class CFGStructureTests(unittest.TestCase):
             BasicBlock(2, (), Instruction("JUMP", 3)),
             BasicBlock(3, (), Instruction("RETURN")),
         ))
-        with self.assertRaisesRegex(CFGValidationError, "Incompatible"):
+        with self.assertRaisesRegex(CFGValidationError, "uninitialized"):
             verify_cfg(program)
 
     def test_reject_local_initialization_mismatch_at_join(self):
@@ -105,7 +105,7 @@ class CFGStructureTests(unittest.TestCase):
             BasicBlock(0, (), Instruction("JUMP", 1)),
             BasicBlock(1, (), Instruction("JUMP", 0)),
         ))
-        with self.assertRaisesRegex(CFGValidationError, "cycle"):
+        with self.assertRaisesRegex(CFGValidationError, "reachable RETURN"):
             verify_cfg(cycle)
 
     def test_reject_unreachable_block(self):
@@ -218,19 +218,21 @@ class CFGStructureTests(unittest.TestCase):
 
     def test_loop_back_edge_fixed_point_converges(self):
         program = fn((
-            BasicBlock(0, (Instruction("CONST_INT", 1), Instruction("STORE_LOCAL", 0),
-                           Instruction("CONST_BOOL", True)), Instruction("BRANCH", (1, 2))),
-            BasicBlock(1, (Instruction("KILL_LOCAL", 0), Instruction("CONST_INT", 9),
-                           Instruction("STORE_LOCAL", 0)), Instruction("JUMP", 0)),
-            BasicBlock(2, (Instruction("LOAD_LOCAL", 0),), Instruction("RETURN")),
+            BasicBlock(0, (), Instruction("JUMP", 1)),
+            BasicBlock(1, (Instruction("CONST_INT", 1), Instruction("STORE_LOCAL", 0),
+                           Instruction("CONST_BOOL", True)), Instruction("BRANCH", (2, 3))),
+            BasicBlock(2, (Instruction("KILL_LOCAL", 0), Instruction("CONST_INT", 9),
+                           Instruction("STORE_LOCAL", 0)), Instruction("JUMP", 1)),
+            BasicBlock(3, (Instruction("LOAD_LOCAL", 0),), Instruction("RETURN")),
         ), locals_=("Int",))
         self.assertTrue(verify_cfg(program))
 
     def test_loop_back_edge_cannot_hide_uninitialized_exit(self):
         program = fn((
-            BasicBlock(0, (Instruction("CONST_BOOL", True),), Instruction("BRANCH", (1, 2))),
-            BasicBlock(1, (Instruction("CONST_INT", 9), Instruction("STORE_LOCAL", 0)), Instruction("JUMP", 0)),
-            BasicBlock(2, (Instruction("LOAD_LOCAL", 0),), Instruction("RETURN")),
+            BasicBlock(0, (), Instruction("JUMP", 1)),
+            BasicBlock(1, (Instruction("CONST_BOOL", True),), Instruction("BRANCH", (2, 3))),
+            BasicBlock(2, (Instruction("CONST_INT", 9), Instruction("STORE_LOCAL", 0)), Instruction("JUMP", 1)),
+            BasicBlock(3, (Instruction("LOAD_LOCAL", 0),), Instruction("RETURN")),
         ), locals_=("Int",))
         with self.assertRaisesRegex(CFGValidationError, "uninitialized"):
             verify_cfg(program)
