@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.0.0",
+  "schema_version": "1.1.0",
   "repository": "cleanheart/mx-nexus-atom",
   "baseline_sha": "7f2d7894e438123684e755031c279aa95191b69a",
   "models": [
@@ -30,7 +30,9 @@
         "failure": null,
         "task_quality": "PARTIAL_RULE_NO_CONCRETE_SOURCE_TEST"
       },
-      "test_review_status": "RESPONSE_REQUIRES_SEMANTIC_REVIEW"
+      "test_review_status": "RESPONSE_REQUIRES_SEMANTIC_REVIEW",
+      "admission_policy_version": "2",
+      "remediation_status": "TRAINING_AND_TASK_QUALITY_REVIEW"
     },
     {
       "agent_id": "MXA-02",
@@ -59,7 +61,9 @@
         "failure": null,
         "task_quality": "FAIL_FALSE_INT64_AND_BINARY64_CLAIMS"
       },
-      "test_review_status": "RESPONSE_REQUIRES_SEMANTIC_REVIEW"
+      "test_review_status": "RESPONSE_REQUIRES_SEMANTIC_REVIEW",
+      "admission_policy_version": "2",
+      "remediation_status": "TRAINING_AND_TASK_QUALITY_REVIEW"
     },
     {
       "agent_id": "MXA-03",
@@ -90,7 +94,9 @@
         "failure": "empty_response",
         "task_quality": null
       },
-      "test_review_status": "NOT_ADMITTED_OR_NO_RESPONSE"
+      "test_review_status": "NOT_ADMITTED_OR_NO_RESPONSE",
+      "admission_policy_version": "2",
+      "remediation_status": "RETRY_WITH_COACHING_AND_REPLACEMENT"
     },
     {
       "agent_id": "MXA-04",
@@ -119,7 +125,9 @@
         "failure": null,
         "task_quality": "PARTIAL_TRUNCATED_NO_COMPLETE_TEST"
       },
-      "test_review_status": "RESPONSE_REQUIRES_SEMANTIC_REVIEW"
+      "test_review_status": "RESPONSE_REQUIRES_SEMANTIC_REVIEW",
+      "admission_policy_version": "2",
+      "remediation_status": "TRAINING_AND_TASK_QUALITY_REVIEW"
     },
     {
       "agent_id": "MXA-05",
@@ -148,7 +156,9 @@
         "failure": null,
         "task_quality": "PARTIAL_GENERIC_ATOMIC_TERMINOLOGY"
       },
-      "test_review_status": "RESPONSE_REQUIRES_SEMANTIC_REVIEW"
+      "test_review_status": "RESPONSE_REQUIRES_SEMANTIC_REVIEW",
+      "admission_policy_version": "2",
+      "remediation_status": "TRAINING_AND_TASK_QUALITY_REVIEW"
     },
     {
       "agent_id": "MXA-06",
@@ -177,7 +187,9 @@
         "failure": "first_visible_response_not_bismillah",
         "task_quality": null
       },
-      "test_review_status": "NOT_ADMITTED_OR_NO_RESPONSE"
+      "test_review_status": "NOT_ADMITTED_OR_NO_RESPONSE",
+      "admission_policy_version": "2",
+      "remediation_status": "RETRY_WITH_COACHING_AND_REPLACEMENT"
     },
     {
       "agent_id": "MXA-07",
@@ -206,7 +218,9 @@
         "failure": null,
         "task_quality": "FAIL_INVALID_2_POW_63_EQUALITY_TEST"
       },
-      "test_review_status": "RESPONSE_REQUIRES_SEMANTIC_REVIEW"
+      "test_review_status": "RESPONSE_REQUIRES_SEMANTIC_REVIEW",
+      "admission_policy_version": "2",
+      "remediation_status": "TRAINING_AND_TASK_QUALITY_REVIEW"
     },
     {
       "agent_id": "MXA-08",
@@ -235,7 +249,9 @@
         "failure": "empty_response",
         "task_quality": null
       },
-      "test_review_status": "NOT_ADMITTED_OR_NO_RESPONSE"
+      "test_review_status": "NOT_ADMITTED_OR_NO_RESPONSE",
+      "admission_policy_version": "2",
+      "remediation_status": "RETRY_WITH_COACHING_AND_REPLACEMENT"
     },
     {
       "agent_id": "MXA-09",
@@ -266,7 +282,9 @@
         "failure": "first_visible_response_not_bismillah",
         "task_quality": null
       },
-      "test_review_status": "NOT_ADMITTED_OR_NO_RESPONSE"
+      "test_review_status": "NOT_ADMITTED_OR_NO_RESPONSE",
+      "admission_policy_version": "2",
+      "remediation_status": "RETRY_WITH_COACHING_AND_REPLACEMENT"
     },
     {
       "agent_id": "MXA-10",
@@ -295,7 +313,120 @@
         "failure": "first_visible_response_not_bismillah",
         "task_quality": null
       },
-      "test_review_status": "NOT_ADMITTED_OR_NO_RESPONSE"
+      "test_review_status": "NOT_ADMITTED_OR_NO_RESPONSE",
+      "admission_policy_version": "2",
+      "remediation_status": "RETRY_WITH_COACHING_AND_REPLACEMENT"
+    },
+    {
+      "agent_id": "MXA-11",
+      "model_identifier": "Qwen/Qwen2.5-1.5B-Instruct-GGUF:Q4_K_M",
+      "provider_or_repo": "Qwen",
+      "runtime": "llama.cpp CPU / Hugging Face GGUF",
+      "role": "logic-replacement",
+      "admission_status": "NOT_TESTED",
+      "admission_policy_version": "2",
+      "replacement_for": "MXA-03",
+      "remediation_status": "CANDIDATE_NOT_YET_TESTED",
+      "historical_inference": null,
+      "latest_task_id": null,
+      "latest_admission": null,
+      "failure_history": [],
+      "test_review_status": "NOT_TESTED"
+    },
+    {
+      "agent_id": "MXA-12",
+      "model_identifier": "microsoft/Phi-3-mini-4k-instruct-gguf:Q4_K_M",
+      "provider_or_repo": "Microsoft",
+      "runtime": "llama.cpp CPU / Hugging Face GGUF",
+      "role": "security-replacement",
+      "admission_status": "NOT_TESTED",
+      "admission_policy_version": "2",
+      "replacement_for": "MXA-06",
+      "remediation_status": "CANDIDATE_NOT_YET_TESTED",
+      "historical_inference": null,
+      "latest_task_id": null,
+      "latest_admission": null,
+      "failure_history": [],
+      "test_review_status": "NOT_TESTED"
+    },
+    {
+      "agent_id": "MXA-13",
+      "model_identifier": "bartowski/SmolLM2-1.7B-Instruct-GGUF:Q4_K_M",
+      "provider_or_repo": "bartowski",
+      "runtime": "llama.cpp CPU / Hugging Face GGUF",
+      "role": "counterexamples-replacement",
+      "admission_status": "NOT_TESTED",
+      "admission_policy_version": "2",
+      "replacement_for": "MXA-08",
+      "remediation_status": "CANDIDATE_NOT_YET_TESTED",
+      "historical_inference": null,
+      "latest_task_id": null,
+      "latest_admission": null,
+      "failure_history": [],
+      "test_review_status": "NOT_TESTED"
+    },
+    {
+      "agent_id": "MXA-14",
+      "model_identifier": "Qwen/Qwen2.5-Coder-1.5B-Instruct-GGUF:Q4_K_M",
+      "provider_or_repo": "Qwen",
+      "runtime": "llama.cpp CPU / Hugging Face GGUF",
+      "role": "semantics-replacement",
+      "admission_status": "NOT_TESTED",
+      "admission_policy_version": "2",
+      "replacement_for": "MXA-09",
+      "remediation_status": "CANDIDATE_NOT_YET_TESTED",
+      "historical_inference": null,
+      "latest_task_id": null,
+      "latest_admission": null,
+      "failure_history": [],
+      "test_review_status": "NOT_TESTED"
+    },
+    {
+      "agent_id": "MXA-15",
+      "model_identifier": "ibm-research/granite-3.2-2b-instruct-GGUF:Q4_K_M",
+      "provider_or_repo": "IBM Research",
+      "runtime": "llama.cpp CPU / Hugging Face GGUF",
+      "role": "verification-replacement",
+      "admission_status": "NOT_TESTED",
+      "admission_policy_version": "2",
+      "replacement_for": "MXA-10",
+      "remediation_status": "CANDIDATE_NOT_YET_TESTED",
+      "historical_inference": null,
+      "latest_task_id": null,
+      "latest_admission": null,
+      "failure_history": [],
+      "test_review_status": "NOT_TESTED"
+    }
+  ],
+  "admission_policy": "agents/admission-policy.md",
+  "coding_curriculum": "agents/coding-curriculum.md",
+  "admission_protocol_version": "2",
+  "replacement_policy": "One distinct candidate per failed slot; replacement is not active until actual admission evidence is recorded.",
+  "candidate_replacements": [
+    {
+      "candidate": "MXA-11",
+      "replaces": "MXA-03",
+      "reason": "Qwen3 empty response/runtime error"
+    },
+    {
+      "candidate": "MXA-12",
+      "replaces": "MXA-06",
+      "reason": "initial admission prefix failed; replacement candidate"
+    },
+    {
+      "candidate": "MXA-13",
+      "replaces": "MXA-08",
+      "reason": "Gemma empty response/runtime error"
+    },
+    {
+      "candidate": "MXA-14",
+      "replaces": "MXA-09",
+      "reason": "initial admission prefix failed; replacement candidate"
+    },
+    {
+      "candidate": "MXA-15",
+      "replaces": "MXA-10",
+      "reason": "initial admission prefix failed; replacement candidate"
     }
   ]
 }
