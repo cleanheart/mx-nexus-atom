@@ -5,7 +5,7 @@ import unittest
 from mx.parser_v2 import parse_v2
 from mx.control_flow_compiler_v2 import compile_cfg_v2
 from mx.bytecode_v2 import encode_mxbc_v2, decode_mxbc_v2, verify_mxbc_v2, MXBCV2Error, compile_source_mxbc_v2
-from mx.runtime_mxbc_v2 import run_mxbc_v2
+from mx.runtime_mxbc_v2 import run_mxbc_v2, _kill_local_noop
 from mx.compiler_v2 import compile_v2
 from mx.runtime_v2 import run_ir_v2
 from mx.bytecode import encode_sum_even
@@ -95,6 +95,13 @@ fn main() -> Int { return helper(21) }
         self.assertEqual(decoded, program)
         self.assertEqual(debug, ((0, 0, 12, 12, 1, 4),))
 
+    def test_kill_local_preserves_concrete_local_value(self):
+        concrete_locals = [73]
+        before = tuple(concrete_locals)
+        self.assertIsNone(_kill_local_noop(concrete_locals, 0))
+        self.assertEqual(concrete_locals, list(before))
+        self.assertEqual(concrete_locals[0], 73)
+
     def test_kill_local_preserves_runtime_operand_stack(self):
         program = CFGProgram(2, (
             CFGFunction("main", (), "Int", ("Int",), 0, (
@@ -177,7 +184,7 @@ fn main() -> Int { return helper(21) }
         self.assertEqual((result_type, entry_block, block_count), (1, 0, 1))
         self.assertEqual(len(functions) - offset, block_count * 12)
 
-        debug = sections[5]
+        self.assertEqual(sections[2], b"\\x02\\x00\\x01\\x00\\x02\\x00")\n\n        debug = sections[5]
         debug_count, = struct.unpack_from("<I", debug)
         self.assertEqual(debug_count, 1)
         self.assertEqual(len(debug), 4 + debug_count * 24)
