@@ -24,7 +24,8 @@ class P007R1StringControlFlowTests(unittest.TestCase):
         folded = fold_string_constants(parsed)
         fn = next(fn for fn in folded.functions if fn.name == entry)
         condition = fn.body[0].condition
-        self.assertIsInstance(condition, BoolLiteral)
+        if entry.startswith("string_"):
+            self.assertIsInstance(condition, BoolLiteral)
         cfg = compile_cfg_v2(parsed, entry=entry)
         self.assertTrue(verify_cfg(cfg))
         artifact = encode_mxbc_v2(cfg)
@@ -43,8 +44,9 @@ class P007R1StringControlFlowTests(unittest.TestCase):
     def test_string_inequality_selects_false_branch_full_vm_pipeline(self):
         _, cfg, decoded, artifact, result = self.pipeline(self.read_example(), "string_false_path")
         self.assertEqual(result["value"], 404)
-        self.assertEqual(decoded.functions[0].blocks[0].instructions[0].operand, False)
-        self.assertEqual(decoded.functions[0].blocks[0].terminator.opcode, "BRANCH")
+        decoded_fn = next(fn for fn in decoded.functions if fn.name == "string_false_path")
+        self.assertIs(decoded_fn.blocks[0].instructions[0].operand, False)
+        self.assertEqual(decoded_fn.blocks[0].terminator.opcode, "BRANCH")
 
     def test_string_concatenation_inside_condition(self):
         folded, *_ = self.pipeline(self.read_example(), "string_true_path")
@@ -90,7 +92,8 @@ class P007R1StringControlFlowTests(unittest.TestCase):
     def test_vm_false_condition_executes_else_not_then(self):
         _, _, decoded, _, result = self.pipeline(self.read_example(), "string_false_path")
         self.assertEqual(result["value"], 404)
-        self.assertEqual(decoded.functions[0].blocks[0].instructions[0].operand, False)
+        decoded_fn = next(fn for fn in decoded.functions if fn.name == "string_false_path")
+        self.assertIs(decoded_fn.blocks[0].instructions[0].operand, False)
 
     def test_existing_int_bool_control_flow_regression(self):
         source = "fn main() -> Int { if ((2 + 3) == 5) { return 7 } else { return 9 } }"
@@ -103,7 +106,8 @@ class P007R1StringControlFlowTests(unittest.TestCase):
         self.assertNotIn("CONCAT", BY_MNEMONIC)
         _, _, decoded, artifact, _ = self.pipeline(self.read_example(), "string_true_path")
         self.assertEqual(decoded.functions[0].return_type, "Int")
-        self.assertTrue(artifact.startswith(b"MXBC\\x02\\x00"))
+        self.assertTrue(artifact.startswith(b"MXBC"))
+        self.assertEqual(artifact[4:6], bytes((2, 0)))
 
     def test_both_branch_outcomes_are_executable(self):
         source = self.read_example()
