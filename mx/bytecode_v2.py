@@ -103,7 +103,7 @@ def encode_mxbc_v2(program, *, debug_records=()):
     const_ids = {item: i for i, item in enumerate(constants)}
 
     c_payload = struct.pack("<I", len(constants)) + b"".join(
-        struct.pack("<B3x", typ) + raw for typ, raw in constants
+        struct.pack("<B7x", typ) + raw for typ, raw in constants
     )
     t_payload = struct.pack("<H", 2) + bytes((1, 2))
 
@@ -146,10 +146,12 @@ def encode_mxbc_v2(program, *, debug_records=()):
             block_desc.append(struct.pack("<III", block.block_id, first, len(instructions)))
         function_ranges.append((fn_start, global_index))
         function_records.append(
-            struct.pack("<I H B B H H I I I I", fid, len(name), len(params),
-                        TYPE_IDS[fn.return_type], len(locals_), 0, fn.entry_block,
-                        len(fn.blocks), fn_start, global_index - fn_start)
-            + name + params + locals_ + b"".join(block_desc)
+            struct.pack("<I H", fid, len(name)) + name
+            + struct.pack("<H", len(params)) + params
+            + struct.pack("<B", TYPE_IDS[fn.return_type])
+            + struct.pack("<H", len(locals_)) + locals_
+            + struct.pack("<I I", fn.entry_block, len(fn.blocks))
+            + b"".join(block_desc)
         )
     f_payload = b"".join(function_records)
     code_payload = struct.pack("<I", len(code_records)) + b"".join(code_records)
@@ -160,10 +162,12 @@ def encode_mxbc_v2(program, *, debug_records=()):
     if debug_records:
         normalized = []
         for rec in debug_records:
-            if type(rec) not in (tuple, list) or len(rec) != 5:
+            if type(rec) not in (tuple, list) or len(rec) != 6:
                 _fail("Malformed debug record")
-            vals = tuple(_u(x, bits, "debug field") for x, bits in zip(rec, (32, 32, 32, 16, 16)))
-            if vals[3] == 0 or vals[4] == 0:
+            vals = tuple(_u(x, 32, "debug field") for x in rec)
+            if vals[2] > vals[3]:
+                _fail("DEBUG source range is reversed")
+            if vals[4] == 0 or vals[5] == 0:
                 _fail("Debug line and column are one-based")
             if vals[0] >= len(function_ranges) or not (function_ranges[vals[0]][0] <= vals[1] < function_ranges[vals[0]][1]):
                 _fail("Debug instruction does not belong to its function")
@@ -172,7 +176,7 @@ def encode_mxbc_v2(program, *, debug_records=()):
         if debug_keys != sorted(set(debug_keys)):
             _fail("Debug records must be strictly sorted and unique by function/instruction")
         d_payload = struct.pack("<I", len(normalized)) + b"".join(
-            struct.pack("<II I HH", *rec) for rec in normalized
+            struct.pack("<IIIIII", *rec) for rec in normalized
         )
     else:
         d_payload = None
@@ -192,7 +196,7 @@ def encode_mxbc_v2(program, *, debug_records=()):
                          0, len(sections) + 1, 0, total)
     prefix = header + preceding
     digest = hashlib.sha256(prefix).digest()
-    artifact = prefix + _pack_section(SEC_INTEGRITY, struct.pack("<I", 1) + digest)
+    artifact = prefix + _pack_section(SEC_INTEGRITY, struct.pack("<HH32s", 1, 32, digest))
     if len(artifact) > MAX_ARTIFACT_BYTES:
         _fail("Artifact size limit exceeded")
     return artifact
@@ -241,23 +245,23 @@ def decode_mxbc_v2(data):
     integrity = sections[6]
     if len(integrity) != 36:
         _fail("Invalid INTEGRITY payload size")
-    algorithm, expected = struct.unpack("<I32s", integrity)
-    if algorithm != 1 or hashlib.sha256(data[:integrity_start]).digest() != expected:
+    algorithm, digest_length, expected = struct.unpack("<HH32s", integrity)
+    if algorithm != 1 or digest_length != 32 or hashlib.sha256(data[:integrity_start]).digest() != expected:
         _fail("Integrity verification failed")
 
     cp = sections[1]
     if len(cp) < 4:
         _fail("Truncated CONSTANTS")
     count, = struct.unpack_from("<I", cp)
-    if count > MAX_CONSTANTS or len(cp) != 4 + count * 12:
+    if count > MAX_CONSTANTS or len(cp) != 4 + count * 16:
         _fail("Invalid CONSTANTS length/count")
     constants, previous = [], None
     for i in range(count):
-        off = 4 + i * 12
+        off = 4 + i * 16
         typ = cp[off]
-        if cp[off+1:off+4] != bytes(3) or typ not in (1, 2):
+        if cp[off+1:off+8] != bytes(7) or typ not in (1, 2):
             _fail("Invalid constant type or reserved bytes")
-        raw = cp[off+4:off+12]
+        raw = cp[off+8:off+16]
         if typ == 1:
             value = struct.unpack("<q", raw)[0]
         else:
@@ -282,16 +286,13 @@ def decode_mxbc_v2(data):
     cp2, function_names = 8, []
     raw_functions = []
     expected_code_start = 0
-    fixed_fmt = "<I H B B H H I I I I"
-    fixed_size = struct.calcsize(fixed_fmt)
     for expected_id in range(fcount):
-        if cp2 + fixed_size > len(fp):
+        if cp2 + 6 > len(fp):
             _fail("Truncated function record")
-        fid, nlen, pcount, result_id, lcount, rsv, entry, bcount, cstart, ccount = struct.unpack_from(fixed_fmt, fp, cp2)
-        cp2 += fixed_size
-        need = nlen + pcount + lcount + bcount * 12
-        if fid != expected_id or rsv or pcount > MAX_PARAMETERS_PER_FUNCTION or lcount > MAX_LOCALS_PER_FUNCTION or bcount > MAX_BLOCKS_PER_FUNCTION or cp2 + need > len(fp):
-            _fail("Invalid function metadata")
+        fid, nlen = struct.unpack_from("<IH", fp, cp2)
+        cp2 += 6
+        if fid != expected_id or cp2 + nlen + 2 > len(fp):
+            _fail("Invalid function identity/name length")
         try:
             name = fp[cp2:cp2+nlen].decode("utf-8")
         except UnicodeDecodeError as exc:
@@ -302,18 +303,39 @@ def decode_mxbc_v2(data):
         if name in function_names:
             _fail("Duplicate function name")
         function_names.append(name)
-        params_raw = fp[cp2:cp2+pcount]; cp2 += pcount
-        locals_raw = fp[cp2:cp2+lcount]; cp2 += lcount
+        pcount, = struct.unpack_from("<H", fp, cp2)
+        cp2 += 2
+        if pcount > MAX_PARAMETERS_PER_FUNCTION or cp2 + pcount + 1 > len(fp):
+            _fail("Invalid parameter count/length")
+        params_raw = fp[cp2:cp2+pcount]
+        cp2 += pcount
+        result_id = fp[cp2]
+        cp2 += 1
+        if cp2 + 2 > len(fp):
+            _fail("Truncated local count")
+        lcount, = struct.unpack_from("<H", fp, cp2)
+        cp2 += 2
+        if lcount > MAX_LOCALS_PER_FUNCTION or cp2 + lcount + 8 > len(fp):
+            _fail("Invalid local count/length")
+        locals_raw = fp[cp2:cp2+lcount]
+        cp2 += lcount
+        entry, bcount = struct.unpack_from("<II", fp, cp2)
+        cp2 += 8
+        if bcount < 1 or bcount > MAX_BLOCKS_PER_FUNCTION or cp2 + bcount * 12 > len(fp):
+            _fail("Invalid block count/length")
         if any(x not in ID_TYPES for x in params_raw + locals_raw) or result_id not in ID_TYPES:
             _fail("Unknown function type ID")
         if tuple(locals_raw[:pcount]) != tuple(params_raw) or lcount < pcount:
             _fail("Parameter/local type mismatch")
         blocks = []
         for _ in range(bcount):
-            bid, first, nins = struct.unpack_from("<III", fp, cp2); cp2 += 12
+            bid, first, nins = struct.unpack_from("<III", fp, cp2)
+            cp2 += 12
             blocks.append((bid, first, nins))
-        if not blocks or entry != blocks[0][0] or cstart != blocks[0][1] or ccount != sum(x[2] for x in blocks):
-            _fail("Invalid block/code ranges")
+        cstart = blocks[0][1]
+        ccount = sum(x[2] for x in blocks)
+        if entry != blocks[0][0]:
+            _fail("Invalid entry block")
         if cstart != expected_code_start:
             _fail("Function code ranges must be contiguous and ordered")
         expected_code_start += ccount
@@ -396,14 +418,14 @@ def decode_mxbc_v2(data):
         if len(dp) < 4:
             _fail("Truncated DEBUG")
         n, = struct.unpack_from("<I", dp)
-        if n > MAX_DEBUG_RECORDS or len(dp) != 4 + n*16:
+        if n > MAX_DEBUG_RECORDS or len(dp) != 4 + n*24:
             _fail("Invalid DEBUG length/count")
-        debug = tuple(struct.unpack_from("<IIIHH", dp, 4+i*16) for i in range(n))
+        debug = tuple(struct.unpack_from("<IIIIII", dp, 4+i*24) for i in range(n))
         debug_keys = tuple((item[0], item[1]) for item in debug)
         if debug_keys != tuple(sorted(set(debug_keys))):
             _fail("Noncanonical DEBUG records")
-        for fid, idx, offset, line, col in debug:
-            if fid >= fcount or idx >= icount or not line or not col:
+        for fid, idx, offset, debug_end, line, col in debug:
+            if fid >= fcount or idx >= icount or not line or not col or offset > debug_end:
                 _fail("DEBUG record out of range")
             start, end = raw_functions[fid][-2], raw_functions[fid][-2] + raw_functions[fid][-1]
             if not start <= idx < end:
