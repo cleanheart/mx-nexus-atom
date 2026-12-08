@@ -8,7 +8,8 @@ Development branch: `mission/atom-language-advancement-p0-001`
 ## Fresh reference check
 
 - Mission-supplied initial HEAD: `fe5273bc3eef01434148083e86ac9d33eeae3f35`.
-- Development HEAD after Command 002 source corrections, before this evidence commit: `027eb8b356bc8534ac4c2034c98a13a3ed539a1d`.
+- Development HEAD before the evidence/CI trigger commits: `027eb8b356bc8534ac4c2034c98a13a3ed539a1d`.
+- Final PR #13 HEAD tested by GitHub Actions: `6dea33cc6f1999b0c0020c4a0db2205261e532d7`.
 - Frozen main HEAD observed: `7f2d7894e438123684e755031c279aa95191b69a`.
 - Frozen contract path: `docs/architecture/mxbc-v2-binary-contract-v1.0.md`.
 - Frozen main contract blob: `c01268d49cda864254cd70cc012f9d88e3df7fac`.
@@ -18,6 +19,8 @@ Development branch: `mission/atom-language-advancement-p0-001`
 - Commit graph comparison confirmed that the PR base and new CI base reference the exact same commit. A non-mutating alias branch `mirror/atom-language-advancement-ci-base` was created at that SHA, and PR #13 was retargeted to it. No rebase or force push occurred.
 - The base alias uses the existing workflow trigger pattern `pull_request: branches: [main, mirror/**]`; PR #13's former candidate base did not match that trigger.
 - PR #13 remains open and unmerged. No PR review submission exists.
+- Exact final SHA CI: Run `47967456441`, conclusion `success`, 367 full-suite tests plus all dedicated workflow steps.
+- The CI run was triggered by push on `mirror/atom-language-advancement-p0-002-run`; that exact commit SHA was fast-forwarded to the PR development branch. The tested tree and PR head are identical.
 
 ## Source inventory and implementation surface
 
@@ -36,3 +39,8 @@ The candidate base contains `.github/workflows/atom-compiler-ci.yml`. It runs `p
 - GitHub connector can inspect workflow runs but does not expose a workflow-dispatch action. The PR-base alias and a subsequent PR-head commit are used to invoke the configured pull_request workflow.
 - This document is an audit record, not an independent review.
 - Merge, release, deployment and canonical promotion remain unauthorized.
+
+
+## Evidence location
+
+The seven Mission 002 evidence documents are stored on branch `evidence/mission-language-advancement-p0-002` under `evidence/mission-language-advancement-p0-002/`. This is a documentation/evidence branch; it does not alter the PR #13 source HEAD or the successful exact-SHA CI result.
