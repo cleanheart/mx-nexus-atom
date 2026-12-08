@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MX-ATOM Agent Evidence",
+  "type": "object",
+  "required": [
+    "agent_id",
+    "model_identifier",
+    "admission_status",
+    "status"
+  ],
+  "properties": {
+    "agent_id": {
+      "type": "string"
+    },
+    "model_identifier": {
+      "type": "string"
+    },
+    "admission_status": {
+      "enum": [
+        "PENDING",
+        "ADMITTED",
+        "DISQUALIFIED",
+        "ERROR"
+      ]
+    },
+    "status": {
+      "enum": [
+        "not_started",
+        "responded",
+        "disqualified",
+        "error",
+        "reviewed"
+      ]
+    },
+    "admission_response_sha256": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "response_sha256": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "response": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "failure": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  }
+}
