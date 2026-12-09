@@ -1,0 +1,56 @@
+name: MX ATOM CleanHeart Evidence Engine Verification
+on:
+  push:
+    branches:
+      - research/atom-semantic-prototype-001
+    paths:
+      - 'mx/**'
+      - 'tests/**'
+      - 'research/cleanheart/**'
+      - '.github/workflows/mx-atom-cleanheart-evidence.yml'
+permissions:
+  contents: read
+concurrency:
+  group: mx-atom-cleanheart-evidence-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  evidence-and-regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+      - name: Install JSON Schema validator
+        run: python -m pip install --disable-pip-version-check 'jsonschema>=4.23,<5'
+      - name: Validate JSON documents and both JSON Schemas
+        run: |
+          python -m json.tool research/cleanheart/evidence-record.schema.json > /dev/null
+          python -m json.tool research/cleanheart/agent-execution-receipt.schema.json > /dev/null
+          python -m json.tool research/cleanheart/agent-execution-receipts.MX-ATOM-CLEANHEART-003.json > /dev/null
+      - name: Run CleanHeart evidence, Arabic integrity and compiler compatibility tests
+        run: python -m unittest discover -s tests -p 'test_cleanheart_contract.py' -v
+      - name: Run ATOM compiler and source-integrity regression tests
+        run: |
+          python -m unittest discover -s tests -p 'test_lexer.py' -v
+          python -m unittest discover -s tests -p 'test_native.py' -v
+          python -m unittest discover -s tests -p 'test_parser_integration.py' -v
+          python -m unittest discover -s tests -p 'test_ir.py' -v
+          python -m unittest discover -s tests -p 'test_semantics.py' -v
+          python -m unittest discover -s tests -p 'test_atom_language.py' -v
+          python -m unittest discover -s tests -p 'test_sacred_protocol.py' -v
+          python -m unittest discover -s tests -p 'test_quote_byte_integrity.py' -v
+      - name: Upload test evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mx-atom-cleanheart-evidence-${{ github.run_number }}
+          path: |
+            research/cleanheart/evidence-record.schema.json
+            research/cleanheart/agent-execution-receipt.schema.json
+            research/cleanheart/agent-execution-receipts.MX-ATOM-CLEANHEART-003.json
+          retention-days: 14
