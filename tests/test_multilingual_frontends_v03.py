@@ -89,5 +89,6 @@ class MultilingualFrontendV03Tests(unittest.TestCase):
         self.assertEqual(prepared, '# ٤٢\nfn f() -> Int { return 42 }')
         literal_source = 'fn f() -> Int { return "٤٢" }'
         self.assertEqual(_prepare_source(literal_source), literal_source)
-\nif __name__ == "__main__":
+
+if __name__ == "__main__":
     unittest.main()
