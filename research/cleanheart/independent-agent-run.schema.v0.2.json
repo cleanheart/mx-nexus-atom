@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mx-nexus.invalid/schemas/cleanheart/independent-agent-run.v0.2.json",
+  "title": "MX NEXUS CleanHeart Five-Seat Independent Agent Run v0.2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "mission_id", "base_sha", "orchestration_run_id", "started_at", "completed_at", "seat_count", "actual_provider_calls", "admitted_specialists", "receipts", "acceptance", "policy"],
+  "properties": {
+    "schema_version": {"const": "0.2.0"},
+    "mission_id": {"const": "MX-ATOM-CLEANHEART-004"},
+    "base_sha": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+    "orchestration_run_id": {"type": "string", "minLength": 1},
+    "started_at": {"type": "string", "format": "date-time"},
+    "completed_at": {"type": "string", "format": "date-time"},
+    "seat_count": {"const": 5},
+    "actual_provider_calls": {"type": "integer", "minimum": 0, "maximum": 5},
+    "admitted_specialists": {"type": "integer", "minimum": 0, "maximum": 5},
+    "acceptance": {"enum": ["PASS", "BLOCKED"]},
+    "policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["all_seats_receive_same_mission_and_evidence_policy", "independent_sessions", "bismillah_required_before_admission", "model_output_can_modify_repository", "model_output_can_approve_merge", "missing_credentials_are_not_run"],
+      "properties": {
+        "all_seats_receive_same_mission_and_evidence_policy": {"const": true},
+        "independent_sessions": {"const": true},
+        "bismillah_required_before_admission": {"const": true},
+        "model_output_can_modify_repository": {"const": false},
+        "model_output_can_approve_merge": {"const": false},
+        "missing_credentials_are_not_run": {"const": true}
+      }
+    },
+    "receipts": {
+      "type": "array",
+      "minItems": 5,
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["schema_version", "mission_id", "agent_id", "role", "provider", "model", "run_id", "provider_request_id", "independent_session_id", "independent", "status", "bismillah_admission", "first_response_prefix", "input_sha256", "output_sha256", "started_at", "completed_at", "response_text", "findings", "counterexamples", "evidence", "confidence", "unresolved_questions"],
+        "properties": {
+          "schema_version": {"const": "0.2.0"},
+          "mission_id": {"const": "MX-ATOM-CLEANHEART-004"},
+          "agent_id": {"type": "string", "minLength": 1},
+          "role": {"type": "string", "minLength": 1},
+          "provider": {"type": ["string", "null"], "enum": ["openai", "anthropic", "gemini", null]},
+          "model": {"type": ["string", "null]},
+          "run_id": {"type": ["string", "null]},
+          "provider_request_id": {"type": ["string", "null]},
+          "independent_session_id": {"type": "string", "format": "uuid"},
+          "independent": {"type": "boolean"},
+          "status": {"enum": ["COMPLETED", "NOT_RUN", "DISQUALIFIED", "FAILED"]},
+          "bismillah_admission": {"enum": ["PASS", "FAIL", "NOT_RUN"]},
+          "first_response_prefix": {"type": ["string", "null]},
+          "input_sha256": {"type": ["string", "null], "pattern": "^([0-9a-f]{64})$"},
+          "output_sha256": {"type": ["string", "null], "pattern": "^([0-9a-f]{64})$"},
+          "started_at": {"type": ["string", "null], "format": "date-time"},
+          "completed_at": {"type": ["string", "null], "format": "date-time"},
+          "response_text": {"type": ["string", "null], "maxLength": 12000},
+          "findings": {"type": "array", "items": {"type": "string"}},
+          "counterexamples": {"type": "array", "items": {"type": "string"}},
+          "evidence": {"type": "array", "items": {"type": "string"}},
+          "confidence": {"enum": ["LOW", "MEDIUM", "HIGH", "NOT_ASSESSED"]},
+          "unresolved_questions": {"type": "array", "items": {"type": "string"}}
+        },
+        "allOf": [
+          {
+            "if": {"properties": {"status": {"const": "COMPLETED"}}, "required": ["status"]},
+            "then": {"properties": {
+              "provider": {"type": "string", "minLength": 1},
+              "model": {"type": "string", "minLength": 1},
+              "run_id": {"type": "string", "minLength": 1},
+              "independent": {"const": true},
+              "bismillah_admission": {"const": "PASS"},
+              "first_response_prefix": {"const": "বিসমিল্লাহ"},
+              "input_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+              "output_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+              "started_at": {"type": "string", "format": "date-time"},
+              "completed_at": {"type": "string", "format": "date-time"},
+              "response_text": {"type": "string", "pattern": "^বিসমিল্লাহ"}
+            }}
+          },
+          {
+            "if": {"properties": {"status": {"const": "NOT_RUN"}}, "required": ["status"]},
+            "then": {"properties": {
+              "provider": {"type": "null"}, "model": {"type": "null"}, "run_id": {"type": "null"},
+              "independent": {"const": false}, "bismillah_admission": {"const": "NOT_RUN"},
+              "first_response_prefix": {"type": "null"}, "input_sha256": {"type": "null"},
+              "output_sha256": {"type": "null"}, "started_at": {"type": "null"},
+              "completed_at": {"type": "null"}, "response_text": {"type": "null"},
+              "confidence": {"const": "NOT_ASSESSED"}
+            }}
+          }
+        ]
+      }
+    }
+  }
+}

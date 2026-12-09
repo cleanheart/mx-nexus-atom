@@ -1,0 +1,61 @@
+name: MX ATOM CleanHeart — Five Independent Specialists
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mx-cleanheart-independent-review-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  five-specialist-review:
+    if: github.ref == 'refs/heads/research/atom-semantic-prototype-001'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    environment:
+      name: cleanheart-independent-review
+    steps:
+      - name: Checkout the exact dispatched commit without write credentials
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@42375524e23c412d93fb67b49958b491fce71c38
+        with:
+          python-version: '3.11'
+      - name: Install pinned JSON Schema validator
+        run: python -m pip install --disable-pip-version-check 'jsonschema==4.23.0'
+      - name: Run five real independent provider sessions
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_MODEL: ${{ vars.OPENAI_MODEL }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          ANTHROPIC_MODEL: ${{ vars.ANTHROPIC_MODEL }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+          GITHUB_RUN_ID: ${{ github.run_id }}
+        run: |
+          python -m mx.independent_agents \
+            --mission-id MX-ATOM-CLEANHEART-004 \
+            --base-sha "${GITHUB_SHA}" \
+            --task-file research/cleanheart/MX-ATOM-CLEANHEART-004-REVIEW-BRIEF.md \
+            --output artifacts/independent-agent-receipts.MX-ATOM-CLEANHEART-004.json \
+            --require-all
+      - name: Validate five-seat receipt against strict schema
+        if: always()
+        run: |
+          if [ -f artifacts/independent-agent-receipts.MX-ATOM-CLEANHEART-004.json ]; then
+            python -m jsonschema -i artifacts/independent-agent-receipts.MX-ATOM-CLEANHEART-004.json research/cleanheart/independent-agent-run.schema.v0.2.json
+          fi
+      - name: Upload independent specialist receipts
+        if: always()
+        uses: actions/upload-artifact@0b7f8abb1508181956e8e162db84b466c27e18ce
+        with:
+          name: mx-cleanheart-five-specialists-${{ github.run_id }}
+          path: artifacts/independent-agent-receipts.MX-ATOM-CLEANHEART-004.json
+          if-no-files-found: warn
+          retention-days: 30
