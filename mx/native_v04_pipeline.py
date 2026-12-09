@@ -9,10 +9,15 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 import hashlib
 import json
+import re
 import unicodedata
 
 from .sacred_vocabulary import load_registry, normalize_alias, validate_registry
-from .native_grammar_v03 import parse_native, compile_native
+from .native_grammar_v03 import (
+    parse_native, compile_native, _translate, _const_source_lines,
+    _check_immutable_bindings, lower_indentation_source,
+)
+from .parser_v2 import parse_v2
 from .semantic_core_v04 import analyze_native, SemanticCoreError
 from .bytecode_v2 import encode_mxbc_v2
 from .runtime_mxbc_v2 import run_mxbc_v2
@@ -55,6 +60,7 @@ class NativeProgramV04:
     executable_source: str
     canonical_program: object
     sacred_references: tuple[SacredVocabularyReference, ...]
+    inferred_declarations: tuple[dict, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -189,6 +195,84 @@ def lex_sacred_v04(source, language):
     return tuple(tokens)
 
 
+def _infer_unannotated_declarations(source, language):
+    """Infer primitive declaration types for literals/simple local expressions."""
+    lines = source.splitlines(keepends=True)
+    scopes = [(-1, {})]
+    output = []
+    inferred = []
+    has_string = False
+
+    def infer(expr, visible):
+        expr = expr.strip()
+        if expr.startswith('"') and expr.endswith('"') and len(expr) >= 2:
+            return "String"
+        if expr in ("true", "false"):
+            return "Bool"
+        if re.fullmatch(r"-?[0-9]+", expr):
+            return "Int"
+        if re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", expr):
+            return visible.get(expr)
+        comparison = re.search(r"(==|!=|<=|>=|<|>)", expr)
+        if comparison:
+            left, right = expr[:comparison.start()].strip(), expr[comparison.end():].strip()
+            lt, rt = infer(left, visible), infer(right, visible)
+            return "Bool" if lt and lt == rt else None
+        parts = re.split(r"([+*/%()-])", expr)
+        operands = [p.strip() for p in parts if p.strip() and p.strip() not in ("+", "-", "*", "/", "%", "(", ")")]
+        kinds = [infer(part, visible) for part in operands]
+        if kinds and all(kind == "Int" for kind in kinds):
+            return "Int"
+        if len(kinds) == 2 and kinds == ["String", "String"] and "+" in parts:
+            return "String"
+        return None
+
+    for line_no, raw in enumerate(lines, 1):
+        ending = "\r\n" if raw.endswith("\r\n") else ("\n" if raw.endswith("\n") else "")
+        visible_raw = raw[:-len(ending)] if ending else raw
+        translated = _translate(visible_raw, language)
+        indent = len(visible_raw) - len(visible_raw.lstrip(" "))
+        while len(scopes) > 1 and indent <= scopes[-1][0]:
+            scopes.pop()
+        if translated.lstrip().startswith("fn "):
+            scopes = [(-1, {})]
+        match = re.match(r"^(\s*)(let|const)\s+([^\s:=]+)\s*:\s*(Int|Bool|String)\s*=\s*(.+)$", translated)
+        untyped = False
+        if not match:
+            match = re.match(r"^(\s*)(let|const)\s+([^\s:=]+)\s*=\s*(.+)$", translated)
+            untyped = bool(match)
+        if match:
+            if untyped:
+                prefix, keyword, name, expression = match.groups()
+                visible = {}
+                for _, scope in scopes:
+                    visible.update(scope)
+                inferred_type = infer(expression, visible)
+                if inferred_type is None:
+                    raise NativeV04Error(
+                        "V04-INFERENCE-001",
+                        f"Cannot infer type of unannotated declaration {name!r}",
+                        hint="Add an explicit Int, Bool, or String annotation, or use a supported literal/simple expression.",
+                    )
+                if inferred_type == "String":
+                    has_string = True
+                insert_at = visible_raw.find(name) + len(name)
+                rewritten = visible_raw[:insert_at] + ": " + inferred_type + visible_raw[insert_at:]
+                output.append(rewritten + ending)
+                inferred.append({"name": name, "type": inferred_type, "line": line_no,
+                                 "inference": "literal_or_local_expression"})
+                scopes[-1][1][name] = inferred_type
+            else:
+                _, _, name, declared_type, _ = match.groups()
+                scopes[-1][1][name] = declared_type
+                output.append(raw)
+        else:
+            if translated.strip() and not translated.lstrip().startswith("#") and indent > scopes[-1][0]:
+                scopes.append((indent, {}))
+            output.append(raw)
+    return "".join(output), tuple(inferred), has_string
+
+
 def parse_native_v04(source, language="en"):
     """Parse ordinary syntax and attach standalone sacred aliases as AST references."""
     errors = validate_registry() + validate_alias_collisions()
@@ -234,13 +318,21 @@ def parse_native_v04(source, language="en"):
             cleaned.append(raw)
         byte_line_start += len(raw.encode("utf-8"))
     executable_source = "".join(cleaned)
+    executable_source, inferred_declarations, has_string_inference = _infer_unannotated_declarations(executable_source, language)
     if not executable_source.strip():
         raise NativeV04Error("V04-PARSE-001", "program requires executable declarations; vocabulary references alone are metadata")
     try:
-        canonical, _ = parse_native(executable_source, language)
+        if has_string_inference:
+            lowered = lower_indentation_source(executable_source, language)
+            canonical = parse_v2(lowered.text)
+            _check_immutable_bindings(canonical, _const_source_lines(executable_source, language),
+                                      lowered.generated_to_original_line)
+        else:
+            canonical, _ = parse_native(executable_source, language)
     except Exception as exc:
         raise NativeV04Error("V04-PARSE-002", str(exc)) from exc
-    return NativeProgramV04(language, executable_source, canonical, tuple(refs))
+    return NativeProgramV04(language, executable_source, canonical, tuple(refs),
+                            inferred_declarations)
 
 
 def compile_native_v04(source, language="en", entry=None):
