@@ -463,6 +463,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--require-all", action="store_true")
     args = parser.parse_args(argv)
     try:
+        if os.environ.get("MX_CLEANHEART_VENDOR_MODE") != "direct-five-vendor-v1":
+            raise ValueError("External calls blocked: five direct vendor adapters and Owner-approved credentials are not configured.")
         brief = Path(args.task_file).read_text(encoding="utf-8")
         source_context, source_manifest = collect_review_context(Path.cwd())
         brief = brief + "\n\n## Pinned source snapshot (read-only, hash-labelled)\n" + source_context
