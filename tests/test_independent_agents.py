@@ -139,6 +139,16 @@ class IndependentAgentTests(unittest.TestCase):
         self.assertEqual(result["acceptance"], "BLOCKED")
         self.assertTrue(all(x["status"] == "NOT_RUN" for x in result["receipts"]))
 
+    def test_specialist_workflow_is_manual_only_and_requires_all_gates(self):
+        workflow_path = Path(__file__).resolve().parents[1] / ".github" / "workflows" / "mx-atom-cleanheart-independent-review.yml"
+        workflow = workflow_path.read_text(encoding="utf-8")
+        self.assertIn("workflow_dispatch:", workflow)
+        self.assertNotIn("\\n  push:", workflow)
+        self.assertIn("inputs.confirm_free_quota_available == true", workflow)
+        self.assertIn("vars.MX_CLEANHEART_AGENT_RUN_ENABLED == 'true'", workflow)
+        self.assertIn("vars.MX_CLEANHEART_RUN_SPECIALISTS == 'true'", workflow)
+        self.assertIn("MX_CLEANHEART_FREE_QUOTA_AVAILABLE:", workflow)
+
     def test_execution_gates_require_both_owner_switches_and_free_quota_confirmation(self):
         names = (
             "MX_CLEANHEART_AGENT_RUN_ENABLED",
