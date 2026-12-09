@@ -74,7 +74,7 @@ def _redacted_excerpt(raw: bytes) -> str | None:
     value = raw[:2000].decode("utf-8", errors="replace")
     value = re.sub(r"(?i)sk-or-v1-[A-Za-z0-9_-]{12,}", "[REDACTED_KEY]", value)
     value = re.sub(r"(?i)(authorization|api[_-]?key|access[_-]?token)(\s*[:=]\s*)[^,}\s]+",
-                   r"\1\2[REDACTED]",
+                   r"\1\2[REDACTED]", value)
     return value[:1000]
 
 def _sha256(value: str) -> str:
