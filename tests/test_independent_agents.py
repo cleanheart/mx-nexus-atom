@@ -40,6 +40,8 @@ class IndependentAgentTests(unittest.TestCase):
         redacted = redact_review_excerpt(raw)
         self.assertNotIn("sk-or-v1-", redacted)
         self.assertIn("[REDACTED", redacted)
+        user_id_redacted = redact_review_excerpt('{"user_id":"user_private_identifier"}')
+        self.assertNotIn("user_private_identifier", user_id_redacted)
 
     def test_exactly_five_distinct_model_sessions_use_one_gateway(self):
         self.assertEqual(len(SEATS), 5)
@@ -78,7 +80,7 @@ class IndependentAgentTests(unittest.TestCase):
         self.assertTrue(result["policy"]["provider_sessions_via_single_gateway"])
         self.assertFalse(result["policy"]["five_independent_vendors"])
 
-    def test_completed_and_not_run_receipts_match_v03_schema(self):
+    def test_completed_and_not_run_receipts_match_v04_schema(self):
         schema_path = Path(__file__).resolve().parents[1] / "research" / "cleanheart" / "independent-agent-run.schema.v0.4.json"
         schema = json.loads(schema_path.read_text(encoding="utf-8"))
         Draft202012Validator.check_schema(schema)
