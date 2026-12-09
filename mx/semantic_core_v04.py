@@ -93,7 +93,7 @@ def analyze_native(source: str, language: str = "en") -> SemanticResult:
     const_keyword = {"en": "const", "bn": "ধ্রুব", "ar": "ثابت"}[language]
     const_lines = {
         line_no for line_no, line in enumerate(source.splitlines(), 1)
-        if re.match(r"^\\s*" + re.escape(const_keyword) + r"\\s+", line)
+        if re.match(r"^\s*" + re.escape(const_keyword) + r"\s+", line)
     }
 
     signatures = {}
