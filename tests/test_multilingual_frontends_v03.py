@@ -1,5 +1,5 @@
 import unittest
-from mx.frontends_v03 import parse_multilingual, canonical_ast, semantic_digest
+from mx.frontends_v03 import parse_multilingual, canonical_ast, semantic_digest, _prepare_source
 from mx.compiler_v2 import compile_v2
 from mx.runtime_v2 import run_ir_v2
 from mx.typecheck_v2 import check_program, TypeCheckError
@@ -82,5 +82,12 @@ class MultilingualFrontendV03Tests(unittest.TestCase):
         with self.assertRaises(TypeCheckError):
             check_program(parse_multilingual(source, "bn"))
 
-if __name__ == "__main__":
+
+    def test_digit_normalization_does_not_rewrite_strings_or_comments(self):
+        source = '# ٤٢\nfn f() -> Int { return ٤٢ }'
+        prepared = _prepare_source(source)
+        self.assertEqual(prepared, '# ٤٢\nfn f() -> Int { return 42 }')
+        literal_source = 'fn f() -> Int { return "٤٢" }'
+        self.assertEqual(_prepare_source(literal_source), literal_source)
+\nif __name__ == "__main__":
     unittest.main()

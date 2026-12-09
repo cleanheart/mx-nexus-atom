@@ -26,15 +26,34 @@ _KEYWORDS = {
 }
 
 
-def _ascii_decimal(text):
-    return "".join(str(unicodedata.decimal(ch)) for ch in text)
-
-
 def _prepare_source(source: str) -> str:
-    """Normalize punctuation/digits one code point at a time without shifting indices."""
+    """Normalize code punctuation/digits outside strings/comments, preserving indices."""
     out = []
+    in_string = False
+    in_comment = False
+    escaped = False
     for ch in source:
-        if ch == "،":
+        if in_comment:
+            out.append(ch)
+            if ch in "\\r\\n":
+                in_comment = False
+            continue
+        if in_string:
+            out.append(ch)
+            if escaped:
+                escaped = False
+            elif ch == "\\\\":
+                escaped = True
+            elif ch == '"':
+                in_string = False
+            continue
+        if ch == "#":
+            in_comment = True
+            out.append(ch)
+        elif ch == '"':
+            in_string = True
+            out.append(ch)
+        elif ch == "،":
             out.append(",")
         elif ch.isdecimal():
             out.append(str(unicodedata.decimal(ch)))
