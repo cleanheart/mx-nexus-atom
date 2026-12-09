@@ -74,6 +74,45 @@ class SacredNativeFrontendV04Tests(unittest.TestCase):
         with self.assertRaisesRegex(NativeV04Error, "standalone"):
             parse_native_v04(source, "en")
 
+    def test_for_loop_semantics_and_execution_work_in_all_three_frontends(self):
+        sources = {
+            "en": """fn main() -> Int:
+    let total: Int = 0
+    for (let i: Int = 0; i < 5; i = i + 1):
+        total = total + i
+    return total
+""",
+            "bn": """কাজ main() -> পূর্ণসংখ্যা:
+    ধরি total: পূর্ণসংখ্যা = ০
+    প্রতিবার (ধরি i: পূর্ণসংখ্যা = ০; i < ৫; i = i + ১):
+        total = total + i
+    ফেরত total
+""",
+            "ar": """دالة main() -> عدد_صحيح:
+    متغير total: عدد_صحيح = ٠
+    لكل (متغير i: عدد_صحيح = ٠; i < ٥; i = i + ١):
+        total = total + i
+    أرجع total
+""",
+        }
+        for language, source in sources.items():
+            with self.subTest(language=language):
+                result, value = execute_native_v04(source, language, entry="main")
+                self.assertEqual(value["value"], 10)
+                loop_nodes = [node for fn in result.semantic_result.semantic_ir["functions"]
+                              for node in fn["body"] if node["kind"] == "For"]
+                self.assertEqual(len(loop_nodes), 1)
+
+    def test_for_loop_rejects_immutable_initializer_update(self):
+        source = """fn main() -> Int:
+    const limit: Int = 3
+    for (let i: Int = 0; i < limit; limit = limit + 1):
+        return i
+    return 0
+"""
+        with self.assertRaises(NativeV04Error):
+            compile_native_v04(source, "en", entry="main")
+
     def test_sacred_names_are_metadata_not_reserved_identifiers(self):
         source = "fn main() -> Int:\n    let الرَّحْمَٰنُ: Int = 42\n    return الرَّحْمَٰنُ\n"
         # The registered alias is recognized as a sacred token in lexical
