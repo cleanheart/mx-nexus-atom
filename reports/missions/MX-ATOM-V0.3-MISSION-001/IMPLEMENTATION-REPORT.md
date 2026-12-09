@@ -1,6 +1,6 @@
 # MX-ATOM-V0.3-MISSION-001 — Implementation Report
 
-**Status:** Experimental vertical slice committed; exact-head CI and regression verification pending.
+**Status:** Experimental vertical slice implemented; exact-head GitHub Actions Run #270 PASS. Full native language scope remains partial.
 **Branch:** mission/atom-v0-3-multilingual-semantic-core-001
 **Parent:** PR #23 head 5e057ed8e060c0aa47019d5c40e86fabdfb7b8a6
 
@@ -12,7 +12,7 @@
 - Three paired source fixtures and tests for canonical AST equality and runtime result 42.
 - Negative tests for undefined variable, type mismatch, duplicate declaration, malformed source, invalid function arity, invalid identifier, combining-mark start, bidi override and unsupported language mode. Arabic harakat and Bengali dependent vowel identifiers are tested end-to-end.
 
-## Limits
+## Exact-head verification\n- Commit: `4cd126ca538ea8c0560b34ce6d536ec42bbfc719`\n- GitHub Actions Run #270: SUCCESS — https://github.com/cleanheart/mx-nexus-atom/actions/runs/48411749934\n- Full repository test discovery: **497 tests PASS**.\n- The 11 v0.3 multilingual tests all passed, including three-language canonical AST/digest equality and compile/execute result 42; source-span preservation; Bengali dependent vowel and Arabic harakat identifiers; Bengali/Arabic decimal digits; Arabic comma; invalid identifier/leading combining mark; bidi override; undefined variable; type mismatch; duplicate declaration; malformed source; invalid call arity; unsupported language mode.\n- Additional existing targeted CI suites: 119 test invocations passed (repeated subsets, not additional unique tests).\n- v0.1 compatibility, v0.2 compiler/runtime, CFG, MXBC v1, and MXBC v2 contract steps all passed in the same run.\n\n## Limits
 - Braced v0.2 grammar retained; proposed indentation syntax not implemented.
 - `let` remains mutable; no constant semantics added.
 - No print builtin/opcode; runtime result is returned integer 42.
