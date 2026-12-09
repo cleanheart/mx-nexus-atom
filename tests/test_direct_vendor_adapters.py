@@ -24,6 +24,11 @@ class DirectVendorAdapterTests(unittest.TestCase):
         self.assertEqual(len(ADAPTERS), 5)
         self.assertEqual(len({x.endpoint_host for x in ADAPTERS.values()}), 5)
 
+    def test_each_vendor_has_a_separate_secret_environment_name(self):
+        names = {item.secret_env for item in ADAPTERS.values()}
+        self.assertEqual(len(names), 5)
+        self.assertNotIn('OPENROUTER_API_KEY', names)
+
     def test_google_request_uses_google_native_endpoint_and_header(self):
         url, headers, body = _build_request(
             "google_gemini", "gemini-flash", "prompt", "google-secret"
