@@ -140,7 +140,7 @@
           "const": true
         },
         "max_attempts_per_seat": {
-          "const": 3
+          "const": 2
         },
         "max_concurrent_seats": {
           "const": 2
