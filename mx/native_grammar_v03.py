@@ -7,6 +7,7 @@ not modified. The lowering map records generated-to-original line identity.
 from __future__ import annotations
 from dataclasses import dataclass
 import re
+import unicodedata
 from .parser_v2 import parse_v2
 from .ast_v2 import Assign, IfStatement, WhileStatement, ForStatement, Let, Block
 from .typecheck_v2 import check_program, TypeCheckError
@@ -58,6 +59,10 @@ def _translate(line: str, language: str) -> str:
             j=i+1
             while j<len(line) and (line[j]=="_" or line[j].isalnum() or __import__("unicodedata").category(line[j]).startswith("M")): j+=1
             word=line[i:j]; match=table.get(word,word); out.append(match); i=j
+        elif ch=="،":
+            out.append(","); i+=1
+        elif ch.isdecimal():
+            out.append(str(unicodedata.decimal(ch))); i+=1
         else:
             out.append(ch); i+=1
     return "".join(out)
