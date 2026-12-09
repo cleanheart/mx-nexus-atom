@@ -6,6 +6,7 @@ No model output is executed, applied to source files, or allowed to approve a me
 from __future__ import annotations
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import datetime as dt
 import hashlib
 import json
@@ -13,7 +14,6 @@ import os
 import re
 import sys
 import urllib.error
-import urllib.parse
 import urllib.request
 import uuid
 from pathlib import Path
@@ -28,18 +28,14 @@ ADMISSION_PREFIX = "বিসমিল্লাহ"
 HEX40 = re.compile(r"^[0-9a-f]{40}$")
 
 SEATS = (
-    {"agent_id": "cleanheart-arabic-01", "role": "Arabic Specialist — Nahw, Sarf, I'rab and Unicode integrity", "provider": "anthropic", "focus": "Audit Arabic grammar terminology, Unicode handling, byte integrity, and limits of any religious or linguistic correctness claims."},
-    {"agent_id": "cleanheart-compiler-02", "role": "Compiler Engineer — Lexer, Grammar, Parser, AST and Type Safety", "provider": "openai", "focus": "Audit compiler compatibility, grammar boundaries, AST design, type safety, error handling, and migration risks without changing compiler code."},
-    {"agent_id": "cleanheart-math-03", "role": "Mathematics Auditor — Logic, Invariants and Statistics", "provider": "gemini", "focus": "Audit hashes, invariants, test coverage, numerical claims, counterexamples, and statistical reasoning."},
-    {"agent_id": "cleanheart-security-04", "role": "Security Engineer — Threat Model and Isolation", "provider": "anthropic", "focus": "Audit secret handling, prompt injection, untrusted inputs, admission gates, permissions, replay, and recovery risks."},
-    {"agent_id": "cleanheart-skeptic-05", "role": "Independent Skeptic — Adversarial Verification", "provider": "openai", "focus": "Challenge every claimed pass, find missing evidence, counterexamples, false confidence, and hidden assumptions."},
+    {"agent_id": "cleanheart-arabic-01", "role": "Arabic Specialist — Nahw, Sarf, I'rab and Unicode integrity", "provider": "openrouter", "model_env": "OPENROUTER_MODEL_ARABIC", "focus": "Audit Arabic grammar terminology, Unicode handling, byte integrity, and limits of any religious or linguistic correctness claims."},
+    {"agent_id": "cleanheart-compiler-02", "role": "Compiler Engineer — Lexer, Grammar, Parser, AST and Type Safety", "provider": "openrouter", "model_env": "OPENROUTER_MODEL_COMPILER", "focus": "Audit compiler compatibility, grammar boundaries, AST design, type safety, error handling, and migration risks without changing compiler code."},
+    {"agent_id": "cleanheart-math-03", "role": "Mathematics Auditor — Logic, Invariants and Statistics", "provider": "openrouter", "model_env": "OPENROUTER_MODEL_MATH", "focus": "Audit hashes, invariants, test coverage, numerical claims, counterexamples, and statistical reasoning."},
+    {"agent_id": "cleanheart-security-04", "role": "Security Engineer — Threat Model and Isolation", "provider": "openrouter", "model_env": "OPENROUTER_MODEL_SECURITY", "focus": "Audit secret handling, prompt injection, untrusted inputs, admission gates, permissions, replay, and recovery risks."},
+    {"agent_id": "cleanheart-skeptic-05", "role": "Independent Skeptic — Adversarial Verification", "provider": "openrouter", "model_env": "OPENROUTER_MODEL_SKEPTIC", "focus": "Challenge every claimed pass, find missing evidence, counterexamples, false confidence, and hidden assumptions."},
 )
 
-PROVIDER_ENV = {
-    "openai": ("OPENAI_API_KEY", "OPENAI_MODEL"),
-    "anthropic": ("ANTHROPIC_API_KEY", "ANTHROPIC_MODEL"),
-    "gemini": ("GEMINI_API_KEY", "GEMINI_MODEL"),
-}
+PROVIDER_ENV = {"openrouter": ("OPENROUTER_API_KEY", None)}
 
 class ProviderError(RuntimeError):
     """Sanitized provider failure; never includes credentials or response bodies."""
@@ -57,100 +53,70 @@ def _post_json(url: str, headers: dict[str, str], body: dict) -> dict:
         with urllib.request.urlopen(req, timeout=TIMEOUT_SECONDS) as response:
             raw = response.read(MAX_RESPONSE_BYTES + 1)
     except urllib.error.HTTPError as exc:
-        raise ProviderError(f"Provider HTTP error {exc.code}") from None
+        raise ProviderError(f"OpenRouter HTTP error {exc.code}") from None
     except (urllib.error.URLError, TimeoutError, OSError):
-        raise ProviderError("Provider connection failed") from None
+        raise ProviderError("OpenRouter connection failed") from None
     if len(raw) > MAX_RESPONSE_BYTES:
-        raise ProviderError("Provider response exceeded size limit")
+        raise ProviderError("OpenRouter response exceeded size limit")
     try:
         parsed = json.loads(raw.decode("utf-8"))
     except (UnicodeError, json.JSONDecodeError):
-        raise ProviderError("Provider returned malformed JSON") from None
+        raise ProviderError("OpenRouter returned malformed JSON") from None
     if type(parsed) is not dict:
-        raise ProviderError("Provider response must be a JSON object")
+        raise ProviderError("OpenRouter response must be a JSON object")
+    if "error" in parsed:
+        raise ProviderError("OpenRouter returned an API error")
     return parsed
 
-def call_openai(prompt: str, key: str, model: str) -> tuple[str, str | None]:
+def call_openrouter(prompt: str, key: str, model: str) -> tuple[str, str | None, str]:
     if not key or not model:
-        raise ProviderError("OpenAI credentials or model missing")
+        raise ProviderError("OpenRouter API key or model missing")
     data = _post_json(
-        "https://api.openai.com/v1/chat/completions",
-        {"Authorization": "Bearer " + key, "Content-Type": "application/json"},
+        "https://openrouter.ai/api/v1/chat/completions",
+        {"Authorization": "Bearer " + key, "Content-Type": "application/json",
+         "X-Title": "MX NEXUS CleanHeart Research"},
         {"model": model, "messages": [{"role": "user", "content": prompt}],
          "temperature": 0, "max_tokens": 1400},
     )
     try:
         answer = data["choices"][0]["message"]["content"]
         request_id = data.get("id")
+        served_model = data["model"]
     except (KeyError, IndexError, TypeError):
-        raise ProviderError("OpenAI response shape invalid") from None
+        raise ProviderError("OpenRouter response shape invalid") from None
     if not isinstance(answer, str) or not answer:
-        raise ProviderError("OpenAI returned an empty response")
-    return answer[:MAX_RESPONSE_CHARS], str(request_id) if request_id else None
+        raise ProviderError("OpenRouter returned an empty response")
+    if not isinstance(served_model, str) or not served_model:
+        raise ProviderError("OpenRouter did not identify the served model")
+    return answer[:MAX_RESPONSE_CHARS], str(request_id) if request_id else None, served_model
 
-def call_anthropic(prompt: str, key: str, model: str) -> tuple[str, str | None]:
-    if not key or not model:
-        raise ProviderError("Anthropic credentials or model missing")
-    data = _post_json(
-        "https://api.anthropic.com/v1/messages",
-        {"x-api-key": key, "anthropic-version": "2023-06-01",
-         "Content-Type": "application/json"},
-        {"model": model, "max_tokens": 1400,
-         "messages": [{"role": "user", "content": prompt}]},
-    )
-    try:
-        answer = "\n".join(
-            block["text"] for block in data["content"]
-            if isinstance(block, dict) and block.get("type") == "text"
-        )
-        request_id = data.get("id")
-    except (KeyError, TypeError):
-        raise ProviderError("Anthropic response shape invalid") from None
-    if not answer:
-        raise ProviderError("Anthropic returned an empty response")
-    return answer[:MAX_RESPONSE_CHARS], str(request_id) if request_id else None
-
-def call_gemini(prompt: str, key: str, model: str) -> tuple[str, str | None]:
-    if not key or not model:
-        raise ProviderError("Gemini credentials or model missing")
-    encoded_model = urllib.parse.quote(model, safe="-_.")
-    data = _post_json(
-        f"https://generativelanguage.googleapis.com/v1beta/models/{encoded_model}:generateContent",
-        {"x-goog-api-key": key, "Content-Type": "application/json"},
-        {"contents": [{"role": "user", "parts": [{"text": prompt}]}],
-         "generationConfig": {"temperature": 0, "maxOutputTokens": 1400}},
-    )
-    try:
-        answer = "\n".join(
-            part["text"]
-            for candidate in data["candidates"]
-            for part in candidate["content"]["parts"]
-            if isinstance(part, dict) and isinstance(part.get("text"), str)
-        )
-        request_id = data.get("responseId") or data.get("response_id")
-    except (KeyError, IndexError, TypeError):
-        raise ProviderError("Gemini response shape invalid") from None
-    if not answer:
-        raise ProviderError("Gemini returned an empty response")
-    return answer[:MAX_RESPONSE_CHARS], str(request_id) if request_id else None
-
-PROVIDER_CALLS: dict[str, Callable[[str, str, str], tuple[str, str | None]]] = {
-    "openai": call_openai,
-    "anthropic": call_anthropic,
-    "gemini": call_gemini,
+PROVIDER_CALLS: dict[str, Callable[[str, str, str], tuple[str, str | None, str]]] = {
+    "openrouter": call_openrouter,
 }
 
 REVIEW_SOURCE_FILES = (
     "mx/independent_agents.py", "mx/research_team.py", "mx/native.py",
     "mx/commons_gateway.py", "tests/test_independent_agents.py",
     "tests/test_execution_gate.py",
-    "research/cleanheart/independent-agent-run.schema.v0.2.json",
+    "research/cleanheart/independent-agent-run.schema.v0.3.json",
     ".github/workflows/mx-atom-cleanheart-evidence.yml",
     ".github/workflows/mx-atom-cleanheart-independent-review.yml",
     "research/cleanheart/MX-ATOM-CLEANHEART-004-SECURE-OPERATIONS.md",
 )
 MAX_SOURCE_CONTEXT_CHARS = 18000
 MAX_SOURCE_FILE_CHARS = 1800
+
+def redact_review_excerpt(value: str) -> str:
+    """Mask common credential formats before selected private-source excerpts leave GitHub."""
+    value = re.sub(r"-----BEGIN [A-Z ]*PRIVATE KEY-----[\\s\\S]*?-----END [A-Z ]*PRIVATE KEY-----",
+                   "[REDACTED_PRIVATE_KEY_BLOCK]", value)
+    value = re.sub(r"(?i)\\bsk-or-v1-[A-Za-z0-9_-]{12,}\\b", "[REDACTED_OPENROUTER_KEY]", value)
+    value = re.sub(r"(?i)\\bgh[pousr]_[A-Za-z0-9_]{20,}\\b", "[REDACTED_GITHUB_TOKEN]", value)
+    value = re.sub(r"(?i)\\bgithub_pat_[A-Za-z0-9_]{20,}\\b", "[REDACTED_GITHUB_TOKEN]", value)
+    value = re.sub(r"(?i)\\bAKIA[0-9A-Z]{16}\\b", "[REDACTED_AWS_KEY]", value)
+    value = re.sub(r"(?i)(api[_-]?key|access[_-]?token|secret|password)(\\s*[:=]\\s*)([\\"'][^\\"']+[\\"']|[^\\s,;]+)",
+                   r"\\1\\2[REDACTED]", value)
+    return value
 
 def collect_review_context(root: Path) -> tuple[str, list[dict]]:
     """Read a bounded, hashed snapshot of the actual pinned checkout for all seats."""
@@ -164,7 +130,7 @@ def collect_review_context(root: Path) -> tuple[str, list[dict]]:
             continue
         raw = path.read_bytes()
         digest = hashlib.sha256(raw).hexdigest()
-        excerpt = raw.decode("utf-8", errors="replace")[:min(remaining, MAX_SOURCE_FILE_CHARS)]
+        excerpt = redact_review_excerpt(raw.decode("utf-8", errors="replace")[:min(remaining, MAX_SOURCE_FILE_CHARS)])
         manifest.append({"path": relative, "sha256": digest, "included_chars": len(excerpt),
                          "status": "INCLUDED" if excerpt else "HASH_ONLY"})
         if excerpt:
@@ -216,9 +182,9 @@ def run_five_specialists(
     mission_id: str,
     base_sha: str,
     task_brief: str,
-    credentials: dict[str, dict[str, str]],
+    credentials: dict[str, dict],
     orchestration_run_id: str,
-    provider_calls: dict[str, Callable[[str, str, str], tuple[str, str | None]]] | None = None,
+    provider_calls: dict[str, Callable[[str, str, str], tuple[str, str | None, str]]] | None = None,
     source_manifest: list[dict] | None = None,
 ) -> dict:
     if mission_id != MISSION_ID:
@@ -234,26 +200,26 @@ def run_five_specialists(
 
     calls = provider_calls or PROVIDER_CALLS
     started = _utc_now()
-    receipts = []
-    for seat in SEATS:
+
+    def execute_seat(seat: dict) -> dict:
         provider = seat["provider"]
-        env_key, env_model = PROVIDER_ENV[provider]
         config = credentials.get(provider, {})
         key = config.get("api_key", "")
-        model = config.get("model", "")
+        model = config.get("models", {}).get(seat["model_env"], "")
         started_at = _utc_now()
-        session_id = str(uuid.uuid4())
         record = {
-            "schema_version": "0.2.0",
+            "schema_version": "0.3.0",
             "mission_id": mission_id,
             "agent_id": seat["agent_id"],
             "role": seat["role"],
             "provider": provider if key and model else None,
-            "model": model or None,
+            "requested_model": model or None,
+            "model": None,
             "run_id": f"{orchestration_run_id}:{seat['agent_id']}" if key and model else None,
             "provider_request_id": None,
-            "independent_session_id": session_id,
+            "independent_session_id": str(uuid.uuid4()),
             "independent": False,
+            "api_request_attempted": False,
             "status": "NOT_RUN",
             "bismillah_admission": "NOT_RUN",
             "first_response_prefix": None,
@@ -270,20 +236,21 @@ def run_five_specialists(
         }
         if not key or not model:
             record["unresolved_questions"] = [
-                f"Missing protected GitHub Environment variables: {env_key} and/or {env_model}."
+                "Missing OPENROUTER_API_KEY secret and/or model configuration for this specialist seat."
             ]
-            receipts.append(record)
-            continue
+            return record
         prompt = build_prompt(mission_id, base_sha, task_brief, seat)
         record["input_sha256"] = _sha256(prompt)
         record["started_at"] = started_at
+        record["api_request_attempted"] = True
         try:
-            answer, provider_request_id = calls[provider](prompt, key, model)
+            answer, provider_request_id, served_model = calls[provider](prompt, key, model)
             if not isinstance(answer, str) or not answer:
-                raise ProviderError("Provider returned an invalid response")
+                raise ProviderError("OpenRouter returned an invalid response")
             answer = answer[:MAX_RESPONSE_CHARS]
             record.update({
                 "independent": True,
+                "model": served_model,
                 "provider_request_id": provider_request_id,
                 "output_sha256": _sha256(answer),
                 "first_response_prefix": answer[:len(ADMISSION_PREFIX)],
@@ -313,12 +280,16 @@ def run_five_specialists(
                 "completed_at": _utc_now(),
                 "unresolved_questions": [str(exc)[:180]],
             })
-        receipts.append(record)
+        return record
+
+    # Five distinct model requests are issued concurrently through one OpenRouter gateway.
+    with ThreadPoolExecutor(max_workers=5) as executor:
+        receipts = list(executor.map(execute_seat, SEATS))
 
     completed = sum(r["status"] == "COMPLETED" for r in receipts)
-    actual_calls = sum(r["independent"] for r in receipts)
+    actual_calls = sum(r["api_request_attempted"] for r in receipts)
     return {
-        "schema_version": "0.2.0",
+        "schema_version": "0.3.0",
         "mission_id": mission_id,
         "base_sha": base_sha,
         "source_manifest": source_manifest or [],
@@ -333,6 +304,8 @@ def run_five_specialists(
         "policy": {
             "all_seats_receive_same_mission_and_evidence_policy": True,
             "independent_sessions": True,
+            "provider_sessions_via_single_gateway": True,
+            "five_independent_vendors": False,
             "bismillah_required_before_admission": True,
             "model_output_can_modify_repository": False,
             "model_output_can_approve_merge": False,
@@ -340,14 +313,16 @@ def run_five_specialists(
         },
     }
 
-def _credentials_from_env() -> dict[str, dict[str, str]]:
+def _credentials_from_env() -> dict[str, dict]:
     return {
-        provider: {"api_key": os.environ.get(key_name, ""), "model": os.environ.get(model_name, "")}
-        for provider, (key_name, model_name) in PROVIDER_ENV.items()
+        "openrouter": {
+            "api_key": os.environ.get("OPENROUTER_API_KEY", ""),
+            "models": {seat["model_env"]: os.environ.get(seat["model_env"], "") for seat in SEATS},
+        }
     }
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Run five independent CleanHeart specialist sessions.")
+    parser = argparse.ArgumentParser(description="Run five distinct CleanHeart model sessions through OpenRouter.")
     parser.add_argument("--mission-id", required=True)
     parser.add_argument("--base-sha", required=True)
     parser.add_argument("--task-file", required=True)

@@ -1,4 +1,4 @@
-name: MX ATOM CleanHeart — Five Independent Specialists
+name: MX ATOM CleanHeart — Five OpenRouter Model Sessions
 
 on:
   push:
@@ -6,8 +6,9 @@ on:
       - research/atom-semantic-prototype-001
     paths:
       - 'mx/independent_agents.py'
+      - 'tests/test_independent_agents.py'
       - 'research/cleanheart/MX-ATOM-CLEANHEART-004-REVIEW-BRIEF.md'
-      - 'research/cleanheart/independent-agent-run.schema.v0.2.json'
+      - 'research/cleanheart/independent-agent-run.schema.v0.3.json'
       - '.github/workflows/mx-atom-cleanheart-independent-review.yml'
 
 permissions:
@@ -18,14 +19,14 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  five-specialist-review:
+  five-model-review:
     if: github.ref == 'refs/heads/research/atom-semantic-prototype-001' && vars.MX_CLEANHEART_AGENT_RUN_ENABLED == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 15
     environment:
       name: cleanheart-independent-review
     steps:
-      - name: Checkout the exact dispatched commit without write credentials
+      - name: Checkout exact commit without write credentials
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           ref: ${{ github.sha }}
@@ -36,14 +37,14 @@ jobs:
           python-version: '3.11'
       - name: Install pinned JSON Schema validator
         run: python -m pip install --disable-pip-version-check 'jsonschema==4.23.0'
-      - name: Run five real independent provider sessions
+      - name: Run five distinct free model sessions through OpenRouter
         env:
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          OPENAI_MODEL: ${{ vars.OPENAI_MODEL }}
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-          ANTHROPIC_MODEL: ${{ vars.ANTHROPIC_MODEL }}
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          OPENROUTER_MODEL_ARABIC: google/gemma-4-26b-a4b-it:free
+          OPENROUTER_MODEL_COMPILER: recursive/flint-v1.1:free
+          OPENROUTER_MODEL_MATH: baidu/ernie-5.5-flash-preview:free
+          OPENROUTER_MODEL_SECURITY: particle-ai/particle-1:free
+          OPENROUTER_MODEL_SKEPTIC: meta/muse-ember-1.1:free
           GITHUB_RUN_ID: ${{ github.run_id }}
         run: |
           python -m mx.independent_agents \
@@ -52,17 +53,17 @@ jobs:
             --task-file research/cleanheart/MX-ATOM-CLEANHEART-004-REVIEW-BRIEF.md \
             --output artifacts/independent-agent-receipts.MX-ATOM-CLEANHEART-004.json \
             --require-all
-      - name: Validate five-seat receipt against strict schema
+      - name: Validate model-session receipts against strict schema
         if: always()
         run: |
           if [ -f artifacts/independent-agent-receipts.MX-ATOM-CLEANHEART-004.json ]; then
-            python -m jsonschema -i artifacts/independent-agent-receipts.MX-ATOM-CLEANHEART-004.json research/cleanheart/independent-agent-run.schema.v0.2.json
+            python -m jsonschema -i artifacts/independent-agent-receipts.MX-ATOM-CLEANHEART-004.json research/cleanheart/independent-agent-run.schema.v0.3.json
           fi
-      - name: Upload independent specialist receipts
+      - name: Upload model-session receipts
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: mx-cleanheart-five-specialists-${{ github.run_id }}
+          name: mx-cleanheart-five-model-sessions-${{ github.run_id }}
           path: artifacts/independent-agent-receipts.MX-ATOM-CLEANHEART-004.json
           if-no-files-found: warn
           retention-days: 30

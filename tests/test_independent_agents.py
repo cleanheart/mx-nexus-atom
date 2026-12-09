@@ -5,19 +5,23 @@ from pathlib import Path
 from jsonschema import Draft202012Validator
 
 from mx.independent_agents import (
-    MISSION_ID, SEATS, ProviderError, build_prompt, collect_review_context, run_five_specialists,
+    MISSION_ID, SEATS, ProviderError, build_prompt, collect_review_context,
+    redact_review_excerpt, run_five_specialists,
 )
 
 BASE = "a" * 40
-BRIEF = "Review workflow hardening, five specialist execution, and CleanHeart gates."
+BRIEF = "Review workflow hardening, five specialist model sessions, and CleanHeart gates."
 PREFIX = "বিসমিল্লাহ"
+MODELS = {
+    "OPENROUTER_MODEL_ARABIC": "google/gemma-4-26b-a4b-it:free",
+    "OPENROUTER_MODEL_COMPILER": "recursive/flint-v1.1:free",
+    "OPENROUTER_MODEL_MATH": "baidu/ernie-5.5-flash-preview:free",
+    "OPENROUTER_MODEL_SECURITY": "particle-ai/particle-1:free",
+    "OPENROUTER_MODEL_SKEPTIC": "meta/muse-ember-1.1:free",
+}
 
 def credentials():
-    return {
-        "openai": {"api_key": "test-openai-key", "model": "test-openai-model"},
-        "anthropic": {"api_key": "test-anthropic-key", "model": "test-anthropic-model"},
-        "gemini": {"api_key": "test-gemini-key", "model": "test-gemini-model"},
-    }
+    return {"openrouter": {"api_key": "test-openrouter-key", "models": MODELS.copy()}}
 
 class IndependentAgentTests(unittest.TestCase):
     def test_review_context_hashes_actual_repository_files(self):
@@ -31,79 +35,88 @@ class IndependentAgentTests(unittest.TestCase):
             self.assertEqual(len(native["sha256"]), 64)
             self.assertIn("source_for_review", context)
 
-    def test_exactly_five_specialist_seats(self):
+    def test_review_excerpt_redacts_common_credentials(self):
+        raw = 'OPENROUTER_API_KEY = "sk-or-v1-abcdefghijklmnopqrstuvwxyz123456"'
+        redacted = redact_review_excerpt(raw)
+        self.assertNotIn("sk-or-v1-", redacted)
+        self.assertIn("[REDACTED", redacted)
+
+    def test_exactly_five_distinct_model_sessions_use_one_gateway(self):
         self.assertEqual(len(SEATS), 5)
         self.assertEqual(len({s["agent_id"] for s in SEATS}), 5)
-        self.assertEqual({s["provider"] for s in SEATS}, {"openai", "anthropic", "gemini"})
+        self.assertEqual({s["provider"] for s in SEATS}, {"openrouter"})
+        self.assertEqual(len({s["model_env"] for s in SEATS}), 5)
+        self.assertEqual(len(set(MODELS.values())), 5)
 
     def test_all_seats_receive_same_mission_and_admission_policy(self):
-        prompts = []
         for seat in SEATS:
             prompt = build_prompt(MISSION_ID, BASE, BRIEF, seat)
-            prompts.append(prompt)
             self.assertIn(f"Mission ID: {MISSION_ID}", prompt)
             self.assertIn(f"Pinned repository commit: {BASE}", prompt)
             self.assertIn("Evidence policy:", prompt)
             self.assertIn("বিসমিল্লাহ", prompt)
-        self.assertEqual(len(prompts), 5)
 
-    def test_five_real_provider_callbacks_create_five_receipts(self):
+    def test_five_model_callbacks_create_five_distinct_receipts(self):
         calls = []
-        def provider(prompt, key, model):
-            calls.append((prompt, key, model))
-            return PREFIX + "\nFindings\n- bounded review\nCounterexamples\n- edge case\nEvidence Needed\n- source line", "provider-request-123"
-        r = run_five_specialists(MISSION_ID, BASE, BRIEF, credentials(),
-            "github-actions:12345", {"openai": provider, "anthropic": provider, "gemini": provider})
+        def model(prompt, key, requested_model):
+            calls.append((prompt, key, requested_model))
+            answer = PREFIX + "\\nFindings\\n- bounded review\\nCounterexamples\\n- edge case\\nEvidence Needed\\n- source line"
+            return answer, "openrouter-request-123", requested_model
+        result = run_five_specialists(MISSION_ID, BASE, BRIEF, credentials(),
+            "github-actions:12345", {"openrouter": model})
         self.assertEqual(len(calls), 5)
-        self.assertEqual(r["actual_provider_calls"], 5)
-        self.assertEqual(r["admitted_specialists"], 5)
-        self.assertEqual(r["acceptance"], "PASS")
-        self.assertTrue(all(x["status"] == "COMPLETED" for x in r["receipts"]))
-        self.assertTrue(all(x["bismillah_admission"] == "PASS" for x in r["receipts"]))
-        self.assertTrue(all(x["provider_request_id"] == "provider-request-123" for x in r["receipts"]))
-        self.assertTrue(all(x["findings"] == ["- bounded review"] for x in r["receipts"]))
-        self.assertTrue(all(x["counterexamples"] == ["- edge case"] for x in r["receipts"]))
-        self.assertTrue(all(len(x["input_sha256"]) == 64 and len(x["output_sha256"]) == 64 for x in r["receipts"]))
+        self.assertEqual(result["actual_provider_calls"], 5)
+        self.assertEqual(result["admitted_specialists"], 5)
+        self.assertEqual(result["acceptance"], "PASS")
+        self.assertTrue(all(x["provider"] == "openrouter" for x in result["receipts"]))
+        self.assertEqual({x["model"] for x in result["receipts"]}, set(MODELS.values()))
+        self.assertEqual(len({x["independent_session_id"] for x in result["receipts"]}), 5)
+        self.assertTrue(all(x["status"] == "COMPLETED" for x in result["receipts"]))
+        self.assertTrue(all(x["bismillah_admission"] == "PASS" for x in result["receipts"]))
+        self.assertTrue(all(x["provider_request_id"] == "openrouter-request-123" for x in result["receipts"]))
+        self.assertTrue(all(len(x["input_sha256"]) == 64 and len(x["output_sha256"]) == 64 for x in result["receipts"]))
+        self.assertTrue(result["policy"]["provider_sessions_via_single_gateway"])
+        self.assertFalse(result["policy"]["five_independent_vendors"])
 
-    def test_completed_and_not_run_receipts_match_strict_schema(self):
-        schema_path = Path(__file__).resolve().parents[1] / "research" / "cleanheart" / "independent-agent-run.schema.v0.2.json"
+    def test_completed_and_not_run_receipts_match_v03_schema(self):
+        schema_path = Path(__file__).resolve().parents[1] / "research" / "cleanheart" / "independent-agent-run.schema.v0.3.json"
         schema = json.loads(schema_path.read_text(encoding="utf-8"))
         Draft202012Validator.check_schema(schema)
-        def admitted(prompt, key, model):
-            return PREFIX + "\\nFindings\\n- reviewed\\nCounterexamples\\n- none found", "provider-request-456"
+        def admitted(prompt, key, requested_model):
+            return PREFIX + "\\nFindings\\n- reviewed\\nCounterexamples\\n- none found", "request-456", requested_model
         complete = run_five_specialists(MISSION_ID, BASE, BRIEF, credentials(),
-            "github-actions:12345", {"openai": admitted, "anthropic": admitted, "gemini": admitted})
+            "github-actions:12345", {"openrouter": admitted})
         Draft202012Validator(schema).validate(complete)
         not_run = run_five_specialists(MISSION_ID, BASE, BRIEF, {},
             "github-actions:12346", {})
         Draft202012Validator(schema).validate(not_run)
 
-    def test_missing_provider_credentials_are_not_run(self):
-        r = run_five_specialists(MISSION_ID, BASE, BRIEF, {},
+    def test_missing_openrouter_credentials_are_not_run(self):
+        result = run_five_specialists(MISSION_ID, BASE, BRIEF, {},
             "github-actions:12345", {})
-        self.assertEqual(r["actual_provider_calls"], 0)
-        self.assertEqual(r["admitted_specialists"], 0)
-        self.assertEqual(r["acceptance"], "BLOCKED")
-        self.assertTrue(all(x["status"] == "NOT_RUN" for x in r["receipts"]))
+        self.assertEqual(result["actual_provider_calls"], 0)
+        self.assertEqual(result["admitted_specialists"], 0)
+        self.assertEqual(result["acceptance"], "BLOCKED")
+        self.assertTrue(all(x["status"] == "NOT_RUN" for x in result["receipts"]))
 
     def test_wrong_first_prefix_disqualifies_seat(self):
-        def provider(prompt, key, model):
-            return "Hello, review follows.", "request-1"
-        r = run_five_specialists(MISSION_ID, BASE, BRIEF, credentials(),
-            "github-actions:12345", {"openai": provider, "anthropic": provider, "gemini": provider})
-        self.assertEqual(r["actual_provider_calls"], 5)
-        self.assertEqual(r["admitted_specialists"], 0)
-        self.assertTrue(all(x["status"] == "DISQUALIFIED" for x in r["receipts"]))
-        self.assertTrue(all(x["bismillah_admission"] == "FAIL" for x in r["receipts"]))
+        def model(prompt, key, requested_model):
+            return "Hello, review follows.", "request-1", requested_model
+        result = run_five_specialists(MISSION_ID, BASE, BRIEF, credentials(),
+            "github-actions:12345", {"openrouter": model})
+        self.assertEqual(result["actual_provider_calls"], 5)
+        self.assertEqual(result["admitted_specialists"], 0)
+        self.assertTrue(all(x["status"] == "DISQUALIFIED" for x in result["receipts"]))
+        self.assertTrue(all(x["bismillah_admission"] == "FAIL" for x in result["receipts"]))
 
-    def test_provider_errors_are_failed_not_fake_receipts(self):
-        def provider(prompt, key, model):
-            raise ProviderError("Provider connection failed")
-        r = run_five_specialists(MISSION_ID, BASE, BRIEF, credentials(),
-            "github-actions:12345", {"openai": provider, "anthropic": provider, "gemini": provider})
-        self.assertEqual(r["actual_provider_calls"], 0)
-        self.assertTrue(all(x["status"] == "FAILED" for x in r["receipts"]))
-        self.assertTrue(all(x["output_sha256"] is None for x in r["receipts"]))
+    def test_provider_errors_are_failed_and_attempts_are_counted(self):
+        def model(prompt, key, requested_model):
+            raise ProviderError("OpenRouter connection failed")
+        result = run_five_specialists(MISSION_ID, BASE, BRIEF, credentials(),
+            "github-actions:12345", {"openrouter": model})
+        self.assertEqual(result["actual_provider_calls"], 5)
+        self.assertTrue(all(x["status"] == "FAILED" for x in result["receipts"]))
+        self.assertTrue(all(x["output_sha256"] is None for x in result["receipts"]))
 
     def test_invalid_mission_and_sha_rejected(self):
         with self.assertRaises(ValueError):

@@ -1,56 +1,46 @@
-# MX-ATOM-CLEANHEART-004 — Secure Operations Setup
+# MX-ATOM-CLEANHEART-004A — OpenRouter Secure Operations
 
 ## Scope and safety
 - All implementation commits stay on `research/atom-semantic-prototype-001`.
 - No main, Production, Compiler/VM, MXBC, merge, release, or deployment changes are authorized.
-- The ordinary CI job has only `contents: read`, no provider secrets, and no persistent checkout credentials.
-- The specialist job is a separate manual workflow and uses a protected GitHub Environment. Model output is stored as evidence only; it cannot write to GitHub or approve a merge.
+- The ordinary evidence CI has read-only repository permissions and receives no provider secret.
+- The specialist job uses a protected GitHub Environment. Model output is evidence only; it cannot write to GitHub or approve a merge.
+- Five distinct model sessions use one OpenRouter gateway/API key. They are not five independent AI vendors or provider APIs.
 
-## Configure the protected GitHub Environment (Owner action required)
-In GitHub repository Settings → Environments:
-1. Create an environment named exactly `cleanheart-independent-review`.
-2. Add the repository Owner as a required reviewer. Enable prevent-self-review if GitHub offers it for this repository.
-3. Restrict deployment branches to the exact branch `research/atom-semantic-prototype-001`.
-4. Add these Environment Secrets (never commit them):
-   - `OPENAI_API_KEY`
-   - `ANTHROPIC_API_KEY`
-   - `GEMINI_API_KEY`
-5. Add these Environment Variables:
-   - `OPENAI_MODEL` (a model enabled for the supplied OpenAI API key)
-   - `ANTHROPIC_MODEL` (a model enabled for the supplied Anthropic API key)
-   - `GEMINI_MODEL` (a model enabled for the supplied Gemini API key)
-6. Use provider API keys with only model-inference permissions where the provider supports scoped keys. Set spending/rate limits at each provider.
-7. Do not use personal account passwords, browser cookies, or ChatGPT login credentials as API keys.
+## Required GitHub configuration (Owner action)
+1. Repository Settings → Secrets and variables → Actions → Repository secrets: add `OPENROUTER_API_KEY`. Never commit it or paste it into chat.
+2. Repository Settings → Secrets and variables → Actions → Variables: set `MX_CLEANHEART_AGENT_RUN_ENABLED` to exactly `true`. This explicit switch prevents accidental external model calls on ordinary pushes.
+3. Settings → Environments: create or inspect `cleanheart-independent-review`.
+4. Add the repository Owner as a required reviewer; enable prevent-self-review if available.
+5. Restrict the Environment deployment branch to `research/atom-semantic-prototype-001`.
+6. The workflow reads the repository-level secret. If an Environment secret with the same name exists, the Environment value takes precedence; ensure the intended key is configured at the effective scope.
 
-## Run the five specialists
-1. Complete the protected Environment configuration above.
-2. Push a new commit to `research/atom-semantic-prototype-001` that changes one of the watched review files. This push trigger works from the feature branch without changing `main`.
+## Pinned free model seats
+The workflow pins these model IDs; free availability and limits can change:
+- Arabic Specialist: `google/gemma-4-26b-a4b-it:free`
+- Compiler Engineer: `recursive/flint-v1.1:free`
+- Mathematics Auditor: `baidu/ernie-5.5-flash-preview:free`
+- Security Engineer: `particle-ai/particle-1:free`
+- Independent Skeptic: `meta/muse-ember-1.1:free`
+
+All five use `OPENROUTER_API_KEY` and the OpenRouter chat-completions endpoint. Each seat has a distinct model ID, role prompt, session UUID, request receipt, and response hash. The runner submits five calls concurrently. It records both the requested model and the model ID returned by OpenRouter.
+
+## Execution
+1. Confirm the secret, enable variable, and protected Environment are configured.
+2. Push a commit affecting a watched file on the exact feature branch. The specialist workflow runs only when the enable variable is true.
 3. Approve the `cleanheart-independent-review` Environment gate as Owner.
-4. Wait for all five seats to finish. The workflow fails closed unless all five real provider calls return a response beginning exactly with `বিসমিল্লাহ`.
-5. Download the artifact `mx-cleanheart-five-specialists-<run-id>`. The JSON receipt contains the pinned source manifest, provider, model, orchestration run ID, provider request ID where returned, session ID, input/output SHA-256, timestamps, full response, and admission result.
+4. Download `mx-cleanheart-five-model-sessions-<run-id>`.
+5. Verify all five receipts, served model IDs, request IDs, input/output SHA-256 values, and the strict v0.3 schema.
+6. A missing key, provider error, quota/rate-limit error, invalid response, or failed Bismillah admission is NOT_RUN / FAILED / DISQUALIFIED, never PASS.
 
-## Five specialist seats
-- Arabic Specialist — Anthropic session
-- Compiler Engineer — OpenAI session
-- Mathematics Auditor — Gemini session
-- Security Engineer — separate Anthropic session
-- Independent Skeptic — separate OpenAI session
+## Data handling and privacy
+- OpenRouter forwards each prompt to the selected model provider. Free does not mean private; provider retention and data policies vary.
+- The runner sends bounded selected repository excerpts, not the entire repository. It masks common API-key, token, and private-key patterns before sending. This is defense-in-depth, not a guarantee that every confidential value is detected.
+- Do not include credentials, personal data, private customer data, secret research, or unredacted confidential source in the review brief or watched excerpts. Review the source selection before enabling external calls.
+- Model responses are opinions, not proof, religious authority, security certification, or Owner approval.
 
-There are five distinct provider sessions and three independent provider ecosystems. Two seats share a provider but use separate API requests, prompts, session IDs, and receipts. Do not describe this as five different vendors.
-
-## Branch protection (Owner action required)
-The current GitHub integration cannot read or change branch-protection settings. In Settings → Branches or Rules → Rulesets, create a rule for `research/atom-semantic-prototype-001`:
-- Require a pull request before merging.
-- Require the `evidence-and-regression` status check.
-- Require at least one Owner approval.
-- Dismiss stale approvals when new commits are pushed.
-- Require conversation resolution.
-- Block force pushes and branch deletion.
-- Do not enable auto-merge.
-The PR must remain OPEN and DRAFT for this mission.
-
-## Important limits
-- The API credentials, Environment protection, and enable switch are not provisioned by repository code. The Owner must configure them in GitHub. The specialist workflow is intentionally skipped until the repository variable `MX_CLEANHEART_AGENT_RUN_ENABLED=true` is available.
-- A successful provider response is an expert opinion, not test evidence, source correctness, religious authority, or Owner approval.
-- A missing key, provider failure, invalid response, or failed Bismillah admission is NOT_RUN / FAILED / DISQUALIFIED, never PASS.
-- This workflow does not apply AI suggestions to source files.
+## Limits and isolation
+- Five distinct sessions are routed through one gateway, not five independent vendors.
+- Free-tier capacity is rate-limited and may be unavailable. No paid fallback is configured.
+- The workflow has read-only GitHub permissions; model output cannot modify repository files.
+- PR #19 must remain OPEN and DRAFT. Do not merge, release, deploy, or change main without explicit Owner approval.
