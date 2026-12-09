@@ -149,6 +149,30 @@ class SacredNativeFrontendV04Tests(unittest.TestCase):
                               for node in fn["body"] if node["kind"] == "For"]
                 self.assertEqual(len(loop_nodes), 1)
 
+    def test_unannotated_int_and_bool_declarations_are_inferred_and_execute(self):
+        int_source = "fn main() -> Int:\\n    let answer = 40 + 2\\n    return answer\\n"
+        result, value = execute_native_v04(int_source, "en", entry="main")
+        self.assertEqual(value["value"], 42)
+        self.assertEqual(result.native_ast.inferred_declarations[0]["type"], "Int")
+        bool_source = "fn main() -> Int:\\n    let enabled = true\\n    if enabled:\\n        return 42\\n    else:\\n        return 0\\n"
+        result, value = execute_native_v04(bool_source, "en", entry="main")
+        self.assertEqual(value["value"], 42)
+        self.assertEqual(result.native_ast.inferred_declarations[0]["type"], "Bool")
+
+    def test_unannotated_string_is_inferred_but_backend_reports_unsupported(self):
+        source = 'fn main() -> Int:\\n    let label = "mx"\\n    return 1\\n'
+        ast = parse_native_v04(source, "en")
+        self.assertEqual(ast.inferred_declarations[0]["type"], "String")
+        with self.assertRaises(NativeV04Error) as caught:
+            compile_native_v04(source, "en", entry="main")
+        self.assertEqual(caught.exception.code, "V04-BACKEND-UNSUPPORTED")
+
+    def test_unannotated_declaration_without_inferable_expression_is_diagnostic(self):
+        source = "fn main() -> Int:\\n    let value = unknown_name\\n    return 1\\n"
+        with self.assertRaises(NativeV04Error) as caught:
+            parse_native_v04(source, "en")
+        self.assertEqual(caught.exception.code, "V04-INFERENCE-001")
+
     def test_function_return_type_and_definite_return_are_validated(self):
         wrong_type = "fn main() -> Int:\n    return true\n"
         missing_return = "fn main() -> Int:\n    if true:\n        return 1\n"
