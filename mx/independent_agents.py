@@ -368,7 +368,7 @@ def run_five_specialists(
     completed = sum(r["status"] == "COMPLETED" for r in receipts)
     actual_calls = sum(r["api_request_attempted"] for r in receipts)
     return {
-        "schema_version": "0.3.0",
+        "schema_version": "0.4.0",
         "mission_id": mission_id,
         "base_sha": base_sha,
         "source_manifest": source_manifest or [],
