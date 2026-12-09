@@ -44,3 +44,11 @@ All five use `OPENROUTER_API_KEY` and the OpenRouter chat-completions endpoint. 
 - Free-tier capacity is rate-limited and may be unavailable. No paid fallback is configured.
 - The workflow has read-only GitHub permissions; model output cannot modify repository files.
 - PR #19 must remain OPEN and DRAFT. Do not merge, release, deploy, or change main without explicit Owner approval.
+
+
+## MX-ATOM-CLEANHEART-005 — five-vendor gate
+- Run #28 proves that the previous five sessions were routed through one OpenRouter gateway; it does not prove five independent vendors.
+- The current v0.4 receipt schema explicitly records `five_independent_vendors: false` and only supports `provider: openrouter`. It is a historical/single-gateway receipt schema, not a five-vendor acceptance contract.
+- External calls are now gated by the explicit Actions variable `MX_CLEANHEART_VENDOR_MODE=direct-five-vendor-v1`. The CLI also refuses provider calls unless this exact mode is present.
+- Do not set this variable until five direct vendor adapters, separate provider credentials, request/served-vendor attestation, bounded budgets, and independent tests exist. Do not use paid endpoints without Owner approval.
+- Existing OpenRouter credentials do not satisfy this gate. No credential values are read, requested, or exposed by this repair.
