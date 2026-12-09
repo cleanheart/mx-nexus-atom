@@ -1,0 +1,98 @@
+# ATOM Grammar Draft — Reference Frontend
+
+**Grammar ID:** ATOM-REF-GRAMMAR-0.1-DRAFT  
+**Basis:** current v0.2 parser; experimental, not frozen.  
+**Note:** grammar describes the reference English-keyword frontend. Bangla and Arabic keyword grammars are proposals, not executable in this revision.
+
+## Lexical conventions
+
+- Source is UTF-8, NFC-normalized.
+- Identifier start: underscore or Unicode Letter (L).
+- Identifier continuation: underscore or Unicode Letter, Mark, Number (L/M/N).
+- Decimal integer literals use ASCII digits in this revision.
+- Boolean literals: true, false.
+- String tokens are lexically recognized but not a complete core type.
+- Comments begin with # and continue to end of line.
+- Newline and semicolon are separators.
+- Multi-character operators are recognized before their single-character prefixes.
+
+## EBNF
+
+~~~ebnf
+program          = separators, function, { separators, function }, separators, EOF ;
+
+function         = "fn", identifier, "(", [ parameters ], ")", "->", type, block ;
+parameters       = parameter, { ",", parameter } ;
+parameter        = identifier, ":", type ;
+
+type             = "Int" | "Bool" ;
+
+block            = "{", separators, { statement, separators }, "}" ;
+separators       = { NEWLINE | ";" } ;
+
+statement        = let_statement
+                 | assignment
+                 | return_statement
+                 | if_statement
+                 | while_statement
+                 | for_statement ;
+
+let_statement    = "let", identifier, ":", type, "=", expression ;
+assignment       = identifier, "=", expression ;
+return_statement = "return", expression ;
+
+if_statement     = "if", "(", expression, ")", block,
+                   separators, "else", block ;
+while_statement  = "while", "(", expression, ")", block ;
+for_statement    = "for", "(", for_initializer, ";", expression, ";",
+                   assignment, ")", block ;
+for_initializer  = let_statement | assignment ;
+
+expression       = comparison ;
+comparison       = additive, { ("==" | "!=" | "<" | "<=" | ">" | ">="), additive } ;
+additive         = multiplicative, { ("+" | "-"), multiplicative } ;
+multiplicative   = unary, { ("*" | "/" | "%"), unary } ;
+unary            = ("+" | "-"), unary | primary ;
+primary          = integer | boolean | identifier_or_call | "(", expression, ")" ;
+identifier_or_call = identifier, [ "(", [ arguments ], ")" ] ;
+arguments        = expression, { ",", expression } ;
+
+identifier       = IDENT ;
+integer          = INT ;
+boolean          = "true" | "false" ;
+~~~
+
+## Semantic constraints beyond EBNF
+
+1. Every program has at least one function.
+2. Function names are unique.
+3. Parameter names are unique within a function.
+4. Parameter, local and return types must be supported built-in types.
+5. if/while/for conditions must have type Bool.
+6. Arithmetic and ordering operators require Int operands.
+7. Equality requires same-type supported operands.
+8. Function call arity and parameter types must match exactly.
+9. Every reachable function path must return the declared type.
+10. Local declarations have lexical block scope; same-scope redeclaration is rejected.
+11. No implicit type conversion exists.
+12. Execution must pass CFG/IR/bytecode verification and runtime resource limits.
+
+## Known parser/grammar discrepancy to resolve
+
+The current parser consumes zero or more separators between statements. Therefore this EBNF records the accepted separator tokens but does not yet enforce a mandatory separator between every pair of adjacent simple statements. A future grammar revision must decide this explicitly and add compatibility tests before tightening it.
+
+## Proposed localized keywords (NOT IMPLEMENTED)
+
+| Meaning | Reference | Bangla proposal | Arabic proposal |
+|---|---|---|---|
+| function | fn | kaj | دالة |
+| local declaration | let | dhori | دع |
+| return | return | ferot | أرجع |
+| if | if | jodi | إذا |
+| else | else | nahole | وإلا |
+| while | while | jotokkhon | طالما |
+| for | for | protibar | لكل |
+| true | true | shotto | صحيح |
+| false | false | mittha | خطأ |
+
+The Bangla transliterations and Arabic words above are illustrative vocabulary candidates only. They are not accepted keywords or a final linguistic decision. The eventual Bengali frontend should prefer native Bengali script; Arabic grammar and morphology require separate review. Each frontend must map tokens to the same canonical AST.
