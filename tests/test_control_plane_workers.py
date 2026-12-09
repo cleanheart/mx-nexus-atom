@@ -42,6 +42,7 @@ class ControlPlaneFlowTests(unittest.TestCase):
         self.assertEqual(status,200);self.assertEqual(submitted["status"],"awaiting_verification")
         status,verify_claim=self.request("POST","/api/v1/workers/verify/claim",{},api.WORKER_TOKEN)
         self.assertEqual(status,200)
+        self.assertIsInstance(json.loads(verify_claim["mission"]["result_json"]),dict,msg=repr(verify_claim["mission"].get("result_json")))
         verdict=verify_result(verify_claim["mission"])
         self.assertEqual(verdict["verdict"],"verified",msg=repr(verdict))
         status,done=self.request("POST",f"/api/v1/missions/{mid}/verification",verdict,api.WORKER_TOKEN)
