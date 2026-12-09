@@ -20,7 +20,7 @@ from pathlib import Path
 from typing import Callable
 
 MISSION_ID = "MX-ATOM-CLEANHEART-004"
-MAX_PROMPT_CHARS = 12000
+MAX_PROMPT_CHARS = 24000
 MAX_RESPONSE_BYTES = 200_000
 MAX_RESPONSE_CHARS = 12000
 TIMEOUT_SECONDS = 45
@@ -140,6 +140,50 @@ PROVIDER_CALLS: dict[str, Callable[[str, str, str], tuple[str, str | None]]] = {
     "gemini": call_gemini,
 }
 
+REVIEW_SOURCE_FILES = (
+    "mx/independent_agents.py", "mx/research_team.py", "mx/native.py",
+    "mx/commons_gateway.py", "tests/test_independent_agents.py",
+    "tests/test_execution_gate.py",
+    "research/cleanheart/independent-agent-run.schema.v0.2.json",
+    ".github/workflows/mx-atom-cleanheart-evidence.yml",
+    ".github/workflows/mx-atom-cleanheart-independent-review.yml",
+    "research/cleanheart/MX-ATOM-CLEANHEART-004-SECURE-OPERATIONS.md",
+)
+MAX_SOURCE_CONTEXT_CHARS = 14000
+
+def collect_review_context(root: Path) -> tuple[str, list[dict]]:
+    """Read a bounded, hashed snapshot of the actual pinned checkout for all seats."""
+    remaining = MAX_SOURCE_CONTEXT_CHARS
+    chunks = []
+    manifest = []
+    for relative in REVIEW_SOURCE_FILES:
+        path = root / relative
+        if not path.is_file():
+            manifest.append({"path": relative, "sha256": None, "included_chars": 0, "status": "MISSING"})
+            continue
+        raw = path.read_bytes()
+        digest = hashlib.sha256(raw).hexdigest()
+        excerpt = raw.decode("utf-8", errors="replace")[:remaining]
+        manifest.append({"path": relative, "sha256": digest, "included_chars": len(excerpt),
+                         "status": "INCLUDED" if excerpt else "HASH_ONLY"})
+        if excerpt:
+            chunks.append(f"\\n--- SOURCE: {relative} | SHA256: {digest} ---\\n{excerpt}")
+            remaining -= len(excerpt)
+        if remaining <= 0:
+            break
+    return "\\n".join(chunks), manifest
+
+def _extract_section(answer: str, heading: str) -> list[str]:
+    names = ("Findings", "Counterexamples", "Evidence Needed", "Risk Level", "Unresolved Questions")
+    pattern = r"(?im)^\\s*(?:#{1,6}\\s*)?(?:\\d+\\.\\s*)?(" + "|".join(re.escape(x) for x in names) + r")\\s*:?[ \\t]*$"
+    matches = list(re.finditer(pattern, answer))
+    for index, match in enumerate(matches):
+        if match.group(1).casefold() == heading.casefold():
+            end = matches[index + 1].start() if index + 1 < len(matches) else len(answer)
+            value = answer[match.end():end].strip()
+            return [value] if value else []
+    return []
+
 def build_prompt(mission_id: str, base_sha: str, task_brief: str, seat: dict) -> str:
     common = (
         f"Mission ID: {mission_id}\nPinned repository commit: {base_sha}\n"
@@ -174,6 +218,7 @@ def run_five_specialists(
     credentials: dict[str, dict[str, str]],
     orchestration_run_id: str,
     provider_calls: dict[str, Callable[[str, str, str], tuple[str, str | None]]] | None = None,
+    source_manifest: list[dict] | None = None,
 ) -> dict:
     if mission_id != MISSION_ID:
         raise ValueError("Unexpected mission identifier")
@@ -181,7 +226,7 @@ def run_five_specialists(
         raise ValueError("Expected pinned 40-character lowercase commit SHA")
     if not isinstance(task_brief, str) or not task_brief.strip():
         raise ValueError("Task brief is required")
-    if len(task_brief) > 8000:
+    if len(task_brief) > 22000:
         raise ValueError("Task brief exceeds size limit")
     if not isinstance(orchestration_run_id, str) or not orchestration_run_id.strip():
         raise ValueError("A real orchestration run identifier is required")
@@ -255,7 +300,10 @@ def run_five_specialists(
                     "status": "COMPLETED",
                     "bismillah_admission": "PASS",
                     "confidence": "NOT_ASSESSED",
-                    "evidence": ["Provider response captured; this is an expert opinion, not execution proof."],
+                    "findings": _extract_section(answer, "Findings"),
+                    "counterexamples": _extract_section(answer, "Counterexamples"),
+                    "evidence": _extract_section(answer, "Evidence Needed"),
+                    "unresolved_questions": _extract_section(answer, "Unresolved Questions"),
                 })
         except (ProviderError, KeyError) as exc:
             record.update({
@@ -272,6 +320,7 @@ def run_five_specialists(
         "schema_version": "0.2.0",
         "mission_id": mission_id,
         "base_sha": base_sha,
+        "source_manifest": source_manifest or [],
         "orchestration_run_id": orchestration_run_id,
         "started_at": started,
         "completed_at": _utc_now(),
@@ -306,12 +355,14 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     try:
         brief = Path(args.task_file).read_text(encoding="utf-8")
+        source_context, source_manifest = collect_review_context(Path.cwd())
+        brief = brief + "\n\n## Pinned source snapshot (read-only, hash-labelled)\n" + source_context
         run_id = os.environ.get("GITHUB_RUN_ID")
         if not run_id:
             raise ValueError("GITHUB_RUN_ID is required for a traceable orchestration run")
         result = run_five_specialists(
             args.mission_id, args.base_sha, brief, _credentials_from_env(),
-            f"github-actions:{run_id}",
+            f"github-actions:{run_id}", source_manifest=source_manifest,
         )
         output = Path(args.output)
         output.parent.mkdir(parents=True, exist_ok=True)

@@ -1,7 +1,9 @@
 import unittest
+import tempfile
+from pathlib import Path
 
 from mx.independent_agents import (
-    MISSION_ID, SEATS, ProviderError, build_prompt, run_five_specialists,
+    MISSION_ID, SEATS, ProviderError, build_prompt, collect_review_context, run_five_specialists,
 )
 
 BASE = "a" * 40
@@ -16,6 +18,17 @@ def credentials():
     }
 
 class IndependentAgentTests(unittest.TestCase):
+    def test_review_context_hashes_actual_repository_files(self):
+        with tempfile.TemporaryDirectory() as directory:
+            target = Path(directory) / "mx" / "native.py"
+            target.parent.mkdir(parents=True)
+            target.write_text("source_for_review = True\\n", encoding="utf-8")
+            context, manifest = collect_review_context(Path(directory))
+            native = next(x for x in manifest if x["path"] == "mx/native.py")
+            self.assertEqual(native["status"], "INCLUDED")
+            self.assertEqual(len(native["sha256"]), 64)
+            self.assertIn("source_for_review", context)
+
     def test_exactly_five_specialist_seats(self):
         self.assertEqual(len(SEATS), 5)
         self.assertEqual(len({s["agent_id"] for s in SEATS}), 5)
@@ -36,7 +49,7 @@ class IndependentAgentTests(unittest.TestCase):
         calls = []
         def provider(prompt, key, model):
             calls.append((prompt, key, model))
-            return PREFIX + "\nFindings: bounded review.", "provider-request-123"
+            return PREFIX + "\nFindings\n- bounded review\nCounterexamples\n- edge case\nEvidence Needed\n- source line", "provider-request-123"
         r = run_five_specialists(MISSION_ID, BASE, BRIEF, credentials(),
             "github-actions:12345", {"openai": provider, "anthropic": provider, "gemini": provider})
         self.assertEqual(len(calls), 5)
@@ -46,6 +59,8 @@ class IndependentAgentTests(unittest.TestCase):
         self.assertTrue(all(x["status"] == "COMPLETED" for x in r["receipts"]))
         self.assertTrue(all(x["bismillah_admission"] == "PASS" for x in r["receipts"]))
         self.assertTrue(all(x["provider_request_id"] == "provider-request-123" for x in r["receipts"]))
+        self.assertTrue(all(x["findings"] == ["- bounded review"] for x in r["receipts"]))
+        self.assertTrue(all(x["counterexamples"] == ["- edge case"] for x in r["receipts"]))
         self.assertTrue(all(len(x["input_sha256"]) == 64 and len(x["output_sha256"]) == 64 for x in r["receipts"]))
 
     def test_missing_provider_credentials_are_not_run(self):

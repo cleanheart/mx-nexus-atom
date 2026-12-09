@@ -4,11 +4,25 @@
   "title": "MX NEXUS CleanHeart Five-Seat Independent Agent Run v0.2",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schema_version", "mission_id", "base_sha", "orchestration_run_id", "started_at", "completed_at", "seat_count", "actual_provider_calls", "admitted_specialists", "receipts", "acceptance", "policy"],
+  "required": ["schema_version", "mission_id", "base_sha", "source_manifest", "orchestration_run_id", "started_at", "completed_at", "seat_count", "actual_provider_calls", "admitted_specialists", "receipts", "acceptance", "policy"],
   "properties": {
     "schema_version": {"const": "0.2.0"},
     "mission_id": {"const": "MX-ATOM-CLEANHEART-004"},
     "base_sha": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+    "source_manifest": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["path", "sha256", "included_chars", "status"],
+        "properties": {
+          "path": {"type": "string", "minLength": 1},
+          "sha256": {"type": ["string", "null"], "pattern": "^[0-9a-f]{64}$"},
+          "included_chars": {"type": "integer", "minimum": 0},
+          "status": {"enum": ["INCLUDED", "HASH_ONLY", "MISSING"]}
+        }
+      }
+    },
     "orchestration_run_id": {"type": "string", "minLength": 1},
     "started_at": {"type": "string", "format": "date-time"},
     "completed_at": {"type": "string", "format": "date-time"},

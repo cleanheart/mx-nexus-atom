@@ -23,12 +23,11 @@ In GitHub repository Settings → Environments:
 7. Do not use personal account passwords, browser cookies, or ChatGPT login credentials as API keys.
 
 ## Run the five specialists
-1. Open GitHub → Actions → `MX ATOM CleanHeart — Five Independent Specialists`.
-2. Select branch `research/atom-semantic-prototype-001`.
-3. Select Run workflow.
-4. Approve the `cleanheart-independent-review` Environment gate as Owner.
-5. Wait for all five seats to finish. The workflow fails closed unless all five real provider calls return a response beginning exactly with `বিসমিল্লাহ`.
-6. Download the artifact `mx-cleanheart-five-specialists-<run-id>`. The JSON receipt contains provider, model, orchestration run ID, provider request ID where returned, session ID, input/output SHA-256, timestamps, response, and admission result.
+1. Complete the protected Environment configuration above.
+2. Push a new commit to `research/atom-semantic-prototype-001` that changes one of the watched review files. This push trigger works from the feature branch without changing `main`.
+3. Approve the `cleanheart-independent-review` Environment gate as Owner.
+4. Wait for all five seats to finish. The workflow fails closed unless all five real provider calls return a response beginning exactly with `বিসমিল্লাহ`.
+5. Download the artifact `mx-cleanheart-five-specialists-<run-id>`. The JSON receipt contains the pinned source manifest, provider, model, orchestration run ID, provider request ID where returned, session ID, input/output SHA-256, timestamps, full response, and admission result.
 
 ## Five specialist seats
 - Arabic Specialist — Anthropic session
@@ -51,7 +50,7 @@ The current GitHub integration cannot read or change branch-protection settings.
 The PR must remain OPEN and DRAFT for this mission.
 
 ## Important limits
-- The API credentials and Environment protection are not provisioned by repository code. The Owner must configure them in GitHub.
+- The API credentials, Environment protection, and enable switch are not provisioned by repository code. The Owner must configure them in GitHub. The specialist workflow is intentionally skipped until `MX_CLEANHEART_AGENT_RUN_ENABLED=true`.
 - A successful provider response is an expert opinion, not test evidence, source correctness, religious authority, or Owner approval.
 - A missing key, provider failure, invalid response, or failed Bismillah admission is NOT_RUN / FAILED / DISQUALIFIED, never PASS.
 - This workflow does not apply AI suggestions to source files.
