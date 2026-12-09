@@ -27,7 +27,7 @@ class SacredNativeFrontendV04Tests(unittest.TestCase):
         for language in ("ar", "bn", "en"):
             for entry in self.entries:
                 alias = entry["aliases"][language][0]
-                source = f"fn main() -> Int:\\n    {alias}\\n    return 1\\n"
+                source = f"fn main() -> Int:\n    {alias}\n    return 1\n"
                 with self.subTest(language=language, stable_id=entry["stable_id"]):
                     ast = parse_native_v04(source, language)
                     self.assertEqual(len(ast.sacred_references), 1)
@@ -150,8 +150,8 @@ class SacredNativeFrontendV04Tests(unittest.TestCase):
                 self.assertEqual(len(loop_nodes), 1)
 
     def test_function_return_type_and_definite_return_are_validated(self):
-        wrong_type = "fn main() -> Int:\\n    return true\\n"
-        missing_return = "fn main() -> Int:\\n    if true:\\n        return 1\\n"
+        wrong_type = "fn main() -> Int:\n    return true\n"
+        missing_return = "fn main() -> Int:\n    if true:\n        return 1\n"
         with self.assertRaises(NativeV04Error):
             parse_native_v04(wrong_type, "en")
         with self.assertRaises(NativeV04Error):
