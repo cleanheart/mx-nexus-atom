@@ -108,14 +108,14 @@ MAX_SOURCE_FILE_CHARS = 1800
 
 def redact_review_excerpt(value: str) -> str:
     """Mask common credential formats before selected private-source excerpts leave GitHub."""
-    value = re.sub(r"-----BEGIN [A-Z ]*PRIVATE KEY-----[\\s\\S]*?-----END [A-Z ]*PRIVATE KEY-----",
+    value = re.sub(r"-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z ]*PRIVATE KEY-----",
                    "[REDACTED_PRIVATE_KEY_BLOCK]", value)
-    value = re.sub(r"(?i)\\bsk-or-v1-[A-Za-z0-9_-]{12,}\\b", "[REDACTED_OPENROUTER_KEY]", value)
-    value = re.sub(r"(?i)\\bgh[pousr]_[A-Za-z0-9_]{20,}\\b", "[REDACTED_GITHUB_TOKEN]", value)
-    value = re.sub(r"(?i)\\bgithub_pat_[A-Za-z0-9_]{20,}\\b", "[REDACTED_GITHUB_TOKEN]", value)
-    value = re.sub(r"(?i)\\bAKIA[0-9A-Z]{16}\\b", "[REDACTED_AWS_KEY]", value)
-    value = re.sub(r"(?i)(api[_-]?key|access[_-]?token|secret|password)(\\s*[:=]\\s*)([\\"'][^\\"']+[\\"']|[^\\s,;]+)",
-                   r"\\1\\2[REDACTED]", value)
+    value = re.sub(r"(?i)\bsk-or-v1-[A-Za-z0-9_-]{12,}\b", "[REDACTED_OPENROUTER_KEY]", value)
+    value = re.sub(r"(?i)\bgh[pousr]_[A-Za-z0-9_]{20,}\b", "[REDACTED_GITHUB_TOKEN]", value)
+    value = re.sub(r"(?i)\bgithub_pat_[A-Za-z0-9_]{20,}\b", "[REDACTED_GITHUB_TOKEN]", value)
+    value = re.sub(r"(?i)\bAKIA[0-9A-Z]{16}\b", "[REDACTED_AWS_KEY]", value)
+    value = re.sub(r"""(?i)(api[_-]?key|access[_-]?token|secret|password)(\s*[:=]\s*)(["'][^"']+["']|[^\s,;]+)""",
+                   r"\1\2[REDACTED]", value)
     return value
 
 def collect_review_context(root: Path) -> tuple[str, list[dict]]:

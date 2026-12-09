@@ -28,7 +28,7 @@ class IndependentAgentTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             target = Path(directory) / "mx" / "native.py"
             target.parent.mkdir(parents=True)
-            target.write_text("source_for_review = True\\n", encoding="utf-8")
+            target.write_text("source_for_review = True\n", encoding="utf-8")
             context, manifest = collect_review_context(Path(directory))
             native = next(x for x in manifest if x["path"] == "mx/native.py")
             self.assertEqual(native["status"], "INCLUDED")
@@ -60,7 +60,7 @@ class IndependentAgentTests(unittest.TestCase):
         calls = []
         def model(prompt, key, requested_model):
             calls.append((prompt, key, requested_model))
-            answer = PREFIX + "\\nFindings\\n- bounded review\\nCounterexamples\\n- edge case\\nEvidence Needed\\n- source line"
+            answer = PREFIX + "\nFindings\n- bounded review\nCounterexamples\n- edge case\nEvidence Needed\n- source line"
             return answer, "openrouter-request-123", requested_model
         result = run_five_specialists(MISSION_ID, BASE, BRIEF, credentials(),
             "github-actions:12345", {"openrouter": model})
@@ -83,7 +83,7 @@ class IndependentAgentTests(unittest.TestCase):
         schema = json.loads(schema_path.read_text(encoding="utf-8"))
         Draft202012Validator.check_schema(schema)
         def admitted(prompt, key, requested_model):
-            return PREFIX + "\\nFindings\\n- reviewed\\nCounterexamples\\n- none found", "request-456", requested_model
+            return PREFIX + "\nFindings\n- reviewed\nCounterexamples\n- none found", "request-456", requested_model
         complete = run_five_specialists(MISSION_ID, BASE, BRIEF, credentials(),
             "github-actions:12345", {"openrouter": admitted})
         Draft202012Validator(schema).validate(complete)
