@@ -450,6 +450,17 @@ def run_five_specialists(
         },
     }
 
+def _validate_vendor_configuration() -> None:
+    """Fail closed until five distinct configured providers have real adapters."""
+    configured = {seat["provider"] for seat in SEATS}
+    missing_adapters = configured - set(PROVIDER_CALLS)
+    if len(configured) != 5 or missing_adapters:
+        raise ValueError(
+            "External specialist calls blocked: five distinct vendor providers "
+            "and matching direct provider adapters are not configured. "
+            f"Configured providers: {len(configured)}; required: 5."
+        )
+
 def _credentials_from_env() -> dict[str, dict]:
     return {
         "openrouter": {
@@ -469,6 +480,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         if os.environ.get("MX_CLEANHEART_VENDOR_MODE") != "direct-five-vendor-v1":
             raise ValueError("External calls blocked: five direct vendor adapters and Owner-approved credentials are not configured.")
+        _validate_vendor_configuration()
         brief = Path(args.task_file).read_text(encoding="utf-8")
         source_context, source_manifest = collect_review_context(Path.cwd())
         brief = brief + "\n\n## Pinned source snapshot (read-only, hash-labelled)\n" + source_context
