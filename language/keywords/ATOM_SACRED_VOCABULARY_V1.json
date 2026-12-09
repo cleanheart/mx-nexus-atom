@@ -50,6 +50,12 @@
       "citation": "Quran Daily — The 99 Names of Allah",
       "url": "https://qurandaily.org/names-of-allah",
       "scope": "Secondary directory for spelling, transliteration and short meanings; not primary religious authority."
+    },
+    {
+      "id": "MYDEENPATH_QURAN_REFERENCE_TABLE",
+      "citation": "MyDeenPath — The 99 Names of Allah: Meanings and Where They Appear in the Quran (updated 1 October 2026)",
+      "url": "https://mydeenpath.org/en/guides/99-names-of-allah/",
+      "scope": "Secondary, AI-assisted editorial guide that provides a per-entry Quran reference table and notes four names not found in the Quran as names; independent scholarly review is stated as pending. References are pointers requiring primary-text review."
     }
   ],
   "entries": [
@@ -92,14 +98,18 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "verification_note": "Secondary reference table identifies name evidence at 59:22; this is a study pointer, not a substitute for checking the Arabic ayah and scholarly derivation.",
         "study_directory": {
           "source_id": "QURAN_DAILY_DIRECTORY",
           "entry_number": 1,
           "url": "https://qurandaily.org/names-of-allah",
           "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
         },
-        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION",
+        "name_specific_quran_reference": "Quran 59:22",
+        "quran_evidence_kind": "name",
+        "study_source_id": "MYDEENPATH_QURAN_REFERENCE_TABLE",
+        "study_reference_url": "https://mydeenpath.org/en/guides/99-names-of-allah/"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -150,14 +160,18 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "verification_note": "Secondary reference table identifies name evidence at 59:22; this is a study pointer, not a substitute for checking the Arabic ayah and scholarly derivation.",
         "study_directory": {
           "source_id": "QURAN_DAILY_DIRECTORY",
           "entry_number": 2,
           "url": "https://qurandaily.org/names-of-allah",
           "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
         },
-        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION",
+        "name_specific_quran_reference": "Quran 59:22",
+        "quran_evidence_kind": "name",
+        "study_source_id": "MYDEENPATH_QURAN_REFERENCE_TABLE",
+        "study_reference_url": "https://mydeenpath.org/en/guides/99-names-of-allah/"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -207,14 +221,18 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "verification_note": "Secondary reference table identifies name evidence at 59:23; this is a study pointer, not a substitute for checking the Arabic ayah and scholarly derivation.",
         "study_directory": {
           "source_id": "QURAN_DAILY_DIRECTORY",
           "entry_number": 3,
           "url": "https://qurandaily.org/names-of-allah",
           "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
         },
-        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION",
+        "name_specific_quran_reference": "Quran 59:23",
+        "quran_evidence_kind": "name",
+        "study_source_id": "MYDEENPATH_QURAN_REFERENCE_TABLE",
+        "study_reference_url": "https://mydeenpath.org/en/guides/99-names-of-allah/"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -266,14 +284,18 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "verification_note": "Secondary reference table identifies name evidence at 59:23; this is a study pointer, not a substitute for checking the Arabic ayah and scholarly derivation.",
         "study_directory": {
           "source_id": "QURAN_DAILY_DIRECTORY",
           "entry_number": 4,
           "url": "https://qurandaily.org/names-of-allah",
           "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
         },
-        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION",
+        "name_specific_quran_reference": "Quran 59:23",
+        "quran_evidence_kind": "name",
+        "study_source_id": "MYDEENPATH_QURAN_REFERENCE_TABLE",
+        "study_reference_url": "https://mydeenpath.org/en/guides/99-names-of-allah/"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -324,14 +346,18 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "verification_note": "Secondary reference table identifies name evidence at 59:23; this is a study pointer, not a substitute for checking the Arabic ayah and scholarly derivation.",
         "study_directory": {
           "source_id": "QURAN_DAILY_DIRECTORY",
           "entry_number": 5,
           "url": "https://qurandaily.org/names-of-allah",
           "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
         },
-        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION",
+        "name_specific_quran_reference": "Quran 59:23",
+        "quran_evidence_kind": "name",
+        "study_source_id": "MYDEENPATH_QURAN_REFERENCE_TABLE",
+        "study_reference_url": "https://mydeenpath.org/en/guides/99-names-of-allah/"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -383,14 +409,18 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "verification_note": "Secondary reference table identifies name evidence at 59:23; this is a study pointer, not a substitute for checking the Arabic ayah and scholarly derivation.",
         "study_directory": {
           "source_id": "QURAN_DAILY_DIRECTORY",
           "entry_number": 6,
           "url": "https://qurandaily.org/names-of-allah",
           "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
         },
-        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION",
+        "name_specific_quran_reference": "Quran 59:23",
+        "quran_evidence_kind": "name",
+        "study_source_id": "MYDEENPATH_QURAN_REFERENCE_TABLE",
+        "study_reference_url": "https://mydeenpath.org/en/guides/99-names-of-allah/"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -444,14 +474,18 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "verification_note": "Secondary reference table identifies name evidence at 59:23; this is a study pointer, not a substitute for checking the Arabic ayah and scholarly derivation.",
         "study_directory": {
           "source_id": "QURAN_DAILY_DIRECTORY",
           "entry_number": 7,
           "url": "https://qurandaily.org/names-of-allah",
           "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
         },
-        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION",
+        "name_specific_quran_reference": "Quran 59:23",
+        "quran_evidence_kind": "name",
+        "study_source_id": "MYDEENPATH_QURAN_REFERENCE_TABLE",
+        "study_reference_url": "https://mydeenpath.org/en/guides/99-names-of-allah/"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -502,14 +536,18 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "verification_note": "Secondary reference table identifies name evidence at 59:23; this is a study pointer, not a substitute for checking the Arabic ayah and scholarly derivation.",
         "study_directory": {
           "source_id": "QURAN_DAILY_DIRECTORY",
           "entry_number": 8,
           "url": "https://qurandaily.org/names-of-allah",
           "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
         },
-        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION",
+        "name_specific_quran_reference": "Quran 59:23",
+        "quran_evidence_kind": "name",
+        "study_source_id": "MYDEENPATH_QURAN_REFERENCE_TABLE",
+        "study_reference_url": "https://mydeenpath.org/en/guides/99-names-of-allah/"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -561,14 +599,18 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "verification_note": "Secondary reference table identifies name evidence at 59:23; this is a study pointer, not a substitute for checking the Arabic ayah and scholarly derivation.",
         "study_directory": {
           "source_id": "QURAN_DAILY_DIRECTORY",
           "entry_number": 9,
           "url": "https://qurandaily.org/names-of-allah",
           "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
         },
-        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION",
+        "name_specific_quran_reference": "Quran 59:23",
+        "quran_evidence_kind": "name",
+        "study_source_id": "MYDEENPATH_QURAN_REFERENCE_TABLE",
+        "study_reference_url": "https://mydeenpath.org/en/guides/99-names-of-allah/"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -623,14 +665,18 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "verification_note": "Secondary reference table identifies name evidence at 59:23; this is a study pointer, not a substitute for checking the Arabic ayah and scholarly derivation.",
         "study_directory": {
           "source_id": "QURAN_DAILY_DIRECTORY",
           "entry_number": 10,
           "url": "https://qurandaily.org/names-of-allah",
           "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
         },
-        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION",
+        "name_specific_quran_reference": "Quran 59:23",
+        "quran_evidence_kind": "name",
+        "study_source_id": "MYDEENPATH_QURAN_REFERENCE_TABLE",
+        "study_reference_url": "https://mydeenpath.org/en/guides/99-names-of-allah/"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -681,14 +727,18 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "verification_note": "Secondary reference table identifies name evidence at 59:24; this is a study pointer, not a substitute for checking the Arabic ayah and scholarly derivation.",
         "study_directory": {
           "source_id": "QURAN_DAILY_DIRECTORY",
           "entry_number": 11,
           "url": "https://qurandaily.org/names-of-allah",
           "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
         },
-        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION",
+        "name_specific_quran_reference": "Quran 59:24",
+        "quran_evidence_kind": "name",
+        "study_source_id": "MYDEENPATH_QURAN_REFERENCE_TABLE",
+        "study_reference_url": "https://mydeenpath.org/en/guides/99-names-of-allah/"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -739,14 +789,18 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "verification_note": "Secondary reference table identifies name evidence at 59:24; this is a study pointer, not a substitute for checking the Arabic ayah and scholarly derivation.",
         "study_directory": {
           "source_id": "QURAN_DAILY_DIRECTORY",
           "entry_number": 12,
           "url": "https://qurandaily.org/names-of-allah",
           "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
         },
-        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION",
+        "name_specific_quran_reference": "Quran 59:24",
+        "quran_evidence_kind": "name",
+        "study_source_id": "MYDEENPATH_QURAN_REFERENCE_TABLE",
+        "study_reference_url": "https://mydeenpath.org/en/guides/99-names-of-allah/"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -799,14 +853,18 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "verification_note": "Secondary reference table identifies name evidence at 59:24; this is a study pointer, not a substitute for checking the Arabic ayah and scholarly derivation.",
         "study_directory": {
           "source_id": "QURAN_DAILY_DIRECTORY",
           "entry_number": 13,
           "url": "https://qurandaily.org/names-of-allah",
           "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
         },
-        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION",
+        "name_specific_quran_reference": "Quran 59:24",
+        "quran_evidence_kind": "name",
+        "study_source_id": "MYDEENPATH_QURAN_REFERENCE_TABLE",
+        "study_reference_url": "https://mydeenpath.org/en/guides/99-names-of-allah/"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -858,14 +916,18 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "verification_note": "Secondary reference table identifies name evidence at 39:5; this is a study pointer, not a substitute for checking the Arabic ayah and scholarly derivation.",
         "study_directory": {
           "source_id": "QURAN_DAILY_DIRECTORY",
           "entry_number": 14,
           "url": "https://qurandaily.org/names-of-allah",
           "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
         },
-        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION",
+        "name_specific_quran_reference": "Quran 39:5",
+        "quran_evidence_kind": "name",
+        "study_source_id": "MYDEENPATH_QURAN_REFERENCE_TABLE",
+        "study_reference_url": "https://mydeenpath.org/en/guides/99-names-of-allah/"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -917,14 +979,18 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "verification_note": "Secondary reference table identifies name evidence at 12:39; this is a study pointer, not a substitute for checking the Arabic ayah and scholarly derivation.",
         "study_directory": {
           "source_id": "QURAN_DAILY_DIRECTORY",
           "entry_number": 15,
           "url": "https://qurandaily.org/names-of-allah",
           "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
         },
-        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION",
+        "name_specific_quran_reference": "Quran 12:39",
+        "quran_evidence_kind": "name",
+        "study_source_id": "MYDEENPATH_QURAN_REFERENCE_TABLE",
+        "study_reference_url": "https://mydeenpath.org/en/guides/99-names-of-allah/"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -976,14 +1042,18 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "verification_note": "Secondary reference table identifies name evidence at 3:8; this is a study pointer, not a substitute for checking the Arabic ayah and scholarly derivation.",
         "study_directory": {
           "source_id": "QURAN_DAILY_DIRECTORY",
           "entry_number": 16,
           "url": "https://qurandaily.org/names-of-allah",
           "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
         },
-        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION",
+        "name_specific_quran_reference": "Quran 3:8",
+        "quran_evidence_kind": "name",
+        "study_source_id": "MYDEENPATH_QURAN_REFERENCE_TABLE",
+        "study_reference_url": "https://mydeenpath.org/en/guides/99-names-of-allah/"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -1035,14 +1105,18 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "verification_note": "Secondary reference table identifies name evidence at 51:58; this is a study pointer, not a substitute for checking the Arabic ayah and scholarly derivation.",
         "study_directory": {
           "source_id": "QURAN_DAILY_DIRECTORY",
           "entry_number": 17,
           "url": "https://qurandaily.org/names-of-allah",
           "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
         },
-        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION",
+        "name_specific_quran_reference": "Quran 51:58",
+        "quran_evidence_kind": "name",
+        "study_source_id": "MYDEENPATH_QURAN_REFERENCE_TABLE",
+        "study_reference_url": "https://mydeenpath.org/en/guides/99-names-of-allah/"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -1094,14 +1168,18 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "verification_note": "Secondary reference table identifies name evidence at 34:26; this is a study pointer, not a substitute for checking the Arabic ayah and scholarly derivation.",
         "study_directory": {
           "source_id": "QURAN_DAILY_DIRECTORY",
           "entry_number": 18,
           "url": "https://qurandaily.org/names-of-allah",
           "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
         },
-        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION",
+        "name_specific_quran_reference": "Quran 34:26",
+        "quran_evidence_kind": "name",
+        "study_source_id": "MYDEENPATH_QURAN_REFERENCE_TABLE",
+        "study_reference_url": "https://mydeenpath.org/en/guides/99-names-of-allah/"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -1152,14 +1230,18 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "verification_note": "Secondary reference table identifies name evidence at 2:32; this is a study pointer, not a substitute for checking the Arabic ayah and scholarly derivation.",
         "study_directory": {
           "source_id": "QURAN_DAILY_DIRECTORY",
           "entry_number": 19,
           "url": "https://qurandaily.org/names-of-allah",
           "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
         },
-        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION",
+        "name_specific_quran_reference": "Quran 2:32",
+        "quran_evidence_kind": "name",
+        "study_source_id": "MYDEENPATH_QURAN_REFERENCE_TABLE",
+        "study_reference_url": "https://mydeenpath.org/en/guides/99-names-of-allah/"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -1210,14 +1292,18 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "verification_note": "Secondary reference table identifies verb evidence at 2:245; this is a study pointer, not a substitute for checking the Arabic ayah and scholarly derivation.",
         "study_directory": {
           "source_id": "QURAN_DAILY_DIRECTORY",
           "entry_number": 20,
           "url": "https://qurandaily.org/names-of-allah",
           "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
         },
-        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION",
+        "name_specific_quran_reference": "Quran 2:245",
+        "quran_evidence_kind": "verb",
+        "study_source_id": "MYDEENPATH_QURAN_REFERENCE_TABLE",
+        "study_reference_url": "https://mydeenpath.org/en/guides/99-names-of-allah/"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -1268,14 +1354,18 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "verification_note": "Secondary reference table identifies verb evidence at 13:26; this is a study pointer, not a substitute for checking the Arabic ayah and scholarly derivation.",
         "study_directory": {
           "source_id": "QURAN_DAILY_DIRECTORY",
           "entry_number": 21,
           "url": "https://qurandaily.org/names-of-allah",
           "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
         },
-        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION",
+        "name_specific_quran_reference": "Quran 13:26",
+        "quran_evidence_kind": "verb",
+        "study_source_id": "MYDEENPATH_QURAN_REFERENCE_TABLE",
+        "study_reference_url": "https://mydeenpath.org/en/guides/99-names-of-allah/"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -1326,14 +1416,18 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "verification_note": "This name is listed in the commonly circulated Tirmidhi enumeration but is not found in the Quran as a name according to the cited reference table; do not claim Quranic occurrence.",
         "study_directory": {
           "source_id": "QURAN_DAILY_DIRECTORY",
           "entry_number": 22,
           "url": "https://qurandaily.org/names-of-allah",
           "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
         },
-        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION",
+        "name_specific_quran_reference": null,
+        "quran_evidence_kind": "not_in_quran_as_name",
+        "study_source_id": "MYDEENPATH_QURAN_REFERENCE_TABLE",
+        "study_reference_url": "https://mydeenpath.org/en/guides/99-names-of-allah/"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -1384,14 +1478,18 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "verification_note": "Secondary reference table identifies verb evidence at 58:11; this is a study pointer, not a substitute for checking the Arabic ayah and scholarly derivation.",
         "study_directory": {
           "source_id": "QURAN_DAILY_DIRECTORY",
           "entry_number": 23,
           "url": "https://qurandaily.org/names-of-allah",
           "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
         },
-        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION",
+        "name_specific_quran_reference": "Quran 58:11",
+        "quran_evidence_kind": "verb",
+        "study_source_id": "MYDEENPATH_QURAN_REFERENCE_TABLE",
+        "study_reference_url": "https://mydeenpath.org/en/guides/99-names-of-allah/"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -1442,14 +1540,18 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "verification_note": "Secondary reference table identifies verb evidence at 3:26; this is a study pointer, not a substitute for checking the Arabic ayah and scholarly derivation.",
         "study_directory": {
           "source_id": "QURAN_DAILY_DIRECTORY",
           "entry_number": 24,
           "url": "https://qurandaily.org/names-of-allah",
           "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
         },
-        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION",
+        "name_specific_quran_reference": "Quran 3:26",
+        "quran_evidence_kind": "verb",
+        "study_source_id": "MYDEENPATH_QURAN_REFERENCE_TABLE",
+        "study_reference_url": "https://mydeenpath.org/en/guides/99-names-of-allah/"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -1500,14 +1602,18 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "verification_note": "Secondary reference table identifies verb evidence at 3:26; this is a study pointer, not a substitute for checking the Arabic ayah and scholarly derivation.",
         "study_directory": {
           "source_id": "QURAN_DAILY_DIRECTORY",
           "entry_number": 25,
           "url": "https://qurandaily.org/names-of-allah",
           "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
         },
-        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION",
+        "name_specific_quran_reference": "Quran 3:26",
+        "quran_evidence_kind": "verb",
+        "study_source_id": "MYDEENPATH_QURAN_REFERENCE_TABLE",
+        "study_reference_url": "https://mydeenpath.org/en/guides/99-names-of-allah/"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -1558,14 +1664,18 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "verification_note": "Secondary reference table identifies name evidence at 42:11; this is a study pointer, not a substitute for checking the Arabic ayah and scholarly derivation.",
         "study_directory": {
           "source_id": "QURAN_DAILY_DIRECTORY",
           "entry_number": 26,
           "url": "https://qurandaily.org/names-of-allah",
           "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
         },
-        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION",
+        "name_specific_quran_reference": "Quran 42:11",
+        "quran_evidence_kind": "name",
+        "study_source_id": "MYDEENPATH_QURAN_REFERENCE_TABLE",
+        "study_reference_url": "https://mydeenpath.org/en/guides/99-names-of-allah/"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -1616,14 +1726,18 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "verification_note": "Secondary reference table identifies name evidence at 42:11; this is a study pointer, not a substitute for checking the Arabic ayah and scholarly derivation.",
         "study_directory": {
           "source_id": "QURAN_DAILY_DIRECTORY",
           "entry_number": 27,
           "url": "https://qurandaily.org/names-of-allah",
           "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
         },
-        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION",
+        "name_specific_quran_reference": "Quran 42:11",
+        "quran_evidence_kind": "name",
+        "study_source_id": "MYDEENPATH_QURAN_REFERENCE_TABLE",
+        "study_reference_url": "https://mydeenpath.org/en/guides/99-names-of-allah/"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -1673,14 +1787,18 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "verification_note": "Secondary reference table identifies name evidence at 6:114; this is a study pointer, not a substitute for checking the Arabic ayah and scholarly derivation.",
         "study_directory": {
           "source_id": "QURAN_DAILY_DIRECTORY",
           "entry_number": 28,
           "url": "https://qurandaily.org/names-of-allah",
           "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
         },
-        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION",
+        "name_specific_quran_reference": "Quran 6:114",
+        "quran_evidence_kind": "name",
+        "study_source_id": "MYDEENPATH_QURAN_REFERENCE_TABLE",
+        "study_reference_url": "https://mydeenpath.org/en/guides/99-names-of-allah/"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -1730,14 +1848,18 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "verification_note": "Secondary reference table identifies related_word evidence at 6:115; this is a study pointer, not a substitute for checking the Arabic ayah and scholarly derivation.",
         "study_directory": {
           "source_id": "QURAN_DAILY_DIRECTORY",
           "entry_number": 29,
           "url": "https://qurandaily.org/names-of-allah",
           "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
         },
-        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION",
+        "name_specific_quran_reference": "Quran 6:115",
+        "quran_evidence_kind": "related_word",
+        "study_source_id": "MYDEENPATH_QURAN_REFERENCE_TABLE",
+        "study_reference_url": "https://mydeenpath.org/en/guides/99-names-of-allah/"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -1788,14 +1910,18 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "verification_note": "Secondary reference table identifies name evidence at 6:103; this is a study pointer, not a substitute for checking the Arabic ayah and scholarly derivation.",
         "study_directory": {
           "source_id": "QURAN_DAILY_DIRECTORY",
           "entry_number": 30,
           "url": "https://qurandaily.org/names-of-allah",
           "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
         },
-        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION",
+        "name_specific_quran_reference": "Quran 6:103",
+        "quran_evidence_kind": "name",
+        "study_source_id": "MYDEENPATH_QURAN_REFERENCE_TABLE",
+        "study_reference_url": "https://mydeenpath.org/en/guides/99-names-of-allah/"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -1846,14 +1972,18 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "verification_note": "Secondary reference table identifies name evidence at 6:103; this is a study pointer, not a substitute for checking the Arabic ayah and scholarly derivation.",
         "study_directory": {
           "source_id": "QURAN_DAILY_DIRECTORY",
           "entry_number": 31,
           "url": "https://qurandaily.org/names-of-allah",
           "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
         },
-        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION",
+        "name_specific_quran_reference": "Quran 6:103",
+        "quran_evidence_kind": "name",
+        "study_source_id": "MYDEENPATH_QURAN_REFERENCE_TABLE",
+        "study_reference_url": "https://mydeenpath.org/en/guides/99-names-of-allah/"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -1904,14 +2034,18 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "verification_note": "Secondary reference table identifies name evidence at 2:225; this is a study pointer, not a substitute for checking the Arabic ayah and scholarly derivation.",
         "study_directory": {
           "source_id": "QURAN_DAILY_DIRECTORY",
           "entry_number": 32,
           "url": "https://qurandaily.org/names-of-allah",
           "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
         },
-        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION",
+        "name_specific_quran_reference": "Quran 2:225",
+        "quran_evidence_kind": "name",
+        "study_source_id": "MYDEENPATH_QURAN_REFERENCE_TABLE",
+        "study_reference_url": "https://mydeenpath.org/en/guides/99-names-of-allah/"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -1962,14 +2096,18 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "verification_note": "Secondary reference table identifies name evidence at 2:255; this is a study pointer, not a substitute for checking the Arabic ayah and scholarly derivation.",
         "study_directory": {
           "source_id": "QURAN_DAILY_DIRECTORY",
           "entry_number": 33,
           "url": "https://qurandaily.org/names-of-allah",
           "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
         },
-        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION",
+        "name_specific_quran_reference": "Quran 2:255",
+        "quran_evidence_kind": "name",
+        "study_source_id": "MYDEENPATH_QURAN_REFERENCE_TABLE",
+        "study_reference_url": "https://mydeenpath.org/en/guides/99-names-of-allah/"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -2020,14 +2158,18 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "verification_note": "Secondary reference table identifies name evidence at 39:53; this is a study pointer, not a substitute for checking the Arabic ayah and scholarly derivation.",
         "study_directory": {
           "source_id": "QURAN_DAILY_DIRECTORY",
           "entry_number": 34,
           "url": "https://qurandaily.org/names-of-allah",
           "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
         },
-        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION",
+        "name_specific_quran_reference": "Quran 39:53",
+        "quran_evidence_kind": "name",
+        "study_source_id": "MYDEENPATH_QURAN_REFERENCE_TABLE",
+        "study_reference_url": "https://mydeenpath.org/en/guides/99-names-of-allah/"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -2078,14 +2220,18 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "verification_note": "Secondary reference table identifies name evidence at 64:17; this is a study pointer, not a substitute for checking the Arabic ayah and scholarly derivation.",
         "study_directory": {
           "source_id": "QURAN_DAILY_DIRECTORY",
           "entry_number": 35,
           "url": "https://qurandaily.org/names-of-allah",
           "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
         },
-        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION",
+        "name_specific_quran_reference": "Quran 64:17",
+        "quran_evidence_kind": "name",
+        "study_source_id": "MYDEENPATH_QURAN_REFERENCE_TABLE",
+        "study_reference_url": "https://mydeenpath.org/en/guides/99-names-of-allah/"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -2136,14 +2282,18 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "verification_note": "Secondary reference table identifies name evidence at 2:255; this is a study pointer, not a substitute for checking the Arabic ayah and scholarly derivation.",
         "study_directory": {
           "source_id": "QURAN_DAILY_DIRECTORY",
           "entry_number": 36,
           "url": "https://qurandaily.org/names-of-allah",
           "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
         },
-        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION",
+        "name_specific_quran_reference": "Quran 2:255",
+        "quran_evidence_kind": "name",
+        "study_source_id": "MYDEENPATH_QURAN_REFERENCE_TABLE",
+        "study_reference_url": "https://mydeenpath.org/en/guides/99-names-of-allah/"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -2194,14 +2344,18 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "verification_note": "Secondary reference table identifies name evidence at 22:62; this is a study pointer, not a substitute for checking the Arabic ayah and scholarly derivation.",
         "study_directory": {
           "source_id": "QURAN_DAILY_DIRECTORY",
           "entry_number": 37,
           "url": "https://qurandaily.org/names-of-allah",
           "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
         },
-        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION",
+        "name_specific_quran_reference": "Quran 22:62",
+        "quran_evidence_kind": "name",
+        "study_source_id": "MYDEENPATH_QURAN_REFERENCE_TABLE",
+        "study_reference_url": "https://mydeenpath.org/en/guides/99-names-of-allah/"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -2252,14 +2406,18 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "verification_note": "Secondary reference table identifies name evidence at 11:57; this is a study pointer, not a substitute for checking the Arabic ayah and scholarly derivation.",
         "study_directory": {
           "source_id": "QURAN_DAILY_DIRECTORY",
           "entry_number": 38,
           "url": "https://qurandaily.org/names-of-allah",
           "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
         },
-        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION",
+        "name_specific_quran_reference": "Quran 11:57",
+        "quran_evidence_kind": "name",
+        "study_source_id": "MYDEENPATH_QURAN_REFERENCE_TABLE",
+        "study_reference_url": "https://mydeenpath.org/en/guides/99-names-of-allah/"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -2310,14 +2468,18 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "verification_note": "Secondary reference table identifies name evidence at 4:85; this is a study pointer, not a substitute for checking the Arabic ayah and scholarly derivation.",
         "study_directory": {
           "source_id": "QURAN_DAILY_DIRECTORY",
           "entry_number": 39,
           "url": "https://qurandaily.org/names-of-allah",
           "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
         },
-        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION",
+        "name_specific_quran_reference": "Quran 4:85",
+        "quran_evidence_kind": "name",
+        "study_source_id": "MYDEENPATH_QURAN_REFERENCE_TABLE",
+        "study_reference_url": "https://mydeenpath.org/en/guides/99-names-of-allah/"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -2368,14 +2530,18 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "verification_note": "Secondary reference table identifies name evidence at 4:86; this is a study pointer, not a substitute for checking the Arabic ayah and scholarly derivation.",
         "study_directory": {
           "source_id": "QURAN_DAILY_DIRECTORY",
           "entry_number": 40,
           "url": "https://qurandaily.org/names-of-allah",
           "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
         },
-        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION",
+        "name_specific_quran_reference": "Quran 4:86",
+        "quran_evidence_kind": "name",
+        "study_source_id": "MYDEENPATH_QURAN_REFERENCE_TABLE",
+        "study_reference_url": "https://mydeenpath.org/en/guides/99-names-of-allah/"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -2426,14 +2592,18 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "verification_note": "Secondary reference table identifies related_word evidence at 55:27; this is a study pointer, not a substitute for checking the Arabic ayah and scholarly derivation.",
         "study_directory": {
           "source_id": "QURAN_DAILY_DIRECTORY",
           "entry_number": 41,
           "url": "https://qurandaily.org/names-of-allah",
           "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
         },
-        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION",
+        "name_specific_quran_reference": "Quran 55:27",
+        "quran_evidence_kind": "related_word",
+        "study_source_id": "MYDEENPATH_QURAN_REFERENCE_TABLE",
+        "study_reference_url": "https://mydeenpath.org/en/guides/99-names-of-allah/"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -2484,14 +2654,18 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "verification_note": "Secondary reference table identifies name evidence at 82:6; this is a study pointer, not a substitute for checking the Arabic ayah and scholarly derivation.",
         "study_directory": {
           "source_id": "QURAN_DAILY_DIRECTORY",
           "entry_number": 42,
           "url": "https://qurandaily.org/names-of-allah",
           "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
         },
-        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION",
+        "name_specific_quran_reference": "Quran 82:6",
+        "quran_evidence_kind": "name",
+        "study_source_id": "MYDEENPATH_QURAN_REFERENCE_TABLE",
+        "study_reference_url": "https://mydeenpath.org/en/guides/99-names-of-allah/"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -2542,14 +2716,18 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "verification_note": "Secondary reference table identifies name evidence at 4:1; this is a study pointer, not a substitute for checking the Arabic ayah and scholarly derivation.",
         "study_directory": {
           "source_id": "QURAN_DAILY_DIRECTORY",
           "entry_number": 43,
           "url": "https://qurandaily.org/names-of-allah",
           "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
         },
-        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION",
+        "name_specific_quran_reference": "Quran 4:1",
+        "quran_evidence_kind": "name",
+        "study_source_id": "MYDEENPATH_QURAN_REFERENCE_TABLE",
+        "study_reference_url": "https://mydeenpath.org/en/guides/99-names-of-allah/"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -2600,14 +2778,18 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "verification_note": "Secondary reference table identifies name evidence at 11:61; this is a study pointer, not a substitute for checking the Arabic ayah and scholarly derivation.",
         "study_directory": {
           "source_id": "QURAN_DAILY_DIRECTORY",
           "entry_number": 44,
           "url": "https://qurandaily.org/names-of-allah",
           "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
         },
-        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION",
+        "name_specific_quran_reference": "Quran 11:61",
+        "quran_evidence_kind": "name",
+        "study_source_id": "MYDEENPATH_QURAN_REFERENCE_TABLE",
+        "study_reference_url": "https://mydeenpath.org/en/guides/99-names-of-allah/"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -2658,14 +2840,18 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "verification_note": "Secondary reference table identifies name evidence at 2:115; this is a study pointer, not a substitute for checking the Arabic ayah and scholarly derivation.",
         "study_directory": {
           "source_id": "QURAN_DAILY_DIRECTORY",
           "entry_number": 45,
           "url": "https://qurandaily.org/names-of-allah",
           "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
         },
-        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION",
+        "name_specific_quran_reference": "Quran 2:115",
+        "quran_evidence_kind": "name",
+        "study_source_id": "MYDEENPATH_QURAN_REFERENCE_TABLE",
+        "study_reference_url": "https://mydeenpath.org/en/guides/99-names-of-allah/"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -2716,14 +2902,18 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "verification_note": "Secondary reference table identifies name evidence at 59:24; this is a study pointer, not a substitute for checking the Arabic ayah and scholarly derivation.",
         "study_directory": {
           "source_id": "QURAN_DAILY_DIRECTORY",
           "entry_number": 46,
           "url": "https://qurandaily.org/names-of-allah",
           "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
         },
-        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION",
+        "name_specific_quran_reference": "Quran 59:24",
+        "quran_evidence_kind": "name",
+        "study_source_id": "MYDEENPATH_QURAN_REFERENCE_TABLE",
+        "study_reference_url": "https://mydeenpath.org/en/guides/99-names-of-allah/"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -2774,14 +2964,18 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "verification_note": "Secondary reference table identifies name evidence at 85:14; this is a study pointer, not a substitute for checking the Arabic ayah and scholarly derivation.",
         "study_directory": {
           "source_id": "QURAN_DAILY_DIRECTORY",
           "entry_number": 47,
           "url": "https://qurandaily.org/names-of-allah",
           "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
         },
-        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION",
+        "name_specific_quran_reference": "Quran 85:14",
+        "quran_evidence_kind": "name",
+        "study_source_id": "MYDEENPATH_QURAN_REFERENCE_TABLE",
+        "study_reference_url": "https://mydeenpath.org/en/guides/99-names-of-allah/"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -2832,14 +3026,18 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "verification_note": "Secondary reference table identifies name evidence at 11:73; this is a study pointer, not a substitute for checking the Arabic ayah and scholarly derivation.",
         "study_directory": {
           "source_id": "QURAN_DAILY_DIRECTORY",
           "entry_number": 48,
           "url": "https://qurandaily.org/names-of-allah",
           "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
         },
-        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION",
+        "name_specific_quran_reference": "Quran 11:73",
+        "quran_evidence_kind": "name",
+        "study_source_id": "MYDEENPATH_QURAN_REFERENCE_TABLE",
+        "study_reference_url": "https://mydeenpath.org/en/guides/99-names-of-allah/"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -2890,14 +3088,18 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "verification_note": "Secondary reference table identifies verb evidence at 22:7; this is a study pointer, not a substitute for checking the Arabic ayah and scholarly derivation.",
         "study_directory": {
           "source_id": "QURAN_DAILY_DIRECTORY",
           "entry_number": 49,
           "url": "https://qurandaily.org/names-of-allah",
           "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
         },
-        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION",
+        "name_specific_quran_reference": "Quran 22:7",
+        "quran_evidence_kind": "verb",
+        "study_source_id": "MYDEENPATH_QURAN_REFERENCE_TABLE",
+        "study_reference_url": "https://mydeenpath.org/en/guides/99-names-of-allah/"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -2948,14 +3150,18 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "verification_note": "Secondary reference table identifies name evidence at 22:17; this is a study pointer, not a substitute for checking the Arabic ayah and scholarly derivation.",
         "study_directory": {
           "source_id": "QURAN_DAILY_DIRECTORY",
           "entry_number": 50,
           "url": "https://qurandaily.org/names-of-allah",
           "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
         },
-        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION",
+        "name_specific_quran_reference": "Quran 22:17",
+        "quran_evidence_kind": "name",
+        "study_source_id": "MYDEENPATH_QURAN_REFERENCE_TABLE",
+        "study_reference_url": "https://mydeenpath.org/en/guides/99-names-of-allah/"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -3004,14 +3210,18 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "verification_note": "Secondary reference table identifies name evidence at 22:6; this is a study pointer, not a substitute for checking the Arabic ayah and scholarly derivation.",
         "study_directory": {
           "source_id": "QURAN_DAILY_DIRECTORY",
           "entry_number": 51,
           "url": "https://qurandaily.org/names-of-allah",
           "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
         },
-        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION",
+        "name_specific_quran_reference": "Quran 22:6",
+        "quran_evidence_kind": "name",
+        "study_source_id": "MYDEENPATH_QURAN_REFERENCE_TABLE",
+        "study_reference_url": "https://mydeenpath.org/en/guides/99-names-of-allah/"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -3062,14 +3272,18 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "verification_note": "Secondary reference table identifies name evidence at 3:173; this is a study pointer, not a substitute for checking the Arabic ayah and scholarly derivation.",
         "study_directory": {
           "source_id": "QURAN_DAILY_DIRECTORY",
           "entry_number": 52,
           "url": "https://qurandaily.org/names-of-allah",
           "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
         },
-        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION",
+        "name_specific_quran_reference": "Quran 3:173",
+        "quran_evidence_kind": "name",
+        "study_source_id": "MYDEENPATH_QURAN_REFERENCE_TABLE",
+        "study_reference_url": "https://mydeenpath.org/en/guides/99-names-of-allah/"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -3120,14 +3334,18 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "verification_note": "Secondary reference table identifies name evidence at 42:19; this is a study pointer, not a substitute for checking the Arabic ayah and scholarly derivation.",
         "study_directory": {
           "source_id": "QURAN_DAILY_DIRECTORY",
           "entry_number": 53,
           "url": "https://qurandaily.org/names-of-allah",
           "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
         },
-        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION",
+        "name_specific_quran_reference": "Quran 42:19",
+        "quran_evidence_kind": "name",
+        "study_source_id": "MYDEENPATH_QURAN_REFERENCE_TABLE",
+        "study_reference_url": "https://mydeenpath.org/en/guides/99-names-of-allah/"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -3178,14 +3396,18 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "verification_note": "Secondary reference table identifies name evidence at 51:58; this is a study pointer, not a substitute for checking the Arabic ayah and scholarly derivation.",
         "study_directory": {
           "source_id": "QURAN_DAILY_DIRECTORY",
           "entry_number": 54,
           "url": "https://qurandaily.org/names-of-allah",
           "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
         },
-        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION",
+        "name_specific_quran_reference": "Quran 51:58",
+        "quran_evidence_kind": "name",
+        "study_source_id": "MYDEENPATH_QURAN_REFERENCE_TABLE",
+        "study_reference_url": "https://mydeenpath.org/en/guides/99-names-of-allah/"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -3236,14 +3458,18 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "verification_note": "Secondary reference table identifies name evidence at 42:28; this is a study pointer, not a substitute for checking the Arabic ayah and scholarly derivation.",
         "study_directory": {
           "source_id": "QURAN_DAILY_DIRECTORY",
           "entry_number": 55,
           "url": "https://qurandaily.org/names-of-allah",
           "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
         },
-        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION",
+        "name_specific_quran_reference": "Quran 42:28",
+        "quran_evidence_kind": "name",
+        "study_source_id": "MYDEENPATH_QURAN_REFERENCE_TABLE",
+        "study_reference_url": "https://mydeenpath.org/en/guides/99-names-of-allah/"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -3294,14 +3520,18 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "verification_note": "Secondary reference table identifies name evidence at 42:28; this is a study pointer, not a substitute for checking the Arabic ayah and scholarly derivation.",
         "study_directory": {
           "source_id": "QURAN_DAILY_DIRECTORY",
           "entry_number": 56,
           "url": "https://qurandaily.org/names-of-allah",
           "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
         },
-        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION",
+        "name_specific_quran_reference": "Quran 42:28",
+        "quran_evidence_kind": "name",
+        "study_source_id": "MYDEENPATH_QURAN_REFERENCE_TABLE",
+        "study_reference_url": "https://mydeenpath.org/en/guides/99-names-of-allah/"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -3352,14 +3582,18 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "verification_note": "Secondary reference table identifies verb evidence at 72:28; this is a study pointer, not a substitute for checking the Arabic ayah and scholarly derivation.",
         "study_directory": {
           "source_id": "QURAN_DAILY_DIRECTORY",
           "entry_number": 57,
           "url": "https://qurandaily.org/names-of-allah",
           "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
         },
-        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION",
+        "name_specific_quran_reference": "Quran 72:28",
+        "quran_evidence_kind": "verb",
+        "study_source_id": "MYDEENPATH_QURAN_REFERENCE_TABLE",
+        "study_reference_url": "https://mydeenpath.org/en/guides/99-names-of-allah/"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -3411,14 +3645,18 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "verification_note": "Secondary reference table identifies verb evidence at 85:13; this is a study pointer, not a substitute for checking the Arabic ayah and scholarly derivation.",
         "study_directory": {
           "source_id": "QURAN_DAILY_DIRECTORY",
           "entry_number": 58,
           "url": "https://qurandaily.org/names-of-allah",
           "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
         },
-        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION",
+        "name_specific_quran_reference": "Quran 85:13",
+        "quran_evidence_kind": "verb",
+        "study_source_id": "MYDEENPATH_QURAN_REFERENCE_TABLE",
+        "study_reference_url": "https://mydeenpath.org/en/guides/99-names-of-allah/"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -3469,14 +3707,18 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "verification_note": "Secondary reference table identifies verb evidence at 85:13; this is a study pointer, not a substitute for checking the Arabic ayah and scholarly derivation.",
         "study_directory": {
           "source_id": "QURAN_DAILY_DIRECTORY",
           "entry_number": 59,
           "url": "https://qurandaily.org/names-of-allah",
           "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
         },
-        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION",
+        "name_specific_quran_reference": "Quran 85:13",
+        "quran_evidence_kind": "verb",
+        "study_source_id": "MYDEENPATH_QURAN_REFERENCE_TABLE",
+        "study_reference_url": "https://mydeenpath.org/en/guides/99-names-of-allah/"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -3527,14 +3769,18 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "verification_note": "Secondary reference table identifies name evidence at 30:50; this is a study pointer, not a substitute for checking the Arabic ayah and scholarly derivation.",
         "study_directory": {
           "source_id": "QURAN_DAILY_DIRECTORY",
           "entry_number": 60,
           "url": "https://qurandaily.org/names-of-allah",
           "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
         },
-        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION",
+        "name_specific_quran_reference": "Quran 30:50",
+        "quran_evidence_kind": "name",
+        "study_source_id": "MYDEENPATH_QURAN_REFERENCE_TABLE",
+        "study_reference_url": "https://mydeenpath.org/en/guides/99-names-of-allah/"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -3585,14 +3831,18 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "verification_note": "Secondary reference table identifies verb evidence at 57:2; this is a study pointer, not a substitute for checking the Arabic ayah and scholarly derivation.",
         "study_directory": {
           "source_id": "QURAN_DAILY_DIRECTORY",
           "entry_number": 61,
           "url": "https://qurandaily.org/names-of-allah",
           "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
         },
-        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION",
+        "name_specific_quran_reference": "Quran 57:2",
+        "quran_evidence_kind": "verb",
+        "study_source_id": "MYDEENPATH_QURAN_REFERENCE_TABLE",
+        "study_reference_url": "https://mydeenpath.org/en/guides/99-names-of-allah/"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -3641,14 +3891,18 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "verification_note": "Secondary reference table identifies name evidence at 2:255; this is a study pointer, not a substitute for checking the Arabic ayah and scholarly derivation.",
         "study_directory": {
           "source_id": "QURAN_DAILY_DIRECTORY",
           "entry_number": 62,
           "url": "https://qurandaily.org/names-of-allah",
           "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
         },
-        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION",
+        "name_specific_quran_reference": "Quran 2:255",
+        "quran_evidence_kind": "name",
+        "study_source_id": "MYDEENPATH_QURAN_REFERENCE_TABLE",
+        "study_reference_url": "https://mydeenpath.org/en/guides/99-names-of-allah/"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -3700,14 +3954,18 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "verification_note": "Secondary reference table identifies name evidence at 2:255; this is a study pointer, not a substitute for checking the Arabic ayah and scholarly derivation.",
         "study_directory": {
           "source_id": "QURAN_DAILY_DIRECTORY",
           "entry_number": 63,
           "url": "https://qurandaily.org/names-of-allah",
           "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
         },
-        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION",
+        "name_specific_quran_reference": "Quran 2:255",
+        "quran_evidence_kind": "name",
+        "study_source_id": "MYDEENPATH_QURAN_REFERENCE_TABLE",
+        "study_reference_url": "https://mydeenpath.org/en/guides/99-names-of-allah/"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -3758,14 +4016,18 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "verification_note": "Secondary reference table identifies verb evidence at 93:6; this is a study pointer, not a substitute for checking the Arabic ayah and scholarly derivation.",
         "study_directory": {
           "source_id": "QURAN_DAILY_DIRECTORY",
           "entry_number": 64,
           "url": "https://qurandaily.org/names-of-allah",
           "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
         },
-        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION",
+        "name_specific_quran_reference": "Quran 93:6",
+        "quran_evidence_kind": "verb",
+        "study_source_id": "MYDEENPATH_QURAN_REFERENCE_TABLE",
+        "study_reference_url": "https://mydeenpath.org/en/guides/99-names-of-allah/"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -3816,14 +4078,18 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "verification_note": "Secondary reference table identifies related_word evidence at 11:73; this is a study pointer, not a substitute for checking the Arabic ayah and scholarly derivation.",
         "study_directory": {
           "source_id": "QURAN_DAILY_DIRECTORY",
           "entry_number": 65,
           "url": "https://qurandaily.org/names-of-allah",
           "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
         },
-        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION",
+        "name_specific_quran_reference": "Quran 11:73",
+        "quran_evidence_kind": "related_word",
+        "study_source_id": "MYDEENPATH_QURAN_REFERENCE_TABLE",
+        "study_reference_url": "https://mydeenpath.org/en/guides/99-names-of-allah/"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -3874,14 +4140,18 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "verification_note": "Secondary reference table identifies name evidence at 13:16; this is a study pointer, not a substitute for checking the Arabic ayah and scholarly derivation.",
         "study_directory": {
           "source_id": "QURAN_DAILY_DIRECTORY",
           "entry_number": 66,
           "url": "https://qurandaily.org/names-of-allah",
           "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
         },
-        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION",
+        "name_specific_quran_reference": "Quran 13:16",
+        "quran_evidence_kind": "name",
+        "study_source_id": "MYDEENPATH_QURAN_REFERENCE_TABLE",
+        "study_reference_url": "https://mydeenpath.org/en/guides/99-names-of-allah/"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -3931,14 +4201,18 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "verification_note": "Secondary reference table identifies name evidence at 112:1; this is a study pointer, not a substitute for checking the Arabic ayah and scholarly derivation.",
         "study_directory": {
           "source_id": "QURAN_DAILY_DIRECTORY",
           "entry_number": 67,
           "url": "https://qurandaily.org/names-of-allah",
           "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
         },
-        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION",
+        "name_specific_quran_reference": "Quran 112:1",
+        "quran_evidence_kind": "name",
+        "study_source_id": "MYDEENPATH_QURAN_REFERENCE_TABLE",
+        "study_reference_url": "https://mydeenpath.org/en/guides/99-names-of-allah/"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -3988,14 +4262,18 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "verification_note": "Secondary reference table identifies name evidence at 112:2; this is a study pointer, not a substitute for checking the Arabic ayah and scholarly derivation.",
         "study_directory": {
           "source_id": "QURAN_DAILY_DIRECTORY",
           "entry_number": 68,
           "url": "https://qurandaily.org/names-of-allah",
           "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
         },
-        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION",
+        "name_specific_quran_reference": "Quran 112:2",
+        "quran_evidence_kind": "name",
+        "study_source_id": "MYDEENPATH_QURAN_REFERENCE_TABLE",
+        "study_reference_url": "https://mydeenpath.org/en/guides/99-names-of-allah/"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -4046,14 +4324,18 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "verification_note": "Secondary reference table identifies name evidence at 6:65; this is a study pointer, not a substitute for checking the Arabic ayah and scholarly derivation.",
         "study_directory": {
           "source_id": "QURAN_DAILY_DIRECTORY",
           "entry_number": 69,
           "url": "https://qurandaily.org/names-of-allah",
           "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
         },
-        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION",
+        "name_specific_quran_reference": "Quran 6:65",
+        "quran_evidence_kind": "name",
+        "study_source_id": "MYDEENPATH_QURAN_REFERENCE_TABLE",
+        "study_reference_url": "https://mydeenpath.org/en/guides/99-names-of-allah/"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -4107,14 +4389,18 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "verification_note": "Secondary reference table identifies name evidence at 18:45; this is a study pointer, not a substitute for checking the Arabic ayah and scholarly derivation.",
         "study_directory": {
           "source_id": "QURAN_DAILY_DIRECTORY",
           "entry_number": 70,
           "url": "https://qurandaily.org/names-of-allah",
           "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
         },
-        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION",
+        "name_specific_quran_reference": "Quran 18:45",
+        "quran_evidence_kind": "name",
+        "study_source_id": "MYDEENPATH_QURAN_REFERENCE_TABLE",
+        "study_reference_url": "https://mydeenpath.org/en/guides/99-names-of-allah/"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -4167,14 +4453,18 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "verification_note": "Secondary reference table identifies verb evidence at 50:28; this is a study pointer, not a substitute for checking the Arabic ayah and scholarly derivation.",
         "study_directory": {
           "source_id": "QURAN_DAILY_DIRECTORY",
           "entry_number": 71,
           "url": "https://qurandaily.org/names-of-allah",
           "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
         },
-        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION",
+        "name_specific_quran_reference": "Quran 50:28",
+        "quran_evidence_kind": "verb",
+        "study_source_id": "MYDEENPATH_QURAN_REFERENCE_TABLE",
+        "study_reference_url": "https://mydeenpath.org/en/guides/99-names-of-allah/"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -4227,14 +4517,18 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "verification_note": "Secondary reference table identifies verb evidence at 14:42; this is a study pointer, not a substitute for checking the Arabic ayah and scholarly derivation.",
         "study_directory": {
           "source_id": "QURAN_DAILY_DIRECTORY",
           "entry_number": 72,
           "url": "https://qurandaily.org/names-of-allah",
           "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
         },
-        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION",
+        "name_specific_quran_reference": "Quran 14:42",
+        "quran_evidence_kind": "verb",
+        "study_source_id": "MYDEENPATH_QURAN_REFERENCE_TABLE",
+        "study_reference_url": "https://mydeenpath.org/en/guides/99-names-of-allah/"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -4285,14 +4579,18 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "verification_note": "Secondary reference table identifies name evidence at 57:3; this is a study pointer, not a substitute for checking the Arabic ayah and scholarly derivation.",
         "study_directory": {
           "source_id": "QURAN_DAILY_DIRECTORY",
           "entry_number": 73,
           "url": "https://qurandaily.org/names-of-allah",
           "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
         },
-        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION",
+        "name_specific_quran_reference": "Quran 57:3",
+        "quran_evidence_kind": "name",
+        "study_source_id": "MYDEENPATH_QURAN_REFERENCE_TABLE",
+        "study_reference_url": "https://mydeenpath.org/en/guides/99-names-of-allah/"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -4341,14 +4639,18 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "verification_note": "Secondary reference table identifies name evidence at 57:3; this is a study pointer, not a substitute for checking the Arabic ayah and scholarly derivation.",
         "study_directory": {
           "source_id": "QURAN_DAILY_DIRECTORY",
           "entry_number": 74,
           "url": "https://qurandaily.org/names-of-allah",
           "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
         },
-        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION",
+        "name_specific_quran_reference": "Quran 57:3",
+        "quran_evidence_kind": "name",
+        "study_source_id": "MYDEENPATH_QURAN_REFERENCE_TABLE",
+        "study_reference_url": "https://mydeenpath.org/en/guides/99-names-of-allah/"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -4399,14 +4701,18 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "verification_note": "Secondary reference table identifies name evidence at 57:3; this is a study pointer, not a substitute for checking the Arabic ayah and scholarly derivation.",
         "study_directory": {
           "source_id": "QURAN_DAILY_DIRECTORY",
           "entry_number": 75,
           "url": "https://qurandaily.org/names-of-allah",
           "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
         },
-        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION",
+        "name_specific_quran_reference": "Quran 57:3",
+        "quran_evidence_kind": "name",
+        "study_source_id": "MYDEENPATH_QURAN_REFERENCE_TABLE",
+        "study_reference_url": "https://mydeenpath.org/en/guides/99-names-of-allah/"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -4457,14 +4763,18 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "verification_note": "Secondary reference table identifies name evidence at 57:3; this is a study pointer, not a substitute for checking the Arabic ayah and scholarly derivation.",
         "study_directory": {
           "source_id": "QURAN_DAILY_DIRECTORY",
           "entry_number": 76,
           "url": "https://qurandaily.org/names-of-allah",
           "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
         },
-        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION",
+        "name_specific_quran_reference": "Quran 57:3",
+        "quran_evidence_kind": "name",
+        "study_source_id": "MYDEENPATH_QURAN_REFERENCE_TABLE",
+        "study_reference_url": "https://mydeenpath.org/en/guides/99-names-of-allah/"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -4514,14 +4824,18 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "verification_note": "Secondary reference table identifies related_word evidence at 13:11; this is a study pointer, not a substitute for checking the Arabic ayah and scholarly derivation.",
         "study_directory": {
           "source_id": "QURAN_DAILY_DIRECTORY",
           "entry_number": 77,
           "url": "https://qurandaily.org/names-of-allah",
           "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
         },
-        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION",
+        "name_specific_quran_reference": "Quran 13:11",
+        "quran_evidence_kind": "related_word",
+        "study_source_id": "MYDEENPATH_QURAN_REFERENCE_TABLE",
+        "study_reference_url": "https://mydeenpath.org/en/guides/99-names-of-allah/"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -4575,14 +4889,18 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "verification_note": "Secondary reference table identifies name evidence at 13:9; this is a study pointer, not a substitute for checking the Arabic ayah and scholarly derivation.",
         "study_directory": {
           "source_id": "QURAN_DAILY_DIRECTORY",
           "entry_number": 78,
           "url": "https://qurandaily.org/names-of-allah",
           "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
         },
-        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION",
+        "name_specific_quran_reference": "Quran 13:9",
+        "quran_evidence_kind": "name",
+        "study_source_id": "MYDEENPATH_QURAN_REFERENCE_TABLE",
+        "study_reference_url": "https://mydeenpath.org/en/guides/99-names-of-allah/"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -4631,14 +4949,18 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "verification_note": "Secondary reference table identifies name evidence at 52:28; this is a study pointer, not a substitute for checking the Arabic ayah and scholarly derivation.",
         "study_directory": {
           "source_id": "QURAN_DAILY_DIRECTORY",
           "entry_number": 79,
           "url": "https://qurandaily.org/names-of-allah",
           "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
         },
-        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION",
+        "name_specific_quran_reference": "Quran 52:28",
+        "quran_evidence_kind": "name",
+        "study_source_id": "MYDEENPATH_QURAN_REFERENCE_TABLE",
+        "study_reference_url": "https://mydeenpath.org/en/guides/99-names-of-allah/"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -4690,14 +5012,18 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "verification_note": "Secondary reference table identifies name evidence at 2:37; this is a study pointer, not a substitute for checking the Arabic ayah and scholarly derivation.",
         "study_directory": {
           "source_id": "QURAN_DAILY_DIRECTORY",
           "entry_number": 80,
           "url": "https://qurandaily.org/names-of-allah",
           "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
         },
-        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION",
+        "name_specific_quran_reference": "Quran 2:37",
+        "quran_evidence_kind": "name",
+        "study_source_id": "MYDEENPATH_QURAN_REFERENCE_TABLE",
+        "study_reference_url": "https://mydeenpath.org/en/guides/99-names-of-allah/"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -4751,14 +5077,18 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "verification_note": "Secondary reference table identifies plural_of_majestic_verb evidence at 32:22; this is a study pointer, not a substitute for checking the Arabic ayah and scholarly derivation.",
         "study_directory": {
           "source_id": "QURAN_DAILY_DIRECTORY",
           "entry_number": 81,
           "url": "https://qurandaily.org/names-of-allah",
           "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
         },
-        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION",
+        "name_specific_quran_reference": "Quran 32:22",
+        "quran_evidence_kind": "plural_of_majestic_verb",
+        "study_source_id": "MYDEENPATH_QURAN_REFERENCE_TABLE",
+        "study_reference_url": "https://mydeenpath.org/en/guides/99-names-of-allah/"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -4809,14 +5139,18 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "verification_note": "Secondary reference table identifies name evidence at 4:149; this is a study pointer, not a substitute for checking the Arabic ayah and scholarly derivation.",
         "study_directory": {
           "source_id": "QURAN_DAILY_DIRECTORY",
           "entry_number": 82,
           "url": "https://qurandaily.org/names-of-allah",
           "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
         },
-        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION",
+        "name_specific_quran_reference": "Quran 4:149",
+        "quran_evidence_kind": "name",
+        "study_source_id": "MYDEENPATH_QURAN_REFERENCE_TABLE",
+        "study_reference_url": "https://mydeenpath.org/en/guides/99-names-of-allah/"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -4867,14 +5201,18 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "verification_note": "Secondary reference table identifies name evidence at 57:9; this is a study pointer, not a substitute for checking the Arabic ayah and scholarly derivation.",
         "study_directory": {
           "source_id": "QURAN_DAILY_DIRECTORY",
           "entry_number": 83,
           "url": "https://qurandaily.org/names-of-allah",
           "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
         },
-        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION",
+        "name_specific_quran_reference": "Quran 57:9",
+        "quran_evidence_kind": "name",
+        "study_source_id": "MYDEENPATH_QURAN_REFERENCE_TABLE",
+        "study_reference_url": "https://mydeenpath.org/en/guides/99-names-of-allah/"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -4932,14 +5270,18 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "verification_note": "Secondary reference table identifies name evidence at 3:26; this is a study pointer, not a substitute for checking the Arabic ayah and scholarly derivation.",
         "study_directory": {
           "source_id": "QURAN_DAILY_DIRECTORY",
           "entry_number": 84,
           "url": "https://qurandaily.org/names-of-allah",
           "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
         },
-        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION",
+        "name_specific_quran_reference": "Quran 3:26",
+        "quran_evidence_kind": "name",
+        "study_source_id": "MYDEENPATH_QURAN_REFERENCE_TABLE",
+        "study_reference_url": "https://mydeenpath.org/en/guides/99-names-of-allah/"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -5009,14 +5351,18 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "verification_note": "Secondary reference table identifies name evidence at 55:27; this is a study pointer, not a substitute for checking the Arabic ayah and scholarly derivation.",
         "study_directory": {
           "source_id": "QURAN_DAILY_DIRECTORY",
           "entry_number": 85,
           "url": "https://qurandaily.org/names-of-allah",
           "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
         },
-        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION",
+        "name_specific_quran_reference": "Quran 55:27",
+        "quran_evidence_kind": "name",
+        "study_source_id": "MYDEENPATH_QURAN_REFERENCE_TABLE",
+        "study_reference_url": "https://mydeenpath.org/en/guides/99-names-of-allah/"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -5068,14 +5414,18 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "verification_note": "Secondary reference table identifies related_word evidence at 3:18; this is a study pointer, not a substitute for checking the Arabic ayah and scholarly derivation.",
         "study_directory": {
           "source_id": "QURAN_DAILY_DIRECTORY",
           "entry_number": 86,
           "url": "https://qurandaily.org/names-of-allah",
           "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
         },
-        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION",
+        "name_specific_quran_reference": "Quran 3:18",
+        "quran_evidence_kind": "related_word",
+        "study_source_id": "MYDEENPATH_QURAN_REFERENCE_TABLE",
+        "study_reference_url": "https://mydeenpath.org/en/guides/99-names-of-allah/"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -5126,14 +5476,18 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "verification_note": "Secondary reference table identifies name evidence at 3:9; this is a study pointer, not a substitute for checking the Arabic ayah and scholarly derivation.",
         "study_directory": {
           "source_id": "QURAN_DAILY_DIRECTORY",
           "entry_number": 87,
           "url": "https://qurandaily.org/names-of-allah",
           "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
         },
-        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION",
+        "name_specific_quran_reference": "Quran 3:9",
+        "quran_evidence_kind": "name",
+        "study_source_id": "MYDEENPATH_QURAN_REFERENCE_TABLE",
+        "study_reference_url": "https://mydeenpath.org/en/guides/99-names-of-allah/"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -5184,14 +5538,18 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "verification_note": "Secondary reference table identifies name evidence at 35:15; this is a study pointer, not a substitute for checking the Arabic ayah and scholarly derivation.",
         "study_directory": {
           "source_id": "QURAN_DAILY_DIRECTORY",
           "entry_number": 88,
           "url": "https://qurandaily.org/names-of-allah",
           "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
         },
-        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION",
+        "name_specific_quran_reference": "Quran 35:15",
+        "quran_evidence_kind": "name",
+        "study_source_id": "MYDEENPATH_QURAN_REFERENCE_TABLE",
+        "study_reference_url": "https://mydeenpath.org/en/guides/99-names-of-allah/"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -5242,14 +5600,18 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "verification_note": "Secondary reference table identifies verb evidence at 53:48; this is a study pointer, not a substitute for checking the Arabic ayah and scholarly derivation.",
         "study_directory": {
           "source_id": "QURAN_DAILY_DIRECTORY",
           "entry_number": 89,
           "url": "https://qurandaily.org/names-of-allah",
           "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
         },
-        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION",
+        "name_specific_quran_reference": "Quran 53:48",
+        "quran_evidence_kind": "verb",
+        "study_source_id": "MYDEENPATH_QURAN_REFERENCE_TABLE",
+        "study_reference_url": "https://mydeenpath.org/en/guides/99-names-of-allah/"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -5300,14 +5662,18 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "verification_note": "This name is listed in the commonly circulated Tirmidhi enumeration but is not found in the Quran as a name according to the cited reference table; do not claim Quranic occurrence.",
         "study_directory": {
           "source_id": "QURAN_DAILY_DIRECTORY",
           "entry_number": 90,
           "url": "https://qurandaily.org/names-of-allah",
           "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
         },
-        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION",
+        "name_specific_quran_reference": null,
+        "quran_evidence_kind": "not_in_quran_as_name",
+        "study_source_id": "MYDEENPATH_QURAN_REFERENCE_TABLE",
+        "study_reference_url": "https://mydeenpath.org/en/guides/99-names-of-allah/"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -5357,14 +5723,18 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "verification_note": "Secondary reference table identifies related_word evidence at 48:11; this is a study pointer, not a substitute for checking the Arabic ayah and scholarly derivation.",
         "study_directory": {
           "source_id": "QURAN_DAILY_DIRECTORY",
           "entry_number": 91,
           "url": "https://qurandaily.org/names-of-allah",
           "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
         },
-        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION",
+        "name_specific_quran_reference": "Quran 48:11",
+        "quran_evidence_kind": "related_word",
+        "study_source_id": "MYDEENPATH_QURAN_REFERENCE_TABLE",
+        "study_reference_url": "https://mydeenpath.org/en/guides/99-names-of-allah/"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -5415,14 +5785,18 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "verification_note": "Secondary reference table identifies related_word evidence at 48:11; this is a study pointer, not a substitute for checking the Arabic ayah and scholarly derivation.",
         "study_directory": {
           "source_id": "QURAN_DAILY_DIRECTORY",
           "entry_number": 92,
           "url": "https://qurandaily.org/names-of-allah",
           "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
         },
-        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION",
+        "name_specific_quran_reference": "Quran 48:11",
+        "quran_evidence_kind": "related_word",
+        "study_source_id": "MYDEENPATH_QURAN_REFERENCE_TABLE",
+        "study_reference_url": "https://mydeenpath.org/en/guides/99-names-of-allah/"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -5471,14 +5845,18 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "verification_note": "Secondary reference table identifies name evidence at 24:35; this is a study pointer, not a substitute for checking the Arabic ayah and scholarly derivation.",
         "study_directory": {
           "source_id": "QURAN_DAILY_DIRECTORY",
           "entry_number": 93,
           "url": "https://qurandaily.org/names-of-allah",
           "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
         },
-        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION",
+        "name_specific_quran_reference": "Quran 24:35",
+        "quran_evidence_kind": "name",
+        "study_source_id": "MYDEENPATH_QURAN_REFERENCE_TABLE",
+        "study_reference_url": "https://mydeenpath.org/en/guides/99-names-of-allah/"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -5528,14 +5906,18 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "verification_note": "Secondary reference table identifies name evidence at 25:31; this is a study pointer, not a substitute for checking the Arabic ayah and scholarly derivation.",
         "study_directory": {
           "source_id": "QURAN_DAILY_DIRECTORY",
           "entry_number": 94,
           "url": "https://qurandaily.org/names-of-allah",
           "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
         },
-        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION",
+        "name_specific_quran_reference": "Quran 25:31",
+        "quran_evidence_kind": "name",
+        "study_source_id": "MYDEENPATH_QURAN_REFERENCE_TABLE",
+        "study_reference_url": "https://mydeenpath.org/en/guides/99-names-of-allah/"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -5586,14 +5968,18 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "verification_note": "Secondary reference table identifies name evidence at 2:117; this is a study pointer, not a substitute for checking the Arabic ayah and scholarly derivation.",
         "study_directory": {
           "source_id": "QURAN_DAILY_DIRECTORY",
           "entry_number": 95,
           "url": "https://qurandaily.org/names-of-allah",
           "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
         },
-        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION",
+        "name_specific_quran_reference": "Quran 2:117",
+        "quran_evidence_kind": "name",
+        "study_source_id": "MYDEENPATH_QURAN_REFERENCE_TABLE",
+        "study_reference_url": "https://mydeenpath.org/en/guides/99-names-of-allah/"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -5643,14 +6029,18 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "verification_note": "Secondary reference table identifies verb evidence at 55:27; this is a study pointer, not a substitute for checking the Arabic ayah and scholarly derivation.",
         "study_directory": {
           "source_id": "QURAN_DAILY_DIRECTORY",
           "entry_number": 96,
           "url": "https://qurandaily.org/names-of-allah",
           "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
         },
-        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION",
+        "name_specific_quran_reference": "Quran 55:27",
+        "quran_evidence_kind": "verb",
+        "study_source_id": "MYDEENPATH_QURAN_REFERENCE_TABLE",
+        "study_reference_url": "https://mydeenpath.org/en/guides/99-names-of-allah/"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -5701,14 +6091,18 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "verification_note": "Secondary reference table identifies plural_of_majestic_verb evidence at 15:23; this is a study pointer, not a substitute for checking the Arabic ayah and scholarly derivation.",
         "study_directory": {
           "source_id": "QURAN_DAILY_DIRECTORY",
           "entry_number": 97,
           "url": "https://qurandaily.org/names-of-allah",
           "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
         },
-        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION",
+        "name_specific_quran_reference": "Quran 15:23",
+        "quran_evidence_kind": "plural_of_majestic_verb",
+        "study_source_id": "MYDEENPATH_QURAN_REFERENCE_TABLE",
+        "study_reference_url": "https://mydeenpath.org/en/guides/99-names-of-allah/"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -5759,14 +6153,18 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "verification_note": "This name is listed in the commonly circulated Tirmidhi enumeration but is not found in the Quran as a name according to the cited reference table; do not claim Quranic occurrence.",
         "study_directory": {
           "source_id": "QURAN_DAILY_DIRECTORY",
           "entry_number": 98,
           "url": "https://qurandaily.org/names-of-allah",
           "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
         },
-        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION",
+        "name_specific_quran_reference": null,
+        "quran_evidence_kind": "not_in_quran_as_name",
+        "study_source_id": "MYDEENPATH_QURAN_REFERENCE_TABLE",
+        "study_reference_url": "https://mydeenpath.org/en/guides/99-names-of-allah/"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -5817,14 +6215,18 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "verification_note": "This name is listed in the commonly circulated Tirmidhi enumeration but is not found in the Quran as a name according to the cited reference table; do not claim Quranic occurrence.",
         "study_directory": {
           "source_id": "QURAN_DAILY_DIRECTORY",
           "entry_number": 99,
           "url": "https://qurandaily.org/names-of-allah",
           "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
         },
-        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION",
+        "name_specific_quran_reference": null,
+        "quran_evidence_kind": "not_in_quran_as_name",
+        "study_source_id": "MYDEENPATH_QURAN_REFERENCE_TABLE",
+        "study_reference_url": "https://mydeenpath.org/en/guides/99-names-of-allah/"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
