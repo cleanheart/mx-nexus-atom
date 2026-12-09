@@ -53,7 +53,7 @@ jobs:
           fi
       - name: Upload independent specialist receipts
         if: always()
-        uses: actions/upload-artifact@0b7f8abb1508181956e8e162db84b466c27e18ce
+        uses: actions/upload-artifact@v4
         with:
           name: mx-cleanheart-five-specialists-${{ github.run_id }}
           path: artifacts/independent-agent-receipts.MX-ATOM-CLEANHEART-004.json
