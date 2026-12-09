@@ -6,22 +6,28 @@ from mx.runtime_mxbc_v2 import run_mxbc_v2
 from mx.typecheck_v2 import TypeCheckError
 
 SOURCES = {
-"en": """fn main() -> Int:
-    const answer: Int = 20 + 22
+"en": """fn add(a: Int, b: Int) -> Int:
+    return a + b
+fn main() -> Int:
+    const answer: Int = add(20, 22)
     if answer == 42:
         return answer
     else:
         return 0
 """,
-"bn": """কাজ main() -> পূর্ণসংখ্যা:
-    ধ্রুব answer: পূর্ণসংখ্যা = ২০ + ২২
+"bn": """কাজ যোগ(ক: পূর্ণসংখ্যা, খ: পূর্ণসংখ্যা) -> পূর্ণসংখ্যা:
+    ফেরত ক + খ
+কাজ main() -> পূর্ণসংখ্যা:
+    ধ্রুব answer: পূর্ণসংখ্যা = যোগ(২০, ২২)
     যদি answer == ৪২:
         ফেরত answer
     নাহলে:
         ফেরত ০
 """,
-"ar": """دالة main() -> عدد_صحيح:
-    ثابت answer: عدد_صحيح = ٢٠ + ٢٢
+"ar": """دالة جمع(أ: عدد_صحيح، ب: عدد_صحيح) -> عدد_صحيح:
+    أرجع أ + ب
+دالة main() -> عدد_صحيح:
+    ثابت answer: عدد_صحيح = جمع(٢٠، ٢٢)
     إذا answer == ٤٢:
         أرجع answer
     وإلا:
@@ -81,6 +87,22 @@ class NativeGrammarV03Tests(unittest.TestCase):
         ):
             with self.assertRaises(TypeCheckError):
                 parse_native(source,"en")
+
+
+    def test_harakat_identifier_and_bidi_control_policy(self):
+        from mx.lexer_v2 import LexError
+        source="دالة بِسْم() -> عدد_صحيح:\\n    أرجع ٤٢\\n"
+        cfg,_=compile_native(source,"ar",entry="بِسْم")
+        self.assertEqual(run_mxbc_v2(encode_mxbc_v2(cfg))["value"],42)
+        with self.assertRaises(LexError):
+            parse_native("دالة safe\\u202ename() -> عدد_صحيح:\\n    أرجع 1\\n","ar")
+
+    def test_keyword_and_digits_are_preserved_inside_comments_and_strings(self):
+        from mx.native_grammar_v03 import _translate
+        line='const value: Int = 42 # return ٤٢'
+        self.assertEqual(_translate(line,"en"),'let value: Int = 42 # return ٤٢')
+        arabic='ثابت x: عدد_صحيح = ٤٢ # ثابت ٤٢'
+        self.assertEqual(_translate(arabic,"ar"),'let x: Int = 42 # ثابت ٤٢')
 
     def test_type_mismatch_rejected(self):
         source="fn main() -> Int:\n    let flag: Bool = 1\n    return 0\n"
