@@ -18,6 +18,37 @@ jobs:
     environment:
       name: cleanheart-independent-review
     steps:
+      - name: Discover current OpenRouter free model catalogue (GET only, no inference)
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          import urllib.request
+
+          key = os.environ.get("OPENROUTER_API_KEY", "")
+          headers = {"Accept": "application/json"}
+          if key:
+              headers["Authorization"] = "Bearer " + key
+          request = urllib.request.Request(
+              "https://openrouter.ai/api/v1/models", headers=headers, method="GET"
+          )
+          with urllib.request.urlopen(request, timeout=20) as response:
+              payload = json.load(response)
+          models = payload.get("data", [])
+          free = []
+          for model in models:
+              pricing = model.get("pricing", {})
+              if str(pricing.get("prompt")) == "0" and str(pricing.get("completion")) == "0":
+                  free.append(model)
+          free.sort(key=lambda item: item.get("id", ""))
+          print(f"OpenRouter catalogue models: {len(models)}")
+          print(f"Models with zero prompt/completion price: {len(free)}")
+          for model in free[:100]:
+              print(model.get("id", ""))
+          print("GET catalogue only; no model inference or token spend.")
+          PY
       - name: Report configured credential and model-variable names only
         env:
           KEY_OPENAI: ${{ secrets.OPENAI_API_KEY }}
