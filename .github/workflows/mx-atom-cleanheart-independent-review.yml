@@ -46,11 +46,11 @@ jobs:
           OPENROUTER_MODEL_MATH: google/gemma-4-31b-it:free
           OPENROUTER_MODEL_SECURITY: particle-ai/particle-1:free
           OPENROUTER_MODEL_SKEPTIC: meta/muse-ember-1.1:free
-          OPENROUTER_MODEL_ARABIC_FALLBACKS: ${{ vars.OPENROUTER_MODEL_ARABIC_FALLBACKS }}
-          OPENROUTER_MODEL_COMPILER_FALLBACKS: ${{ vars.OPENROUTER_MODEL_COMPILER_FALLBACKS }}
-          OPENROUTER_MODEL_MATH_FALLBACKS: ${{ vars.OPENROUTER_MODEL_MATH_FALLBACKS }}
-          OPENROUTER_MODEL_SECURITY_FALLBACKS: ${{ vars.OPENROUTER_MODEL_SECURITY_FALLBACKS }}
-          OPENROUTER_MODEL_SKEPTIC_FALLBACKS: ${{ vars.OPENROUTER_MODEL_SKEPTIC_FALLBACKS }}
+                    OPENROUTER_MODEL_ARABIC_FALLBACKS: ${{ vars.          OPENROUTER_MODEL_ARABIC_FALLBACKS || 'nvidia/nemotron-3-ultra-550b-a55b:free,baidu/ernie-5.5-flash-preview:free' }}
+                    OPENROUTER_MODEL_COMPILER_FALLBACKS: ${{ vars.          OPENROUTER_MODEL_COMPILER_FALLBACKS || 'nvidia/nemotron-3-ultra-550b-a55b:free,cohere/north-mini-code:free' }}
+                    OPENROUTER_MODEL_MATH_FALLBACKS: ${{ vars.          OPENROUTER_MODEL_MATH_FALLBACKS || 'nvidia/nemotron-3-ultra-550b-a55b:free,meta/muse-ember-1.1:free' }}
+                    OPENROUTER_MODEL_SECURITY_FALLBACKS: ${{ vars.          OPENROUTER_MODEL_SECURITY_FALLBACKS || 'nvidia/nemotron-3-ultra-550b-a55b:free,baidu/ernie-5.5-flash-preview:free' }}
+                    OPENROUTER_MODEL_SKEPTIC_FALLBACKS: ${{ vars.          OPENROUTER_MODEL_SKEPTIC_FALLBACKS || 'nvidia/nemotron-3-ultra-550b-a55b:free,google/gemma-4-26b-a4b-it:free' }}
           GITHUB_RUN_ID: ${{ github.run_id }}
         run: |
           python -m mx.independent_agents \
@@ -63,7 +63,7 @@ jobs:
         if: always()
         run: |
           if [ -f artifacts/independent-agent-receipts.MX-ATOM-CLEANHEART-004.json ]; then
-            python -m jsonschema -i artifacts/independent-agent-receipts.MX-ATOM-CLEANHEART-004.json research/cleanheart/independent-agent-run.schema.v0.3.json
+            python -m jsonschema -i artifacts/independent-agent-receipts.MX-ATOM-CLEANHEART-004.json research/cleanheart/independent-agent-run.schema.v0.4.json
           fi
       - name: Upload model-session receipts
         if: always()
