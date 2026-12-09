@@ -59,5 +59,28 @@ class MultilingualFrontendV03Tests(unittest.TestCase):
         with self.assertRaises(ValueError):
             parse_multilingual(ENGLISH, "mixed")
 
+
+    def test_arabic_harakat_and_bengali_dependent_vowel_identifiers(self):
+        arabic = "دالة بِسْم(س: عدد_صحيح) -> عدد_صحيح { أرجع س + 1 }"
+        bengali = "কাজ যোগফল(কা: পূর্ণসংখ্যা) -> পূর্ণসংখ্যা { ফেরত কা + ১ }"
+        ar_program = parse_multilingual(arabic, "ar")
+        bn_program = parse_multilingual(bengali, "bn")
+        self.assertEqual(ar_program.functions[0].name, "بِسْم")
+        self.assertEqual(bn_program.functions[0].name, "যোগফল")
+        self.assertEqual(run_ir_v2(compile_v2(ar_program, entry="بِسْم"), [41])["value"], 42)
+        self.assertEqual(run_ir_v2(compile_v2(bn_program, entry="যোগফল"), [41])["value"], 42)
+
+    def test_invalid_identifier_and_bidi_override_rejected(self):
+        from mx.lexer_v2 import LexError
+        with self.assertRaises(LexError):
+            parse_multilingual("دالة ِاسم() -> عدد_صحيح { أرجع 1 }", "ar")
+        with self.assertRaises(LexError):
+            parse_multilingual("دالة safe\\u202ename() -> عدد_صحيح { أرجع 1 }", "ar")
+
+    def test_invalid_function_call_arity_rejected(self):
+        source = "কাজ যোগ(ক: পূর্ণসংখ্যা, খ: পূর্ণসংখ্যা) -> পূর্ণসংখ্যা { ফেরত ক + খ } কাজ প্রধান() -> পূর্ণসংখ্যা { ফেরত যোগ(৪২) }"
+        with self.assertRaises(TypeCheckError):
+            check_program(parse_multilingual(source, "bn"))
+
 if __name__ == "__main__":
     unittest.main()

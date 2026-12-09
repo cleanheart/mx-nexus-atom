@@ -10,7 +10,7 @@
 - Token-level keyword, numeral and Arabic comma mapping preserves original source offsets.
 - Span-free alpha-normalized canonical AST plus SHA-256 semantic digest.
 - Three paired source fixtures and tests for canonical AST equality and runtime result 42.
-- Negative tests for undefined variable, type mismatch, duplicate declaration, malformed source and unsupported language mode.
+- Negative tests for undefined variable, type mismatch, duplicate declaration, malformed source, invalid function arity, invalid identifier, combining-mark start, bidi override and unsupported language mode. Arabic harakat and Bengali dependent vowel identifiers are tested end-to-end.
 
 ## Limits
 - Braced v0.2 grammar retained; proposed indentation syntax not implemented.
