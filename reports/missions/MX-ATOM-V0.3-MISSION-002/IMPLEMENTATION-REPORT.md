@@ -1,6 +1,6 @@
 # MX-ATOM-V0.3-MISSION-002 — Implementation Report
 
-**Status: PARTIAL / CI VERIFICATION PENDING. Do not mark Mission Complete.**
+**Status: PARTIAL — tested native-grammar prototype PASS; full mission remains incomplete.**
 
 ## Audited baseline
 
@@ -60,4 +60,4 @@ The new grammar lowers into the existing v0.2 AST classes. Existing static type 
 4. Add full three-language differential conformance for nested scopes, if/else, loops, all operators, malformed input and diagnostics.
 5. Verify main and protected compatibility refs before any future approval request.
 
-This report is evidence of a partial implementation, not a standard freeze or completion declaration.
+This report is evidence of a partial implementation, not a standard freeze or completion declaration. A report-only commit follows the tested implementation; its own exact-head CI must be checked before the report itself is considered final.
