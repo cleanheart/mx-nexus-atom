@@ -46,6 +46,9 @@ class SacredNativeFrontendV04Tests(unittest.TestCase):
         self.assertEqual(len(result.native_ast.sacred_references), 1)
         self.assertEqual(result.native_ast.sacred_references[0].stable_id, "ATOM.SACRED.ASM-001")
         self.assertEqual(result.native_ast.sacred_references[0].location.line, 2)
+        semantic_refs = result.semantic_result.semantic_ir["sacred_vocabulary_references"]
+        self.assertEqual(semantic_refs[0]["stable_id"], "ATOM.SACRED.ASM-001")
+        self.assertEqual(semantic_refs[0]["kind"], "SacredVocabularyReference")
         self.assertTrue(result.mxbc_v2)
         executed, value = execute_native_v04(source, "en", entry="main")
         self.assertEqual(value["value"], 42)
