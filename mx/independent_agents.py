@@ -284,6 +284,7 @@ def run_five_specialists(
             "evidence": [],
             "confidence": "NOT_ASSESSED",
             "unresolved_questions": [],
+            "attempts": [],
         }
         if not key or not model:
             record["unresolved_questions"] = [
