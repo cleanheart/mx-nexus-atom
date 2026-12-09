@@ -46,6 +46,14 @@ class ControlPlaneFlowTests(unittest.TestCase):
         self.assertEqual(verdict["verdict"],"verified",msg=repr(verdict))
         status,done=self.request("POST",f"/api/v1/missions/{mid}/verification",verdict,api.WORKER_TOKEN)
         self.assertEqual(status,200);self.assertEqual(done["status"],"verified")
+        status,history=self.request("GET","/api/v1/agents/research-worker-1/research",token=api.OWNER_TOKEN)
+        self.assertEqual(status,200);self.assertEqual(history["count"],1)
+        self.assertEqual(history["research"][0]["id"],mid)
+        self.assertEqual(history["research"][0]["result_json"]["model_ref"],"vendor/model:Q4")
+        self.assertEqual(history["research"][0]["verification_json"]["verdict"],"verified")
+    def test_agent_history_requires_owner_auth(self):
+        status,body=self.request("GET","/api/v1/agents/research-worker-1/research")
+        self.assertEqual(status,401);self.assertEqual(body["error"],"unauthorized")
     def test_owner_auth_required(self):
         status,body=self.request("POST","/api/v1/missions",{"task":"x","source_sha":"a"*40})
         self.assertEqual(status,401);self.assertEqual(body["error"],"unauthorized")
