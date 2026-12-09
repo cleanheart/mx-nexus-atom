@@ -53,3 +53,12 @@ All five use `OPENROUTER_API_KEY` and the OpenRouter chat-completions endpoint. 
 - The workflow is gated by `MX_CLEANHEART_AGENT_RUN_ENABLED=true` and `MX_CLEANHEART_EXECUTION_MODE=openrouter-free-model-pool-v1`. Only model IDs ending in `:free` are accepted; paid or unverified routes fail closed.
 - The current workflow assigns ten catalogue-confirmed free text-model IDs across five specialist seats, with at most two distinct model attempts per seat. The OpenRouter free daily quota may still block calls; no credits or paid endpoints may be used without Owner approval.
 - A separate provider-inventory workflow reports only whether known API secret names and model variables exist; it never prints secret values and makes no inference requests.
+- Provider inventory Run #1/#2 (2026-12-09) found only `OPENROUTER_API_KEY` configured among the checked 19 provider secret names. Direct OpenAI, Anthropic, Gemini, and other provider keys were not found in the repository/environment scope inspected. No secret values were printed.
+- OpenRouter GET catalogue Run #2 listed 15 zero-price entries; 10 text-capable model IDs were selected for the five seats (primary + one fallback):
+  - Arabic: `google/gemma-4-31b-it:free` → `liquid/lfm-3-1.7b:free`
+  - Compiler: `recursive/flint-v1.1:free` → `nvidia/nemotron-3.5-lightning:free`
+  - Mathematics: `nvidia/nemotron-3-ultra-550b-a55b:free` → `google/gemma-4-26b-a4b-it:free`
+  - Security: `particle-ai/particle-1:free` → `nvidia/nemotron-3.5-super-vl:free`
+  - Skeptic: `meta/muse-ember-1.1:free` → `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free`
+- These are ten model routes through one OpenRouter gateway, not ten independent provider integrations. Inventory did not find the model-pool variables in GitHub; the workflow now supplies the catalogue-verified IDs as defaults while still allowing Owner-configured free model overrides.
+- Run #45 confirmed the OpenRouter free daily quota had zero remaining requests and a reset at 2026-12-10 00:00 UTC. No further inference calls should be attempted before that reset; no credits or paid routes are authorized.
