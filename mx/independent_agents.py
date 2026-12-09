@@ -475,6 +475,18 @@ def _validate_specialist_configuration() -> None:
         raise ValueError(f"Missing provider adapters for configured specialists: {sorted(missing_adapters)}")
     if configured != {"openrouter"}:
         raise ValueError("This mission runner is configured for the existing OpenRouter model pool only.")
+    primary_models = [os.environ.get(seat["model_env"], "").strip() for seat in SEATS]
+    if any(not model for model in primary_models):
+        raise ValueError("Every specialist must have a configured primary model.")
+    if len(set(primary_models)) != len(SEATS):
+        raise ValueError("Each specialist must use a distinct primary model.")
+    all_models = list(primary_models)
+    for seat in SEATS:
+        fallback_key = seat["model_env"] + "_FALLBACKS"
+        all_models.extend(x.strip() for x in os.environ.get(fallback_key, "").split(",") if x.strip())
+    non_free = [model for model in all_models if not model.endswith(":free")]
+    if non_free:
+        raise ValueError("Paid or unverified model routes are blocked; configure only :free model IDs.")
 
 def _credentials_from_env() -> dict[str, dict]:
     return {
