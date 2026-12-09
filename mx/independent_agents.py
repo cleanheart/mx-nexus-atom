@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import argparse
 from concurrent.futures import ThreadPoolExecutor
+from threading import Event, Lock
 import datetime as dt
 import hashlib
 import json
@@ -295,13 +296,15 @@ def run_five_specialists(
 
     calls = provider_calls or PROVIDER_CALLS
     started = _utc_now()
+    # Serialize provider requests so a quota/billing stop blocks every not-yet-started seat.
+    quota_exhausted = Event()
+    provider_call_lock = Lock()
 
     def execute_seat(seat: dict) -> dict:
         provider = seat["provider"]
         config = credentials.get(provider, {})
         key = config.get("api_key", "")
         model = config.get("models", {}).get(seat["model_env"], "")
-        started_at = _utc_now()
         record = {
             "schema_version": "0.4.0",
             "mission_id": mission_id,
@@ -336,9 +339,6 @@ def run_five_specialists(
             ]
             return record
         prompt = build_prompt(mission_id, base_sha, task_brief, seat)
-        record["input_sha256"] = _sha256(prompt)
-        record["started_at"] = started_at
-        record["api_request_attempted"] = True
         attempts = []
         fallback_models = [x.strip() for x in os.environ.get(
             seat["model_env"] + "_FALLBACKS", "").split(",") if x.strip()]
@@ -348,10 +348,24 @@ def run_five_specialists(
         final_error = None
         review = None
         allowed_paths = {item["path"] for item in (source_manifest or []) if item.get("status") != "MISSING"}
+        quota_blocked_before_call = False
         for attempt_number, candidate in enumerate(model_candidates, start=1):
             attempt_started = _utc_now()
             try:
-                answer, provider_request_id, served_model = calls[provider](prompt, key, candidate)
+                with provider_call_lock:
+                    if quota_exhausted.is_set():
+                        quota_blocked_before_call = True
+                        break
+                    if not record["api_request_attempted"]:
+                        record["input_sha256"] = _sha256(prompt)
+                        record["started_at"] = attempt_started
+                    record["api_request_attempted"] = True
+                    try:
+                        answer, provider_request_id, served_model = calls[provider](prompt, key, candidate)
+                    except ProviderError as exc:
+                        if getattr(exc, "status_code", None) in (402, 403, 429):
+                            quota_exhausted.set()
+                        raise
                 if not isinstance(answer, str) or not answer:
                     raise ProviderError("OpenRouter returned an invalid response")
                 answer = answer[:MAX_RESPONSE_CHARS]
@@ -381,7 +395,7 @@ def run_five_specialists(
                     "retry_after_seconds": getattr(exc, "retry_after_seconds", None),
                     "error": str(exc)[:180],
                 })
-                retryable = isinstance(exc, ValueError) or getattr(exc, "status_code", None) in (429, 500, 502, 503, 504) or getattr(exc, "status_code", None) is None
+                retryable = isinstance(exc, ValueError) or getattr(exc, "status_code", None) in (500, 502, 503, 504) or getattr(exc, "status_code", None) is None
                 if attempt_number >= len(model_candidates) or not retryable:
                     break
                 if attempt_number < len(model_candidates):
@@ -391,6 +405,18 @@ def run_five_specialists(
                     delay = min(2 ** (attempt_number - 1), 8) + random.uniform(0.0, 0.5)
                 import time
                 time.sleep(delay)
+        if quota_blocked_before_call:
+            record.update({
+                "provider": None,
+                "run_id": None,
+                "api_request_attempted": False,
+                "started_at": None,
+                "input_sha256": None,
+                "status": "NOT_RUN",
+                "bismillah_admission": "NOT_RUN",
+                "unresolved_questions": ["Provider quota, billing, or access stop was reached by an earlier seat; no API request was made for this seat."],
+            })
+            return record
         record["attempts"] = attempts
         if final_error is None and answer is not None and review is not None:
             record.update({
@@ -465,6 +491,17 @@ def run_five_specialists(
         },
     }
 
+def _require_specialist_execution_gates() -> None:
+    """Fail closed unless both owner gates and a fresh free-quota confirmation are true."""
+    required = (
+        "MX_CLEANHEART_AGENT_RUN_ENABLED",
+        "MX_CLEANHEART_RUN_SPECIALISTS",
+        "MX_CLEANHEART_FREE_QUOTA_AVAILABLE",
+    )
+    missing = [name for name in required if os.environ.get(name) != "true"]
+    if missing:
+        raise ValueError("External specialist API calls blocked; required gates are not all true: " + ", ".join(missing))
+
 def _validate_specialist_configuration() -> None:
     """Validate five specialist seats; vendor independence is not an admission requirement."""
     if len(SEATS) != 5 or len({seat["agent_id"] for seat in SEATS}) != 5:
@@ -505,6 +542,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--require-all", action="store_true")
     args = parser.parse_args(argv)
     try:
+        _require_specialist_execution_gates()
         if os.environ.get("MX_CLEANHEART_EXECUTION_MODE") != "openrouter-free-model-pool-v1":
             raise ValueError("External calls blocked: expected the approved OpenRouter free-model-pool execution mode.")
         _validate_specialist_configuration()
