@@ -35,14 +35,14 @@ def _prepare_source(source: str) -> str:
     for ch in source:
         if in_comment:
             out.append(ch)
-            if ch in "\\r\\n":
+            if ch in "\r\n":
                 in_comment = False
             continue
         if in_string:
             out.append(ch)
             if escaped:
                 escaped = False
-            elif ch == "\\\\":
+            elif ch == "\\":
                 escaped = True
             elif ch == '"':
                 in_string = False
@@ -60,7 +60,6 @@ def _prepare_source(source: str) -> str:
         else:
             out.append(ch)
     return "".join(out)
-
 
 def parse_multilingual(source: str, language: str = "en") -> Program:
     """Parse en/bn/ar source into the exact shared canonical AST node classes."""
