@@ -164,6 +164,16 @@ class IndependentAgentTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "External specialist API calls blocked"):
                     _require_specialist_execution_gates()
 
+    def test_v04_schema_attempt_contract_is_exactly_two_and_ten_calls(self):
+        schema_path = Path(__file__).resolve().parents[1] / "research" / "cleanheart" / "independent-agent-run.schema.v0.4.json"
+        schema = json.loads(schema_path.read_text(encoding="utf-8"))
+        Draft202012Validator.check_schema(schema)
+        self.assertEqual(schema["properties"]["actual_provider_calls"]["maximum"], 10)
+        self.assertEqual(schema["properties"]["policy"]["properties"]["max_attempts_per_seat"]["const"], 2)
+        attempts = schema["properties"]["receipts"]["items"]["properties"]["attempts"]
+        self.assertEqual(attempts["maxItems"], 2)
+        self.assertEqual(attempts["items"]["properties"]["attempt"]["maximum"], 2)
+
     def test_two_attempt_limit_is_enforced_and_matches_v04_schema(self):
         fallbacks = {
             seat["model_env"] + "_FALLBACKS": "fallback/one:free,fallback/two:free,fallback/three:free"
