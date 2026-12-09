@@ -168,8 +168,8 @@ class IndependentAgentTests(unittest.TestCase):
         }
         def model(prompt, key, requested_model):
             if requested_model != "fallback/recovery-model":
-                return "Hello\nnot JSON", "request-no-bismillah", requested_model
-            answer = PREFIX + "\\n" + json.dumps({
+                return "Hello", "request-no-bismillah", requested_model
+            answer = PREFIX + "\n" + json.dumps({
                 "findings": ["fallback review completed"],
                 "counterexamples": [],
                 "evidence": ["mx/independent_agents.py:run_five_specialists"],
