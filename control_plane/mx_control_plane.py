@@ -121,10 +121,13 @@ class Handler(BaseHTTPRequestHandler):
         if agent_research:
             if not self.auth("owner"): return
             agent_id=agent_research.group(1)
-            if agent_id not in {x[0] for x in KNOWN_AGENTS}:
+            aliases={"qwenCoder":"research-worker-1","adversarial-verification-agent":"verification-worker-2"}
+            valid_ids={x[0] for x in KNOWN_AGENTS}|{"research-worker-1","verification-worker-2"}
+            if agent_id not in valid_ids:
                 self.send_json(404,{"error":"agent_not_found"});return
+            worker_id=aliases.get(agent_id,agent_id)
             with database() as db:
-                rows=db.execute("SELECT id,task,source_sha,status,created,updated,research_worker,verify_worker,result_json,result_sha256,verification_json FROM missions WHERE research_worker=? OR verify_worker=? ORDER BY created DESC LIMIT 100",(agent_id,agent_id)).fetchall()
+                rows=db.execute("SELECT id,task,source_sha,status,created,updated,research_worker,verify_worker,result_json,result_sha256,verification_json FROM missions WHERE research_worker=? OR verify_worker=? ORDER BY created DESC LIMIT 100",(worker_id,worker_id)).fetchall()
             history=[]
             for row in rows:
                 item=dict(row)
