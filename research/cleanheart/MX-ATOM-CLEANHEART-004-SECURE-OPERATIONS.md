@@ -50,7 +50,7 @@ The current GitHub integration cannot read or change branch-protection settings.
 The PR must remain OPEN and DRAFT for this mission.
 
 ## Important limits
-- The API credentials, Environment protection, and enable switch are not provisioned by repository code. The Owner must configure them in GitHub. The specialist workflow is intentionally skipped until `MX_CLEANHEART_AGENT_RUN_ENABLED=true`.
+- The API credentials, Environment protection, and enable switch are not provisioned by repository code. The Owner must configure them in GitHub. The specialist workflow is intentionally skipped until the repository variable `MX_CLEANHEART_AGENT_RUN_ENABLED=true` is available.
 - A successful provider response is an expert opinion, not test evidence, source correctness, religious authority, or Owner approval.
 - A missing key, provider failure, invalid response, or failed Bismillah admission is NOT_RUN / FAILED / DISQUALIFIED, never PASS.
 - This workflow does not apply AI suggestions to source files.
