@@ -47,7 +47,7 @@ jobs:
           OPENROUTER_MODEL_SECURITY: particle-ai/particle-1:free
           OPENROUTER_MODEL_SKEPTIC: meta/muse-ember-1.1:free
           OPENROUTER_MODEL_ARABIC_FALLBACKS: ${{ vars.OPENROUTER_MODEL_ARABIC_FALLBACKS || 'nvidia/nemotron-3-ultra-550b-a55b:free,baidu/ernie-5.5-flash-preview:free' }}
-          OPENROUTER_MODEL_COMPILER_FALLBACKS: ${{ vars.OPENROUTER_MODEL_COMPILER_FALLBACKS || 'nvidia/nemotron-3-ultra-550b-a55b:free,cohere/north-mini-code:free' }}
+          OPENROUTER_MODEL_COMPILER_FALLBACKS: ${{ vars.OPENROUTER_MODEL_COMPILER_FALLBACKS || 'nvidia/nemotron-3-ultra-550b-a55b:free,nvidia/nemotron-3.5-super-vl:free' }}
           OPENROUTER_MODEL_MATH_FALLBACKS: ${{ vars.OPENROUTER_MODEL_MATH_FALLBACKS || 'nvidia/nemotron-3-ultra-550b-a55b:free,meta/muse-ember-1.1:free' }}
           OPENROUTER_MODEL_SECURITY_FALLBACKS: ${{ vars.OPENROUTER_MODEL_SECURITY_FALLBACKS || 'nvidia/nemotron-3-ultra-550b-a55b:free,baidu/ernie-5.5-flash-preview:free' }}
           OPENROUTER_MODEL_SKEPTIC_FALLBACKS: ${{ vars.OPENROUTER_MODEL_SKEPTIC_FALLBACKS || 'nvidia/nemotron-3-ultra-550b-a55b:free,google/gemma-4-26b-a4b-it:free' }}
