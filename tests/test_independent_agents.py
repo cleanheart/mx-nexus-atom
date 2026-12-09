@@ -73,7 +73,8 @@ class IndependentAgentTests(unittest.TestCase):
         self.assertEqual(len(calls), 5)
         self.assertEqual(result["actual_provider_calls"], 5)
         self.assertEqual(result["admitted_specialists"], 5)
-        self.assertEqual(result["acceptance"], "PASS")
+        self.assertEqual(result["acceptance"], "BLOCKED")
+        self.assertFalse(result["policy"]["five_independent_vendors"])
         self.assertTrue(all(x["provider"] == "openrouter" for x in result["receipts"]))
         self.assertEqual({x["model"] for x in result["receipts"]}, set(MODELS.values()))
         self.assertEqual(len({x["independent_session_id"] for x in result["receipts"]}), 5)
@@ -82,6 +83,20 @@ class IndependentAgentTests(unittest.TestCase):
         self.assertTrue(all(x["provider_request_id"] == "openrouter-request-123" for x in result["receipts"]))
         self.assertTrue(all(len(x["input_sha256"]) == 64 and len(x["output_sha256"]) == 64 for x in result["receipts"]))
         self.assertTrue(result["policy"]["provider_sessions_via_single_gateway"])
+        self.assertFalse(result["policy"]["five_independent_vendors"])
+
+    def test_single_gateway_never_satisfies_five_vendor_acceptance(self):
+        def model(prompt, key, requested_model):
+            answer = PREFIX + "\\n" + json.dumps({
+                "findings": ["reviewed"], "counterexamples": [],
+                "evidence": ["mx/independent_agents.py:run_five_specialists"],
+                "confidence": "MEDIUM", "risk_level": "LOW", "unresolved_questions": []
+            })
+            return answer, "shared-gateway-request", requested_model
+        result = run_five_specialists(MISSION_ID, BASE, BRIEF, credentials(),
+            "github-actions:vendor-gate", {"openrouter": model})
+        self.assertEqual(result["admitted_specialists"], 5)
+        self.assertEqual(result["acceptance"], "BLOCKED")
         self.assertFalse(result["policy"]["five_independent_vendors"])
 
     def test_completed_and_not_run_receipts_match_v04_schema(self):
