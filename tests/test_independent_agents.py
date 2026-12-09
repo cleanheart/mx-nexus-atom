@@ -87,7 +87,7 @@ class IndependentAgentTests(unittest.TestCase):
 
     def test_single_gateway_never_satisfies_five_vendor_acceptance(self):
         def model(prompt, key, requested_model):
-            answer = PREFIX + "\\n" + json.dumps({
+            answer = PREFIX + "\n" + json.dumps({
                 "findings": ["reviewed"], "counterexamples": [],
                 "evidence": ["mx/independent_agents.py:run_five_specialists"],
                 "confidence": "MEDIUM", "risk_level": "LOW", "unresolved_questions": []
