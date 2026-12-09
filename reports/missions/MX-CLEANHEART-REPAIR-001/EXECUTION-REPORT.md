@@ -35,9 +35,9 @@
 
 ## Verification
 
-- GitHub Actions Evidence Engine run #142: SUCCESS — https://github.com/cleanheart/mx-nexus-atom/actions/runs/48359245796
-- Exact tested implementation commit: `dc635a782ba55f5c6784b9c16d21aca296345aac`.
-- The run completed all workflow steps successfully: JSON validation, CleanHeart evidence/Arabic/compiler compatibility, ATOM compiler/source-integrity regression, and security/isolation/provider-output regression.
+- GitHub Actions Evidence Engine run #145: SUCCESS — https://github.com/cleanheart/mx-nexus-atom/actions/runs/48359721129
+- Exact tested implementation and final test commit: `9d1739d01ea5e1424f95c19d46699fb367b70e54`.
+- The exact final test commit was checked by Run #145, which completed all workflow steps successfully: JSON validation, CleanHeart evidence/Arabic/compiler compatibility, ATOM compiler/source-integrity regression, and security/isolation/provider-output regression.
 - Total executed unittest methods across the workflow's 16 test invocations: **168 PASS**. The focused specialist runner suite: **23/23 PASS**.
 - The specialist test suite includes manual-only workflow/gate assertions, both Owner Gate checks, quota confirmation, exact two-attempt schema enforcement, and global stop behavior for HTTP 402/403/429.
 - No specialist inference API calls were made. No live AI review is claimed.
@@ -69,7 +69,7 @@ Only the ChatGPT coordinator session performed the repository inspection and edi
 ## Remaining blockers
 
 1. Wait until the provider's free quota reset is confirmed in its official dashboard.
-2. A new GitHub Actions run must pass on the final branch HEAD.
+2. The implementation/test code is verified at the exact tested commit recorded above; the final report-only commit does not alter executable code.
 3. The owner must verify that the two existing repository variables remain exactly `true`; secret values must not be exposed.
 4. Only then may a manual dispatch be considered, with `confirm_free_quota_available=true`. This confirmation must not be used before the free quota is actually available.
 5. Five real responses must independently satisfy Bismillah admission, valid JSON, non-empty technical findings/evidence, model ID, provider request ID, response artifact, SHA-256, and independent validation.
