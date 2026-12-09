@@ -161,6 +161,36 @@ class IndependentAgentTests(unittest.TestCase):
             self.assertEqual([attempt["status"] for attempt in receipt["attempts"]], ["FAILED", "SUCCESS"])
             self.assertEqual(receipt["model"], "fallback/recovery-model")
 
+    def test_valid_fallback_cannot_repair_first_response_admission_failure(self):
+        fallback_env = {
+            seat["model_env"] + "_FALLBACKS": "fallback/recovery-model"
+            for seat in SEATS
+        }
+        def model(prompt, key, requested_model):
+            if requested_model != "fallback/recovery-model":
+                return "Hello\nnot JSON", "request-no-bismillah", requested_model
+            answer = PREFIX + "\\n" + json.dumps({
+                "findings": ["fallback review completed"],
+                "counterexamples": [],
+                "evidence": ["mx/independent_agents.py:run_five_specialists"],
+                "confidence": "MEDIUM",
+                "risk_level": "LOW",
+                "unresolved_questions": [],
+            })
+            return answer, "request-fallback-valid", requested_model
+
+        with patch.dict(os.environ, fallback_env):
+            result = run_five_specialists(
+                MISSION_ID, BASE, BRIEF, credentials(),
+                "github-actions:first-prefix-gate", {"openrouter": model},
+            )
+        self.assertEqual(result["actual_provider_calls"], 10)
+        self.assertEqual(result["admitted_specialists"], 0)
+        for receipt in result["receipts"]:
+            self.assertEqual(receipt["status"], "DISQUALIFIED")
+            self.assertEqual(receipt["bismillah_admission"], "FAIL")
+            self.assertEqual(receipt["first_response_prefix"], "Hello")
+
     def test_bismillah_without_valid_json_is_disqualified(self):
         def model(prompt, key, requested_model):
             return PREFIX + "\nFindings\n- prose is not JSON", "request-invalid-json", requested_model
