@@ -206,10 +206,12 @@ class IndependentAgentTests(unittest.TestCase):
         self.assertEqual(len(calls), 1)
         self.assertEqual(result["actual_provider_calls"], 1)
         self.assertEqual(result["acceptance"], "BLOCKED")
-        self.assertEqual(result["receipts"][0]["status"], "FAILED")
-        self.assertEqual(len(result["receipts"][0]["attempts"]), 1)
-        self.assertTrue(all(receipt["status"] == "NOT_RUN" for receipt in result["receipts"][1:]))
-        self.assertTrue(all(not receipt["api_request_attempted"] for receipt in result["receipts"][1:]))
+        failed = [receipt for receipt in result["receipts"] if receipt["status"] == "FAILED"]
+        not_run = [receipt for receipt in result["receipts"] if receipt["status"] == "NOT_RUN"]
+        self.assertEqual(len(failed), 1)
+        self.assertEqual(len(failed[0]["attempts"]), 1)
+        self.assertEqual(len(not_run), 4)
+        self.assertTrue(all(not receipt["api_request_attempted"] for receipt in not_run))
 
     def test_invalid_json_retries_next_model_before_disqualification(self):
         fallback_env = {
