@@ -187,31 +187,33 @@ class IndependentAgentTests(unittest.TestCase):
         self.assertTrue(all(attempt["attempt"] <= 2 for receipt in result["receipts"] for attempt in receipt["attempts"]))
 
     def test_quota_exhaustion_stops_fallbacks_and_all_later_seat_calls(self):
-        calls = []
-        def quota_exhausted(prompt, key, requested_model):
-            calls.append(requested_model)
-            raise ProviderError("OpenRouter quota exhausted", status_code=429)
-        fallback_env = {
-            seat["model_env"] + "_FALLBACKS": "fallback/recovery:free"
-            for seat in SEATS
-        }
-        with patch.dict(os.environ, fallback_env):
-            result = run_five_specialists(
-                MISSION_ID, BASE, BRIEF, credentials(),
-                "github-actions:quota-stop", {"openrouter": quota_exhausted},
-            )
         schema_path = Path(__file__).resolve().parents[1] / "research" / "cleanheart" / "independent-agent-run.schema.v0.4.json"
         schema = json.loads(schema_path.read_text(encoding="utf-8"))
-        Draft202012Validator(schema).validate(result)
-        self.assertEqual(len(calls), 1)
-        self.assertEqual(result["actual_provider_calls"], 1)
-        self.assertEqual(result["acceptance"], "BLOCKED")
-        failed = [receipt for receipt in result["receipts"] if receipt["status"] == "FAILED"]
-        not_run = [receipt for receipt in result["receipts"] if receipt["status"] == "NOT_RUN"]
-        self.assertEqual(len(failed), 1)
-        self.assertEqual(len(failed[0]["attempts"]), 1)
-        self.assertEqual(len(not_run), 4)
-        self.assertTrue(all(not receipt["api_request_attempted"] for receipt in not_run))
+        for status_code in (402, 403, 429):
+            with self.subTest(status_code=status_code):
+                calls = []
+                def quota_exhausted(prompt, key, requested_model):
+                    calls.append(requested_model)
+                    raise ProviderError("OpenRouter quota or billing stop", status_code=status_code)
+                fallback_env = {
+                    seat["model_env"] + "_FALLBACKS": "fallback/recovery:free"
+                    for seat in SEATS
+                }
+                with patch.dict(os.environ, fallback_env):
+                    result = run_five_specialists(
+                        MISSION_ID, BASE, BRIEF, credentials(),
+                        f"github-actions:quota-stop-{status_code}", {"openrouter": quota_exhausted},
+                    )
+                Draft202012Validator(schema).validate(result)
+                self.assertEqual(len(calls), 1)
+                self.assertEqual(result["actual_provider_calls"], 1)
+                self.assertEqual(result["acceptance"], "BLOCKED")
+                failed = [receipt for receipt in result["receipts"] if receipt["status"] == "FAILED"]
+                not_run = [receipt for receipt in result["receipts"] if receipt["status"] == "NOT_RUN"]
+                self.assertEqual(len(failed), 1)
+                self.assertEqual(len(failed[0]["attempts"]), 1)
+                self.assertEqual(len(not_run), 4)
+                self.assertTrue(all(not receipt["api_request_attempted"] for receipt in not_run))
 
     def test_invalid_json_retries_next_model_before_disqualification(self):
         fallback_env = {
