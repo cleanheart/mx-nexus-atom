@@ -25,6 +25,7 @@ MAX_PROMPT_CHARS = 24000
 MAX_RESPONSE_BYTES = 200_000
 MAX_RESPONSE_CHARS = 12000
 TIMEOUT_SECONDS = 45
+MAX_COMPLETION_TOKENS = 3500
 ADMISSION_PREFIX = "বিসমিল্লাহ"
 HEX40 = re.compile(r"^[0-9a-f]{40}$")
 
@@ -127,7 +128,7 @@ def call_openrouter(prompt: str, key: str, model: str) -> tuple[str, str | None,
         {"Authorization": "Bearer " + key, "Content-Type": "application/json",
          "X-Title": "MX NEXUS CleanHeart Research"},
         {"model": model, "messages": [{"role": "user", "content": prompt}],
-         "temperature": 0, "max_tokens": 1400},
+         "temperature": 0, "max_tokens": MAX_COMPLETION_TOKENS},
     )
     try:
         answer = data["choices"][0]["message"]["content"]
@@ -149,7 +150,7 @@ REVIEW_SOURCE_FILES = (
     "mx/independent_agents.py", "mx/research_team.py", "mx/native.py",
     "mx/commons_gateway.py", "tests/test_independent_agents.py",
     "tests/test_execution_gate.py",
-    "research/cleanheart/independent-agent-run.schema.v0.3.json",
+    "research/cleanheart/independent-agent-run.schema.v0.4.json",
     "research/cleanheart/specialist-review.schema.v1.json",
     ".github/workflows/mx-atom-cleanheart-evidence.yml",
     ".github/workflows/mx-atom-cleanheart-independent-review.yml",
@@ -429,7 +430,7 @@ def run_five_specialists(
         "actual_provider_calls": sum(len(r.get("attempts", [])) for r in receipts),
         "admitted_specialists": completed,
         "receipts": receipts,
-        "acceptance": "PASS" if completed == len(SEATS) else "BLOCKED",
+        "acceptance": "PASS" if completed == len(SEATS) and len({r.get("vendor_identity") for r in receipts if r.get("vendor_identity")}) == 5 else "BLOCKED",
         "policy": {
             "all_seats_receive_same_mission_and_evidence_policy": True,
             "independent_sessions": True,
