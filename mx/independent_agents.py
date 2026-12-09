@@ -150,6 +150,7 @@ REVIEW_SOURCE_FILES = (
     "mx/commons_gateway.py", "tests/test_independent_agents.py",
     "tests/test_execution_gate.py",
     "research/cleanheart/independent-agent-run.schema.v0.3.json",
+    "research/cleanheart/specialist-review.schema.v1.json",
     ".github/workflows/mx-atom-cleanheart-evidence.yml",
     ".github/workflows/mx-atom-cleanheart-independent-review.yml",
     "research/cleanheart/MX-ATOM-CLEANHEART-004-SECURE-OPERATIONS.md",
