@@ -62,7 +62,11 @@ class IndependentAgentTests(unittest.TestCase):
         calls = []
         def model(prompt, key, requested_model):
             calls.append((prompt, key, requested_model))
-            answer = PREFIX + "\nFindings\n- bounded review\nCounterexamples\n- edge case\nEvidence Needed\n- source line"
+            answer = PREFIX + "\n" + json.dumps({
+                "findings": ["bounded review"], "counterexamples": ["edge case"],
+                "evidence": ["mx/independent_agents.py:run_five_specialists"],
+                "confidence": "MEDIUM", "risk_level": "LOW", "unresolved_questions": []
+            })
             return answer, "openrouter-request-123", requested_model
         result = run_five_specialists(MISSION_ID, BASE, BRIEF, credentials(),
             "github-actions:12345", {"openrouter": model})
@@ -85,7 +89,11 @@ class IndependentAgentTests(unittest.TestCase):
         schema = json.loads(schema_path.read_text(encoding="utf-8"))
         Draft202012Validator.check_schema(schema)
         def admitted(prompt, key, requested_model):
-            return PREFIX + "\nFindings\n- reviewed\nCounterexamples\n- none found", "request-456", requested_model
+            return PREFIX + "\n" + json.dumps({
+                "findings": ["reviewed"], "counterexamples": [],
+                "evidence": ["tests/test_independent_agents.py:test_completed_and_not_run_receipts_match_v04_schema"],
+                "confidence": "MEDIUM", "risk_level": "LOW", "unresolved_questions": []
+            }), "request-456", requested_model
         complete = run_five_specialists(MISSION_ID, BASE, BRIEF, credentials(),
             "github-actions:12345", {"openrouter": admitted})
         Draft202012Validator(schema).validate(complete)
@@ -100,6 +108,15 @@ class IndependentAgentTests(unittest.TestCase):
         self.assertEqual(result["admitted_specialists"], 0)
         self.assertEqual(result["acceptance"], "BLOCKED")
         self.assertTrue(all(x["status"] == "NOT_RUN" for x in result["receipts"]))
+
+    def test_bismillah_without_valid_json_is_disqualified(self):
+        def model(prompt, key, requested_model):
+            return PREFIX + "\\nFindings\\n- prose is not JSON", "request-invalid-json", requested_model
+        result = run_five_specialists(MISSION_ID, BASE, BRIEF, credentials(),
+            "github-actions:12347", {"openrouter": model})
+        self.assertEqual(result["admitted_specialists"], 0)
+        self.assertTrue(all(x["status"] == "DISQUALIFIED" for x in result["receipts"]))
+        self.assertTrue(all("valid JSON" in x["unresolved_questions"][0] for x in result["receipts"]))
 
     def test_wrong_first_prefix_disqualifies_seat(self):
         def model(prompt, key, requested_model):
