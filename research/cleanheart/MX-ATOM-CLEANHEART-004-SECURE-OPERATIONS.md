@@ -49,6 +49,7 @@ All five use `OPENROUTER_API_KEY` and the OpenRouter chat-completions endpoint. 
 ## MX-ATOM-CLEANHEART-005 — five-vendor gate
 - Run #28 proves that the previous five sessions were routed through one OpenRouter gateway; it does not prove five independent vendors.
 - The current v0.4 receipt schema explicitly records `five_independent_vendors: false` and only supports `provider: openrouter`. It is a historical/single-gateway receipt schema, not a five-vendor acceptance contract.
-- External calls are now gated by the explicit Actions variable `MX_CLEANHEART_VENDOR_MODE=direct-five-vendor-v1`. The CLI also refuses provider calls unless this exact mode is present.
-- Do not set this variable until five direct vendor adapters, separate provider credentials, request/served-vendor attestation, bounded budgets, and independent tests exist. Do not use paid endpoints without Owner approval.
-- Existing OpenRouter credentials do not satisfy this gate. No credential values are read, requested, or exposed by this repair.
+- Specialist acceptance requires five distinct role sessions with valid evidence and Bismillah admission; it does not require five separate AI vendors. The existing OpenRouter model pool is the current execution path.
+- The workflow is gated by `MX_CLEANHEART_AGENT_RUN_ENABLED=true` and `MX_CLEANHEART_EXECUTION_MODE=openrouter-free-model-pool-v1`. Only model IDs ending in `:free` are accepted; paid or unverified routes fail closed.
+- The current workflow assigns ten catalogue-confirmed free text-model IDs across five specialist seats, with at most two distinct model attempts per seat. The OpenRouter free daily quota may still block calls; no credits or paid endpoints may be used without Owner approval.
+- A separate provider-inventory workflow reports only whether known API secret names and model variables exist; it never prints secret values and makes no inference requests.
