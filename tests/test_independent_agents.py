@@ -120,7 +120,7 @@ class IndependentAgentTests(unittest.TestCase):
 
     def test_unverifiable_evidence_path_is_disqualified(self):
         def model(prompt, key, requested_model):
-            answer = PREFIX + "\\n" + json.dumps({
+            answer = PREFIX + "\n" + json.dumps({
                 "findings": ["claimed finding"], "counterexamples": [],
                 "evidence": ["made-up/private-source.py:99"],
                 "confidence": "HIGH", "risk_level": "LOW", "unresolved_questions": []
