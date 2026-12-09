@@ -22,7 +22,7 @@ concurrency:
 
 jobs:
   five-model-review:
-    if: github.ref == 'refs/heads/research/atom-semantic-prototype-001' && vars.MX_CLEANHEART_AGENT_RUN_ENABLED == 'true' && vars.MX_CLEANHEART_VENDOR_MODE == 'direct-five-vendor-v1'
+    if: github.ref == 'refs/heads/research/atom-semantic-prototype-001' && vars.MX_CLEANHEART_AGENT_RUN_ENABLED == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment:
@@ -39,14 +39,15 @@ jobs:
           python-version: '3.11'
       - name: Install pinned JSON Schema validator
         run: python -m pip install --disable-pip-version-check 'jsonschema==4.23.0'
-      - name: Run five distinct free model sessions through OpenRouter
+      - name: Run five specialist sessions using configured free OpenRouter models
         env:
+          MX_CLEANHEART_EXECUTION_MODE: openrouter-free-model-pool-v1
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
-          OPENROUTER_MODEL_ARABIC: google/gemma-4-26b-a4b-it:free
-          OPENROUTER_MODEL_COMPILER: recursive/flint-v1.1:free
-          OPENROUTER_MODEL_MATH: google/gemma-4-31b-it:free
-          OPENROUTER_MODEL_SECURITY: particle-ai/particle-1:free
-          OPENROUTER_MODEL_SKEPTIC: meta/muse-ember-1.1:free
+          OPENROUTER_MODEL_ARABIC: ${{ vars.OPENROUTER_MODEL_ARABIC || 'google/gemma-4-26b-a4b-it:free' }}
+          OPENROUTER_MODEL_COMPILER: ${{ vars.OPENROUTER_MODEL_COMPILER || 'recursive/flint-v1.1:free' }}
+          OPENROUTER_MODEL_MATH: ${{ vars.OPENROUTER_MODEL_MATH || 'google/gemma-4-31b-it:free' }}
+          OPENROUTER_MODEL_SECURITY: ${{ vars.OPENROUTER_MODEL_SECURITY || 'particle-ai/particle-1:free' }}
+          OPENROUTER_MODEL_SKEPTIC: ${{ vars.OPENROUTER_MODEL_SKEPTIC || 'meta/muse-ember-1.1:free' }}
           OPENROUTER_MODEL_ARABIC_FALLBACKS: ${{ vars.OPENROUTER_MODEL_ARABIC_FALLBACKS || 'nvidia/nemotron-3-ultra-550b-a55b:free,baidu/ernie-5.5-flash-preview:free' }}
           OPENROUTER_MODEL_COMPILER_FALLBACKS: ${{ vars.OPENROUTER_MODEL_COMPILER_FALLBACKS || 'nvidia/nemotron-3-ultra-550b-a55b:free,nvidia/nemotron-3.5-super-vl:free' }}
           OPENROUTER_MODEL_MATH_FALLBACKS: ${{ vars.OPENROUTER_MODEL_MATH_FALLBACKS || 'nvidia/nemotron-3-ultra-550b-a55b:free,meta/muse-ember-1.1:free' }}
