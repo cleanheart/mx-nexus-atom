@@ -143,7 +143,7 @@ class IndependentAgentTests(unittest.TestCase):
         workflow_path = Path(__file__).resolve().parents[1] / ".github" / "workflows" / "mx-atom-cleanheart-independent-review.yml"
         workflow = workflow_path.read_text(encoding="utf-8")
         self.assertIn("workflow_dispatch:", workflow)
-        self.assertNotIn("\\n  push:", workflow)
+        self.assertNotRegex(workflow, r"(?m)^  push:")
         self.assertIn("inputs.confirm_free_quota_available == true", workflow)
         self.assertIn("vars.MX_CLEANHEART_AGENT_RUN_ENABLED == 'true'", workflow)
         self.assertIn("vars.MX_CLEANHEART_RUN_SPECIALISTS == 'true'", workflow)
