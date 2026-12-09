@@ -6,7 +6,9 @@ from executable source before the existing verified CFG/MXBC backend runs.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
+import hashlib
+import json
 import unicodedata
 
 from .sacred_vocabulary import load_registry, normalize_alias, validate_registry
@@ -246,6 +248,26 @@ def compile_native_v04(source, language="en", entry=None):
     native_ast = parse_native_v04(source, language)
     try:
         semantic = analyze_native(native_ast.executable_source, language)
+        semantic_ir = dict(semantic.semantic_ir)
+        semantic_ir["sacred_vocabulary_references"] = [
+            {
+                "kind": "SacredVocabularyReference",
+                "stable_id": ref.stable_id,
+                "keyword_identifier": ref.keyword_identifier,
+                "category": ref.category,
+                "source_location": {
+                    "line": ref.location.line,
+                    "utf8_column": ref.location.column,
+                    "start_utf8": ref.location.start_utf8,
+                    "end_utf8": ref.location.end_utf8,
+                },
+            }
+            for ref in native_ast.sacred_references
+        ]
+        encoded = json.dumps(semantic_ir, ensure_ascii=False, sort_keys=True,
+                             separators=(",", ":")).encode("utf-8")
+        semantic = replace(semantic, semantic_ir=semantic_ir,
+                           semantic_digest=hashlib.sha256(encoded).hexdigest())
     except SemanticCoreError as exc:
         raise NativeV04Error("V04-SEMANTIC-UNSUPPORTED" if exc.category == "unsupported" else "V04-SEMANTIC-001",
                              exc.message, location=exc.span,
