@@ -1,6 +1,6 @@
 # MX-ATOM-V0.4-MISSION-001 — Execution Report
 
-**Status: PARTIAL — implementation exists; exact-head CI pending.**
+**Status: PARTIAL — implementation CI PASS on exact implementation head; universal core remains incomplete.**
 
 ## Baseline audit
 
@@ -51,14 +51,19 @@
 ## Verification state
 
 - Registry content was programmatically checked during construction: 100 entries, 99 Asma category entries, 1 Prophet category entry, 100 unique stable IDs, and 100 unique aliases in each of Arabic, Bengali and English after NFC normalization.
-- These are construction-time checks, **not yet GitHub CI test evidence**.
-- GitHub push workflow for an earlier implementation head was observed pending/in progress; the exact final branch head after subsequent edits has not yet been confirmed as successful.
-- No test PASS is claimed for the current branch head until exact-head Actions evidence is available.
+- Exact-head CI Run #48419746298 (Run 310) successfully tested commit `3cc5941228717c029e78e219820245ee41a915a6`: https://github.com/cleanheart/mx-nexus-atom/actions/runs/48419746298.
+- Full repository suite: **530 tests PASS**.
+- Added sacred vocabulary suite: **14 tests PASS**; semantic-core v0.4 suite: **6 tests PASS** (both included in the 530 unique full-suite tests).
+- Explicit repeated regression suites also passed: 29 + 17 + 11 + 13 + 31 + 14 + 4 invocations; these are overlapping subsets and are not added to the unique count.
+- The same run passed v0.1 compatibility, v0.2 language/compiler/runtime, CFG, MXBC v1 and frozen MXBC v2 contract gates.
+- Run #48419671493 (Run 309) also passed 529 tests on the immediately preceding commit `f48e255a930526b787360d9041db29c7a01ecf9b`; Run 310 includes the added duplicate-alias/invalid-semantic-mapping negative test.
+- Exact tested implementation head is `3cc5941228717c029e78e219820245ee41a915a6`. A report-only commit may follow; if it does, its own exact-head CI must be checked separately.
 
 ## Branch / PR / safety
 
 - Branch: `mission/atom-v0-4-universal-core-sacred-vocabulary-001`.
 - Base: PR #25 head `5f76c648b452f2b29cc6e2beaa825a15a768d825`.
+- Latest implementation head: `3cc5941228717c029e78e219820245ee41a915a6`.
 - Draft PR #26: https://github.com/cleanheart/mx-nexus-atom/pull/26
 - PR #23, #24, #25 were not modified.
 - No v0.1/v0.2 compiler, parser, VM, IR, MXBC v1/v2 contract, or `main` files were changed in this branch.
