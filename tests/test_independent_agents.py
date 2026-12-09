@@ -118,6 +118,20 @@ class IndependentAgentTests(unittest.TestCase):
         self.assertTrue(all(x["status"] == "DISQUALIFIED" for x in result["receipts"]))
         self.assertTrue(all("valid JSON" in x["unresolved_questions"][0] for x in result["receipts"]))
 
+    def test_unverifiable_evidence_path_is_disqualified(self):
+        def model(prompt, key, requested_model):
+            answer = PREFIX + "\\n" + json.dumps({
+                "findings": ["claimed finding"], "counterexamples": [],
+                "evidence": ["made-up/private-source.py:99"],
+                "confidence": "HIGH", "risk_level": "LOW", "unresolved_questions": []
+            })
+            return answer, "request-fake-evidence", requested_model
+        result = run_five_specialists(MISSION_ID, BASE, BRIEF, credentials(),
+            "github-actions:12348", {"openrouter": model})
+        self.assertEqual(result["admitted_specialists"], 0)
+        self.assertTrue(all(x["status"] == "DISQUALIFIED" for x in result["receipts"]))
+        self.assertTrue(all("pinned review snapshot" in x["unresolved_questions"][0] for x in result["receipts"]))
+
     def test_wrong_first_prefix_disqualifies_seat(self):
         def model(prompt, key, requested_model):
             return "Hello, review follows.", "request-1", requested_model
