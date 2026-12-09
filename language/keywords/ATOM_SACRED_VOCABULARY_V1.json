@@ -75,7 +75,7 @@
       "bangla_pronunciation": "আর-রহমান",
       "bangla_meaning": "পরম করুণাময়",
       "english_meaning": "The Entirely Merciful",
-      "atom_keyword_identifier": "SACRED_",
+      "atom_keyword_identifier": "SACRED_ASMA_001",
       "aliases": {
         "ar": [
           "الرَّحْمَٰنُ"
@@ -84,7 +84,7 @@
           "আর-রহমান"
         ],
         "en": [
-          "sacred."
+          "sacred.asma_001"
         ]
       },
       "religious_references": {
@@ -92,7 +92,14 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name."
+        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "study_directory": {
+          "source_id": "QURAN_DAILY_DIRECTORY",
+          "entry_number": 1,
+          "url": "https://qurandaily.org/names-of-allah",
+          "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
+        },
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -126,7 +133,7 @@
       "bangla_pronunciation": "আর-রহীম",
       "bangla_meaning": "অতি দয়ালু",
       "english_meaning": "The Especially Merciful",
-      "atom_keyword_identifier": "SACRED_",
+      "atom_keyword_identifier": "SACRED_ASMA_002",
       "aliases": {
         "ar": [
           "الرَّحِيمُ"
@@ -135,7 +142,7 @@
           "আর-রহীম"
         ],
         "en": [
-          "sacred."
+          "sacred.asma_002"
         ]
       },
       "religious_references": {
@@ -143,7 +150,14 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name."
+        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "study_directory": {
+          "source_id": "QURAN_DAILY_DIRECTORY",
+          "entry_number": 2,
+          "url": "https://qurandaily.org/names-of-allah",
+          "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
+        },
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -176,7 +190,7 @@
       "bangla_pronunciation": "আল-মালিক",
       "bangla_meaning": "সর্বাধিপতি",
       "english_meaning": "The King, the Sovereign",
-      "atom_keyword_identifier": "SACRED_",
+      "atom_keyword_identifier": "SACRED_ASMA_003",
       "aliases": {
         "ar": [
           "الْمَلِكُ"
@@ -185,7 +199,7 @@
           "আল-মালিক"
         ],
         "en": [
-          "sacred."
+          "sacred.asma_003"
         ]
       },
       "religious_references": {
@@ -193,7 +207,14 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name."
+        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "study_directory": {
+          "source_id": "QURAN_DAILY_DIRECTORY",
+          "entry_number": 3,
+          "url": "https://qurandaily.org/names-of-allah",
+          "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
+        },
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -228,7 +249,7 @@
       "bangla_pronunciation": "আল-কুদ্দুস",
       "bangla_meaning": "অতি পবিত্র",
       "english_meaning": "The Most Holy",
-      "atom_keyword_identifier": "SACRED_",
+      "atom_keyword_identifier": "SACRED_ASMA_004",
       "aliases": {
         "ar": [
           "الْقُدُّوسُ"
@@ -237,7 +258,7 @@
           "আল-কুদ্দুস"
         ],
         "en": [
-          "sacred."
+          "sacred.asma_004"
         ]
       },
       "religious_references": {
@@ -245,7 +266,14 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name."
+        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "study_directory": {
+          "source_id": "QURAN_DAILY_DIRECTORY",
+          "entry_number": 4,
+          "url": "https://qurandaily.org/names-of-allah",
+          "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
+        },
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -279,7 +307,7 @@
       "bangla_pronunciation": "আস-সালাম",
       "bangla_meaning": "শান্তি ও নিরাপত্তার উৎস",
       "english_meaning": "The Source of Peace",
-      "atom_keyword_identifier": "SACRED_",
+      "atom_keyword_identifier": "SACRED_ASMA_005",
       "aliases": {
         "ar": [
           "السَّلَامُ"
@@ -288,7 +316,7 @@
           "আস-সালাম"
         ],
         "en": [
-          "sacred."
+          "sacred.asma_005"
         ]
       },
       "religious_references": {
@@ -296,7 +324,14 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name."
+        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "study_directory": {
+          "source_id": "QURAN_DAILY_DIRECTORY",
+          "entry_number": 5,
+          "url": "https://qurandaily.org/names-of-allah",
+          "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
+        },
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -331,7 +366,7 @@
       "bangla_pronunciation": "আল-মু’মিন",
       "bangla_meaning": "নিরাপত্তা ও নিশ্চয়তা দানকারী",
       "english_meaning": "The Giver of Faith and Security",
-      "atom_keyword_identifier": "SACRED_",
+      "atom_keyword_identifier": "SACRED_ASMA_006",
       "aliases": {
         "ar": [
           "الْمُؤْمِنُ"
@@ -340,7 +375,7 @@
           "আল-মু’মিন"
         ],
         "en": [
-          "sacred."
+          "sacred.asma_006"
         ]
       },
       "religious_references": {
@@ -348,7 +383,14 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name."
+        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "study_directory": {
+          "source_id": "QURAN_DAILY_DIRECTORY",
+          "entry_number": 6,
+          "url": "https://qurandaily.org/names-of-allah",
+          "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
+        },
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -385,7 +427,7 @@
       "bangla_pronunciation": "আল-মুহাইমিন",
       "bangla_meaning": "সর্বতত্ত্বাবধায়ক",
       "english_meaning": "The Overseer, the Guardian",
-      "atom_keyword_identifier": "SACRED_",
+      "atom_keyword_identifier": "SACRED_ASMA_007",
       "aliases": {
         "ar": [
           "الْمُهَيْمِنُ"
@@ -394,7 +436,7 @@
           "আল-মুহাইমিন"
         ],
         "en": [
-          "sacred."
+          "sacred.asma_007"
         ]
       },
       "religious_references": {
@@ -402,7 +444,14 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name."
+        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "study_directory": {
+          "source_id": "QURAN_DAILY_DIRECTORY",
+          "entry_number": 7,
+          "url": "https://qurandaily.org/names-of-allah",
+          "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
+        },
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -436,7 +485,7 @@
       "bangla_pronunciation": "আল-আযীয",
       "bangla_meaning": "মহাপরাক্রমশালী",
       "english_meaning": "The Almighty",
-      "atom_keyword_identifier": "SACRED_",
+      "atom_keyword_identifier": "SACRED_ASMA_008",
       "aliases": {
         "ar": [
           "الْعَزِيزُ"
@@ -445,7 +494,7 @@
           "আল-আযীয"
         ],
         "en": [
-          "sacred."
+          "sacred.asma_008"
         ]
       },
       "religious_references": {
@@ -453,7 +502,14 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name."
+        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "study_directory": {
+          "source_id": "QURAN_DAILY_DIRECTORY",
+          "entry_number": 8,
+          "url": "https://qurandaily.org/names-of-allah",
+          "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
+        },
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -488,7 +544,7 @@
       "bangla_pronunciation": "আল-জাব্বার",
       "bangla_meaning": "মহাপ্রতাপশালী, সংশোধনকারী",
       "english_meaning": "The Compeller, the Restorer",
-      "atom_keyword_identifier": "SACRED_",
+      "atom_keyword_identifier": "SACRED_ASMA_009",
       "aliases": {
         "ar": [
           "الْجَبَّارُ"
@@ -497,7 +553,7 @@
           "আল-জাব্বার"
         ],
         "en": [
-          "sacred."
+          "sacred.asma_009"
         ]
       },
       "religious_references": {
@@ -505,7 +561,14 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name."
+        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "study_directory": {
+          "source_id": "QURAN_DAILY_DIRECTORY",
+          "entry_number": 9,
+          "url": "https://qurandaily.org/names-of-allah",
+          "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
+        },
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -543,7 +606,7 @@
       "bangla_pronunciation": "আল-মুতাকাব্বির",
       "bangla_meaning": "সর্বমহিমান্বিত",
       "english_meaning": "The Supreme",
-      "atom_keyword_identifier": "SACRED_",
+      "atom_keyword_identifier": "SACRED_ASMA_010",
       "aliases": {
         "ar": [
           "الْمُتَكَبِّرُ"
@@ -552,7 +615,7 @@
           "আল-মুতাকাব্বির"
         ],
         "en": [
-          "sacred."
+          "sacred.asma_010"
         ]
       },
       "religious_references": {
@@ -560,7 +623,14 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name."
+        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "study_directory": {
+          "source_id": "QURAN_DAILY_DIRECTORY",
+          "entry_number": 10,
+          "url": "https://qurandaily.org/names-of-allah",
+          "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
+        },
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -594,7 +664,7 @@
       "bangla_pronunciation": "আল-খালিক",
       "bangla_meaning": "সৃষ্টিকর্তা",
       "english_meaning": "The Creator",
-      "atom_keyword_identifier": "SACRED_",
+      "atom_keyword_identifier": "SACRED_ASMA_011",
       "aliases": {
         "ar": [
           "الْخَالِقُ"
@@ -603,7 +673,7 @@
           "আল-খালিক"
         ],
         "en": [
-          "sacred."
+          "sacred.asma_011"
         ]
       },
       "religious_references": {
@@ -611,7 +681,14 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name."
+        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "study_directory": {
+          "source_id": "QURAN_DAILY_DIRECTORY",
+          "entry_number": 11,
+          "url": "https://qurandaily.org/names-of-allah",
+          "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
+        },
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -645,7 +722,7 @@
       "bangla_pronunciation": "আল-বারি",
       "bangla_meaning": "উদ্ভাবনকারী স্রষ্টা",
       "english_meaning": "The Originator, the Maker",
-      "atom_keyword_identifier": "SACRED_",
+      "atom_keyword_identifier": "SACRED_ASMA_012",
       "aliases": {
         "ar": [
           "الْبَارِئُ"
@@ -654,7 +731,7 @@
           "আল-বারি"
         ],
         "en": [
-          "sacred."
+          "sacred.asma_012"
         ]
       },
       "religious_references": {
@@ -662,7 +739,14 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name."
+        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "study_directory": {
+          "source_id": "QURAN_DAILY_DIRECTORY",
+          "entry_number": 12,
+          "url": "https://qurandaily.org/names-of-allah",
+          "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
+        },
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -698,7 +782,7 @@
       "bangla_pronunciation": "আল-মুসাওয়ির",
       "bangla_meaning": "আকৃতি দানকারী",
       "english_meaning": "The Fashioner",
-      "atom_keyword_identifier": "SACRED_",
+      "atom_keyword_identifier": "SACRED_ASMA_013",
       "aliases": {
         "ar": [
           "الْمُصَوِّرُ"
@@ -707,7 +791,7 @@
           "আল-মুসাওয়ির"
         ],
         "en": [
-          "sacred."
+          "sacred.asma_013"
         ]
       },
       "religious_references": {
@@ -715,7 +799,14 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name."
+        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "study_directory": {
+          "source_id": "QURAN_DAILY_DIRECTORY",
+          "entry_number": 13,
+          "url": "https://qurandaily.org/names-of-allah",
+          "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
+        },
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -750,7 +841,7 @@
       "bangla_pronunciation": "আল-গাফ্ফার",
       "bangla_meaning": "বারবার ক্ষমাকারী",
       "english_meaning": "The All-Forgiving",
-      "atom_keyword_identifier": "SACRED_",
+      "atom_keyword_identifier": "SACRED_ASMA_014",
       "aliases": {
         "ar": [
           "الْغَفَّارُ"
@@ -759,7 +850,7 @@
           "আল-গাফ্ফার"
         ],
         "en": [
-          "sacred."
+          "sacred.asma_014"
         ]
       },
       "religious_references": {
@@ -767,7 +858,14 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name."
+        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "study_directory": {
+          "source_id": "QURAN_DAILY_DIRECTORY",
+          "entry_number": 14,
+          "url": "https://qurandaily.org/names-of-allah",
+          "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
+        },
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -802,7 +900,7 @@
       "bangla_pronunciation": "আল-কাহ্হার",
       "bangla_meaning": "সর্বজয়ী, পরাক্রমে অধীনকারী",
       "english_meaning": "The Subduer",
-      "atom_keyword_identifier": "SACRED_",
+      "atom_keyword_identifier": "SACRED_ASMA_015",
       "aliases": {
         "ar": [
           "الْقَهَّارُ"
@@ -811,7 +909,7 @@
           "আল-কাহ্হার"
         ],
         "en": [
-          "sacred."
+          "sacred.asma_015"
         ]
       },
       "religious_references": {
@@ -819,7 +917,14 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name."
+        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "study_directory": {
+          "source_id": "QURAN_DAILY_DIRECTORY",
+          "entry_number": 15,
+          "url": "https://qurandaily.org/names-of-allah",
+          "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
+        },
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -854,7 +959,7 @@
       "bangla_pronunciation": "আল-ওয়াহ্হাব",
       "bangla_meaning": "মহাদাতা",
       "english_meaning": "The Bestower",
-      "atom_keyword_identifier": "SACRED_",
+      "atom_keyword_identifier": "SACRED_ASMA_016",
       "aliases": {
         "ar": [
           "الْوَهَّابُ"
@@ -863,7 +968,7 @@
           "আল-ওয়াহ্হাব"
         ],
         "en": [
-          "sacred."
+          "sacred.asma_016"
         ]
       },
       "religious_references": {
@@ -871,7 +976,14 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name."
+        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "study_directory": {
+          "source_id": "QURAN_DAILY_DIRECTORY",
+          "entry_number": 16,
+          "url": "https://qurandaily.org/names-of-allah",
+          "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
+        },
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -906,7 +1018,7 @@
       "bangla_pronunciation": "আর-রাজ্জাক",
       "bangla_meaning": "রিযিকদাতা",
       "english_meaning": "The Provider",
-      "atom_keyword_identifier": "SACRED_",
+      "atom_keyword_identifier": "SACRED_ASMA_017",
       "aliases": {
         "ar": [
           "الرَّزَّاقُ"
@@ -915,7 +1027,7 @@
           "আর-রাজ্জাক"
         ],
         "en": [
-          "sacred."
+          "sacred.asma_017"
         ]
       },
       "religious_references": {
@@ -923,7 +1035,14 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name."
+        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "study_directory": {
+          "source_id": "QURAN_DAILY_DIRECTORY",
+          "entry_number": 17,
+          "url": "https://qurandaily.org/names-of-allah",
+          "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
+        },
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -958,7 +1077,7 @@
       "bangla_pronunciation": "আল-ফাত্তাহ",
       "bangla_meaning": "উন্মুক্তকারী, ফয়সালাকারী",
       "english_meaning": "The Opener",
-      "atom_keyword_identifier": "SACRED_",
+      "atom_keyword_identifier": "SACRED_ASMA_018",
       "aliases": {
         "ar": [
           "الْفَتَّاحُ"
@@ -967,7 +1086,7 @@
           "আল-ফাত্তাহ"
         ],
         "en": [
-          "sacred."
+          "sacred.asma_018"
         ]
       },
       "religious_references": {
@@ -975,7 +1094,14 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name."
+        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "study_directory": {
+          "source_id": "QURAN_DAILY_DIRECTORY",
+          "entry_number": 18,
+          "url": "https://qurandaily.org/names-of-allah",
+          "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
+        },
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -1009,7 +1135,7 @@
       "bangla_pronunciation": "আল-আলীম",
       "bangla_meaning": "সর্বজ্ঞ",
       "english_meaning": "The All-Knowing",
-      "atom_keyword_identifier": "SACRED_",
+      "atom_keyword_identifier": "SACRED_ASMA_019",
       "aliases": {
         "ar": [
           "الْعَلِيمُ"
@@ -1018,7 +1144,7 @@
           "আল-আলীম"
         ],
         "en": [
-          "sacred."
+          "sacred.asma_019"
         ]
       },
       "religious_references": {
@@ -1026,7 +1152,14 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name."
+        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "study_directory": {
+          "source_id": "QURAN_DAILY_DIRECTORY",
+          "entry_number": 19,
+          "url": "https://qurandaily.org/names-of-allah",
+          "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
+        },
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -1060,7 +1193,7 @@
       "bangla_pronunciation": "আল-কাবিদ",
       "bangla_meaning": "সংকোচনকারী",
       "english_meaning": "The Restrainer",
-      "atom_keyword_identifier": "SACRED_",
+      "atom_keyword_identifier": "SACRED_ASMA_020",
       "aliases": {
         "ar": [
           "الْقَابِضُ"
@@ -1069,7 +1202,7 @@
           "আল-কাবিদ"
         ],
         "en": [
-          "sacred."
+          "sacred.asma_020"
         ]
       },
       "religious_references": {
@@ -1077,7 +1210,14 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name."
+        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "study_directory": {
+          "source_id": "QURAN_DAILY_DIRECTORY",
+          "entry_number": 20,
+          "url": "https://qurandaily.org/names-of-allah",
+          "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
+        },
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -1111,7 +1251,7 @@
       "bangla_pronunciation": "আল-বাসিত",
       "bangla_meaning": "প্রসারকারী",
       "english_meaning": "The Expander",
-      "atom_keyword_identifier": "SACRED_",
+      "atom_keyword_identifier": "SACRED_ASMA_021",
       "aliases": {
         "ar": [
           "الْبَاسِطُ"
@@ -1120,7 +1260,7 @@
           "আল-বাসিত"
         ],
         "en": [
-          "sacred."
+          "sacred.asma_021"
         ]
       },
       "religious_references": {
@@ -1128,7 +1268,14 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name."
+        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "study_directory": {
+          "source_id": "QURAN_DAILY_DIRECTORY",
+          "entry_number": 21,
+          "url": "https://qurandaily.org/names-of-allah",
+          "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
+        },
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -1162,7 +1309,7 @@
       "bangla_pronunciation": "আল-খাফিদ",
       "bangla_meaning": "অবনতকারী",
       "english_meaning": "The Abaser",
-      "atom_keyword_identifier": "SACRED_",
+      "atom_keyword_identifier": "SACRED_ASMA_022",
       "aliases": {
         "ar": [
           "الْخَافِضُ"
@@ -1171,7 +1318,7 @@
           "আল-খাফিদ"
         ],
         "en": [
-          "sacred."
+          "sacred.asma_022"
         ]
       },
       "religious_references": {
@@ -1179,7 +1326,14 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name."
+        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "study_directory": {
+          "source_id": "QURAN_DAILY_DIRECTORY",
+          "entry_number": 22,
+          "url": "https://qurandaily.org/names-of-allah",
+          "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
+        },
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -1213,7 +1367,7 @@
       "bangla_pronunciation": "আর-রাফি",
       "bangla_meaning": "উন্নীতকারী",
       "english_meaning": "The Exalter",
-      "atom_keyword_identifier": "SACRED_",
+      "atom_keyword_identifier": "SACRED_ASMA_023",
       "aliases": {
         "ar": [
           "الرَّافِعُ"
@@ -1222,7 +1376,7 @@
           "আর-রাফি"
         ],
         "en": [
-          "sacred."
+          "sacred.asma_023"
         ]
       },
       "religious_references": {
@@ -1230,7 +1384,14 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name."
+        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "study_directory": {
+          "source_id": "QURAN_DAILY_DIRECTORY",
+          "entry_number": 23,
+          "url": "https://qurandaily.org/names-of-allah",
+          "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
+        },
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -1264,7 +1425,7 @@
       "bangla_pronunciation": "আল-মু’ইয",
       "bangla_meaning": "সম্মানদাতা",
       "english_meaning": "The Giver of Honor",
-      "atom_keyword_identifier": "SACRED_",
+      "atom_keyword_identifier": "SACRED_ASMA_024",
       "aliases": {
         "ar": [
           "الْمُعِزُّ"
@@ -1273,7 +1434,7 @@
           "আল-মু’ইয"
         ],
         "en": [
-          "sacred."
+          "sacred.asma_024"
         ]
       },
       "religious_references": {
@@ -1281,7 +1442,14 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name."
+        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "study_directory": {
+          "source_id": "QURAN_DAILY_DIRECTORY",
+          "entry_number": 24,
+          "url": "https://qurandaily.org/names-of-allah",
+          "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
+        },
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -1315,7 +1483,7 @@
       "bangla_pronunciation": "আল-মুযিল",
       "bangla_meaning": "অবনতকারী",
       "english_meaning": "The One Who Humbles",
-      "atom_keyword_identifier": "SACRED_",
+      "atom_keyword_identifier": "SACRED_ASMA_025",
       "aliases": {
         "ar": [
           "الْمُذِلُّ"
@@ -1324,7 +1492,7 @@
           "আল-মুযিল"
         ],
         "en": [
-          "sacred."
+          "sacred.asma_025"
         ]
       },
       "religious_references": {
@@ -1332,7 +1500,14 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name."
+        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "study_directory": {
+          "source_id": "QURAN_DAILY_DIRECTORY",
+          "entry_number": 25,
+          "url": "https://qurandaily.org/names-of-allah",
+          "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
+        },
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -1366,7 +1541,7 @@
       "bangla_pronunciation": "আস-সামী",
       "bangla_meaning": "সর্বশ্রোতা",
       "english_meaning": "The All-Hearing",
-      "atom_keyword_identifier": "SACRED_",
+      "atom_keyword_identifier": "SACRED_ASMA_026",
       "aliases": {
         "ar": [
           "السَّمِيعُ"
@@ -1375,7 +1550,7 @@
           "আস-সামী"
         ],
         "en": [
-          "sacred."
+          "sacred.asma_026"
         ]
       },
       "religious_references": {
@@ -1383,7 +1558,14 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name."
+        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "study_directory": {
+          "source_id": "QURAN_DAILY_DIRECTORY",
+          "entry_number": 26,
+          "url": "https://qurandaily.org/names-of-allah",
+          "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
+        },
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -1417,7 +1599,7 @@
       "bangla_pronunciation": "আল-বাসীর",
       "bangla_meaning": "সর্বদ্রষ্টা",
       "english_meaning": "The All-Seeing",
-      "atom_keyword_identifier": "SACRED_",
+      "atom_keyword_identifier": "SACRED_ASMA_027",
       "aliases": {
         "ar": [
           "الْبَصِيرُ"
@@ -1426,7 +1608,7 @@
           "আল-বাসীর"
         ],
         "en": [
-          "sacred."
+          "sacred.asma_027"
         ]
       },
       "religious_references": {
@@ -1434,7 +1616,14 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name."
+        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "study_directory": {
+          "source_id": "QURAN_DAILY_DIRECTORY",
+          "entry_number": 27,
+          "url": "https://qurandaily.org/names-of-allah",
+          "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
+        },
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -1467,7 +1656,7 @@
       "bangla_pronunciation": "আল-হাকাম",
       "bangla_meaning": "চূড়ান্ত ফয়সালাকারী",
       "english_meaning": "The Judge",
-      "atom_keyword_identifier": "SACRED_",
+      "atom_keyword_identifier": "SACRED_ASMA_028",
       "aliases": {
         "ar": [
           "الْحَكَمُ"
@@ -1476,7 +1665,7 @@
           "আল-হাকাম"
         ],
         "en": [
-          "sacred."
+          "sacred.asma_028"
         ]
       },
       "religious_references": {
@@ -1484,7 +1673,14 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name."
+        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "study_directory": {
+          "source_id": "QURAN_DAILY_DIRECTORY",
+          "entry_number": 28,
+          "url": "https://qurandaily.org/names-of-allah",
+          "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
+        },
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -1517,7 +1713,7 @@
       "bangla_pronunciation": "আল-আদল",
       "bangla_meaning": "পরম ন্যায়বিচারক",
       "english_meaning": "The Just",
-      "atom_keyword_identifier": "SACRED_",
+      "atom_keyword_identifier": "SACRED_ASMA_029",
       "aliases": {
         "ar": [
           "الْعَدْلُ"
@@ -1526,7 +1722,7 @@
           "আল-আদল"
         ],
         "en": [
-          "sacred."
+          "sacred.asma_029"
         ]
       },
       "religious_references": {
@@ -1534,7 +1730,14 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name."
+        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "study_directory": {
+          "source_id": "QURAN_DAILY_DIRECTORY",
+          "entry_number": 29,
+          "url": "https://qurandaily.org/names-of-allah",
+          "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
+        },
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -1568,7 +1771,7 @@
       "bangla_pronunciation": "আল-লাতীফ",
       "bangla_meaning": "সূক্ষ্মদর্শী, অনুগ্রহশীল",
       "english_meaning": "The Most Subtle, the Gentle",
-      "atom_keyword_identifier": "SACRED_",
+      "atom_keyword_identifier": "SACRED_ASMA_030",
       "aliases": {
         "ar": [
           "اللَّطِيفُ"
@@ -1577,7 +1780,7 @@
           "আল-লাতীফ"
         ],
         "en": [
-          "sacred."
+          "sacred.asma_030"
         ]
       },
       "religious_references": {
@@ -1585,7 +1788,14 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name."
+        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "study_directory": {
+          "source_id": "QURAN_DAILY_DIRECTORY",
+          "entry_number": 30,
+          "url": "https://qurandaily.org/names-of-allah",
+          "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
+        },
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -1619,7 +1829,7 @@
       "bangla_pronunciation": "আল-খবীর",
       "bangla_meaning": "সর্ববিষয়ে অবহিত",
       "english_meaning": "The All-Aware",
-      "atom_keyword_identifier": "SACRED_",
+      "atom_keyword_identifier": "SACRED_ASMA_031",
       "aliases": {
         "ar": [
           "الْخَبِيرُ"
@@ -1628,7 +1838,7 @@
           "আল-খবীর"
         ],
         "en": [
-          "sacred."
+          "sacred.asma_031"
         ]
       },
       "religious_references": {
@@ -1636,7 +1846,14 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name."
+        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "study_directory": {
+          "source_id": "QURAN_DAILY_DIRECTORY",
+          "entry_number": 31,
+          "url": "https://qurandaily.org/names-of-allah",
+          "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
+        },
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -1670,7 +1887,7 @@
       "bangla_pronunciation": "আল-হালীম",
       "bangla_meaning": "পরম সহনশীল",
       "english_meaning": "The Forbearing",
-      "atom_keyword_identifier": "SACRED_",
+      "atom_keyword_identifier": "SACRED_ASMA_032",
       "aliases": {
         "ar": [
           "الْحَلِيمُ"
@@ -1679,7 +1896,7 @@
           "আল-হালীম"
         ],
         "en": [
-          "sacred."
+          "sacred.asma_032"
         ]
       },
       "religious_references": {
@@ -1687,7 +1904,14 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name."
+        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "study_directory": {
+          "source_id": "QURAN_DAILY_DIRECTORY",
+          "entry_number": 32,
+          "url": "https://qurandaily.org/names-of-allah",
+          "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
+        },
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -1721,7 +1945,7 @@
       "bangla_pronunciation": "আল-আযীম",
       "bangla_meaning": "মহামহিমান্বিত",
       "english_meaning": "The Magnificent",
-      "atom_keyword_identifier": "SACRED_",
+      "atom_keyword_identifier": "SACRED_ASMA_033",
       "aliases": {
         "ar": [
           "الْعَظِيمُ"
@@ -1730,7 +1954,7 @@
           "আল-আযীম"
         ],
         "en": [
-          "sacred."
+          "sacred.asma_033"
         ]
       },
       "religious_references": {
@@ -1738,7 +1962,14 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name."
+        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "study_directory": {
+          "source_id": "QURAN_DAILY_DIRECTORY",
+          "entry_number": 33,
+          "url": "https://qurandaily.org/names-of-allah",
+          "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
+        },
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -1772,7 +2003,7 @@
       "bangla_pronunciation": "আল-গাফূর",
       "bangla_meaning": "অতিশয় ক্ষমাশীল",
       "english_meaning": "The Ever-Forgiving",
-      "atom_keyword_identifier": "SACRED_",
+      "atom_keyword_identifier": "SACRED_ASMA_034",
       "aliases": {
         "ar": [
           "الْغَفُورُ"
@@ -1781,7 +2012,7 @@
           "আল-গাফূর"
         ],
         "en": [
-          "sacred."
+          "sacred.asma_034"
         ]
       },
       "religious_references": {
@@ -1789,7 +2020,14 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name."
+        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "study_directory": {
+          "source_id": "QURAN_DAILY_DIRECTORY",
+          "entry_number": 34,
+          "url": "https://qurandaily.org/names-of-allah",
+          "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
+        },
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -1823,7 +2061,7 @@
       "bangla_pronunciation": "আশ-শাকূর",
       "bangla_meaning": "গুণগ্রাহী, প্রতিদানদাতা",
       "english_meaning": "The Appreciative",
-      "atom_keyword_identifier": "SACRED_",
+      "atom_keyword_identifier": "SACRED_ASMA_035",
       "aliases": {
         "ar": [
           "الشَّكُورُ"
@@ -1832,7 +2070,7 @@
           "আশ-শাকূর"
         ],
         "en": [
-          "sacred."
+          "sacred.asma_035"
         ]
       },
       "religious_references": {
@@ -1840,7 +2078,14 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name."
+        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "study_directory": {
+          "source_id": "QURAN_DAILY_DIRECTORY",
+          "entry_number": 35,
+          "url": "https://qurandaily.org/names-of-allah",
+          "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
+        },
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -1874,7 +2119,7 @@
       "bangla_pronunciation": "আল-আলিয়্য",
       "bangla_meaning": "সর্বোচ্চ",
       "english_meaning": "The Most High",
-      "atom_keyword_identifier": "SACRED_",
+      "atom_keyword_identifier": "SACRED_ASMA_036",
       "aliases": {
         "ar": [
           "الْعَلِيُّ"
@@ -1883,7 +2128,7 @@
           "আল-আলিয়্য"
         ],
         "en": [
-          "sacred."
+          "sacred.asma_036"
         ]
       },
       "religious_references": {
@@ -1891,7 +2136,14 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name."
+        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "study_directory": {
+          "source_id": "QURAN_DAILY_DIRECTORY",
+          "entry_number": 36,
+          "url": "https://qurandaily.org/names-of-allah",
+          "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
+        },
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -1925,7 +2177,7 @@
       "bangla_pronunciation": "আল-কাবীর",
       "bangla_meaning": "সুমহান",
       "english_meaning": "The Most Great",
-      "atom_keyword_identifier": "SACRED_",
+      "atom_keyword_identifier": "SACRED_ASMA_037",
       "aliases": {
         "ar": [
           "الْكَبِيرُ"
@@ -1934,7 +2186,7 @@
           "আল-কাবীর"
         ],
         "en": [
-          "sacred."
+          "sacred.asma_037"
         ]
       },
       "religious_references": {
@@ -1942,7 +2194,14 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name."
+        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "study_directory": {
+          "source_id": "QURAN_DAILY_DIRECTORY",
+          "entry_number": 37,
+          "url": "https://qurandaily.org/names-of-allah",
+          "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
+        },
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -1976,7 +2235,7 @@
       "bangla_pronunciation": "আল-হাফীয",
       "bangla_meaning": "সংরক্ষণকারী",
       "english_meaning": "The Preserver",
-      "atom_keyword_identifier": "SACRED_",
+      "atom_keyword_identifier": "SACRED_ASMA_038",
       "aliases": {
         "ar": [
           "الْحَفِيظُ"
@@ -1985,7 +2244,7 @@
           "আল-হাফীয"
         ],
         "en": [
-          "sacred."
+          "sacred.asma_038"
         ]
       },
       "religious_references": {
@@ -1993,7 +2252,14 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name."
+        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "study_directory": {
+          "source_id": "QURAN_DAILY_DIRECTORY",
+          "entry_number": 38,
+          "url": "https://qurandaily.org/names-of-allah",
+          "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
+        },
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -2027,7 +2293,7 @@
       "bangla_pronunciation": "আল-মুকীত",
       "bangla_meaning": "জীবিকা ও শক্তিদাতা",
       "english_meaning": "The Sustainer",
-      "atom_keyword_identifier": "SACRED_",
+      "atom_keyword_identifier": "SACRED_ASMA_039",
       "aliases": {
         "ar": [
           "الْمُقِيتُ"
@@ -2036,7 +2302,7 @@
           "আল-মুকীত"
         ],
         "en": [
-          "sacred."
+          "sacred.asma_039"
         ]
       },
       "religious_references": {
@@ -2044,7 +2310,14 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name."
+        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "study_directory": {
+          "source_id": "QURAN_DAILY_DIRECTORY",
+          "entry_number": 39,
+          "url": "https://qurandaily.org/names-of-allah",
+          "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
+        },
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -2078,7 +2351,7 @@
       "bangla_pronunciation": "আল-হাসীব",
       "bangla_meaning": "হিসাবগ্রহণকারী, যথেষ্ট",
       "english_meaning": "The Reckoner, the Sufficient",
-      "atom_keyword_identifier": "SACRED_",
+      "atom_keyword_identifier": "SACRED_ASMA_040",
       "aliases": {
         "ar": [
           "الْحَسِيبُ"
@@ -2087,7 +2360,7 @@
           "আল-হাসীব"
         ],
         "en": [
-          "sacred."
+          "sacred.asma_040"
         ]
       },
       "religious_references": {
@@ -2095,7 +2368,14 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name."
+        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "study_directory": {
+          "source_id": "QURAN_DAILY_DIRECTORY",
+          "entry_number": 40,
+          "url": "https://qurandaily.org/names-of-allah",
+          "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
+        },
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -2129,7 +2409,7 @@
       "bangla_pronunciation": "আল-জালীল",
       "bangla_meaning": "মহামর্যাদাবান",
       "english_meaning": "The Majestic",
-      "atom_keyword_identifier": "SACRED_",
+      "atom_keyword_identifier": "SACRED_ASMA_041",
       "aliases": {
         "ar": [
           "الْجَلِيلُ"
@@ -2138,7 +2418,7 @@
           "আল-জালীল"
         ],
         "en": [
-          "sacred."
+          "sacred.asma_041"
         ]
       },
       "religious_references": {
@@ -2146,7 +2426,14 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name."
+        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "study_directory": {
+          "source_id": "QURAN_DAILY_DIRECTORY",
+          "entry_number": 41,
+          "url": "https://qurandaily.org/names-of-allah",
+          "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
+        },
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -2180,7 +2467,7 @@
       "bangla_pronunciation": "আল-কারীম",
       "bangla_meaning": "মহান দাতা",
       "english_meaning": "The Generous",
-      "atom_keyword_identifier": "SACRED_",
+      "atom_keyword_identifier": "SACRED_ASMA_042",
       "aliases": {
         "ar": [
           "الْكَرِيمُ"
@@ -2189,7 +2476,7 @@
           "আল-কারীম"
         ],
         "en": [
-          "sacred."
+          "sacred.asma_042"
         ]
       },
       "religious_references": {
@@ -2197,7 +2484,14 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name."
+        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "study_directory": {
+          "source_id": "QURAN_DAILY_DIRECTORY",
+          "entry_number": 42,
+          "url": "https://qurandaily.org/names-of-allah",
+          "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
+        },
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -2231,7 +2525,7 @@
       "bangla_pronunciation": "আর-রাকীব",
       "bangla_meaning": "সর্বক্ষণ পর্যবেক্ষক",
       "english_meaning": "The Watchful",
-      "atom_keyword_identifier": "SACRED_",
+      "atom_keyword_identifier": "SACRED_ASMA_043",
       "aliases": {
         "ar": [
           "الرَّقِيبُ"
@@ -2240,7 +2534,7 @@
           "আর-রাকীব"
         ],
         "en": [
-          "sacred."
+          "sacred.asma_043"
         ]
       },
       "religious_references": {
@@ -2248,7 +2542,14 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name."
+        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "study_directory": {
+          "source_id": "QURAN_DAILY_DIRECTORY",
+          "entry_number": 43,
+          "url": "https://qurandaily.org/names-of-allah",
+          "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
+        },
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -2282,7 +2583,7 @@
       "bangla_pronunciation": "আল-মুজীব",
       "bangla_meaning": "দোয়া কবুলকারী",
       "english_meaning": "The Responsive",
-      "atom_keyword_identifier": "SACRED_",
+      "atom_keyword_identifier": "SACRED_ASMA_044",
       "aliases": {
         "ar": [
           "الْمُجِيبُ"
@@ -2291,7 +2592,7 @@
           "আল-মুজীব"
         ],
         "en": [
-          "sacred."
+          "sacred.asma_044"
         ]
       },
       "religious_references": {
@@ -2299,7 +2600,14 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name."
+        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "study_directory": {
+          "source_id": "QURAN_DAILY_DIRECTORY",
+          "entry_number": 44,
+          "url": "https://qurandaily.org/names-of-allah",
+          "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
+        },
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -2333,7 +2641,7 @@
       "bangla_pronunciation": "আল-ওয়াসি",
       "bangla_meaning": "অসীম ব্যাপ্তির অধিকারী",
       "english_meaning": "The All-Encompassing",
-      "atom_keyword_identifier": "SACRED_",
+      "atom_keyword_identifier": "SACRED_ASMA_045",
       "aliases": {
         "ar": [
           "الْوَاسِعُ"
@@ -2342,7 +2650,7 @@
           "আল-ওয়াসি"
         ],
         "en": [
-          "sacred."
+          "sacred.asma_045"
         ]
       },
       "religious_references": {
@@ -2350,7 +2658,14 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name."
+        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "study_directory": {
+          "source_id": "QURAN_DAILY_DIRECTORY",
+          "entry_number": 45,
+          "url": "https://qurandaily.org/names-of-allah",
+          "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
+        },
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -2384,7 +2699,7 @@
       "bangla_pronunciation": "আল-হাকীম",
       "bangla_meaning": "প্রজ্ঞাময়",
       "english_meaning": "The All-Wise",
-      "atom_keyword_identifier": "SACRED_",
+      "atom_keyword_identifier": "SACRED_ASMA_046",
       "aliases": {
         "ar": [
           "الْحَكِيمُ"
@@ -2393,7 +2708,7 @@
           "আল-হাকীম"
         ],
         "en": [
-          "sacred."
+          "sacred.asma_046"
         ]
       },
       "religious_references": {
@@ -2401,7 +2716,14 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name."
+        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "study_directory": {
+          "source_id": "QURAN_DAILY_DIRECTORY",
+          "entry_number": 46,
+          "url": "https://qurandaily.org/names-of-allah",
+          "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
+        },
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -2435,7 +2757,7 @@
       "bangla_pronunciation": "আল-ওয়াদূদ",
       "bangla_meaning": "পরম স্নেহশীল",
       "english_meaning": "The Most Loving",
-      "atom_keyword_identifier": "SACRED_",
+      "atom_keyword_identifier": "SACRED_ASMA_047",
       "aliases": {
         "ar": [
           "الْوَدُودُ"
@@ -2444,7 +2766,7 @@
           "আল-ওয়াদূদ"
         ],
         "en": [
-          "sacred."
+          "sacred.asma_047"
         ]
       },
       "religious_references": {
@@ -2452,7 +2774,14 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name."
+        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "study_directory": {
+          "source_id": "QURAN_DAILY_DIRECTORY",
+          "entry_number": 47,
+          "url": "https://qurandaily.org/names-of-allah",
+          "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
+        },
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -2486,7 +2815,7 @@
       "bangla_pronunciation": "আল-মাজীদ",
       "bangla_meaning": "মহিমান্বিত",
       "english_meaning": "The Most Glorious",
-      "atom_keyword_identifier": "SACRED_",
+      "atom_keyword_identifier": "SACRED_ASMA_048",
       "aliases": {
         "ar": [
           "الْمَجِيدُ"
@@ -2495,7 +2824,7 @@
           "আল-মাজীদ"
         ],
         "en": [
-          "sacred."
+          "sacred.asma_048"
         ]
       },
       "religious_references": {
@@ -2503,7 +2832,14 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name."
+        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "study_directory": {
+          "source_id": "QURAN_DAILY_DIRECTORY",
+          "entry_number": 48,
+          "url": "https://qurandaily.org/names-of-allah",
+          "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
+        },
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -2537,7 +2873,7 @@
       "bangla_pronunciation": "আল-বা’ইস",
       "bangla_meaning": "পুনরুত্থানকারী",
       "english_meaning": "The Resurrector",
-      "atom_keyword_identifier": "SACRED_",
+      "atom_keyword_identifier": "SACRED_ASMA_049",
       "aliases": {
         "ar": [
           "الْبَاعِثُ"
@@ -2546,7 +2882,7 @@
           "আল-বা’ইস"
         ],
         "en": [
-          "sacred."
+          "sacred.asma_049"
         ]
       },
       "religious_references": {
@@ -2554,7 +2890,14 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name."
+        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "study_directory": {
+          "source_id": "QURAN_DAILY_DIRECTORY",
+          "entry_number": 49,
+          "url": "https://qurandaily.org/names-of-allah",
+          "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
+        },
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -2588,7 +2931,7 @@
       "bangla_pronunciation": "আশ-শাহীদ",
       "bangla_meaning": "সর্বসাক্ষী",
       "english_meaning": "The Witness",
-      "atom_keyword_identifier": "SACRED_",
+      "atom_keyword_identifier": "SACRED_ASMA_050",
       "aliases": {
         "ar": [
           "الشَّهِيدُ"
@@ -2597,7 +2940,7 @@
           "আশ-শাহীদ"
         ],
         "en": [
-          "sacred."
+          "sacred.asma_050"
         ]
       },
       "religious_references": {
@@ -2605,7 +2948,14 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name."
+        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "study_directory": {
+          "source_id": "QURAN_DAILY_DIRECTORY",
+          "entry_number": 50,
+          "url": "https://qurandaily.org/names-of-allah",
+          "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
+        },
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -2637,7 +2987,7 @@
       "bangla_pronunciation": "আল-হাক্ক",
       "bangla_meaning": "চিরসত্য",
       "english_meaning": "The Truth",
-      "atom_keyword_identifier": "SACRED_",
+      "atom_keyword_identifier": "SACRED_ASMA_051",
       "aliases": {
         "ar": [
           "الْحَقُّ"
@@ -2646,7 +2996,7 @@
           "আল-হাক্ক"
         ],
         "en": [
-          "sacred."
+          "sacred.asma_051"
         ]
       },
       "religious_references": {
@@ -2654,7 +3004,14 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name."
+        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "study_directory": {
+          "source_id": "QURAN_DAILY_DIRECTORY",
+          "entry_number": 51,
+          "url": "https://qurandaily.org/names-of-allah",
+          "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
+        },
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -2688,7 +3045,7 @@
       "bangla_pronunciation": "আল-ওয়াকীল",
       "bangla_meaning": "পরম কর্মবিধায়ক, ভরসাস্থল",
       "english_meaning": "The Trustee",
-      "atom_keyword_identifier": "SACRED_",
+      "atom_keyword_identifier": "SACRED_ASMA_052",
       "aliases": {
         "ar": [
           "الْوَكِيلُ"
@@ -2697,7 +3054,7 @@
           "আল-ওয়াকীল"
         ],
         "en": [
-          "sacred."
+          "sacred.asma_052"
         ]
       },
       "religious_references": {
@@ -2705,7 +3062,14 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name."
+        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "study_directory": {
+          "source_id": "QURAN_DAILY_DIRECTORY",
+          "entry_number": 52,
+          "url": "https://qurandaily.org/names-of-allah",
+          "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
+        },
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -2739,7 +3103,7 @@
       "bangla_pronunciation": "আল-ক্বাওয়িয়্য",
       "bangla_meaning": "মহাশক্তিধর",
       "english_meaning": "The Most Strong",
-      "atom_keyword_identifier": "SACRED_",
+      "atom_keyword_identifier": "SACRED_ASMA_053",
       "aliases": {
         "ar": [
           "الْقَوِيُّ"
@@ -2748,7 +3112,7 @@
           "আল-ক্বাওয়িয়্য"
         ],
         "en": [
-          "sacred."
+          "sacred.asma_053"
         ]
       },
       "religious_references": {
@@ -2756,7 +3120,14 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name."
+        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "study_directory": {
+          "source_id": "QURAN_DAILY_DIRECTORY",
+          "entry_number": 53,
+          "url": "https://qurandaily.org/names-of-allah",
+          "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
+        },
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -2790,7 +3161,7 @@
       "bangla_pronunciation": "আল-মাতীন",
       "bangla_meaning": "সুদৃঢ়",
       "english_meaning": "The Firm, the Steadfast",
-      "atom_keyword_identifier": "SACRED_",
+      "atom_keyword_identifier": "SACRED_ASMA_054",
       "aliases": {
         "ar": [
           "الْمَتِينُ"
@@ -2799,7 +3170,7 @@
           "আল-মাতীন"
         ],
         "en": [
-          "sacred."
+          "sacred.asma_054"
         ]
       },
       "religious_references": {
@@ -2807,7 +3178,14 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name."
+        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "study_directory": {
+          "source_id": "QURAN_DAILY_DIRECTORY",
+          "entry_number": 54,
+          "url": "https://qurandaily.org/names-of-allah",
+          "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
+        },
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -2841,7 +3219,7 @@
       "bangla_pronunciation": "আল-ওয়ালিয়্য",
       "bangla_meaning": "অভিভাবক ও সাহায্যকারী",
       "english_meaning": "The Protecting Friend",
-      "atom_keyword_identifier": "SACRED_",
+      "atom_keyword_identifier": "SACRED_ASMA_055",
       "aliases": {
         "ar": [
           "الْوَلِيُّ"
@@ -2850,7 +3228,7 @@
           "আল-ওয়ালিয়্য"
         ],
         "en": [
-          "sacred."
+          "sacred.asma_055"
         ]
       },
       "religious_references": {
@@ -2858,7 +3236,14 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name."
+        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "study_directory": {
+          "source_id": "QURAN_DAILY_DIRECTORY",
+          "entry_number": 55,
+          "url": "https://qurandaily.org/names-of-allah",
+          "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
+        },
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -2892,7 +3277,7 @@
       "bangla_pronunciation": "আল-হামীদ",
       "bangla_meaning": "সকল প্রশংসার অধিকারী",
       "english_meaning": "The All-Praiseworthy",
-      "atom_keyword_identifier": "SACRED_",
+      "atom_keyword_identifier": "SACRED_ASMA_056",
       "aliases": {
         "ar": [
           "الْحَمِيدُ"
@@ -2901,7 +3286,7 @@
           "আল-হামীদ"
         ],
         "en": [
-          "sacred."
+          "sacred.asma_056"
         ]
       },
       "religious_references": {
@@ -2909,7 +3294,14 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name."
+        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "study_directory": {
+          "source_id": "QURAN_DAILY_DIRECTORY",
+          "entry_number": 56,
+          "url": "https://qurandaily.org/names-of-allah",
+          "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
+        },
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -2943,7 +3335,7 @@
       "bangla_pronunciation": "আল-মুহসী",
       "bangla_meaning": "সবকিছুর হিসাব সংরক্ষণকারী",
       "english_meaning": "The Accounter",
-      "atom_keyword_identifier": "SACRED_",
+      "atom_keyword_identifier": "SACRED_ASMA_057",
       "aliases": {
         "ar": [
           "الْمُحْصِي"
@@ -2952,7 +3344,7 @@
           "আল-মুহসী"
         ],
         "en": [
-          "sacred."
+          "sacred.asma_057"
         ]
       },
       "religious_references": {
@@ -2960,7 +3352,14 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name."
+        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "study_directory": {
+          "source_id": "QURAN_DAILY_DIRECTORY",
+          "entry_number": 57,
+          "url": "https://qurandaily.org/names-of-allah",
+          "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
+        },
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -2995,7 +3394,7 @@
       "bangla_pronunciation": "আল-মুবদি",
       "bangla_meaning": "প্রথমবার সৃষ্টিকারী",
       "english_meaning": "The Originator",
-      "atom_keyword_identifier": "SACRED_",
+      "atom_keyword_identifier": "SACRED_ASMA_058",
       "aliases": {
         "ar": [
           "الْمُبْدِئُ"
@@ -3004,7 +3403,7 @@
           "আল-মুবদি"
         ],
         "en": [
-          "sacred."
+          "sacred.asma_058"
         ]
       },
       "religious_references": {
@@ -3012,7 +3411,14 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name."
+        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "study_directory": {
+          "source_id": "QURAN_DAILY_DIRECTORY",
+          "entry_number": 58,
+          "url": "https://qurandaily.org/names-of-allah",
+          "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
+        },
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -3046,7 +3452,7 @@
       "bangla_pronunciation": "আল-মুঈদ",
       "bangla_meaning": "পুনরায় ফিরিয়ে আনেন যিনি",
       "english_meaning": "The Restorer",
-      "atom_keyword_identifier": "SACRED_",
+      "atom_keyword_identifier": "SACRED_ASMA_059",
       "aliases": {
         "ar": [
           "الْمُعِيدُ"
@@ -3055,7 +3461,7 @@
           "আল-মুঈদ"
         ],
         "en": [
-          "sacred."
+          "sacred.asma_059"
         ]
       },
       "religious_references": {
@@ -3063,7 +3469,14 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name."
+        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "study_directory": {
+          "source_id": "QURAN_DAILY_DIRECTORY",
+          "entry_number": 59,
+          "url": "https://qurandaily.org/names-of-allah",
+          "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
+        },
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -3097,7 +3510,7 @@
       "bangla_pronunciation": "আল-মুহয়ী",
       "bangla_meaning": "জীবনদাতা",
       "english_meaning": "The Giver of Life",
-      "atom_keyword_identifier": "SACRED_",
+      "atom_keyword_identifier": "SACRED_ASMA_060",
       "aliases": {
         "ar": [
           "الْمُحْيِي"
@@ -3106,7 +3519,7 @@
           "আল-মুহয়ী"
         ],
         "en": [
-          "sacred."
+          "sacred.asma_060"
         ]
       },
       "religious_references": {
@@ -3114,7 +3527,14 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name."
+        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "study_directory": {
+          "source_id": "QURAN_DAILY_DIRECTORY",
+          "entry_number": 60,
+          "url": "https://qurandaily.org/names-of-allah",
+          "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
+        },
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -3148,7 +3568,7 @@
       "bangla_pronunciation": "আল-মুমীত",
       "bangla_meaning": "মৃত্যুদাতা",
       "english_meaning": "The Bringer of Death",
-      "atom_keyword_identifier": "SACRED_",
+      "atom_keyword_identifier": "SACRED_ASMA_061",
       "aliases": {
         "ar": [
           "الْمُمِيتُ"
@@ -3157,7 +3577,7 @@
           "আল-মুমীত"
         ],
         "en": [
-          "sacred."
+          "sacred.asma_061"
         ]
       },
       "religious_references": {
@@ -3165,7 +3585,14 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name."
+        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "study_directory": {
+          "source_id": "QURAN_DAILY_DIRECTORY",
+          "entry_number": 61,
+          "url": "https://qurandaily.org/names-of-allah",
+          "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
+        },
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -3197,7 +3624,7 @@
       "bangla_pronunciation": "আল-হাইয়্য",
       "bangla_meaning": "চিরঞ্জীব",
       "english_meaning": "The Ever-Living",
-      "atom_keyword_identifier": "SACRED_",
+      "atom_keyword_identifier": "SACRED_ASMA_062",
       "aliases": {
         "ar": [
           "الْحَيُّ"
@@ -3206,7 +3633,7 @@
           "আল-হাইয়্য"
         ],
         "en": [
-          "sacred."
+          "sacred.asma_062"
         ]
       },
       "religious_references": {
@@ -3214,7 +3641,14 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name."
+        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "study_directory": {
+          "source_id": "QURAN_DAILY_DIRECTORY",
+          "entry_number": 62,
+          "url": "https://qurandaily.org/names-of-allah",
+          "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
+        },
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -3249,7 +3683,7 @@
       "bangla_pronunciation": "আল-কাইয়্যূম",
       "bangla_meaning": "স্বয়ং প্রতিষ্ঠিত, সবকিছুর ধারক",
       "english_meaning": "The Self-Sustaining",
-      "atom_keyword_identifier": "SACRED_",
+      "atom_keyword_identifier": "SACRED_ASMA_063",
       "aliases": {
         "ar": [
           "الْقَيُّومُ"
@@ -3258,7 +3692,7 @@
           "আল-কাইয়্যূম"
         ],
         "en": [
-          "sacred."
+          "sacred.asma_063"
         ]
       },
       "religious_references": {
@@ -3266,7 +3700,14 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name."
+        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "study_directory": {
+          "source_id": "QURAN_DAILY_DIRECTORY",
+          "entry_number": 63,
+          "url": "https://qurandaily.org/names-of-allah",
+          "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
+        },
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -3300,7 +3741,7 @@
       "bangla_pronunciation": "আল-ওয়াজিদ",
       "bangla_meaning": "অভাবহীন, সবকিছুর অধিকারী",
       "english_meaning": "The Finder",
-      "atom_keyword_identifier": "SACRED_",
+      "atom_keyword_identifier": "SACRED_ASMA_064",
       "aliases": {
         "ar": [
           "الْوَاجِدُ"
@@ -3309,7 +3750,7 @@
           "আল-ওয়াজিদ"
         ],
         "en": [
-          "sacred."
+          "sacred.asma_064"
         ]
       },
       "religious_references": {
@@ -3317,7 +3758,14 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name."
+        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "study_directory": {
+          "source_id": "QURAN_DAILY_DIRECTORY",
+          "entry_number": 64,
+          "url": "https://qurandaily.org/names-of-allah",
+          "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
+        },
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -3351,7 +3799,7 @@
       "bangla_pronunciation": "আল-মাজিদ",
       "bangla_meaning": "মহৎ ও মর্যাদাবান",
       "english_meaning": "The Glorious",
-      "atom_keyword_identifier": "SACRED_",
+      "atom_keyword_identifier": "SACRED_ASMA_065",
       "aliases": {
         "ar": [
           "الْمَاجِدُ"
@@ -3360,7 +3808,7 @@
           "আল-মাজিদ"
         ],
         "en": [
-          "sacred."
+          "sacred.asma_065"
         ]
       },
       "religious_references": {
@@ -3368,7 +3816,14 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name."
+        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "study_directory": {
+          "source_id": "QURAN_DAILY_DIRECTORY",
+          "entry_number": 65,
+          "url": "https://qurandaily.org/names-of-allah",
+          "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
+        },
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -3402,7 +3857,7 @@
       "bangla_pronunciation": "আল-ওয়াহিদ",
       "bangla_meaning": "এক ও অদ্বিতীয়",
       "english_meaning": "The One",
-      "atom_keyword_identifier": "SACRED_",
+      "atom_keyword_identifier": "SACRED_ASMA_066",
       "aliases": {
         "ar": [
           "الْوَاحِدُ"
@@ -3411,7 +3866,7 @@
           "আল-ওয়াহিদ"
         ],
         "en": [
-          "sacred."
+          "sacred.asma_066"
         ]
       },
       "religious_references": {
@@ -3419,7 +3874,14 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name."
+        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "study_directory": {
+          "source_id": "QURAN_DAILY_DIRECTORY",
+          "entry_number": 66,
+          "url": "https://qurandaily.org/names-of-allah",
+          "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
+        },
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -3452,7 +3914,7 @@
       "bangla_pronunciation": "আল-আহাদ",
       "bangla_meaning": "একক, অতুলনীয়",
       "english_meaning": "The Unique, the Only",
-      "atom_keyword_identifier": "SACRED_",
+      "atom_keyword_identifier": "SACRED_ASMA_067",
       "aliases": {
         "ar": [
           "الْأَحَدُ"
@@ -3461,7 +3923,7 @@
           "আল-আহাদ"
         ],
         "en": [
-          "sacred."
+          "sacred.asma_067"
         ]
       },
       "religious_references": {
@@ -3469,7 +3931,14 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name."
+        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "study_directory": {
+          "source_id": "QURAN_DAILY_DIRECTORY",
+          "entry_number": 67,
+          "url": "https://qurandaily.org/names-of-allah",
+          "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
+        },
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -3502,7 +3971,7 @@
       "bangla_pronunciation": "আস-সামাদ",
       "bangla_meaning": "অমুখাপেক্ষী, সকলের আশ্রয়",
       "english_meaning": "The Eternal Refuge",
-      "atom_keyword_identifier": "SACRED_",
+      "atom_keyword_identifier": "SACRED_ASMA_068",
       "aliases": {
         "ar": [
           "الصَّمَدُ"
@@ -3511,7 +3980,7 @@
           "আস-সামাদ"
         ],
         "en": [
-          "sacred."
+          "sacred.asma_068"
         ]
       },
       "religious_references": {
@@ -3519,7 +3988,14 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name."
+        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "study_directory": {
+          "source_id": "QURAN_DAILY_DIRECTORY",
+          "entry_number": 68,
+          "url": "https://qurandaily.org/names-of-allah",
+          "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
+        },
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -3553,7 +4029,7 @@
       "bangla_pronunciation": "আল-কাদির",
       "bangla_meaning": "সর্বক্ষমতাবান",
       "english_meaning": "The All-Powerful",
-      "atom_keyword_identifier": "SACRED_",
+      "atom_keyword_identifier": "SACRED_ASMA_069",
       "aliases": {
         "ar": [
           "الْقَادِرُ"
@@ -3562,7 +4038,7 @@
           "আল-কাদির"
         ],
         "en": [
-          "sacred."
+          "sacred.asma_069"
         ]
       },
       "religious_references": {
@@ -3570,7 +4046,14 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name."
+        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "study_directory": {
+          "source_id": "QURAN_DAILY_DIRECTORY",
+          "entry_number": 69,
+          "url": "https://qurandaily.org/names-of-allah",
+          "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
+        },
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -3607,7 +4090,7 @@
       "bangla_pronunciation": "আল-মুকতাদির",
       "bangla_meaning": "পূর্ণ ক্ষমতার অধিকারী",
       "english_meaning": "The Omnipotent",
-      "atom_keyword_identifier": "SACRED_",
+      "atom_keyword_identifier": "SACRED_ASMA_070",
       "aliases": {
         "ar": [
           "الْمُقْتَدِرُ"
@@ -3616,7 +4099,7 @@
           "আল-মুকতাদির"
         ],
         "en": [
-          "sacred."
+          "sacred.asma_070"
         ]
       },
       "religious_references": {
@@ -3624,7 +4107,14 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name."
+        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "study_directory": {
+          "source_id": "QURAN_DAILY_DIRECTORY",
+          "entry_number": 70,
+          "url": "https://qurandaily.org/names-of-allah",
+          "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
+        },
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -3660,7 +4150,7 @@
       "bangla_pronunciation": "আল-মুকাদ্দিম",
       "bangla_meaning": "অগ্রসরকারী",
       "english_meaning": "The Expediter",
-      "atom_keyword_identifier": "SACRED_",
+      "atom_keyword_identifier": "SACRED_ASMA_071",
       "aliases": {
         "ar": [
           "الْمُقَدِّمُ"
@@ -3669,7 +4159,7 @@
           "আল-মুকাদ্দিম"
         ],
         "en": [
-          "sacred."
+          "sacred.asma_071"
         ]
       },
       "religious_references": {
@@ -3677,7 +4167,14 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name."
+        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "study_directory": {
+          "source_id": "QURAN_DAILY_DIRECTORY",
+          "entry_number": 71,
+          "url": "https://qurandaily.org/names-of-allah",
+          "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
+        },
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -3713,7 +4210,7 @@
       "bangla_pronunciation": "আল-মুয়াখখির",
       "bangla_meaning": "পিছিয়ে দেন যিনি",
       "english_meaning": "The Delayer",
-      "atom_keyword_identifier": "SACRED_",
+      "atom_keyword_identifier": "SACRED_ASMA_072",
       "aliases": {
         "ar": [
           "الْمُؤَخِّرُ"
@@ -3722,7 +4219,7 @@
           "আল-মুয়াখখির"
         ],
         "en": [
-          "sacred."
+          "sacred.asma_072"
         ]
       },
       "religious_references": {
@@ -3730,7 +4227,14 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name."
+        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "study_directory": {
+          "source_id": "QURAN_DAILY_DIRECTORY",
+          "entry_number": 72,
+          "url": "https://qurandaily.org/names-of-allah",
+          "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
+        },
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -3764,7 +4268,7 @@
       "bangla_pronunciation": "আল-আউয়াল",
       "bangla_meaning": "সর্বপ্রথম",
       "english_meaning": "The First",
-      "atom_keyword_identifier": "SACRED_",
+      "atom_keyword_identifier": "SACRED_ASMA_073",
       "aliases": {
         "ar": [
           "الْأَوَّلُ"
@@ -3773,7 +4277,7 @@
           "আল-আউয়াল"
         ],
         "en": [
-          "sacred."
+          "sacred.asma_073"
         ]
       },
       "religious_references": {
@@ -3781,7 +4285,14 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name."
+        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "study_directory": {
+          "source_id": "QURAN_DAILY_DIRECTORY",
+          "entry_number": 73,
+          "url": "https://qurandaily.org/names-of-allah",
+          "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
+        },
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -3813,7 +4324,7 @@
       "bangla_pronunciation": "আল-আখির",
       "bangla_meaning": "সর্বশেষ",
       "english_meaning": "The Last",
-      "atom_keyword_identifier": "SACRED_",
+      "atom_keyword_identifier": "SACRED_ASMA_074",
       "aliases": {
         "ar": [
           "الْآخِرُ"
@@ -3822,7 +4333,7 @@
           "আল-আখির"
         ],
         "en": [
-          "sacred."
+          "sacred.asma_074"
         ]
       },
       "religious_references": {
@@ -3830,7 +4341,14 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name."
+        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "study_directory": {
+          "source_id": "QURAN_DAILY_DIRECTORY",
+          "entry_number": 74,
+          "url": "https://qurandaily.org/names-of-allah",
+          "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
+        },
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -3864,7 +4382,7 @@
       "bangla_pronunciation": "আয-যাহির",
       "bangla_meaning": "প্রকাশ্য",
       "english_meaning": "The Manifest",
-      "atom_keyword_identifier": "SACRED_",
+      "atom_keyword_identifier": "SACRED_ASMA_075",
       "aliases": {
         "ar": [
           "الظَّاهِرُ"
@@ -3873,7 +4391,7 @@
           "আয-যাহির"
         ],
         "en": [
-          "sacred."
+          "sacred.asma_075"
         ]
       },
       "religious_references": {
@@ -3881,7 +4399,14 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name."
+        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "study_directory": {
+          "source_id": "QURAN_DAILY_DIRECTORY",
+          "entry_number": 75,
+          "url": "https://qurandaily.org/names-of-allah",
+          "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
+        },
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -3915,7 +4440,7 @@
       "bangla_pronunciation": "আল-বাতিন",
       "bangla_meaning": "অপ্রকাশ্য, অন্তর্যামী",
       "english_meaning": "The Hidden",
-      "atom_keyword_identifier": "SACRED_",
+      "atom_keyword_identifier": "SACRED_ASMA_076",
       "aliases": {
         "ar": [
           "الْبَاطِنُ"
@@ -3924,7 +4449,7 @@
           "আল-বাতিন"
         ],
         "en": [
-          "sacred."
+          "sacred.asma_076"
         ]
       },
       "religious_references": {
@@ -3932,7 +4457,14 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name."
+        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "study_directory": {
+          "source_id": "QURAN_DAILY_DIRECTORY",
+          "entry_number": 76,
+          "url": "https://qurandaily.org/names-of-allah",
+          "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
+        },
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -3965,7 +4497,7 @@
       "bangla_pronunciation": "আল-ওয়ালী",
       "bangla_meaning": "সর্বময় কর্তৃত্বশীল",
       "english_meaning": "The Governor",
-      "atom_keyword_identifier": "SACRED_",
+      "atom_keyword_identifier": "SACRED_ASMA_077",
       "aliases": {
         "ar": [
           "الْوَالِي"
@@ -3974,7 +4506,7 @@
           "আল-ওয়ালী"
         ],
         "en": [
-          "sacred."
+          "sacred.asma_077"
         ]
       },
       "religious_references": {
@@ -3982,7 +4514,14 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name."
+        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "study_directory": {
+          "source_id": "QURAN_DAILY_DIRECTORY",
+          "entry_number": 77,
+          "url": "https://qurandaily.org/names-of-allah",
+          "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
+        },
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -4019,7 +4558,7 @@
       "bangla_pronunciation": "আল-মুতাআলী",
       "bangla_meaning": "সর্বোচ্চ মর্যাদার অধিকারী",
       "english_meaning": "The Most Exalted",
-      "atom_keyword_identifier": "SACRED_",
+      "atom_keyword_identifier": "SACRED_ASMA_078",
       "aliases": {
         "ar": [
           "الْمُتَعَالِي"
@@ -4028,7 +4567,7 @@
           "আল-মুতাআলী"
         ],
         "en": [
-          "sacred."
+          "sacred.asma_078"
         ]
       },
       "religious_references": {
@@ -4036,7 +4575,14 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name."
+        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "study_directory": {
+          "source_id": "QURAN_DAILY_DIRECTORY",
+          "entry_number": 78,
+          "url": "https://qurandaily.org/names-of-allah",
+          "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
+        },
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -4068,7 +4614,7 @@
       "bangla_pronunciation": "আল-বার্র",
       "bangla_meaning": "পরম কল্যাণকারী",
       "english_meaning": "The Source of Goodness",
-      "atom_keyword_identifier": "SACRED_",
+      "atom_keyword_identifier": "SACRED_ASMA_079",
       "aliases": {
         "ar": [
           "الْبَرُّ"
@@ -4077,7 +4623,7 @@
           "আল-বার্র"
         ],
         "en": [
-          "sacred."
+          "sacred.asma_079"
         ]
       },
       "religious_references": {
@@ -4085,7 +4631,14 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name."
+        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "study_directory": {
+          "source_id": "QURAN_DAILY_DIRECTORY",
+          "entry_number": 79,
+          "url": "https://qurandaily.org/names-of-allah",
+          "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
+        },
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -4120,7 +4673,7 @@
       "bangla_pronunciation": "আত-তাওয়াব",
       "bangla_meaning": "তওবা কবুলকারী",
       "english_meaning": "The Ever-Accepting of Repentance",
-      "atom_keyword_identifier": "SACRED_",
+      "atom_keyword_identifier": "SACRED_ASMA_080",
       "aliases": {
         "ar": [
           "التَّوَّابُ"
@@ -4129,7 +4682,7 @@
           "আত-তাওয়াব"
         ],
         "en": [
-          "sacred."
+          "sacred.asma_080"
         ]
       },
       "religious_references": {
@@ -4137,7 +4690,14 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name."
+        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "study_directory": {
+          "source_id": "QURAN_DAILY_DIRECTORY",
+          "entry_number": 80,
+          "url": "https://qurandaily.org/names-of-allah",
+          "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
+        },
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -4174,7 +4734,7 @@
       "bangla_pronunciation": "আল-মুনতাকিম",
       "bangla_meaning": "ন্যায়সঙ্গত প্রতিফলদাতা",
       "english_meaning": "The Avenger",
-      "atom_keyword_identifier": "SACRED_",
+      "atom_keyword_identifier": "SACRED_ASMA_081",
       "aliases": {
         "ar": [
           "الْمُنْتَقِمُ"
@@ -4183,7 +4743,7 @@
           "আল-মুনতাকিম"
         ],
         "en": [
-          "sacred."
+          "sacred.asma_081"
         ]
       },
       "religious_references": {
@@ -4191,7 +4751,14 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name."
+        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "study_directory": {
+          "source_id": "QURAN_DAILY_DIRECTORY",
+          "entry_number": 81,
+          "url": "https://qurandaily.org/names-of-allah",
+          "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
+        },
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -4225,7 +4792,7 @@
       "bangla_pronunciation": "আল-আফুউ",
       "bangla_meaning": "পাপ মোচনকারী",
       "english_meaning": "The Pardoner",
-      "atom_keyword_identifier": "SACRED_",
+      "atom_keyword_identifier": "SACRED_ASMA_082",
       "aliases": {
         "ar": [
           "الْعَفُوُّ"
@@ -4234,7 +4801,7 @@
           "আল-আফুউ"
         ],
         "en": [
-          "sacred."
+          "sacred.asma_082"
         ]
       },
       "religious_references": {
@@ -4242,7 +4809,14 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name."
+        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "study_directory": {
+          "source_id": "QURAN_DAILY_DIRECTORY",
+          "entry_number": 82,
+          "url": "https://qurandaily.org/names-of-allah",
+          "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
+        },
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -4276,7 +4850,7 @@
       "bangla_pronunciation": "আর-রউফ",
       "bangla_meaning": "অত্যন্ত স্নেহশীল",
       "english_meaning": "The Most Kind",
-      "atom_keyword_identifier": "SACRED_",
+      "atom_keyword_identifier": "SACRED_ASMA_083",
       "aliases": {
         "ar": [
           "الرَّءُوفُ"
@@ -4285,7 +4859,7 @@
           "আর-রউফ"
         ],
         "en": [
-          "sacred."
+          "sacred.asma_083"
         ]
       },
       "religious_references": {
@@ -4293,7 +4867,14 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name."
+        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "study_directory": {
+          "source_id": "QURAN_DAILY_DIRECTORY",
+          "entry_number": 83,
+          "url": "https://qurandaily.org/names-of-allah",
+          "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
+        },
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -4334,7 +4915,7 @@
       "bangla_pronunciation": "মালিকুল-মুলক",
       "bangla_meaning": "সমগ্র রাজত্বের মালিক",
       "english_meaning": "Owner of All Sovereignty",
-      "atom_keyword_identifier": "SACRED_",
+      "atom_keyword_identifier": "SACRED_ASMA_084",
       "aliases": {
         "ar": [
           "مَالِكُ الْمُلْكِ"
@@ -4343,7 +4924,7 @@
           "মালিকুল-মুলক"
         ],
         "en": [
-          "sacred."
+          "sacred.asma_084"
         ]
       },
       "religious_references": {
@@ -4351,7 +4932,14 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name."
+        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "study_directory": {
+          "source_id": "QURAN_DAILY_DIRECTORY",
+          "entry_number": 84,
+          "url": "https://qurandaily.org/names-of-allah",
+          "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
+        },
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -4404,7 +4992,7 @@
       "bangla_pronunciation": "যুল-জালালি ওয়াল-ইকরাম",
       "bangla_meaning": "মহিমা ও সম্মানের অধিকারী",
       "english_meaning": "Lord of Majesty and Honor",
-      "atom_keyword_identifier": "SACRED_",
+      "atom_keyword_identifier": "SACRED_ASMA_085",
       "aliases": {
         "ar": [
           "ذُو الْجَلَالِ وَالْإِكْرَامِ"
@@ -4413,7 +5001,7 @@
           "যুল-জালালি ওয়াল-ইকরাম"
         ],
         "en": [
-          "sacred."
+          "sacred.asma_085"
         ]
       },
       "religious_references": {
@@ -4421,7 +5009,14 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name."
+        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "study_directory": {
+          "source_id": "QURAN_DAILY_DIRECTORY",
+          "entry_number": 85,
+          "url": "https://qurandaily.org/names-of-allah",
+          "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
+        },
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -4456,7 +5051,7 @@
       "bangla_pronunciation": "আল-মুকসিত",
       "bangla_meaning": "ন্যায় প্রতিষ্ঠাকারী",
       "english_meaning": "The Equitable",
-      "atom_keyword_identifier": "SACRED_",
+      "atom_keyword_identifier": "SACRED_ASMA_086",
       "aliases": {
         "ar": [
           "الْمُقْسِطُ"
@@ -4465,7 +5060,7 @@
           "আল-মুকসিত"
         ],
         "en": [
-          "sacred."
+          "sacred.asma_086"
         ]
       },
       "religious_references": {
@@ -4473,7 +5068,14 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name."
+        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "study_directory": {
+          "source_id": "QURAN_DAILY_DIRECTORY",
+          "entry_number": 86,
+          "url": "https://qurandaily.org/names-of-allah",
+          "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
+        },
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -4507,7 +5109,7 @@
       "bangla_pronunciation": "আল-জামি",
       "bangla_meaning": "সমবেতকারী",
       "english_meaning": "The Gatherer",
-      "atom_keyword_identifier": "SACRED_",
+      "atom_keyword_identifier": "SACRED_ASMA_087",
       "aliases": {
         "ar": [
           "الْجَامِعُ"
@@ -4516,7 +5118,7 @@
           "আল-জামি"
         ],
         "en": [
-          "sacred."
+          "sacred.asma_087"
         ]
       },
       "religious_references": {
@@ -4524,7 +5126,14 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name."
+        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "study_directory": {
+          "source_id": "QURAN_DAILY_DIRECTORY",
+          "entry_number": 87,
+          "url": "https://qurandaily.org/names-of-allah",
+          "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
+        },
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -4558,7 +5167,7 @@
       "bangla_pronunciation": "আল-গানিয়্য",
       "bangla_meaning": "অমুখাপেক্ষী, অভাবমুক্ত",
       "english_meaning": "The Self-Sufficient",
-      "atom_keyword_identifier": "SACRED_",
+      "atom_keyword_identifier": "SACRED_ASMA_088",
       "aliases": {
         "ar": [
           "الْغَنِيُّ"
@@ -4567,7 +5176,7 @@
           "আল-গানিয়্য"
         ],
         "en": [
-          "sacred."
+          "sacred.asma_088"
         ]
       },
       "religious_references": {
@@ -4575,7 +5184,14 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name."
+        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "study_directory": {
+          "source_id": "QURAN_DAILY_DIRECTORY",
+          "entry_number": 88,
+          "url": "https://qurandaily.org/names-of-allah",
+          "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
+        },
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -4609,7 +5225,7 @@
       "bangla_pronunciation": "আল-মুগনী",
       "bangla_meaning": "অভাবমোচনকারী",
       "english_meaning": "The Enricher",
-      "atom_keyword_identifier": "SACRED_",
+      "atom_keyword_identifier": "SACRED_ASMA_089",
       "aliases": {
         "ar": [
           "الْمُغْنِي"
@@ -4618,7 +5234,7 @@
           "আল-মুগনী"
         ],
         "en": [
-          "sacred."
+          "sacred.asma_089"
         ]
       },
       "religious_references": {
@@ -4626,7 +5242,14 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name."
+        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "study_directory": {
+          "source_id": "QURAN_DAILY_DIRECTORY",
+          "entry_number": 89,
+          "url": "https://qurandaily.org/names-of-allah",
+          "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
+        },
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -4660,7 +5283,7 @@
       "bangla_pronunciation": "আল-মানি",
       "bangla_meaning": "নিবারণকারী",
       "english_meaning": "The Preventer",
-      "atom_keyword_identifier": "SACRED_",
+      "atom_keyword_identifier": "SACRED_ASMA_090",
       "aliases": {
         "ar": [
           "الْمَانِعُ"
@@ -4669,7 +5292,7 @@
           "আল-মানি"
         ],
         "en": [
-          "sacred."
+          "sacred.asma_090"
         ]
       },
       "religious_references": {
@@ -4677,7 +5300,14 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name."
+        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "study_directory": {
+          "source_id": "QURAN_DAILY_DIRECTORY",
+          "entry_number": 90,
+          "url": "https://qurandaily.org/names-of-allah",
+          "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
+        },
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -4710,7 +5340,7 @@
       "bangla_pronunciation": "আদ-দার্র",
       "bangla_meaning": "ক্ষতি ঘটতে দেওয়ার ক্ষমতার অধিকারী",
       "english_meaning": "The Distresser",
-      "atom_keyword_identifier": "SACRED_",
+      "atom_keyword_identifier": "SACRED_ASMA_091",
       "aliases": {
         "ar": [
           "الضَّارُّ"
@@ -4719,7 +5349,7 @@
           "আদ-দার্র"
         ],
         "en": [
-          "sacred."
+          "sacred.asma_091"
         ]
       },
       "religious_references": {
@@ -4727,7 +5357,14 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name."
+        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "study_directory": {
+          "source_id": "QURAN_DAILY_DIRECTORY",
+          "entry_number": 91,
+          "url": "https://qurandaily.org/names-of-allah",
+          "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
+        },
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -4761,7 +5398,7 @@
       "bangla_pronunciation": "আন-নাফি",
       "bangla_meaning": "উপকারদাতা",
       "english_meaning": "The Benefactor",
-      "atom_keyword_identifier": "SACRED_",
+      "atom_keyword_identifier": "SACRED_ASMA_092",
       "aliases": {
         "ar": [
           "النَّافِعُ"
@@ -4770,7 +5407,7 @@
           "আন-নাফি"
         ],
         "en": [
-          "sacred."
+          "sacred.asma_092"
         ]
       },
       "religious_references": {
@@ -4778,7 +5415,14 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name."
+        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "study_directory": {
+          "source_id": "QURAN_DAILY_DIRECTORY",
+          "entry_number": 92,
+          "url": "https://qurandaily.org/names-of-allah",
+          "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
+        },
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -4810,7 +5454,7 @@
       "bangla_pronunciation": "আন-নূর",
       "bangla_meaning": "আলো",
       "english_meaning": "The Light",
-      "atom_keyword_identifier": "SACRED_",
+      "atom_keyword_identifier": "SACRED_ASMA_093",
       "aliases": {
         "ar": [
           "النُّورُ"
@@ -4819,7 +5463,7 @@
           "আন-নূর"
         ],
         "en": [
-          "sacred."
+          "sacred.asma_093"
         ]
       },
       "religious_references": {
@@ -4827,7 +5471,14 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name."
+        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "study_directory": {
+          "source_id": "QURAN_DAILY_DIRECTORY",
+          "entry_number": 93,
+          "url": "https://qurandaily.org/names-of-allah",
+          "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
+        },
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -4860,7 +5511,7 @@
       "bangla_pronunciation": "আল-হাদী",
       "bangla_meaning": "পথপ্রদর্শক",
       "english_meaning": "The Guide",
-      "atom_keyword_identifier": "SACRED_",
+      "atom_keyword_identifier": "SACRED_ASMA_094",
       "aliases": {
         "ar": [
           "الْهَادِي"
@@ -4869,7 +5520,7 @@
           "আল-হাদী"
         ],
         "en": [
-          "sacred."
+          "sacred.asma_094"
         ]
       },
       "religious_references": {
@@ -4877,7 +5528,14 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name."
+        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "study_directory": {
+          "source_id": "QURAN_DAILY_DIRECTORY",
+          "entry_number": 94,
+          "url": "https://qurandaily.org/names-of-allah",
+          "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
+        },
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -4911,7 +5569,7 @@
       "bangla_pronunciation": "আল-বাদী",
       "bangla_meaning": "অনুপম স্রষ্টা",
       "english_meaning": "The Incomparable",
-      "atom_keyword_identifier": "SACRED_",
+      "atom_keyword_identifier": "SACRED_ASMA_095",
       "aliases": {
         "ar": [
           "الْبَدِيعُ"
@@ -4920,7 +5578,7 @@
           "আল-বাদী"
         ],
         "en": [
-          "sacred."
+          "sacred.asma_095"
         ]
       },
       "religious_references": {
@@ -4928,7 +5586,14 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name."
+        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "study_directory": {
+          "source_id": "QURAN_DAILY_DIRECTORY",
+          "entry_number": 95,
+          "url": "https://qurandaily.org/names-of-allah",
+          "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
+        },
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -4961,7 +5626,7 @@
       "bangla_pronunciation": "আল-বাকী",
       "bangla_meaning": "চিরস্থায়ী",
       "english_meaning": "The Everlasting",
-      "atom_keyword_identifier": "SACRED_",
+      "atom_keyword_identifier": "SACRED_ASMA_096",
       "aliases": {
         "ar": [
           "الْبَاقِي"
@@ -4970,7 +5635,7 @@
           "আল-বাকী"
         ],
         "en": [
-          "sacred."
+          "sacred.asma_096"
         ]
       },
       "religious_references": {
@@ -4978,7 +5643,14 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name."
+        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "study_directory": {
+          "source_id": "QURAN_DAILY_DIRECTORY",
+          "entry_number": 96,
+          "url": "https://qurandaily.org/names-of-allah",
+          "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
+        },
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -5012,7 +5684,7 @@
       "bangla_pronunciation": "আল-ওয়ারিস",
       "bangla_meaning": "চূড়ান্ত উত্তরাধিকারী",
       "english_meaning": "The Inheritor",
-      "atom_keyword_identifier": "SACRED_",
+      "atom_keyword_identifier": "SACRED_ASMA_097",
       "aliases": {
         "ar": [
           "الْوَارِثُ"
@@ -5021,7 +5693,7 @@
           "আল-ওয়ারিস"
         ],
         "en": [
-          "sacred."
+          "sacred.asma_097"
         ]
       },
       "religious_references": {
@@ -5029,7 +5701,14 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name."
+        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "study_directory": {
+          "source_id": "QURAN_DAILY_DIRECTORY",
+          "entry_number": 97,
+          "url": "https://qurandaily.org/names-of-allah",
+          "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
+        },
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -5063,7 +5742,7 @@
       "bangla_pronunciation": "আর-রাশীদ",
       "bangla_meaning": "সঠিক পথনির্দেশক",
       "english_meaning": "The Guide to the Right Path",
-      "atom_keyword_identifier": "SACRED_",
+      "atom_keyword_identifier": "SACRED_ASMA_098",
       "aliases": {
         "ar": [
           "الرَّشِيدُ"
@@ -5072,7 +5751,7 @@
           "আর-রাশীদ"
         ],
         "en": [
-          "sacred."
+          "sacred.asma_098"
         ]
       },
       "religious_references": {
@@ -5080,7 +5759,14 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name."
+        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "study_directory": {
+          "source_id": "QURAN_DAILY_DIRECTORY",
+          "entry_number": 98,
+          "url": "https://qurandaily.org/names-of-allah",
+          "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
+        },
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -5114,7 +5800,7 @@
       "bangla_pronunciation": "আস-সবূর",
       "bangla_meaning": "অসীম ধৈর্যশীল",
       "english_meaning": "The Most Patient",
-      "atom_keyword_identifier": "SACRED_",
+      "atom_keyword_identifier": "SACRED_ASMA_099",
       "aliases": {
         "ar": [
           "الصَّبُورُ"
@@ -5123,7 +5809,7 @@
           "আস-সবূর"
         ],
         "en": [
-          "sacred."
+          "sacred.asma_099"
         ]
       },
       "religious_references": {
@@ -5131,7 +5817,14 @@
         "hadith_about_ninety_nine": "Sahih al-Bukhari 2736; Sahih Muslim 2677",
         "traditional_enumeration": "Jami` at-Tirmidhi 3507 (commonly circulated enumeration; grading and attribution of the appended list are discussed by scholars)",
         "name_specific_quran_verse": null,
-        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name."
+        "verification_note": "The general Quranic verse is not claimed as individual proof for this exact name. Verify the individual Quran/Sunnah evidence before treating it as an independently established divine name.",
+        "study_directory": {
+          "source_id": "QURAN_DAILY_DIRECTORY",
+          "entry_number": 99,
+          "url": "https://qurandaily.org/names-of-allah",
+          "scope": "Secondary study index for this entry; not a substitute for verifying the name-specific primary Quran/Sunnah evidence."
+        },
+        "primary_evidence_status": "INDIVIDUAL_VERSE_OR_HADITH_REFERENCE_REQUIRES_VERIFICATION"
       },
       "proposed_programming_semantics": {
         "status": "OWNER_REVIEW_REQUIRED_NOT_EXECUTABLE",
@@ -5188,7 +5881,7 @@
       },
       "code_example": {
         "status": "ILLUSTRATIVE_NOT_EXECUTABLE",
-        "source": "sacred.proph et(\"ATOM.SACRED.PROPHET-MUHAMMAD-001\")"
+        "source": "sacred.prophet(\"ATOM.SACRED.PROPHET-MUHAMMAD-001\")"
       }
     }
   ]
