@@ -12,6 +12,7 @@ import hashlib
 import json
 import os
 import re
+import random
 import sys
 import urllib.error
 import urllib.request
@@ -335,7 +336,7 @@ def run_five_specialists(
                     continue
                 delay = getattr(exc, "retry_after_seconds", None)
                 if delay is None:
-                    delay = min(2 ** (attempt_number - 1), 8)
+                    delay = min(2 ** (attempt_number - 1), 8) + random.uniform(0.0, 0.5)
                 import time
                 time.sleep(delay)
         record["attempts"] = attempts
