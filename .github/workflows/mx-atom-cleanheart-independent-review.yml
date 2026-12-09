@@ -2,16 +2,12 @@ name: MX ATOM CleanHeart — Five OpenRouter Model Sessions
 
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - research/atom-semantic-prototype-001
-    paths:
-      - 'mx/independent_agents.py'
-      - 'tests/test_independent_agents.py'
-      - 'research/cleanheart/MX-ATOM-CLEANHEART-004-REVIEW-BRIEF.md'
-      - 'research/cleanheart/independent-agent-run.schema.v0.4.json'
-      - 'research/cleanheart/specialist-review.schema.v1.json'
-      - '.github/workflows/mx-atom-cleanheart-independent-review.yml'
+    inputs:
+      confirm_free_quota_available:
+        description: "Confirm the provider dashboard shows remaining free quota. Paid routes are prohibited."
+        required: true
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -22,7 +18,7 @@ concurrency:
 
 jobs:
   five-model-review:
-    if: github.ref == 'refs/heads/research/atom-semantic-prototype-001' && vars.MX_CLEANHEART_AGENT_RUN_ENABLED == 'true' && vars.MX_CLEANHEART_RUN_SPECIALISTS == 'true'
+    if: github.ref == 'refs/heads/repair/mx-cleanheart-repair-001' && inputs.confirm_free_quota_available == true && vars.MX_CLEANHEART_AGENT_RUN_ENABLED == 'true' && vars.MX_CLEANHEART_RUN_SPECIALISTS == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment:
@@ -42,6 +38,9 @@ jobs:
       - name: Run five specialist sessions using configured free OpenRouter models
         env:
           MX_CLEANHEART_EXECUTION_MODE: openrouter-free-model-pool-v1
+          MX_CLEANHEART_AGENT_RUN_ENABLED: ${{ vars.MX_CLEANHEART_AGENT_RUN_ENABLED }}
+          MX_CLEANHEART_RUN_SPECIALISTS: ${{ vars.MX_CLEANHEART_RUN_SPECIALISTS }}
+          MX_CLEANHEART_FREE_QUOTA_AVAILABLE: ${{ inputs.confirm_free_quota_available }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           OPENROUTER_MODEL_ARABIC: ${{ vars.OPENROUTER_MODEL_ARABIC || 'google/gemma-4-31b-it:free' }}
           OPENROUTER_MODEL_COMPILER: ${{ vars.OPENROUTER_MODEL_COMPILER || 'recursive/flint-v1.1:free' }}
