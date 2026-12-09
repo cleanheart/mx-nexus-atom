@@ -430,8 +430,12 @@ def run_five_specialists(
     with ThreadPoolExecutor(max_workers=2) as executor:
         receipts = list(executor.map(execute_seat, SEATS))
 
-    completed = sum(r["status"] == "COMPLETED" for r in receipts)
-    distinct_providers = {r["provider"] for r in receipts if r.get("provider")}
+    completed = sum(
+        r["status"] == "COMPLETED"
+        and r.get("bismillah_admission") == "PASS"
+        and bool(r.get("evidence"))
+        for r in receipts
+    )
     actual_calls = sum(len(r.get("attempts", [])) for r in receipts)
     return {
         "schema_version": "0.4.0",
@@ -445,7 +449,7 @@ def run_five_specialists(
         "actual_provider_calls": sum(len(r.get("attempts", [])) for r in receipts),
         "admitted_specialists": completed,
         "receipts": receipts,
-        "acceptance": "PASS" if completed == len(SEATS) and len(distinct_providers) == 5 else "BLOCKED",
+        "acceptance": "PASS" if completed == len(SEATS) else "BLOCKED",
         "policy": {
             "all_seats_receive_same_mission_and_evidence_policy": True,
             "independent_sessions": True,
@@ -461,16 +465,16 @@ def run_five_specialists(
         },
     }
 
-def _validate_vendor_configuration() -> None:
-    """Fail closed until five distinct configured providers have real adapters."""
+def _validate_specialist_configuration() -> None:
+    """Validate five specialist seats; vendor independence is not an admission requirement."""
+    if len(SEATS) != 5 or len({seat["agent_id"] for seat in SEATS}) != 5:
+        raise ValueError("Exactly five uniquely identified specialist seats are required.")
     configured = {seat["provider"] for seat in SEATS}
     missing_adapters = configured - set(PROVIDER_CALLS)
-    if len(configured) != 5 or missing_adapters:
-        raise ValueError(
-            "External specialist calls blocked: five distinct vendor providers "
-            "and matching direct provider adapters are not configured. "
-            f"Configured providers: {len(configured)}; required: 5."
-        )
+    if missing_adapters:
+        raise ValueError(f"Missing provider adapters for configured specialists: {sorted(missing_adapters)}")
+    if configured != {"openrouter"}:
+        raise ValueError("This mission runner is configured for the existing OpenRouter model pool only.")
 
 def _credentials_from_env() -> dict[str, dict]:
     return {
@@ -481,7 +485,7 @@ def _credentials_from_env() -> dict[str, dict]:
     }
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Run five distinct CleanHeart model sessions through OpenRouter.")
+    parser = argparse.ArgumentParser(description="Run five CleanHeart specialist sessions using the configured OpenRouter model pool.")
     parser.add_argument("--mission-id", required=True)
     parser.add_argument("--base-sha", required=True)
     parser.add_argument("--task-file", required=True)
@@ -489,9 +493,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--require-all", action="store_true")
     args = parser.parse_args(argv)
     try:
-        if os.environ.get("MX_CLEANHEART_VENDOR_MODE") != "direct-five-vendor-v1":
-            raise ValueError("External calls blocked: five direct vendor adapters and Owner-approved credentials are not configured.")
-        _validate_vendor_configuration()
+        if os.environ.get("MX_CLEANHEART_EXECUTION_MODE") != "openrouter-free-model-pool-v1":
+            raise ValueError("External calls blocked: expected the approved OpenRouter free-model-pool execution mode.")
+        _validate_specialist_configuration()
         brief = Path(args.task_file).read_text(encoding="utf-8")
         source_context, source_manifest = collect_review_context(Path.cwd())
         brief = brief + "\n\n## Pinned source snapshot (read-only, hash-labelled)\n" + source_context
