@@ -68,7 +68,7 @@ The proposed ATOM identifier profile is:
 - Identifiers are NFC-normalized for validation; original spelling is retained for diagnostics.
 - An identifier may contain Bengali vowel signs, Arabic combining marks, and other combining marks only after a valid starting character.
 - A combining mark cannot begin an identifier.
-- ASCII keywords are reserved in the current reference frontend.
+- The parser recognizes ASCII keywords contextually; a complete reserved-identifier rejection table is a known hardening item.
 - Confusable characters from different scripts are not merged. A future linter should warn or reject suspicious mixed-script identifiers under a configurable policy.
 
 This profile is an ATOM language decision, not a claim that visual similarity implies character identity. The implementation must record its Unicode database version in compiler provenance; a Unicode database upgrade requires conformance tests.
