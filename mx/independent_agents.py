@@ -149,7 +149,8 @@ REVIEW_SOURCE_FILES = (
     ".github/workflows/mx-atom-cleanheart-independent-review.yml",
     "research/cleanheart/MX-ATOM-CLEANHEART-004-SECURE-OPERATIONS.md",
 )
-MAX_SOURCE_CONTEXT_CHARS = 14000
+MAX_SOURCE_CONTEXT_CHARS = 18000
+MAX_SOURCE_FILE_CHARS = 1800
 
 def collect_review_context(root: Path) -> tuple[str, list[dict]]:
     """Read a bounded, hashed snapshot of the actual pinned checkout for all seats."""
@@ -163,19 +164,19 @@ def collect_review_context(root: Path) -> tuple[str, list[dict]]:
             continue
         raw = path.read_bytes()
         digest = hashlib.sha256(raw).hexdigest()
-        excerpt = raw.decode("utf-8", errors="replace")[:remaining]
+        excerpt = raw.decode("utf-8", errors="replace")[:min(remaining, MAX_SOURCE_FILE_CHARS)]
         manifest.append({"path": relative, "sha256": digest, "included_chars": len(excerpt),
                          "status": "INCLUDED" if excerpt else "HASH_ONLY"})
         if excerpt:
-            chunks.append(f"\\n--- SOURCE: {relative} | SHA256: {digest} ---\\n{excerpt}")
+            chunks.append(f"\n--- SOURCE: {relative} | SHA256: {digest} ---\n{excerpt}")
             remaining -= len(excerpt)
         if remaining <= 0:
             break
-    return "\\n".join(chunks), manifest
+    return "\n".join(chunks), manifest
 
 def _extract_section(answer: str, heading: str) -> list[str]:
     names = ("Findings", "Counterexamples", "Evidence Needed", "Risk Level", "Unresolved Questions")
-    pattern = r"(?im)^\\s*(?:#{1,6}\\s*)?(?:\\d+\\.\\s*)?(" + "|".join(re.escape(x) for x in names) + r")\\s*:?[ \\t]*$"
+    pattern = r"(?im)^\s*(?:#{1,6}\s*)?(?:\d+\.\s*)?(" + "|".join(re.escape(x) for x in names) + r")\s*:?[ \t]*$"
     matches = list(re.finditer(pattern, answer))
     for index, match in enumerate(matches):
         if match.group(1).casefold() == heading.casefold():
