@@ -113,7 +113,7 @@ def lower_indentation_source(source: str, language: str="en", indent_width: int=
 def _const_source_lines(source: str, language: str):
     keyword={"en":"const","bn":"ধ্রুব","ar":"ثابت"}[language]
     return {number for number,line in enumerate(source.splitlines(),1)
-            if re.match(r"^\\s*"+re.escape(keyword)+r"\\s+",line)}
+            if re.match(r"^\s*"+re.escape(keyword)+r"\s+",line)}
 
 def _check_immutable_bindings(program, source_lines, generated_to_original):
     def walk(statements, scopes):
