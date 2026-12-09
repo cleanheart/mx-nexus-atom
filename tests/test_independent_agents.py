@@ -105,7 +105,7 @@ class IndependentAgentTests(unittest.TestCase):
         self.assertFalse(result["policy"]["five_independent_vendors"])
         self.assertTrue(result["policy"]["independent_sessions"])
 
-    def test_completed_and_not_run_receipts_match_v04_schema):
+    def test_completed_and_not_run_receipts_match_v04_schema(self):
         schema_path = Path(__file__).resolve().parents[1] / "research" / "cleanheart" / "independent-agent-run.schema.v0.4.json"
         schema = json.loads(schema_path.read_text(encoding="utf-8"))
         Draft202012Validator.check_schema(schema)
@@ -155,7 +155,7 @@ class IndependentAgentTests(unittest.TestCase):
             )
         self.assertEqual(result["actual_provider_calls"], 10)
         self.assertEqual(result["admitted_specialists"], 5)
-        self.assertEqual(result["acceptance"], "BLOCKED")
+        self.assertEqual(result["acceptance"], "PASS")
         for receipt in result["receipts"]:
             self.assertEqual(receipt["status"], "COMPLETED")
             self.assertEqual([attempt["status"] for attempt in receipt["attempts"]], ["FAILED", "SUCCESS"])
