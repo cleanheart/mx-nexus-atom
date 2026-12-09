@@ -205,7 +205,8 @@ def parse_native_v04(source, language="en"):
                                token.start_utf8, token.end_utf8),
             ))
             newline = "\r\n" if raw.endswith("\r\n") else ("\n" if raw.endswith("\n") else "")
-            cleaned.append(newline)
+            indent = visible[:len(visible) - len(visible.lstrip())]
+            cleaned.append(indent + "# ATOM sacred reference metadata" + newline)
         else:
             cleaned.append(raw)
         byte_line_start += len(raw.encode("utf-8"))
