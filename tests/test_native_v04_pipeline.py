@@ -160,7 +160,7 @@ class SacredNativeFrontendV04Tests(unittest.TestCase):
         self.assertEqual(result.native_ast.inferred_declarations[0]["type"], "Bool")
 
     def test_unannotated_string_is_inferred_but_backend_reports_unsupported(self):
-        source = 'fn main() -> Int:\\n    let label = "mx"\\n    return 1\\n'
+        source = 'fn main() -> Int:\n    let label = "mx"\n    return 1\n'
         ast = parse_native_v04(source, "en")
         self.assertEqual(ast.inferred_declarations[0]["type"], "String")
         with self.assertRaises(NativeV04Error) as caught:
@@ -168,7 +168,7 @@ class SacredNativeFrontendV04Tests(unittest.TestCase):
         self.assertEqual(caught.exception.code, "V04-BACKEND-UNSUPPORTED")
 
     def test_unannotated_declaration_without_inferable_expression_is_diagnostic(self):
-        source = "fn main() -> Int:\\n    let value = unknown_name\\n    return 1\\n"
+        source = "fn main() -> Int:\n    let value = unknown_name\n    return 1\n"
         with self.assertRaises(NativeV04Error) as caught:
             parse_native_v04(source, "en")
         self.assertEqual(caught.exception.code, "V04-INFERENCE-001")
