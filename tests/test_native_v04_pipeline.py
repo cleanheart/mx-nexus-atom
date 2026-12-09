@@ -97,31 +97,52 @@ class SacredNativeFrontendV04Tests(unittest.TestCase):
     def test_for_loop_semantics_and_execution_work_in_all_three_frontends(self):
         sources = {
             "en": """fn main() -> Int:
+    sacred.asma_001
     let total: Int = 0
     for (let i: Int = 0; i < 5; i = i + 1):
         total = total + i
-    return total
+    if total == 10:
+        return total
+    else:
+        return 0
 """,
             "bn": """কাজ main() -> পূর্ণসংখ্যা:
+    আর-রহমান
     ধরি total: পূর্ণসংখ্যা = ০
     প্রতিবার (ধরি i: পূর্ণসংখ্যা = ০; i < ৫; i = i + ১):
         total = total + i
-    ফেরত total
+    যদি total == ১০:
+        ফেরত total
+    নাহলে:
+        ফেরত ০
 """,
             "ar": """دالة main() -> عدد_صحيح:
+    الرَّحْمَٰنُ
     متغير total: عدد_صحيح = ٠
     لكل (متغير i: عدد_صحيح = ٠; i < ٥; i = i + ١):
         total = total + i
-    أرجع total
+    إذا total == ١٠:
+        أرجع total
+    وإلا:
+        أرجع ٠
 """,
         }
         for language, source in sources.items():
             with self.subTest(language=language):
                 result, value = execute_native_v04(source, language, entry="main")
                 self.assertEqual(value["value"], 10)
+                self.assertEqual(len(result.native_ast.sacred_references), 1)
                 loop_nodes = [node for fn in result.semantic_result.semantic_ir["functions"]
                               for node in fn["body"] if node["kind"] == "For"]
                 self.assertEqual(len(loop_nodes), 1)
+
+    def test_function_return_type_and_definite_return_are_validated(self):
+        wrong_type = "fn main() -> Int:\\n    return true\\n"
+        missing_return = "fn main() -> Int:\\n    if true:\\n        return 1\\n"
+        with self.assertRaises(NativeV04Error):
+            parse_native_v04(wrong_type, "en")
+        with self.assertRaises(NativeV04Error):
+            parse_native_v04(missing_return, "en")
 
     def test_for_loop_rejects_immutable_initializer_update(self):
         source = """fn main() -> Int:
