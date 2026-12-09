@@ -1,0 +1,203 @@
+import unittest
+import unicodedata
+
+from mx.native_v04_pipeline import (
+    lex_sacred_v04, parse_native_v04, compile_native_v04, execute_native_v04,
+    NativeV04Error, validate_alias_collisions,
+)
+from mx.sacred_vocabulary import load_registry, resolve_keyword
+
+
+class SacredNativeFrontendV04Tests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.entries = load_registry()["entries"]
+
+    def test_all_one_hundred_aliases_are_classified_in_each_frontend(self):
+        for language in ("ar", "bn", "en"):
+            for entry in self.entries:
+                alias = entry["aliases"][language][0]
+                with self.subTest(language=language, stable_id=entry["stable_id"]):
+                    tokens = lex_sacred_v04(alias, language)
+                    self.assertEqual(len(tokens), 1)
+                    self.assertEqual(tokens[0].kind, "SACRED_KEYWORD")
+                    self.assertEqual(tokens[0].stable_id, entry["stable_id"])
+
+    def test_parser_builds_ast_references_for_all_100_names_in_all_languages(self):
+        for language in ("ar", "bn", "en"):
+            for entry in self.entries:
+                alias = entry["aliases"][language][0]
+                source = f"fn main() -> Int:\n    {alias}\n    return 1\n"
+                with self.subTest(language=language, stable_id=entry["stable_id"]):
+                    ast = parse_native_v04(source, language)
+                    self.assertEqual(len(ast.sacred_references), 1)
+                    self.assertEqual(ast.sacred_references[0].stable_id, entry["stable_id"])
+
+    def test_arabic_bengali_and_english_aliases_resolve_to_stable_identity(self):
+        for entry in self.entries:
+            for language in ("ar", "bn", "en"):
+                alias = entry["aliases"][language][0]
+                token = lex_sacred_v04(alias, language)[0]
+                self.assertEqual(token.stable_id, entry["stable_id"])
+
+    def test_parser_builds_sacred_reference_ast_and_executes_ordinary_program(self):
+        source = 'fn main() -> Int:\n    sacred.asma_001\n    return 42\n'
+        result = compile_native_v04(source, "en", entry="main")
+        self.assertEqual(len(result.native_ast.sacred_references), 1)
+        self.assertEqual(result.native_ast.sacred_references[0].stable_id, "ATOM.SACRED.ASM-001")
+        self.assertEqual(result.native_ast.sacred_references[0].location.line, 2)
+        semantic_refs = result.semantic_result.semantic_ir["sacred_vocabulary_references"]
+        self.assertEqual(semantic_refs[0]["stable_id"], "ATOM.SACRED.ASM-001")
+        self.assertEqual(semantic_refs[0]["kind"], "SacredVocabularyReference")
+        self.assertTrue(result.mxbc_v2)
+        executed, value = execute_native_v04(source, "en", entry="main")
+        self.assertEqual(value["value"], 42)
+        self.assertEqual(executed.semantic_result.semantic_digest, result.semantic_result.semantic_digest)
+
+    def test_muhammad_is_a_separate_prophetic_reference_node(self):
+        source = 'fn main() -> Int:\n    مُحَمَّد\n    return 7\n'
+        ast = parse_native_v04(source, "ar")
+        self.assertEqual(len(ast.sacred_references), 1)
+        self.assertEqual(ast.sacred_references[0].category, "PROPHET_NAME_NOT_ASMA_UL_HUSNA")
+        self.assertEqual(ast.sacred_references[0].stable_id, "ATOM.SACRED.PROPHET-MUHAMMAD-001")
+
+    def test_strings_and_comments_do_not_create_sacred_tokens(self):
+        source = '"الرَّحْمَٰنُ" # sacred.asma_001\n'
+        self.assertEqual(lex_sacred_v04(source, "ar"), ())
+        self.assertEqual(lex_sacred_v04(source, "en"), ())
+
+    def test_harakat_and_bengali_marks_are_not_stripped(self):
+        arabic = "الرَّحْمَٰنُ"
+        self.assertEqual(lex_sacred_v04(arabic, "ar")[0].text, arabic)
+        bengali = "আর-রহমান"
+        self.assertEqual(lex_sacred_v04(bengali, "bn")[0].text, bengali)
+
+    def test_nfc_equivalent_alias_lookup_resolves_same_registry_entry(self):
+        composed = "আর-রহমান"
+        decomposed = unicodedata.normalize("NFD", composed)
+        self.assertEqual(resolve_keyword("bn", composed)["stable_id"],
+                         resolve_keyword("bn", decomposed)["stable_id"])
+
+    def test_cross_language_alias_collision_is_detected_after_nfc(self):
+        import copy
+        registry = load_registry()
+        bad = copy.deepcopy(registry)
+        bad["entries"][1]["aliases"]["en"] = [bad["entries"][0]["aliases"]["ar"][0]]
+        errors = validate_alias_collisions(bad)
+        self.assertTrue(any("cross-language alias collision" in error for error in errors))
+
+    def test_utf8_byte_column_mapping_for_multibyte_prefix(self):
+        source = "ক " + "الرَّحْمَٰنُ"
+        token = lex_sacred_v04(source, "ar")[0]
+        self.assertEqual(token.column, 5)
+        self.assertEqual(token.start_utf8, len("ক ".encode("utf-8")))
+
+    def test_arabic_harakat_are_not_discarded_during_matching(self):
+        vocalized = "الرَّحْمَٰنُ"
+        stripped = "الرحمن"
+        self.assertEqual(len(lex_sacred_v04(vocalized, "ar")), 1)
+        self.assertEqual(lex_sacred_v04(stripped, "ar"), ())
+
+    def test_bidi_controls_are_rejected(self):
+        with self.assertRaisesRegex(NativeV04Error, "bidirectional"):
+            lex_sacred_v04("safe\u202ename", "en")
+
+    def test_alias_embedded_in_identifier_or_expression_is_rejected(self):
+        source = "fn main() -> Int:\n    let x: Int = sacred.asma_001\n    return 0\n"
+        with self.assertRaisesRegex(NativeV04Error, "standalone"):
+            parse_native_v04(source, "en")
+
+    def test_for_loop_semantics_and_execution_work_in_all_three_frontends(self):
+        sources = {
+            "en": """fn main() -> Int:
+    sacred.asma_001
+    let total: Int = 0
+    for (let i: Int = 0; i < 5; i = i + 1):
+        total = total + i
+    if total == 10:
+        return total
+    else:
+        return 0
+""",
+            "bn": """কাজ main() -> পূর্ণসংখ্যা:
+    আর-রহমান
+    ধরি total: পূর্ণসংখ্যা = ০
+    প্রতিবার (ধরি i: পূর্ণসংখ্যা = ০; i < ৫; i = i + ১):
+        total = total + i
+    যদি total == ১০:
+        ফেরত total
+    নাহলে:
+        ফেরত ০
+""",
+            "ar": """دالة main() -> عدد_صحيح:
+    الرَّحْمَٰنُ
+    متغير total: عدد_صحيح = ٠
+    لكل (متغير i: عدد_صحيح = ٠; i < ٥; i = i + ١):
+        total = total + i
+    إذا total == ١٠:
+        أرجع total
+    وإلا:
+        أرجع ٠
+""",
+        }
+        for language, source in sources.items():
+            with self.subTest(language=language):
+                result, value = execute_native_v04(source, language, entry="main")
+                self.assertEqual(value["value"], 10)
+                self.assertEqual(len(result.native_ast.sacred_references), 1)
+                loop_nodes = [node for fn in result.semantic_result.semantic_ir["functions"]
+                              for node in fn["body"] if node["kind"] == "For"]
+                self.assertEqual(len(loop_nodes), 1)
+
+    def test_unannotated_int_and_bool_declarations_are_inferred_and_execute(self):
+        int_source = "fn main() -> Int:\n    let answer = 40 + 2\n    return answer\n"
+        result, value = execute_native_v04(int_source, "en", entry="main")
+        self.assertEqual(value["value"], 42)
+        self.assertEqual(result.native_ast.inferred_declarations[0]["type"], "Int")
+        bool_source = "fn main() -> Int:\n    let enabled = true\n    if enabled:\n        return 42\n    else:\n        return 0\n"
+        result, value = execute_native_v04(bool_source, "en", entry="main")
+        self.assertEqual(value["value"], 42)
+        self.assertEqual(result.native_ast.inferred_declarations[0]["type"], "Bool")
+
+    def test_unannotated_string_is_inferred_but_backend_reports_unsupported(self):
+        source = 'fn main() -> Int:\n    let label = "mx"\n    return 1\n'
+        ast = parse_native_v04(source, "en")
+        self.assertEqual(ast.inferred_declarations[0]["type"], "String")
+        with self.assertRaises(NativeV04Error) as caught:
+            compile_native_v04(source, "en", entry="main")
+        self.assertEqual(caught.exception.code, "V04-BACKEND-UNSUPPORTED")
+
+    def test_unannotated_declaration_without_inferable_expression_is_diagnostic(self):
+        source = "fn main() -> Int:\n    let value = unknown_name\n    return 1\n"
+        with self.assertRaises(NativeV04Error) as caught:
+            parse_native_v04(source, "en")
+        self.assertEqual(caught.exception.code, "V04-INFERENCE-001")
+
+    def test_function_return_type_and_definite_return_are_validated(self):
+        wrong_type = "fn main() -> Int:\n    return true\n"
+        missing_return = "fn main() -> Int:\n    if true:\n        return 1\n"
+        with self.assertRaises(NativeV04Error):
+            parse_native_v04(wrong_type, "en")
+        with self.assertRaises(NativeV04Error):
+            parse_native_v04(missing_return, "en")
+
+    def test_for_loop_rejects_immutable_initializer_update(self):
+        source = """fn main() -> Int:
+    const limit: Int = 3
+    for (let i: Int = 0; i < limit; limit = limit + 1):
+        return i
+    return 0
+"""
+        with self.assertRaises(NativeV04Error):
+            compile_native_v04(source, "en", entry="main")
+
+    def test_sacred_names_are_metadata_not_reserved_identifiers(self):
+        source = "fn main() -> Int:\n    let الرَّحْمَٰنُ: Int = 42\n    return الرَّحْمَٰنُ\n"
+        # The registered alias is recognized as a sacred token in lexical
+        # classification, so source use must be explicit as a reference node.
+        with self.assertRaises(NativeV04Error):
+            parse_native_v04(source, "ar")
+
+
+if __name__ == "__main__":
+    unittest.main()

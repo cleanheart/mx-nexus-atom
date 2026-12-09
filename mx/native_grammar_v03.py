@@ -15,13 +15,13 @@ from .control_flow_compiler_v2 import compile_cfg_v2
 
 KEYWORDS = {
     "en": {"fn":"fn", "let":"let", "const":"let", "return":"return",
-           "if":"if", "else":"else", "while":"while", "Int":"Int",
+           "if":"if", "else":"else", "while":"while", "for":"for", "Int":"Int",
            "Bool":"Bool", "true":"true", "false":"false"},
     "bn": {"কাজ":"fn", "ধরি":"let", "ধ্রুব":"let", "ফেরত":"return",
-           "যদি":"if", "নাহলে":"else", "যতক্ষণ":"while",
+           "যদি":"if", "নাহলে":"else", "যতক্ষণ":"while", "প্রতিবার":"for",
            "পূর্ণসংখ্যা":"Int", "বুলিয়ান":"Bool", "সত্য":"true", "মিথ্যা":"false"},
     "ar": {"دالة":"fn", "متغير":"let", "ثابت":"let", "أرجع":"return",
-           "إذا":"if", "وإلا":"else", "طالما":"while",
+           "إذا":"if", "وإلا":"else", "طالما":"while", "لكل":"for",
            "عدد_صحيح":"Int", "منطقي":"Bool", "صحيح":"true", "خطأ":"false"},
 }
 _WORDS = sorted({k for table in KEYWORDS.values() for k in table if k not in ("fn","let","const","return","if","else","while","Int","Bool","true","false")}, key=len, reverse=True)
@@ -87,7 +87,9 @@ def lower_indentation_source(source: str, language: str="en", indent_width: int=
             source_lines.append(number)
             levels.pop()
         if level>levels[-1]:
-            if not output or not output[-1].rstrip().endswith("{"):
+            previous = next((item for item in reversed(output)
+                             if item.strip() and not item.lstrip().startswith("#")), "")
+            if not previous.rstrip().endswith("{"):
                 raise GrammarError("Indented block has no block header",number,indent+1)
             levels.append(level)
         if pending_block is not None:
@@ -98,6 +100,7 @@ def lower_indentation_source(source: str, language: str="en", indent_width: int=
             if header=="else": text="else {"
             elif header.startswith("if "): text="if ("+header[3:].strip()+") {"
             elif header.startswith("while "): text="while ("+header[6:].strip()+") {"
+            elif header.startswith("for "): text=header+" {"
             elif header.startswith("fn "): text=header+" {"
             else: raise GrammarError("Colon block header must be fn, if, else, or while",number,indent+1)
             pending_block=level+1
