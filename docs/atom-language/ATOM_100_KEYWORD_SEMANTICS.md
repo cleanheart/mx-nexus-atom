@@ -6,8 +6,9 @@
 
 - Quran 7:180 establishes the general principle of Allah's Most Beautiful Names.
 - Sahih al-Bukhari 2736 and Sahih Muslim 2677 report the ninety-nine-name hadith, but their wording does not enumerate this particular list.
-- The familiar numbered enumeration is commonly associated with Jami at-Tirmidhi 3507; scholars have discussed the chain and whether the appended list is prophetic wording.
-- The registry therefore identifies its enumeration as a widely circulated study list. Each entry's secondary directory reference is not presented as primary proof. Individual Quran/Sunnah evidence must be reviewed name by name before religious publication or treating an item as independently established.
+- The familiar numbered enumeration is commonly associated with Jami at-Tirmidhi 3507; the cited secondary guide reports its Darussalam grading as Da'if and explains that scholars have discussed whether the appended list is a narrator's compilation.
+- The registry now stores a per-entry Quran study pointer for 95 entries (name, verb, related-root or plural-of-majesty evidence labels). Four entries are explicitly marked as not appearing in the Quran as names in that table: Al-Khafid, Al-Mani, Ar-Rashid and As-Sabur. These are study pointers from an AI-assisted editorial guide whose independent scholarly review is pending, not a final religious ruling. The Arabic ayah and derivation must be checked before public religious use.
+- The registry therefore identifies its enumeration as a widely circulated study list. Each entry's secondary directory reference is not presented as primary proof. Individual Quran/Sunnah evidence must be reviewed name by name before religious publication or treating an item as independently established. The secondary per-entry table is at https://mydeenpath.org/en/guides/99-names-of-allah/.
 - Entry 100, مُحَمَّد, is a separate prophetic-name record and is not part of the 99 Asma ul Husna.
 
 ## Registry contract (draft)
