@@ -70,6 +70,12 @@ class NativeGrammarV03Tests(unittest.TestCase):
         cfg,_=compile_native(source,"en",entry="main")
         self.assertEqual(run_mxbc_v2(encode_mxbc_v2(cfg))["value"],42)
 
+
+    def test_constant_identity_is_scoped_across_sibling_branches(self):
+        source="fn main() -> Int:\\n    if true:\\n        const value: Int = 42\\n        return value\\n    else:\\n        let value: Int = 7\\n        value = 8\\n        return value\\n"
+        cfg,_=compile_native(source,"en",entry="main")
+        self.assertEqual(run_mxbc_v2(encode_mxbc_v2(cfg))["value"],42)
+
     def test_bad_indentation_rejected_with_original_line(self):
         source="fn main() -> Int:\n   return 1\n"
         with self.assertRaises(GrammarError) as caught:
