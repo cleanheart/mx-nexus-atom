@@ -72,13 +72,15 @@ def lower_indentation_source(source: str, language: str="en", indent_width: int=
     if not isinstance(source,str) or not source.strip(): raise GrammarError("Empty source",1)
     if "\t" in source: raise GrammarError("Tabs are forbidden; use spaces",1)
     lines=source.splitlines()
-    output=[]; levels=[0]; source_lines=[]
+    output=[]; levels=[0]; source_lines=[]; pending_block=None
     for number, raw in enumerate(lines,1):
         if not raw.strip() or raw.lstrip().startswith("#"):
             output.append(raw); source_lines.append(number); continue
         indent=len(raw)-len(raw.lstrip(" "))
         if indent % indent_width: raise GrammarError("Indentation must use multiples of four spaces",number,indent+1)
         level=indent//indent_width
+        if pending_block is not None and level != pending_block:
+            raise GrammarError("Expected an indented block after block header",number,indent+1)
         if level>levels[-1]+1: raise GrammarError("Unexpected indentation increase",number,indent+1)
         while level<levels[-1]:
             output.append(" "*(levels[-1]*indent_width)+"}")
@@ -88,6 +90,8 @@ def lower_indentation_source(source: str, language: str="en", indent_width: int=
             if not output or not output[-1].rstrip().endswith("{"):
                 raise GrammarError("Indented block has no block header",number,indent+1)
             levels.append(level)
+        if pending_block is not None:
+            pending_block=None
         text=_translate(raw.strip(),language)
         if text.endswith(":"):
             header=text[:-1].rstrip()
@@ -96,7 +100,10 @@ def lower_indentation_source(source: str, language: str="en", indent_width: int=
             elif header.startswith("while "): text="while ("+header[6:].strip()+") {"
             elif header.startswith("fn "): text=header+" {"
             else: raise GrammarError("Colon block header must be fn, if, else, or while",number,indent+1)
+            pending_block=level+1
         output.append(" "*(level*indent_width)+text); source_lines.append(number)
+    if pending_block is not None:
+        raise GrammarError("Block header has no indented body",len(lines) or 1,1)
     while len(levels)>1:
         output.append(" "*(levels[-1]*indent_width)+"}")
         source_lines.append(len(lines) or 1); levels.pop()
