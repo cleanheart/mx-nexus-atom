@@ -343,6 +343,7 @@ def run_five_specialists(
             seat["model_env"] + "_FALLBACKS", "").split(",") if x.strip()]
         model_candidates = list(dict.fromkeys([model] + fallback_models))[:3]
         answer = provider_request_id = served_model = None
+        first_response_prefix = None
         final_error = None
         review = None
         allowed_paths = {item["path"] for item in (source_manifest or []) if item.get("status") != "MISSING"}
@@ -354,6 +355,8 @@ def run_five_specialists(
                 if not isinstance(answer, str) or not answer:
                     raise ProviderError("OpenRouter returned an invalid response")
                 answer = answer[:MAX_RESPONSE_CHARS]
+                if first_response_prefix is None:
+                    first_response_prefix = answer[:len(ADMISSION_PREFIX)]
                 # Validate the specialist payload before accepting the provider attempt.
                 # Malformed model output is retryable and may advance to the next fallback.
                 review = _parse_structured_review(answer, allowed_paths or None)
@@ -394,19 +397,27 @@ def run_five_specialists(
                 "independent": True, "model": served_model,
                 "provider_request_id": provider_request_id,
                 "output_sha256": _sha256(answer),
-                "first_response_prefix": answer[:len(ADMISSION_PREFIX)],
+                "first_response_prefix": first_response_prefix,
                 "response_text": answer, "completed_at": _utc_now(),
-                "status": "COMPLETED", "bismillah_admission": "PASS",
-                "confidence": review["confidence"], "findings": review["findings"],
-                "counterexamples": review["counterexamples"], "evidence": review["evidence"],
-                "unresolved_questions": review["unresolved_questions"],
             })
+            if first_response_prefix != ADMISSION_PREFIX:
+                record.update({
+                    "status": "DISQUALIFIED", "bismillah_admission": "FAIL",
+                    "unresolved_questions": ["The first provider response did not begin with the exact required Bismillah prefix."],
+                })
+            else:
+                record.update({
+                    "status": "COMPLETED", "bismillah_admission": "PASS",
+                    "confidence": review["confidence"], "findings": review["findings"],
+                    "counterexamples": review["counterexamples"], "evidence": review["evidence"],
+                    "unresolved_questions": review["unresolved_questions"],
+                })
         elif isinstance(final_error, ValueError) and answer is not None:
             record.update({
                 "status": "DISQUALIFIED",
                 "bismillah_admission": "PASS" if answer.startswith(ADMISSION_PREFIX) else "FAIL",
                 "output_sha256": _sha256(answer),
-                "first_response_prefix": answer[:len(ADMISSION_PREFIX)],
+                "first_response_prefix": first_response_prefix,
                 "response_text": answer, "completed_at": _utc_now(),
                 "unresolved_questions": [str(final_error)[:180]],
             })
