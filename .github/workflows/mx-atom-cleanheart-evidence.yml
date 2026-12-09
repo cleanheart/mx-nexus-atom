@@ -43,6 +43,14 @@ jobs:
           python -m unittest discover -s tests -p 'test_atom_language.py' -v
           python -m unittest discover -s tests -p 'test_sacred_protocol.py' -v
           python -m unittest discover -s tests -p 'test_quote_byte_integrity.py' -v
+      - name: Run security, isolation, correction and provider-output tests
+        run: |
+          python -m unittest discover -s tests -p 'test_execution_gate.py' -v
+          python -m unittest discover -s tests -p 'test_commons_gateway.py' -v
+          python -m unittest discover -s tests -p 'test_research_team.py' -v
+          python -m unittest discover -s tests -p 'test_research_lab.py' -v
+          python -m unittest discover -s tests -p 'test_arabic_evidence.py' -v
+          python -m unittest discover -s tests -p 'test_arabic_store.py' -v
       - name: Upload test evidence
         if: always()
         uses: actions/upload-artifact@v4
