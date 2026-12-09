@@ -38,7 +38,43 @@ SEATS = (
 PROVIDER_ENV = {"openrouter": ("OPENROUTER_API_KEY", None)}
 
 class ProviderError(RuntimeError):
-    """Sanitized provider failure; never includes credentials or response bodies."""
+    """Provider failure with bounded, redacted transport metadata."""
+    def __init__(self, message: str, *, status_code: int | None = None,
+                 response_headers: dict | None = None, response_excerpt: str | None = None,
+                 retry_after_seconds: float | None = None, request_id: str | None = None):
+        super().__init__(message)
+        self.status_code = status_code
+        self.response_headers = response_headers or {}
+        self.response_excerpt = response_excerpt
+        self.retry_after_seconds = retry_after_seconds
+        self.request_id = request_id
+
+def _safe_transport_metadata(headers) -> tuple[dict, float | None, str | None]:
+    allowed = ("retry-after", "x-request-id", "request-id", "cf-ray", "content-type")
+    safe = {name: str(headers.get(name))[:200] for name in allowed if headers.get(name)}
+    retry_after = None
+    raw_retry = safe.get("retry-after")
+    if raw_retry:
+        try:
+            retry_after = max(0.0, min(float(raw_retry), 60.0))
+        except ValueError:
+            try:
+                from email.utils import parsedate_to_datetime
+                target = parsedate_to_datetime(raw_retry)
+                retry_after = max(0.0, min((target - dt.datetime.now(dt.timezone.utc)).total_seconds(), 60.0))
+            except (TypeError, ValueError, OverflowError):
+                retry_after = None
+    request_id = safe.get("x-request-id") or safe.get("request-id") or safe.get("cf-ray")
+    return safe, retry_after, request_id
+
+def _redacted_excerpt(raw: bytes) -> str | None:
+    if not raw:
+        return None
+    value = raw[:2000].decode("utf-8", errors="replace")
+    value = re.sub(r"(?i)sk-or-v1-[A-Za-z0-9_-]{12,}", "[REDACTED_KEY]", value)
+    value = re.sub(r"(?i)(authorization|api[_-]?key|access[_-]?token)(\\s*[:=]\\s*)[^,}\\s]+",
+                   r"\\1\\2[REDACTED]", value)
+    return value[:1000]
 
 def _sha256(value: str) -> str:
     return hashlib.sha256(value.encode("utf-8")).hexdigest()
@@ -52,20 +88,34 @@ def _post_json(url: str, headers: dict[str, str], body: dict) -> dict:
     try:
         with urllib.request.urlopen(req, timeout=TIMEOUT_SECONDS) as response:
             raw = response.read(MAX_RESPONSE_BYTES + 1)
+            response_headers = response.headers
+            status_code = getattr(response, "status", 200)
     except urllib.error.HTTPError as exc:
-        raise ProviderError(f"OpenRouter HTTP error {exc.code}") from None
+        raw = exc.read(2001)
+        safe_headers, retry_after, request_id = _safe_transport_metadata(exc.headers or {})
+        raise ProviderError(
+            f"OpenRouter HTTP error {exc.code}", status_code=exc.code,
+            response_headers=safe_headers, response_excerpt=_redacted_excerpt(raw),
+            retry_after_seconds=retry_after, request_id=request_id,
+        ) from None
     except (urllib.error.URLError, TimeoutError, OSError):
         raise ProviderError("OpenRouter connection failed") from None
     if len(raw) > MAX_RESPONSE_BYTES:
-        raise ProviderError("OpenRouter response exceeded size limit")
+        raise ProviderError("OpenRouter response exceeded size limit", status_code=status_code)
     try:
         parsed = json.loads(raw.decode("utf-8"))
     except (UnicodeError, json.JSONDecodeError):
-        raise ProviderError("OpenRouter returned malformed JSON") from None
+        safe_headers, retry_after, request_id = _safe_transport_metadata(response_headers)
+        raise ProviderError("OpenRouter returned malformed JSON", status_code=status_code,
+            response_headers=safe_headers, response_excerpt=_redacted_excerpt(raw),
+            retry_after_seconds=retry_after, request_id=request_id) from None
     if type(parsed) is not dict:
-        raise ProviderError("OpenRouter response must be a JSON object")
+        raise ProviderError("OpenRouter response must be a JSON object", status_code=status_code)
     if "error" in parsed:
-        raise ProviderError("OpenRouter returned an API error")
+        safe_headers, retry_after, request_id = _safe_transport_metadata(response_headers)
+        raise ProviderError("OpenRouter returned an API error", status_code=status_code,
+            response_headers=safe_headers, response_excerpt=_redacted_excerpt(raw),
+            retry_after_seconds=retry_after, request_id=request_id)
     return parsed
 
 def call_openrouter(prompt: str, key: str, model: str) -> tuple[str, str | None, str]:
@@ -208,7 +258,7 @@ def run_five_specialists(
         model = config.get("models", {}).get(seat["model_env"], "")
         started_at = _utc_now()
         record = {
-            "schema_version": "0.3.0",
+            "schema_version": "0.4.0",
             "mission_id": mission_id,
             "agent_id": seat["agent_id"],
             "role": seat["role"],
@@ -243,47 +293,76 @@ def run_five_specialists(
         record["input_sha256"] = _sha256(prompt)
         record["started_at"] = started_at
         record["api_request_attempted"] = True
-        try:
-            answer, provider_request_id, served_model = calls[provider](prompt, key, model)
-            if not isinstance(answer, str) or not answer:
-                raise ProviderError("OpenRouter returned an invalid response")
-            answer = answer[:MAX_RESPONSE_CHARS]
+        attempts = []
+        fallback_models = [x.strip() for x in os.environ.get(
+            seat["model_env"] + "_FALLBACKS", "").split(",") if x.strip()]
+        model_candidates = list(dict.fromkeys([model] + fallback_models))[:3]
+        answer = provider_request_id = served_model = None
+        final_error = None
+        for attempt_number in range(1, 4):
+            candidate = model_candidates[min(attempt_number - 1, len(model_candidates) - 1)]
+            attempt_started = _utc_now()
+            try:
+                answer, provider_request_id, served_model = calls[provider](prompt, key, candidate)
+                if not isinstance(answer, str) or not answer:
+                    raise ProviderError("OpenRouter returned an invalid response")
+                answer = answer[:MAX_RESPONSE_CHARS]
+                attempts.append({
+                    "attempt": attempt_number, "requested_model": candidate, "status": "SUCCESS",
+                    "started_at": attempt_started, "completed_at": _utc_now(),
+                    "http_status": 200, "provider_request_id": provider_request_id,
+                    "response_excerpt": None, "response_headers": {},
+                    "retry_after_seconds": None,
+                })
+                final_error = None
+                break
+            except (ProviderError, KeyError) as exc:
+                final_error = exc
+                attempts.append({
+                    "attempt": attempt_number, "requested_model": candidate, "status": "FAILED",
+                    "started_at": attempt_started, "completed_at": _utc_now(),
+                    "http_status": getattr(exc, "status_code", None),
+                    "provider_request_id": getattr(exc, "request_id", None),
+                    "response_excerpt": getattr(exc, "response_excerpt", None),
+                    "response_headers": getattr(exc, "response_headers", {}),
+                    "retry_after_seconds": getattr(exc, "retry_after_seconds", None),
+                    "error": str(exc)[:180],
+                })
+                retryable = getattr(exc, "status_code", None) in (429, 500, 502, 503, 504) or getattr(exc, "status_code", None) is None
+                if attempt_number >= 3 or not retryable:
+                    break
+                if attempt_number < len(model_candidates):
+                    continue
+                delay = getattr(exc, "retry_after_seconds", None)
+                if delay is None:
+                    delay = min(2 ** (attempt_number - 1), 8)
+                import time
+                time.sleep(delay)
+        record["attempts"] = attempts
+        if final_error is None and answer is not None:
             record.update({
-                "independent": True,
-                "model": served_model,
+                "independent": True, "model": served_model,
                 "provider_request_id": provider_request_id,
                 "output_sha256": _sha256(answer),
                 "first_response_prefix": answer[:len(ADMISSION_PREFIX)],
-                "response_text": answer,
-                "completed_at": _utc_now(),
+                "response_text": answer, "completed_at": _utc_now(),
             })
             if not answer.startswith(ADMISSION_PREFIX):
-                record.update({
-                    "status": "DISQUALIFIED",
-                    "bismillah_admission": "FAIL",
-                    "unresolved_questions": ["First response did not begin with the exact required admission prefix."],
-                })
+                record.update({"status": "DISQUALIFIED", "bismillah_admission": "FAIL",
+                    "unresolved_questions": ["First response did not begin with the exact required admission prefix."]})
             else:
-                record.update({
-                    "status": "COMPLETED",
-                    "bismillah_admission": "PASS",
-                    "confidence": "NOT_ASSESSED",
-                    "findings": _extract_section(answer, "Findings"),
+                record.update({"status": "COMPLETED", "bismillah_admission": "PASS",
+                    "confidence": "NOT_ASSESSED", "findings": _extract_section(answer, "Findings"),
                     "counterexamples": _extract_section(answer, "Counterexamples"),
                     "evidence": _extract_section(answer, "Evidence Needed"),
-                    "unresolved_questions": _extract_section(answer, "Unresolved Questions"),
-                })
-        except (ProviderError, KeyError) as exc:
-            record.update({
-                "status": "FAILED",
-                "bismillah_admission": "NOT_RUN",
-                "completed_at": _utc_now(),
-                "unresolved_questions": [str(exc)[:180]],
-            })
+                    "unresolved_questions": _extract_section(answer, "Unresolved Questions")})
+        else:
+            record.update({"status": "FAILED", "bismillah_admission": "NOT_RUN",
+                "completed_at": _utc_now(), "unresolved_questions": [str(final_error)[:180] if final_error else "No provider response."]})
         return record
 
-    # Five distinct model requests are issued concurrently through one OpenRouter gateway.
-    with ThreadPoolExecutor(max_workers=5) as executor:
+    # Two concurrent seats limit free-tier burst pressure; attempts within a seat are sequential.
+    with ThreadPoolExecutor(max_workers=2) as executor:
         receipts = list(executor.map(execute_seat, SEATS))
 
     completed = sum(r["status"] == "COMPLETED" for r in receipts)
@@ -297,7 +376,7 @@ def run_five_specialists(
         "started_at": started,
         "completed_at": _utc_now(),
         "seat_count": len(SEATS),
-        "actual_provider_calls": actual_calls,
+        "actual_provider_calls": sum(len(r.get("attempts", [])) for r in receipts),
         "admitted_specialists": completed,
         "receipts": receipts,
         "acceptance": "PASS" if completed == len(SEATS) else "BLOCKED",
@@ -306,6 +385,9 @@ def run_five_specialists(
             "independent_sessions": True,
             "provider_sessions_via_single_gateway": True,
             "five_independent_vendors": False,
+            "max_attempts_per_seat": 3,
+            "max_concurrent_seats": 2,
+            "fallback_models_enabled": True,
             "bismillah_required_before_admission": True,
             "model_output_can_modify_repository": False,
             "model_output_can_approve_merge": False,
