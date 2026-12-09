@@ -72,7 +72,7 @@ class NativeGrammarV03Tests(unittest.TestCase):
 
 
     def test_constant_identity_is_scoped_across_sibling_branches(self):
-        source="fn main() -> Int:\\n    if true:\\n        const value: Int = 42\\n        return value\\n    else:\\n        let value: Int = 7\\n        value = 8\\n        return value\\n"
+        source="fn main() -> Int:\n    if true:\n        const value: Int = 42\n        return value\n    else:\n        let value: Int = 7\n        value = 8\n        return value\n"
         cfg,_=compile_native(source,"en",entry="main")
         self.assertEqual(run_mxbc_v2(encode_mxbc_v2(cfg))["value"],42)
 
@@ -97,11 +97,11 @@ class NativeGrammarV03Tests(unittest.TestCase):
 
     def test_harakat_identifier_and_bidi_control_policy(self):
         from mx.lexer_v2 import LexError
-        source="دالة بِسْم() -> عدد_صحيح:\\n    أرجع ٤٢\\n"
+        source="دالة بِسْم() -> عدد_صحيح:\n    أرجع ٤٢\n"
         cfg,_=compile_native(source,"ar",entry="بِسْم")
         self.assertEqual(run_mxbc_v2(encode_mxbc_v2(cfg))["value"],42)
         with self.assertRaises(LexError):
-            parse_native("دالة safe\\u202ename() -> عدد_صحيح:\\n    أرجع 1\\n","ar")
+            parse_native("دالة safe\u202ename() -> عدد_صحيح:\n    أرجع 1\n","ar")
 
     def test_keyword_and_digits_are_preserved_inside_comments_and_strings(self):
         from mx.native_grammar_v03 import _translate
