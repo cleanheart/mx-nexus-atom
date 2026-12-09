@@ -23,6 +23,16 @@ class SacredNativeFrontendV04Tests(unittest.TestCase):
                     self.assertEqual(tokens[0].kind, "SACRED_KEYWORD")
                     self.assertEqual(tokens[0].stable_id, entry["stable_id"])
 
+    def test_parser_builds_ast_references_for_all_100_names_in_all_languages(self):
+        for language in ("ar", "bn", "en"):
+            for entry in self.entries:
+                alias = entry["aliases"][language][0]
+                source = f"fn main() -> Int:\\n    {alias}\\n    return 1\\n"
+                with self.subTest(language=language, stable_id=entry["stable_id"]):
+                    ast = parse_native_v04(source, language)
+                    self.assertEqual(len(ast.sacred_references), 1)
+                    self.assertEqual(ast.sacred_references[0].stable_id, entry["stable_id"])
+
     def test_arabic_bengali_and_english_aliases_resolve_to_stable_identity(self):
         for entry in self.entries:
             for language in ("ar", "bn", "en"):
