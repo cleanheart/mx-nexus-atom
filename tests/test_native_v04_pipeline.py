@@ -3,7 +3,7 @@ import unicodedata
 
 from mx.native_v04_pipeline import (
     lex_sacred_v04, parse_native_v04, compile_native_v04, execute_native_v04,
-    NativeV04Error,
+    NativeV04Error, validate_alias_collisions,
 )
 from mx.sacred_vocabulary import load_registry, resolve_keyword
 
@@ -64,6 +64,26 @@ class SacredNativeFrontendV04Tests(unittest.TestCase):
         decomposed = unicodedata.normalize("NFD", composed)
         self.assertEqual(resolve_keyword("bn", composed)["stable_id"],
                          resolve_keyword("bn", decomposed)["stable_id"])
+
+    def test_cross_language_alias_collision_is_detected_after_nfc(self):
+        import copy
+        registry = load_registry()
+        bad = copy.deepcopy(registry)
+        bad["entries"][1]["aliases"]["en"] = [bad["entries"][0]["aliases"]["ar"][0]]
+        errors = validate_alias_collisions(bad)
+        self.assertTrue(any("cross-language alias collision" in error for error in errors))
+
+    def test_utf8_byte_column_mapping_for_multibyte_prefix(self):
+        source = "ক " + "الرَّحْمَٰنُ"
+        token = lex_sacred_v04(source, "ar")[0]
+        self.assertEqual(token.column, 5)
+        self.assertEqual(token.start_utf8, len("ক ".encode("utf-8")))
+
+    def test_arabic_harakat_are_not_discarded_during_matching(self):
+        vocalized = "الرَّحْمَٰنُ"
+        stripped = "الرحمن"
+        self.assertEqual(len(lex_sacred_v04(vocalized, "ar")), 1)
+        self.assertEqual(lex_sacred_v04(stripped, "ar"), ())
 
     def test_bidi_controls_are_rejected(self):
         with self.assertRaisesRegex(NativeV04Error, "bidirectional"):
