@@ -171,7 +171,60 @@ def analyze_native(source: str, language: str = "en") -> SemanticResult:
                 body=block_ir(node.body.statements,scopes,path+f"/while{index}",fn,fn_signatures,expected_return)
                 nodes.append({"kind":"While","condition":cond,"body":body})
             elif isinstance(node, ForStatement):
-                raise SemanticCoreError("ForStatement semantic lowering is not implemented in v0.4 slice",span=node.span,category="unsupported")
+                loop_scope = {}
+                loop_scopes = scopes + [loop_scope]
+                initializer = node.initializer
+                if isinstance(initializer, Let):
+                    if initializer.name in loop_scope:
+                        raise SemanticCoreError(f"Duplicate loop declaration {initializer.name!r}", span=initializer.span, category="duplicate")
+                    init_ir = expr_ir(initializer.value, scopes, fn_signatures)
+                    visible = {k: v for scope in scopes for k, v in scope.items()}
+                    inferred = infer_expression_type(initializer.value, visible, fn_signatures)
+                    declared = initializer.type_name.name
+                    if declared != inferred:
+                        raise SemanticCoreError(f"Loop initializer type mismatch: expected {declared}, got {inferred}", span=initializer.span, category="type")
+                    source_line = original_line(initializer.span)
+                    mutable = source_line not in const_lines
+                    decl = Declaration(_stable_id("decl", path + f"/for{index}", 0, initializer.name),
+                                       initializer.name, declared, mutable,
+                                       _stable_id("scope", path + f"/for{index}", 0, fn.name), "loop_local")
+                    loop_scope[initializer.name] = decl
+                    declarations.append(decl)
+                    init_node = {"kind":"VariableDeclaration","declaration_id":decl.declaration_id,
+                                 "name":decl.name,"type":decl.type_name,"mutable":decl.mutable,"value":init_ir}
+                elif isinstance(initializer, Assign):
+                    binding = next((scope[initializer.name] for scope in reversed(scopes) if initializer.name in scope), None)
+                    if binding is None:
+                        raise SemanticCoreError(f"Undefined loop initializer binding {initializer.name!r}", span=initializer.span, category="name")
+                    if not binding.mutable:
+                        raise SemanticCoreError(f"Cannot assign to immutable constant {initializer.name!r}", span=initializer.span, category="immutability")
+                    init_ir = expr_ir(initializer.value, scopes, fn_signatures)
+                    visible = {k: v for scope in scopes for k, v in scope.items()}
+                    actual = infer_expression_type(initializer.value, visible, fn_signatures)
+                    if actual != binding.type_name:
+                        raise SemanticCoreError("For initializer assignment type mismatch", span=initializer.span, category="type")
+                    init_node = {"kind":"Assignment","declaration_id":binding.declaration_id,"value":init_ir}
+                else:
+                    raise SemanticCoreError("Unsupported For initializer", span=node.span, category="unsupported")
+                visible_loop = {k: v for scope in loop_scopes for k, v in scope.items()}
+                condition_ir = expr_ir(node.condition, loop_scopes, fn_signatures)
+                if infer_expression_type(node.condition, visible_loop, fn_signatures) != "Bool":
+                    raise SemanticCoreError("For condition must be Bool", span=node.condition.span, category="type")
+                update = node.update
+                binding = next((scope[update.name] for scope in reversed(loop_scopes) if update.name in scope), None)
+                if binding is None:
+                    raise SemanticCoreError(f"Undefined For update binding {update.name!r}", span=update.span, category="name")
+                if not binding.mutable:
+                    raise SemanticCoreError(f"Cannot assign to immutable constant {update.name!r}", span=update.span, category="immutability")
+                update_ir = expr_ir(update.value, loop_scopes, fn_signatures)
+                update_type = infer_expression_type(update.value, visible_loop, fn_signatures)
+                if update_type != binding.type_name:
+                    raise SemanticCoreError("For update type mismatch", span=update.span, category="type")
+                body_ir = block_ir(node.body.statements, loop_scopes, path+f"/for{index}/body", fn,
+                                   fn_signatures, expected_return)
+                nodes.append({"kind":"For","initializer":init_node,"condition":condition_ir,
+                              "update":{"kind":"Assignment","declaration_id":binding.declaration_id,"value":update_ir},
+                              "body":body_ir})
             else:
                 raise SemanticCoreError(f"Unsupported statement {type(node).__name__}",span=getattr(node,"span",None),category="unsupported")
             if node.span:
