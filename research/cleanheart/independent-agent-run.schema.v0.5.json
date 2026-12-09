@@ -1,0 +1,546 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mx-nexus.invalid/schemas/cleanheart/independent-agent-run.v0.5.json",
+  "title": "MX NEXUS CleanHeart Five Direct Free-Tier Vendor Review Run v0.5",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "mission_id",
+    "base_sha",
+    "orchestration_run_id",
+    "started_at",
+    "completed_at",
+    "seat_count",
+    "actual_provider_calls",
+    "admitted_specialists",
+    "acceptance",
+    "free_only",
+    "receipts",
+    "policy"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "0.5.0"
+    },
+    "mission_id": {
+      "const": "MX-ATOM-CLEANHEART-005"
+    },
+    "base_sha": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "orchestration_run_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "started_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "completed_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "seat_count": {
+      "const": 5
+    },
+    "actual_provider_calls": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 15
+    },
+    "admitted_specialists": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 5
+    },
+    "acceptance": {
+      "enum": [
+        "PASS",
+        "BLOCKED"
+      ]
+    },
+    "free_only": {
+      "const": true
+    },
+    "receipts": {
+      "type": "array",
+      "minItems": 5,
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schema_version",
+          "mission_id",
+          "seat_id",
+          "role",
+          "vendor_id",
+          "provider_domain",
+          "endpoint_host",
+          "requested_model",
+          "served_model",
+          "provider_request_id",
+          "independent_session_id",
+          "status",
+          "free_tier_status",
+          "bismillah_admission",
+          "input_sha256",
+          "output_sha256",
+          "started_at",
+          "completed_at",
+          "response_text",
+          "findings",
+          "counterexamples",
+          "evidence",
+          "confidence",
+          "risk_level",
+          "unresolved_questions",
+          "attempts"
+        ],
+        "properties": {
+          "schema_version": {
+            "const": "0.5.0"
+          },
+          "mission_id": {
+            "const": "MX-ATOM-CLEANHEART-005"
+          },
+          "seat_id": {
+            "enum": [
+              "arabic",
+              "compiler",
+              "mathematics",
+              "security",
+              "skeptic"
+            ]
+          },
+          "role": {
+            "type": "string",
+            "minLength": 1
+          },
+          "vendor_id": {
+            "enum": [
+              "google_gemini",
+              "groq",
+              "sambanova",
+              "cloudflare_workers_ai",
+              "cohere"
+            ]
+          },
+          "provider_domain": {
+            "type": "string",
+            "minLength": 1
+          },
+          "endpoint_host": {
+            "type": "string",
+            "minLength": 1
+          },
+          "requested_model": {
+            "type": "string",
+            "minLength": 1
+          },
+          "served_model": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "provider_request_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "independent_session_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "enum": [
+              "COMPLETED",
+              "NOT_RUN",
+              "FAILED",
+              "DISQUALIFIED"
+            ]
+          },
+          "free_tier_status": {
+            "enum": [
+              "CONFIRMED",
+              "UNKNOWN",
+              "EXHAUSTED",
+              "PAID_REQUIRED",
+              "NOT_CHECKED"
+            ]
+          },
+          "bismillah_admission": {
+            "enum": [
+              "PASS",
+              "FAIL",
+              "NOT_RUN"
+            ]
+          },
+          "input_sha256": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "output_sha256": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "started_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "completed_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "response_text": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 12000
+          },
+          "findings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "counterexamples": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "confidence": {
+            "enum": [
+              "LOW",
+              "MEDIUM",
+              "HIGH",
+              "NOT_ASSESSED"
+            ]
+          },
+          "risk_level": {
+            "enum": [
+              "LOW",
+              "MEDIUM",
+              "HIGH",
+              "CRITICAL",
+              "NOT_ASSESSED"
+            ]
+          },
+          "unresolved_questions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "attempts": {
+            "type": "array",
+            "maxItems": 3,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "attempt",
+                "status",
+                "http_status",
+                "provider_request_id",
+                "retry_after_seconds",
+                "error_code"
+              ],
+              "properties": {
+                "attempt": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 3
+                },
+                "status": {
+                  "enum": [
+                    "SUCCESS",
+                    "FAILED",
+                    "NOT_RUN"
+                  ]
+                },
+                "http_status": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 100,
+                  "maximum": 599
+                },
+                "provider_request_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "retry_after_seconds": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "minimum": 0,
+                  "maximum": 60
+                },
+                "error_code": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "maxLength": 100
+                }
+              }
+            }
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "COMPLETED"
+                }
+              },
+              "required": [
+                "status"
+              ]
+            },
+            "then": {
+              "properties": {
+                "served_model": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "provider_request_id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "free_tier_status": {
+                  "const": "CONFIRMED"
+                },
+                "bismillah_admission": {
+                  "const": "PASS"
+                },
+                "input_sha256": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                "output_sha256": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                "started_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "completed_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "response_text": {
+                  "type": "string",
+                  "pattern": "^বিসমিল্লাহ"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "NOT_RUN"
+                }
+              },
+              "required": [
+                "status"
+              ]
+            },
+            "then": {
+              "properties": {
+                "served_model": {
+                  "type": "null"
+                },
+                "provider_request_id": {
+                  "type": "null"
+                },
+                "bismillah_admission": {
+                  "const": "NOT_RUN"
+                },
+                "input_sha256": {
+                  "type": "null"
+                },
+                "output_sha256": {
+                  "type": "null"
+                },
+                "response_text": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "direct_vendor_apis_only",
+        "five_distinct_vendors_required",
+        "free_only_no_paid_fallback",
+        "separate_credentials_required",
+        "provider_output_is_untrusted",
+        "model_output_can_modify_repository",
+        "model_output_can_approve_merge",
+        "max_attempts_per_seat",
+        "max_concurrent_seats"
+      ],
+      "properties": {
+        "direct_vendor_apis_only": {
+          "const": true
+        },
+        "five_distinct_vendors_required": {
+          "const": true
+        },
+        "free_only_no_paid_fallback": {
+          "const": true
+        },
+        "separate_credentials_required": {
+          "const": true
+        },
+        "provider_output_is_untrusted": {
+          "const": true
+        },
+        "model_output_can_modify_repository": {
+          "const": false
+        },
+        "model_output_can_approve_merge": {
+          "const": false
+        },
+        "max_attempts_per_seat": {
+          "const": 3
+        },
+        "max_concurrent_seats": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "properties": {
+        "receipts": {
+          "contains": {
+            "properties": {
+              "vendor_id": {
+                "const": "google_gemini"
+              }
+            },
+            "required": [
+              "vendor_id"
+            ]
+          },
+          "minContains": 1,
+          "maxContains": 1
+        }
+      }
+    },
+    {
+      "properties": {
+        "receipts": {
+          "contains": {
+            "properties": {
+              "vendor_id": {
+                "const": "groq"
+              }
+            },
+            "required": [
+              "vendor_id"
+            ]
+          },
+          "minContains": 1,
+          "maxContains": 1
+        }
+      }
+    },
+    {
+      "properties": {
+        "receipts": {
+          "contains": {
+            "properties": {
+              "vendor_id": {
+                "const": "sambanova"
+              }
+            },
+            "required": [
+              "vendor_id"
+            ]
+          },
+          "minContains": 1,
+          "maxContains": 1
+        }
+      }
+    },
+    {
+      "properties": {
+        "receipts": {
+          "contains": {
+            "properties": {
+              "vendor_id": {
+                "const": "cloudflare_workers_ai"
+              }
+            },
+            "required": [
+              "vendor_id"
+            ]
+          },
+          "minContains": 1,
+          "maxContains": 1
+        }
+      }
+    },
+    {
+      "properties": {
+        "receipts": {
+          "contains": {
+            "properties": {
+              "vendor_id": {
+                "const": "cohere"
+              }
+            },
+            "required": [
+              "vendor_id"
+            ]
+          },
+          "minContains": 1,
+          "maxContains": 1
+        }
+      }
+    }
+  ]
+}
