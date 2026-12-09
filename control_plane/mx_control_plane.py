@@ -215,6 +215,7 @@ class Handler(BaseHTTPRequestHandler):
                     if not isinstance(result_obj,dict):self.send_json(422,{"error":"result_object_required"});return
                     raw=json.dumps(result_obj,ensure_ascii=False,sort_keys=True,separators=(",",":")).encode()
                     db.execute("UPDATE missions SET status='awaiting_verification',result_json=?,result_sha256=?,updated=? WHERE id=?",(raw.decode(),digest(raw),time.time(),mid))
+                    db.commit()
                     self.send_json(200,{"status":"awaiting_verification","result_sha256":digest(raw)});return
                 if row["status"]!="verifying" or row["verify_worker"]!="verification-worker-2":
                     self.send_json(409,{"error":"invalid_worker_transition"});return
