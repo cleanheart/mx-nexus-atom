@@ -46,7 +46,15 @@ class IndependentAgentTests(unittest.TestCase):
         self.assertNotIn("user_private_identifier", user_id_redacted)
 
     def test_five_specialist_configuration_accepts_existing_single_gateway(self):
-        _validate_specialist_configuration()
+        with patch.dict(os.environ, MODELS):
+            _validate_specialist_configuration()
+
+    def test_specialist_configuration_rejects_paid_model_routes(self):
+        paid = MODELS.copy()
+        paid["OPENROUTER_MODEL_ARABIC"] = "vendor/model:paid"
+        with patch.dict(os.environ, paid):
+            with self.assertRaisesRegex(ValueError, "Paid or unverified"):
+                _validate_specialist_configuration()
 
     def test_exactly_five_distinct_model_sessions_use_one_gateway(self):
         self.assertEqual(len(SEATS), 5)
