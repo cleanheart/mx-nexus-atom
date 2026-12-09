@@ -1,6 +1,7 @@
 name: MX ATOM CleanHeart — Five OpenRouter Model Sessions
 
 on:
+  workflow_dispatch:
   push:
     branches:
       - research/atom-semantic-prototype-001
@@ -42,7 +43,7 @@ jobs:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           OPENROUTER_MODEL_ARABIC: google/gemma-4-26b-a4b-it:free
           OPENROUTER_MODEL_COMPILER: recursive/flint-v1.1:free
-          OPENROUTER_MODEL_MATH: baidu/ernie-5.5-flash-preview:free
+          OPENROUTER_MODEL_MATH: google/gemma-4-31b-it:free
           OPENROUTER_MODEL_SECURITY: particle-ai/particle-1:free
           OPENROUTER_MODEL_SKEPTIC: meta/muse-ember-1.1:free
           GITHUB_RUN_ID: ${{ github.run_id }}

@@ -19,7 +19,7 @@
 The workflow pins these model IDs; free availability and limits can change:
 - Arabic Specialist: `google/gemma-4-26b-a4b-it:free`
 - Compiler Engineer: `recursive/flint-v1.1:free`
-- Mathematics Auditor: `baidu/ernie-5.5-flash-preview:free`
+- Mathematics Auditor: `google/gemma-4-31b-it:free`
 - Security Engineer: `particle-ai/particle-1:free`
 - Independent Skeptic: `meta/muse-ember-1.1:free`
 

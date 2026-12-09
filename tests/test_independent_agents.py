@@ -15,7 +15,7 @@ PREFIX = "বিসমিল্লাহ"
 MODELS = {
     "OPENROUTER_MODEL_ARABIC": "google/gemma-4-26b-a4b-it:free",
     "OPENROUTER_MODEL_COMPILER": "recursive/flint-v1.1:free",
-    "OPENROUTER_MODEL_MATH": "baidu/ernie-5.5-flash-preview:free",
+    "OPENROUTER_MODEL_MATH": "google/gemma-4-31b-it:free",
     "OPENROUTER_MODEL_SECURITY": "particle-ai/particle-1:free",
     "OPENROUTER_MODEL_SKEPTIC": "meta/muse-ember-1.1:free",
 }
