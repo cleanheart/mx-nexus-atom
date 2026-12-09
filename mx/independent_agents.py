@@ -204,7 +204,7 @@ def _extract_section(answer: str, heading: str) -> list[str]:
             return [value] if value else []
     return []
 
-def _parse_structured_review(answer: str) -> dict:
+def _parse_structured_review(answer: str, allowed_evidence_paths: set[str] | None = None) -> dict:
     """Require exact Bismillah prefix followed by one schema-shaped JSON object."""
     if not answer.startswith(ADMISSION_PREFIX):
         raise ValueError("Missing exact Bismillah admission prefix")
@@ -228,6 +228,10 @@ def _parse_structured_review(answer: str) -> dict:
             raise ValueError(f"Review field {field} must be an array of non-empty strings")
     if not value["findings"] or not value["evidence"]:
         raise ValueError("Review must include findings and concrete evidence references")
+    allowed = allowed_evidence_paths if allowed_evidence_paths is not None else set(REVIEW_SOURCE_FILES)
+    for item in value["evidence"]:
+        if not any(item == path or item.startswith(path + ":") or item.startswith(path + " ") for path in allowed):
+            raise ValueError("Evidence reference does not identify a file in the pinned review snapshot")
     if value["confidence"] not in ("LOW", "MEDIUM", "HIGH"):
         raise ValueError("Review confidence must be LOW, MEDIUM, or HIGH")
     if value["risk_level"] not in ("LOW", "MEDIUM", "HIGH", "CRITICAL"):
@@ -392,7 +396,8 @@ def run_five_specialists(
                     "unresolved_questions": ["First response did not begin with the exact required admission prefix."]})
             else:
                 try:
-                    review = _parse_structured_review(answer)
+                    allowed_paths = {item["path"] for item in (source_manifest or []) if item.get("status") != "MISSING"}
+                    review = _parse_structured_review(answer, allowed_paths or None)
                 except ValueError as exc:
                     record.update({"status": "DISQUALIFIED", "bismillah_admission": "PASS",
                         "unresolved_questions": [str(exc)[:180]]})
