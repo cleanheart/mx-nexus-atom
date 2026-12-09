@@ -16,6 +16,8 @@ from mx.sacred_protocol import (
 
 ROOT = Path(__file__).resolve().parents[1]
 SCHEMA_PATH = ROOT / "research" / "cleanheart" / "evidence-record.schema.json"
+AGENT_SCHEMA_PATH = ROOT / "research" / "cleanheart" / "agent-execution-receipt.schema.json"
+AGENT_MANIFEST_PATH = ROOT / "research" / "cleanheart" / "agent-execution-receipts.MX-ATOM-CLEANHEART-003.json"
 ISTIADHAH = "أَعُوذُ بِاللَّهِ مِنَ الشَّيْطَانِ الرَّجِيمِ"
 BASMALAH = "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ"
 
@@ -115,6 +117,36 @@ class CleanHeartContractTests(unittest.TestCase):
         )
         with self.assertRaises(MXError):
             parse(proposed)
+
+    def test_agent_receipt_schema_and_not_run_manifest_validate(self):
+        agent_schema = json.loads(AGENT_SCHEMA_PATH.read_text(encoding="utf-8"))
+        Draft202012Validator.check_schema(agent_schema)
+        manifest = json.loads(AGENT_MANIFEST_PATH.read_text(encoding="utf-8"))
+        self.assertEqual(manifest["independent_agent_receipt_count"], 0)
+        self.assertEqual(len(manifest["receipts"]), 5)
+        validator = Draft202012Validator(agent_schema)
+        for receipt in manifest["receipts"]:
+            validator.validate(receipt)
+            self.assertEqual(receipt["status"], "NOT_RUN")
+
+    def test_completed_agent_receipt_requires_bismillah_admission(self):
+        agent_schema = json.loads(AGENT_SCHEMA_PATH.read_text(encoding="utf-8"))
+        manifest = json.loads(AGENT_MANIFEST_PATH.read_text(encoding="utf-8"))
+        receipt = dict(manifest["receipts"][0])
+        receipt.update({
+            "status": "COMPLETED",
+            "provider": "example-provider",
+            "model": "example-model",
+            "run_id": "run-123",
+            "bismillah_admission": "FAIL",
+            "first_response_prefix": "Hello",
+            "input_sha256": "a" * 64,
+            "output_sha256": "b" * 64,
+            "started_at": "2026-12-09T00:00:00Z",
+            "completed_at": "2026-12-09T00:01:00Z"
+        })
+        with self.assertRaises(ValidationError):
+            Draft202012Validator(agent_schema).validate(receipt)
 
     def test_schema_validation_does_not_claim_truth_verification(self):
         self.assertIn("does not prove", load_schema()["description"].lower())
