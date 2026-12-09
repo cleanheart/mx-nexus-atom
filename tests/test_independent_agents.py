@@ -79,7 +79,7 @@ class IndependentAgentTests(unittest.TestCase):
         self.assertFalse(result["policy"]["five_independent_vendors"])
 
     def test_completed_and_not_run_receipts_match_v03_schema(self):
-        schema_path = Path(__file__).resolve().parents[1] / "research" / "cleanheart" / "independent-agent-run.schema.v0.3.json"
+        schema_path = Path(__file__).resolve().parents[1] / "research" / "cleanheart" / "independent-agent-run.schema.v0.4.json"
         schema = json.loads(schema_path.read_text(encoding="utf-8"))
         Draft202012Validator.check_schema(schema)
         def admitted(prompt, key, requested_model):
@@ -114,8 +114,9 @@ class IndependentAgentTests(unittest.TestCase):
             raise ProviderError("OpenRouter connection failed")
         result = run_five_specialists(MISSION_ID, BASE, BRIEF, credentials(),
             "github-actions:12345", {"openrouter": model})
-        self.assertEqual(result["actual_provider_calls"], 5)
+        self.assertEqual(result["actual_provider_calls"], 15)
         self.assertTrue(all(x["status"] == "FAILED" for x in result["receipts"]))
+        self.assertTrue(all(len(x["attempts"]) == 3 for x in result["receipts"]))
         self.assertTrue(all(x["output_sha256"] is None for x in result["receipts"]))
 
     def test_invalid_mission_and_sha_rejected(self):
