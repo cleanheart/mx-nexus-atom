@@ -48,6 +48,7 @@ jobs:
           python -m json.tool research/cleanheart/agent-execution-receipt.schema.json > /dev/null
           python -m json.tool research/cleanheart/agent-execution-receipts.MX-ATOM-CLEANHEART-003.json > /dev/null
           python -m json.tool research/cleanheart/independent-agent-run.schema.v0.2.json > /dev/null
+          python -m json.tool research/cleanheart/independent-agent-run.schema.v0.3.json > /dev/null
       - name: Run CleanHeart evidence, Arabic integrity and compiler compatibility tests
         run: python -m unittest discover -s tests -p 'test_cleanheart_contract.py' -v
       - name: Run ATOM compiler and source-integrity regression tests
@@ -79,4 +80,5 @@ jobs:
             research/cleanheart/agent-execution-receipt.schema.json
             research/cleanheart/agent-execution-receipts.MX-ATOM-CLEANHEART-003.json
             research/cleanheart/independent-agent-run.schema.v0.2.json
+            research/cleanheart/independent-agent-run.schema.v0.3.json
           retention-days: 30
