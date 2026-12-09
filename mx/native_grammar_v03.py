@@ -110,34 +110,45 @@ def lower_indentation_source(source: str, language: str="en", indent_width: int=
     lowered="\n".join(output)+"\n"
     return LoweredSource(lowered,language,tuple(source_lines),source)
 
-def _const_names(source: str, language: str):
+def _const_source_lines(source: str, language: str):
     keyword={"en":"const","bn":"ধ্রুব","ar":"ثابت"}[language]
-    names=set()
-    for line in source.splitlines():
-        match=re.match(r"^\s*"+re.escape(keyword)+r"\s+([\w\u0080-\U0010ffff]+)",line)
-        if match: names.add(match.group(1))
-    return names
+    return {number for number,line in enumerate(source.splitlines(),1)
+            if re.match(r"^\\s*"+re.escape(keyword)+r"\\s+",line)}
 
-def _assignments(statements):
-    for node in statements:
-        if isinstance(node,Assign): yield node.name,node.span
-        elif isinstance(node,IfStatement):
-            yield from _assignments(node.then_block.statements)
-            yield from _assignments(node.else_block.statements)
-        elif isinstance(node,WhileStatement): yield from _assignments(node.body.statements)
-        elif isinstance(node,ForStatement):
-            if isinstance(node.initializer,Assign): yield node.initializer.name,node.initializer.span
-            yield node.update.name,node.update.span
-            yield from _assignments(node.body.statements)
+def _check_immutable_bindings(program, source_lines, generated_to_original):
+    def walk(statements, scopes):
+        local={}
+        active=scopes+[local]
+        for node in statements:
+            if isinstance(node,Let):
+                original_line=generated_to_original[node.span.line-1] if node.span and node.span.line <= len(generated_to_original) else -1
+                local[node.name]=(original_line in source_lines)
+            elif isinstance(node,Assign):
+                binding=next((scope[node.name] for scope in reversed(active) if node.name in scope),None)
+                if binding is True:
+                    raise TypeCheckError(f"Cannot assign to immutable constant {node.name!r}",span=node.span,category="immutability")
+            elif isinstance(node,IfStatement):
+                walk(node.then_block.statements,active)
+                walk(node.else_block.statements,active)
+            elif isinstance(node,WhileStatement):
+                walk(node.body.statements,active)
+            elif isinstance(node,ForStatement):
+                loop={}
+                if isinstance(node.initializer,Let):
+                    original_line=generated_to_original[node.initializer.span.line-1] if node.initializer.span and node.initializer.span.line <= len(generated_to_original) else -1
+                    loop[node.initializer.name]=(original_line in source_lines)
+                walk(node.body.statements,active+[loop])
+                binding=next((scope[node.update.name] for scope in reversed(active+[loop]) if node.update.name in scope),None)
+                if binding is True:
+                    raise TypeCheckError(f"Cannot assign to immutable constant {node.update.name!r}",span=node.update.span,category="immutability")
+    for fn in program.functions:
+        walk(fn.body,[{p.name:False for p in fn.parameters}])
 
 def parse_native(source: str, language: str="en"):
     lowered=lower_indentation_source(source,language)
     program=parse_v2(lowered.text)
-    immutable=_const_names(source,language)
-    for fn in program.functions:
-        for name,span in _assignments(fn.body):
-            if name in immutable:
-                raise TypeCheckError(f"Cannot assign to immutable constant {name!r}",span=span,category="immutability")
+    const_lines=_const_source_lines(source,language)
+    _check_immutable_bindings(program,const_lines,lowered.generated_to_original_line)
     check_program(program)
     return program,lowered
 
