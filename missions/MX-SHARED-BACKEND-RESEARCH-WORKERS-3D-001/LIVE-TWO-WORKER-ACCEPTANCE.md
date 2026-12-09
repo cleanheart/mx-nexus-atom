@@ -64,3 +64,25 @@ The verified status means machine-checkable provenance and integrity checks pass
 - GitHub automation endpoints are implemented behind owner auth and a server-side MX_GITHUB_TOKEN; no real repository write token was configured or exercised in this run.
 - Worker lease expiry/recovery, durable production hosting, external backup/restore, TLS deployment, rate limiting and Research/Business isolation remain release gates.
 - Four independent concurrent engineering agents remain unproven. The four role architecture and ChatGPT external reviewer are not counted as live agents from this two-worker run.
+
+## Repeat acceptance — run 13 on the latest 3D/history implementation
+
+- Workflow: https://github.com/cleanheart/mx-nexus-atom/actions/runs/48211752092
+- Run ID: `48211752092`, run number 13, conclusion: `success`
+- Executed commit: `f84a80a35b94d4eb051db7db592249e45671ddee`
+- Artifact: https://github.com/cleanheart/mx-nexus-atom/actions/runs/48211752092/artifacts/16241081426
+- Artifact ZIP SHA-256: `9ef0893cee7f4ec48f0b2c9755efb4644f12c4ed9e682915f525f26ebbf2b38e`
+- Mission ID: `dfa027df-ebe7-4a34-92bc-17e9ba37e87e`
+- Mission status: `verified`
+- Task: Review MX ATOM exact integer semantics; propose one falsifiable test and one counterexample; do not claim execution.
+- Research worker: `research-worker-1`
+- Verification worker: `verification-worker-2`
+- Model reference: `Qwen/Qwen2.5-Coder-1.5B-Instruct-GGUF:Q4_K_M`
+- Model GGUF SHA-256: `cc324af070c2ecbfd324a30884d2f951a7ff756aba85cb811a6ec436933bb046`
+- Model response SHA-256: `0c7e3ebcb6eaa580db2ea234451ffb7aff7bcbd057b523c5538720d83bfff3f8`
+- Stored result JSON SHA-256: `8e8021891e3c5ef2f217ede91a5238125027b63f816dd42876a2255b65141eb1`
+- Verifier checks: response nonempty, task ID match, source SHA match, model identity present, response digest match, timestamp present.
+
+**Interpretation:** The research worker completed a real local-model inference and the verifier independently accepted the receipt's provenance/integrity checks. The research text itself is not accepted as technically correct. In this run, the model response contains an internally weak counterexample and broad claims about floating-point behavior; ATOM semantics require separate review against the actual language specification and deterministic tests.
+
+This run confirms the two-process pipeline again on the same commit that passed the shared-control-plane tests and 3D static build. It remains an ephemeral CI execution, not an always-on hosted research service.
