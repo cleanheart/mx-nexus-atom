@@ -87,7 +87,9 @@ def lower_indentation_source(source: str, language: str="en", indent_width: int=
             source_lines.append(number)
             levels.pop()
         if level>levels[-1]:
-            if not output or not output[-1].rstrip().endswith("{"):
+            previous = next((item for item in reversed(output)
+                             if item.strip() and not item.lstrip().startswith("#")), "")
+            if not previous.rstrip().endswith("{"):
                 raise GrammarError("Indented block has no block header",number,indent+1)
             levels.append(level)
         if pending_block is not None:
