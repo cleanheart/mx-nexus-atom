@@ -22,7 +22,7 @@ concurrency:
 
 jobs:
   five-model-review:
-    if: github.ref == 'refs/heads/research/atom-semantic-prototype-001' && vars.MX_CLEANHEART_AGENT_RUN_ENABLED == 'true'
+    if: github.ref == 'refs/heads/research/atom-semantic-prototype-001' && vars.MX_CLEANHEART_AGENT_RUN_ENABLED == 'true' && vars.MX_CLEANHEART_RUN_SPECIALISTS == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment:
