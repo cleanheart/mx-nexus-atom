@@ -35,10 +35,11 @@
 
 ## Verification
 
-- GitHub Actions Evidence Engine run #137: SUCCESS — https://github.com/cleanheart/mx-nexus-atom/actions/runs/48358714730
-- Run #137 tested commit `07ab0e406bb23b7dc9c8edecb2c73e6c55071956`; it completed the repository CleanHeart, compiler/source-integrity, and security/regression workflow steps successfully.
-- The branch advanced after that run to the quota-stop test refinement. A new exact-HEAD Actions run is still required to verify the latest test revision.
-- Current specialist test file contains 23 test methods after the final schema-contract test is added. Exact-HEAD test count and outcome remain pending the next Actions run.
+- GitHub Actions Evidence Engine run #142: SUCCESS — https://github.com/cleanheart/mx-nexus-atom/actions/runs/48359245796
+- Exact tested implementation commit: `dc635a782ba55f5c6784b9c16d21aca296345aac`.
+- The run completed all workflow steps successfully: JSON validation, CleanHeart evidence/Arabic/compiler compatibility, ATOM compiler/source-integrity regression, and security/isolation/provider-output regression.
+- Total executed unittest methods across the workflow's 16 test invocations: **168 PASS**. The focused specialist runner suite: **23/23 PASS**.
+- The specialist test suite includes manual-only workflow/gate assertions, both Owner Gate checks, quota confirmation, exact two-attempt schema enforcement, and global stop behavior for HTTP 402/403/429.
 - No specialist inference API calls were made. No live AI review is claimed.
 
 ## Specialist review status
@@ -73,4 +74,4 @@ Only the ChatGPT coordinator session performed the repository inspection and edi
 4. Only then may a manual dispatch be considered, with `confirm_free_quota_available=true`. This confirmation must not be used before the free quota is actually available.
 5. Five real responses must independently satisfy Bismillah admission, valid JSON, non-empty technical findings/evidence, model ID, provider request ID, response artifact, SHA-256, and independent validation.
 
-**Next priority:** obtain exact-HEAD offline regression evidence. Specialist execution remains blocked pending quota reset and explicit quota confirmation.
+**Next priority:** confirm the free quota has actually reset in the provider dashboard. The previously recorded quota reset was 2026-12-10 00:00 UTC (06:00 Bangladesh time); this is a prior observation, not a live quota guarantee. Specialist execution remains blocked until the dashboard confirms remaining free quota and the owner manually confirms it at dispatch.
