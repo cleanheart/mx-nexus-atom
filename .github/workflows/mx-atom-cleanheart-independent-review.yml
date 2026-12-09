@@ -9,7 +9,7 @@ on:
       - 'mx/independent_agents.py'
       - 'tests/test_independent_agents.py'
       - 'research/cleanheart/MX-ATOM-CLEANHEART-004-REVIEW-BRIEF.md'
-      - 'research/cleanheart/independent-agent-run.schema.v0.3.json'
+      - 'research/cleanheart/independent-agent-run.schema.v0.4.json'
       - '.github/workflows/mx-atom-cleanheart-independent-review.yml'
 
 permissions:
