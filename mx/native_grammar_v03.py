@@ -18,10 +18,10 @@ KEYWORDS = {
            "if":"if", "else":"else", "while":"while", "for":"for", "Int":"Int",
            "Bool":"Bool", "true":"true", "false":"false"},
     "bn": {"কাজ":"fn", "ধরি":"let", "ধ্রুব":"let", "ফেরত":"return",
-           "যদি":"if", "নাহলে":"else", "যতক্ষণ":"while",
+           "যদি":"if", "নাহলে":"else", "যতক্ষণ":"while", "প্রতিবার":"for",
            "পূর্ণসংখ্যা":"Int", "বুলিয়ান":"Bool", "সত্য":"true", "মিথ্যা":"false"},
     "ar": {"دالة":"fn", "متغير":"let", "ثابت":"let", "أرجع":"return",
-           "إذا":"if", "وإلا":"else", "طالما":"while",
+           "إذا":"if", "وإلا":"else", "طالما":"while", "لكل":"for",
            "عدد_صحيح":"Int", "منطقي":"Bool", "صحيح":"true", "خطأ":"false"},
 }
 _WORDS = sorted({k for table in KEYWORDS.values() for k in table if k not in ("fn","let","const","return","if","else","while","Int","Bool","true","false")}, key=len, reverse=True)
