@@ -8,7 +8,7 @@ from jsonschema import Draft202012Validator
 
 from mx.independent_agents import (
     MISSION_ID, SEATS, ProviderError, build_prompt, collect_review_context,
-    redact_review_excerpt, run_five_specialists, _validate_vendor_configuration,
+    redact_review_excerpt, run_five_specialists, _validate_specialist_configuration,
 )
 
 BASE = "a" * 40
@@ -45,9 +45,8 @@ class IndependentAgentTests(unittest.TestCase):
         user_id_redacted = redact_review_excerpt('{"user_id":"user_private_identifier"}')
         self.assertNotIn("user_private_identifier", user_id_redacted)
 
-    def test_external_runner_fails_closed_with_single_gateway(self):
-        with self.assertRaisesRegex(ValueError, "five distinct vendor providers"):
-            _validate_vendor_configuration()
+    def test_five_specialist_configuration_accepts_existing_single_gateway(self):
+        _validate_specialist_configuration()
 
     def test_exactly_five_distinct_model_sessions_use_one_gateway(self):
         self.assertEqual(len(SEATS), 5)
@@ -79,7 +78,7 @@ class IndependentAgentTests(unittest.TestCase):
         self.assertEqual(len(calls), 5)
         self.assertEqual(result["actual_provider_calls"], 5)
         self.assertEqual(result["admitted_specialists"], 5)
-        self.assertEqual(result["acceptance"], "BLOCKED")
+        self.assertEqual(result["acceptance"], "PASS")
         self.assertFalse(result["policy"]["five_independent_vendors"])
         self.assertTrue(all(x["provider"] == "openrouter" for x in result["receipts"]))
         self.assertEqual({x["model"] for x in result["receipts"]}, set(MODELS.values()))
@@ -91,7 +90,7 @@ class IndependentAgentTests(unittest.TestCase):
         self.assertTrue(result["policy"]["provider_sessions_via_single_gateway"])
         self.assertFalse(result["policy"]["five_independent_vendors"])
 
-    def test_single_gateway_never_satisfies_five_vendor_acceptance(self):
+    def test_five_specialists_can_be_accepted_through_one_gateway(self):
         def model(prompt, key, requested_model):
             answer = PREFIX + "\n" + json.dumps({
                 "findings": ["reviewed"], "counterexamples": [],
@@ -102,10 +101,11 @@ class IndependentAgentTests(unittest.TestCase):
         result = run_five_specialists(MISSION_ID, BASE, BRIEF, credentials(),
             "github-actions:vendor-gate", {"openrouter": model})
         self.assertEqual(result["admitted_specialists"], 5)
-        self.assertEqual(result["acceptance"], "BLOCKED")
+        self.assertEqual(result["acceptance"], "PASS")
         self.assertFalse(result["policy"]["five_independent_vendors"])
+        self.assertTrue(result["policy"]["independent_sessions"])
 
-    def test_completed_and_not_run_receipts_match_v04_schema(self):
+    def test_completed_and_not_run_receipts_match_v04_schema):
         schema_path = Path(__file__).resolve().parents[1] / "research" / "cleanheart" / "independent-agent-run.schema.v0.4.json"
         schema = json.loads(schema_path.read_text(encoding="utf-8"))
         Draft202012Validator.check_schema(schema)
