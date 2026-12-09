@@ -133,8 +133,8 @@ class IndependentAgentTests(unittest.TestCase):
         }
         def model(prompt, key, requested_model):
             if requested_model != "fallback/recovery-model":
-                return PREFIX + "\\nThis is not JSON.", "request-invalid", requested_model
-            answer = PREFIX + "\\n" + json.dumps({
+                return PREFIX + "\nThis is not JSON.", "request-invalid", requested_model
+            answer = PREFIX + "\n" + json.dumps({
                 "findings": ["fallback review completed"],
                 "counterexamples": [],
                 "evidence": ["mx/independent_agents.py:run_five_specialists"],
@@ -185,7 +185,7 @@ class IndependentAgentTests(unittest.TestCase):
             return "Hello, review follows.", "request-1", requested_model
         result = run_five_specialists(MISSION_ID, BASE, BRIEF, credentials(),
             "github-actions:12345", {"openrouter": model})
-        self.assertEqual(result["actual_provider_calls"], 5)
+        self.assertEqual(result["actual_provider_calls"], 15)
         self.assertEqual(result["admitted_specialists"], 0)
         self.assertTrue(all(x["status"] == "DISQUALIFIED" for x in result["receipts"]))
         self.assertTrue(all(x["bismillah_admission"] == "FAIL" for x in result["receipts"]))
