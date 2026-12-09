@@ -26,14 +26,15 @@ The new grammar lowers into the existing v0.2 AST classes. Existing static type 
 - Initial push commit `4dea8784c7ccaeca576e600438bdd29481af99c7` triggered CI Run `48416239675` and FAILED in the full test suite.
 - Job log isolated one failing test: `test_missing_block_rejected`; the grammar lowerer accepted a body line at the header indentation.
 - Root cause repaired in commit `3cb5f9669a90cf5f5089cca9b3f82d95438d1a4a` by requiring the next nonblank statement to use the next indentation level after every block header and rejecting empty block bodies.
-- Additional localized function/parameter, Harakat, Bidi and comment-preservation tests were added in commit `62adbddf5dacc5265f30c56d5249f5658fb5928b`.
-- **No post-repair CI result has been verified yet.** Therefore no passing focused or full regression count is claimed for this mission.
+- Additional localized function/parameter, Harakat, Bidi and comment-preservation tests were added in commit `c82cc67da866324bec0a51d95f09c022d7db00e6`.
+- **No post-repair CI result has been verified yet. The latest exact branch head is `c82cc67da866324bec0a51d95f09c022d7db00e6`; its combined commit status currently has no reported checks.** Therefore no passing focused or full regression count is claimed for this mission.
 
 ## Compatibility / known limits
 
 - v0.1/v0.2 lexer/parser/compiler, VM, IR and MXBC v1/v2 files were not edited in this branch.
 - v0.2 AST, type checker, CFG compiler, MXBC v2 encoder and runtime are reused.
-- Constant enforcement is a source-level pre-check over declarations and assignments; it is not yet a first-class immutable binding in the canonical AST/type system.
+- Constant enforcement now resolves declarations and assignments through lexical scope stacks using the generated-to-original line map. It remains a v0.3 pre-check, not a first-class immutable binding in the canonical AST/type system.
+- A regression case confirms that a mutable variable in a sibling branch may reuse a name declared constant in the other branch.
 - The current type checker disallows same-name shadowing in nested scopes. Sibling branch-local declarations are tested; full shadowing semantics remain open.
 - Explicit type annotations are required; type inference is not implemented.
 - Source mapping currently preserves generated-line to original-line identity. Exact source-column remapping after keyword/digit normalization is incomplete.
