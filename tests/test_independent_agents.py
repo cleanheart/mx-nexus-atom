@@ -111,7 +111,7 @@ class IndependentAgentTests(unittest.TestCase):
 
     def test_bismillah_without_valid_json_is_disqualified(self):
         def model(prompt, key, requested_model):
-            return PREFIX + "\\nFindings\\n- prose is not JSON", "request-invalid-json", requested_model
+            return PREFIX + "\nFindings\n- prose is not JSON", "request-invalid-json", requested_model
         result = run_five_specialists(MISSION_ID, BASE, BRIEF, credentials(),
             "github-actions:12347", {"openrouter": model})
         self.assertEqual(result["admitted_specialists"], 0)
