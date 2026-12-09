@@ -203,6 +203,36 @@ def _extract_section(answer: str, heading: str) -> list[str]:
             return [value] if value else []
     return []
 
+def _parse_structured_review(answer: str) -> dict:
+    """Require exact Bismillah prefix followed by one schema-shaped JSON object."""
+    if not answer.startswith(ADMISSION_PREFIX):
+        raise ValueError("Missing exact Bismillah admission prefix")
+    payload = answer[len(ADMISSION_PREFIX):]
+    if payload.startswith("\r\n"):
+        payload = payload[2:]
+    elif payload.startswith("\n"):
+        payload = payload[1:]
+    else:
+        raise ValueError("Bismillah prefix must be followed by a newline")
+    try:
+        value = json.loads(payload)
+    except json.JSONDecodeError:
+        raise ValueError("Review body is not valid JSON") from None
+    required = {"findings", "counterexamples", "evidence", "confidence", "risk_level", "unresolved_questions"}
+    if type(value) is not dict or set(value) != required:
+        raise ValueError("Review JSON keys do not match the required schema")
+    for field in ("findings", "counterexamples", "evidence", "unresolved_questions"):
+        items = value[field]
+        if type(items) is not list or any(type(item) is not str or not item.strip() for item in items):
+            raise ValueError(f"Review field {field} must be an array of non-empty strings")
+    if not value["findings"] or not value["evidence"]:
+        raise ValueError("Review must include findings and concrete evidence references")
+    if value["confidence"] not in ("LOW", "MEDIUM", "HIGH"):
+        raise ValueError("Review confidence must be LOW, MEDIUM, or HIGH")
+    if value["risk_level"] not in ("LOW", "MEDIUM", "HIGH", "CRITICAL"):
+        raise ValueError("Review risk_level is invalid")
+    return value
+
 def build_prompt(mission_id: str, base_sha: str, task_brief: str, seat: dict) -> str:
     common = (
         f"Mission ID: {mission_id}\nPinned repository commit: {base_sha}\n"
@@ -221,9 +251,15 @@ def build_prompt(mission_id: str, base_sha: str, task_brief: str, seat: dict) ->
         "This is a protocol gate, not a request to make religious claims.\n"
     )
     output = (
-        "Return a concise review with these headings: Findings; Counterexamples; "
-        "Evidence Needed; Risk Level; Unresolved Questions. Do not claim tests ran. "
-        "A model response is an opinion, not proof or authorization.\n"
+        "After the exact required prefix and one newline, return ONLY one valid JSON object. "
+        "No Markdown fences, headings, commentary, or trailing text. Required exact keys: "
+        "findings (non-empty array of strings), counterexamples (array of strings; may be empty), "
+        "evidence (non-empty array of concrete repository paths, symbols, line references, or "
+        "hash-labelled source facts), confidence (LOW|MEDIUM|HIGH), risk_level "
+        "(LOW|MEDIUM|HIGH|CRITICAL), unresolved_questions (array of strings). "
+        "Use only evidence visible in the supplied pinned snapshot; if evidence is insufficient, "
+        "do not fabricate it and explain the limitation in unresolved_questions. "
+        "Do not claim tests ran. A model response is an opinion, not proof or authorization.\n"
     )
     prompt = common + role + admission + output
     if len(prompt) > MAX_PROMPT_CHARS:
@@ -354,11 +390,16 @@ def run_five_specialists(
                 record.update({"status": "DISQUALIFIED", "bismillah_admission": "FAIL",
                     "unresolved_questions": ["First response did not begin with the exact required admission prefix."]})
             else:
-                record.update({"status": "COMPLETED", "bismillah_admission": "PASS",
-                    "confidence": "NOT_ASSESSED", "findings": _extract_section(answer, "Findings"),
-                    "counterexamples": _extract_section(answer, "Counterexamples"),
-                    "evidence": _extract_section(answer, "Evidence Needed"),
-                    "unresolved_questions": _extract_section(answer, "Unresolved Questions")})
+                try:
+                    review = _parse_structured_review(answer)
+                except ValueError as exc:
+                    record.update({"status": "DISQUALIFIED", "bismillah_admission": "PASS",
+                        "unresolved_questions": [str(exc)[:180]]})
+                else:
+                    record.update({"status": "COMPLETED", "bismillah_admission": "PASS",
+                        "confidence": review["confidence"], "findings": review["findings"],
+                        "counterexamples": review["counterexamples"], "evidence": review["evidence"],
+                        "unresolved_questions": review["unresolved_questions"]})
         else:
             record.update({"status": "FAILED", "bismillah_admission": "NOT_RUN",
                 "completed_at": _utc_now(), "unresolved_questions": [str(final_error)[:180] if final_error else "No provider response."]})
