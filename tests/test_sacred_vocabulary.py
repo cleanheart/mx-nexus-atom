@@ -77,6 +77,20 @@ class SacredVocabularyRegistryTests(unittest.TestCase):
     def test_registry_structural_validation(self):
         self.assertEqual(validate_registry(self.registry), [])
 
+
+    def test_duplicate_alias_and_invalid_semantic_mapping_are_rejected(self):
+        bad = {**self.registry, "entries": [dict(e) for e in self.entries]}
+        bad["entries"][1] = dict(bad["entries"][1])
+        bad["entries"][1]["aliases"] = dict(bad["entries"][1]["aliases"])
+        bad["entries"][1]["aliases"]["ar"] = list(bad["entries"][1]["aliases"]["ar"])
+        bad["entries"][1]["aliases"]["ar"][0] = bad["entries"][0]["aliases"]["ar"][0]
+        bad["entries"][2] = dict(bad["entries"][2])
+        bad["entries"][2]["proposed_programming_semantics"] = dict(bad["entries"][2]["proposed_programming_semantics"])
+        bad["entries"][2]["proposed_programming_semantics"]["status"] = "EXECUTABLE_OPCODE"
+        errors = validate_registry(bad)
+        self.assertTrue(any("ar aliases collide" in error for error in errors))
+        self.assertTrue(any("unapproved runtime semantics" in error for error in errors))
+
     def test_bidi_controls_are_rejected_by_validation(self):
         bad = {**self.registry, "entries": [dict(e) for e in self.entries]}
         bad["entries"][0] = dict(bad["entries"][0])
