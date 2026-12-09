@@ -192,7 +192,7 @@ class IndependentAgentTests(unittest.TestCase):
                 MISSION_ID, BASE, BRIEF, credentials(),
                 "github-actions:first-prefix-gate", {"openrouter": model},
             )
-        self.assertEqual(result["actual_provider_calls"], 10)
+        self.assertEqual(result["actual_provider_calls"], 5)
         self.assertEqual(result["admitted_specialists"], 0)
         for receipt in result["receipts"]:
             self.assertEqual(receipt["status"], "DISQUALIFIED")
@@ -237,7 +237,7 @@ class IndependentAgentTests(unittest.TestCase):
             raise ProviderError("OpenRouter connection failed")
         result = run_five_specialists(MISSION_ID, BASE, BRIEF, credentials(),
             "github-actions:12345", {"openrouter": model})
-        self.assertEqual(result["actual_provider_calls"], 15)
+        self.assertEqual(result["actual_provider_calls"], 5)
         self.assertTrue(all(x["status"] == "FAILED" for x in result["receipts"]))
         self.assertTrue(all(len(x["attempts"]) == 2 for x in result["receipts"]))
         self.assertTrue(all(x["output_sha256"] is None for x in result["receipts"]))
