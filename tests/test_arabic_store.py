@@ -1,7 +1,8 @@
 import unittest
 from mx.arabic_evidence import (Dalil,Maani,Lafz,Hukm,WebClaim,
                                   register_qarinah_error)
-from mx.arabic_store import (open_store,save_lafz,save_web_claim,save_model_error,snapshot,StoreError,\n    record_claim_decision,active_verified_claims,refuted_claim_archive)
+from mx.arabic_store import (open_store,save_lafz,save_web_claim,save_model_error,snapshot,StoreError,
+    record_claim_decision,active_verified_claims,refuted_claim_archive)
 class ArabicStoreTests(unittest.TestCase):
     def setUp(self):self.db=open_store(":memory:")
     def tearDown(self):self.db.close()
