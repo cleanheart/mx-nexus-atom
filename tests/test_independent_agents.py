@@ -9,6 +9,7 @@ from jsonschema import Draft202012Validator
 from mx.independent_agents import (
     MISSION_ID, SEATS, ProviderError, build_prompt, collect_review_context,
     redact_review_excerpt, run_five_specialists, _validate_specialist_configuration,
+    _require_specialist_execution_gates,
 )
 
 BASE = "a" * 40
@@ -137,6 +138,68 @@ class IndependentAgentTests(unittest.TestCase):
         self.assertEqual(result["admitted_specialists"], 0)
         self.assertEqual(result["acceptance"], "BLOCKED")
         self.assertTrue(all(x["status"] == "NOT_RUN" for x in result["receipts"]))
+
+    def test_execution_gates_require_both_owner_switches_and_free_quota_confirmation(self):
+        names = (
+            "MX_CLEANHEART_AGENT_RUN_ENABLED",
+            "MX_CLEANHEART_RUN_SPECIALISTS",
+            "MX_CLEANHEART_FREE_QUOTA_AVAILABLE",
+        )
+        with patch.dict(os.environ, {name: "true" for name in names}):
+            _require_specialist_execution_gates()
+        for missing in names:
+            values = {name: "true" for name in names}
+            values[missing] = "false"
+            with patch.dict(os.environ, values):
+                with self.assertRaisesRegex(ValueError, "External specialist API calls blocked"):
+                    _require_specialist_execution_gates()
+
+    def test_two_attempt_limit_is_enforced_and_matches_v04_schema(self):
+        fallbacks = {
+            seat["model_env"] + "_FALLBACKS": "fallback/one:free,fallback/two:free,fallback/three:free"
+            for seat in SEATS
+        }
+        calls = []
+        def malformed(prompt, key, requested_model):
+            calls.append(requested_model)
+            return PREFIX + "\\nnot-json", "request-invalid", requested_model
+        with patch.dict(os.environ, fallbacks):
+            result = run_five_specialists(
+                MISSION_ID, BASE, BRIEF, credentials(),
+                "github-actions:attempt-limit", {"openrouter": malformed},
+            )
+        schema_path = Path(__file__).resolve().parents[1] / "research" / "cleanheart" / "independent-agent-run.schema.v0.4.json"
+        schema = json.loads(schema_path.read_text(encoding="utf-8"))
+        Draft202012Validator(schema).validate(result)
+        self.assertEqual(len(calls), 10)
+        self.assertEqual(result["actual_provider_calls"], 10)
+        self.assertTrue(all(len(receipt["attempts"]) == 2 for receipt in result["receipts"]))
+        self.assertTrue(all(attempt["attempt"] <= 2 for receipt in result["receipts"] for attempt in receipt["attempts"]))
+
+    def test_quota_exhaustion_stops_fallbacks_and_all_later_seat_calls(self):
+        calls = []
+        def quota_exhausted(prompt, key, requested_model):
+            calls.append(requested_model)
+            raise ProviderError("OpenRouter quota exhausted", status_code=429)
+        fallback_env = {
+            seat["model_env"] + "_FALLBACKS": "fallback/recovery:free"
+            for seat in SEATS
+        }
+        with patch.dict(os.environ, fallback_env):
+            result = run_five_specialists(
+                MISSION_ID, BASE, BRIEF, credentials(),
+                "github-actions:quota-stop", {"openrouter": quota_exhausted},
+            )
+        schema_path = Path(__file__).resolve().parents[1] / "research" / "cleanheart" / "independent-agent-run.schema.v0.4.json"
+        schema = json.loads(schema_path.read_text(encoding="utf-8"))
+        Draft202012Validator(schema).validate(result)
+        self.assertEqual(len(calls), 1)
+        self.assertEqual(result["actual_provider_calls"], 1)
+        self.assertEqual(result["acceptance"], "BLOCKED")
+        self.assertEqual(result["receipts"][0]["status"], "FAILED")
+        self.assertEqual(len(result["receipts"][0]["attempts"]), 1)
+        self.assertTrue(all(receipt["status"] == "NOT_RUN" for receipt in result["receipts"][1:]))
+        self.assertTrue(all(not receipt["api_request_attempted"] for receipt in result["receipts"][1:]))
 
     def test_invalid_json_retries_next_model_before_disqualification(self):
         fallback_env = {
