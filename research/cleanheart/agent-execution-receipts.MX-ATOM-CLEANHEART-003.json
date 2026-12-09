@@ -1,0 +1,133 @@
+{
+  "schema_version": "0.1.0",
+  "mission_id": "MX-ATOM-CLEANHEART-003",
+  "independent_agent_receipt_count": 0,
+  "coordinator": {
+    "agent_id": "chatgpt-coordinator",
+    "role": "Coordinator and architecture reviewer",
+    "counted_as_independent_agent": false,
+    "execution_note": "Coordinator performed GitHub audit and repository artifact preparation; this is not an independent specialist agent receipt."
+  },
+  "receipts": [
+    {
+      "schema_version": "0.1.0",
+      "mission_id": "MX-ATOM-CLEANHEART-003",
+      "agent_id": "specialist-seat-1",
+      "role": "Arabic Specialist — Nahw/Sarf/I'rab",
+      "provider": null,
+      "model": null,
+      "run_id": null,
+      "independent": false,
+      "status": "NOT_RUN",
+      "bismillah_admission": "NOT_RUN",
+      "first_response_prefix": null,
+      "input_sha256": null,
+      "output_sha256": null,
+      "started_at": null,
+      "completed_at": null,
+      "findings": [],
+      "evidence": [],
+      "counterexamples": [],
+      "confidence": "NOT_ASSESSED",
+      "unresolved_questions": [
+        "No independent model/session execution receipt was produced in this mission."
+      ]
+    },
+    {
+      "schema_version": "0.1.0",
+      "mission_id": "MX-ATOM-CLEANHEART-003",
+      "agent_id": "specialist-seat-2",
+      "role": "Compiler Engineer — Lexer/Parser/AST/Type System",
+      "provider": null,
+      "model": null,
+      "run_id": null,
+      "independent": false,
+      "status": "NOT_RUN",
+      "bismillah_admission": "NOT_RUN",
+      "first_response_prefix": null,
+      "input_sha256": null,
+      "output_sha256": null,
+      "started_at": null,
+      "completed_at": null,
+      "findings": [],
+      "evidence": [],
+      "counterexamples": [],
+      "confidence": "NOT_ASSESSED",
+      "unresolved_questions": [
+        "No independent model/session execution receipt was produced in this mission."
+      ]
+    },
+    {
+      "schema_version": "0.1.0",
+      "mission_id": "MX-ATOM-CLEANHEART-003",
+      "agent_id": "specialist-seat-3",
+      "role": "Mathematics & Statistics Auditor",
+      "provider": null,
+      "model": null,
+      "run_id": null,
+      "independent": false,
+      "status": "NOT_RUN",
+      "bismillah_admission": "NOT_RUN",
+      "first_response_prefix": null,
+      "input_sha256": null,
+      "output_sha256": null,
+      "started_at": null,
+      "completed_at": null,
+      "findings": [],
+      "evidence": [],
+      "counterexamples": [],
+      "confidence": "NOT_ASSESSED",
+      "unresolved_questions": [
+        "No independent model/session execution receipt was produced in this mission."
+      ]
+    },
+    {
+      "schema_version": "0.1.0",
+      "mission_id": "MX-ATOM-CLEANHEART-003",
+      "agent_id": "specialist-seat-4",
+      "role": "Security Engineer",
+      "provider": null,
+      "model": null,
+      "run_id": null,
+      "independent": false,
+      "status": "NOT_RUN",
+      "bismillah_admission": "NOT_RUN",
+      "first_response_prefix": null,
+      "input_sha256": null,
+      "output_sha256": null,
+      "started_at": null,
+      "completed_at": null,
+      "findings": [],
+      "evidence": [],
+      "counterexamples": [],
+      "confidence": "NOT_ASSESSED",
+      "unresolved_questions": [
+        "No independent model/session execution receipt was produced in this mission."
+      ]
+    },
+    {
+      "schema_version": "0.1.0",
+      "mission_id": "MX-ATOM-CLEANHEART-003",
+      "agent_id": "specialist-seat-5",
+      "role": "Independent Skeptic / Verification",
+      "provider": null,
+      "model": null,
+      "run_id": null,
+      "independent": false,
+      "status": "NOT_RUN",
+      "bismillah_admission": "NOT_RUN",
+      "first_response_prefix": null,
+      "input_sha256": null,
+      "output_sha256": null,
+      "started_at": null,
+      "completed_at": null,
+      "findings": [],
+      "evidence": [],
+      "counterexamples": [],
+      "confidence": "NOT_ASSESSED",
+      "unresolved_questions": [
+        "No independent model/session execution receipt was produced in this mission."
+      ]
+    }
+  ]
+}
