@@ -1,6 +1,8 @@
 import unittest
+import json
 import tempfile
 from pathlib import Path
+from jsonschema import Draft202012Validator
 
 from mx.independent_agents import (
     MISSION_ID, SEATS, ProviderError, build_prompt, collect_review_context, run_five_specialists,
@@ -62,6 +64,19 @@ class IndependentAgentTests(unittest.TestCase):
         self.assertTrue(all(x["findings"] == ["- bounded review"] for x in r["receipts"]))
         self.assertTrue(all(x["counterexamples"] == ["- edge case"] for x in r["receipts"]))
         self.assertTrue(all(len(x["input_sha256"]) == 64 and len(x["output_sha256"]) == 64 for x in r["receipts"]))
+
+    def test_completed_and_not_run_receipts_match_strict_schema(self):
+        schema_path = Path(__file__).resolve().parents[1] / "research" / "cleanheart" / "independent-agent-run.schema.v0.2.json"
+        schema = json.loads(schema_path.read_text(encoding="utf-8"))
+        Draft202012Validator.check_schema(schema)
+        def admitted(prompt, key, model):
+            return PREFIX + "\\nFindings\\n- reviewed\\nCounterexamples\\n- none found", "provider-request-456"
+        complete = run_five_specialists(MISSION_ID, BASE, BRIEF, credentials(),
+            "github-actions:12345", {"openai": admitted, "anthropic": admitted, "gemini": admitted})
+        Draft202012Validator(schema).validate(complete)
+        not_run = run_five_specialists(MISSION_ID, BASE, BRIEF, {},
+            "github-actions:12346", {})
+        Draft202012Validator(schema).validate(not_run)
 
     def test_missing_provider_credentials_are_not_run(self):
         r = run_five_specialists(MISSION_ID, BASE, BRIEF, {},
