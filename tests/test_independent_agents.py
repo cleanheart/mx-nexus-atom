@@ -1,6 +1,8 @@
 import unittest
 import json
+import os
 import tempfile
+from unittest.mock import patch
 from pathlib import Path
 from jsonschema import Draft202012Validator
 
@@ -123,6 +125,37 @@ class IndependentAgentTests(unittest.TestCase):
         self.assertEqual(result["admitted_specialists"], 0)
         self.assertEqual(result["acceptance"], "BLOCKED")
         self.assertTrue(all(x["status"] == "NOT_RUN" for x in result["receipts"]))
+
+    def test_invalid_json_retries_next_model_before_disqualification(self):
+        fallback_env = {
+            seat["model_env"] + "_FALLBACKS": "fallback/recovery-model"
+            for seat in SEATS
+        }
+        def model(prompt, key, requested_model):
+            if requested_model != "fallback/recovery-model":
+                return PREFIX + "\\nThis is not JSON.", "request-invalid", requested_model
+            answer = PREFIX + "\\n" + json.dumps({
+                "findings": ["fallback review completed"],
+                "counterexamples": [],
+                "evidence": ["mx/independent_agents.py:run_five_specialists"],
+                "confidence": "MEDIUM",
+                "risk_level": "LOW",
+                "unresolved_questions": [],
+            })
+            return answer, "request-fallback-valid", requested_model
+
+        with patch.dict(os.environ, fallback_env):
+            result = run_five_specialists(
+                MISSION_ID, BASE, BRIEF, credentials(),
+                "github-actions:json-retry", {"openrouter": model},
+            )
+        self.assertEqual(result["actual_provider_calls"], 10)
+        self.assertEqual(result["admitted_specialists"], 5)
+        self.assertEqual(result["acceptance"], "BLOCKED")
+        for receipt in result["receipts"]:
+            self.assertEqual(receipt["status"], "COMPLETED")
+            self.assertEqual([attempt["status"] for attempt in receipt["attempts"]], ["FAILED", "SUCCESS"])
+            self.assertEqual(receipt["model"], "fallback/recovery-model")
 
     def test_bismillah_without_valid_json_is_disqualified(self):
         def model(prompt, key, requested_model):
