@@ -1,0 +1,134 @@
+"""Experimental indentation-native multilingual grammar for ATOM v0.3.
+
+This frontend lowers three surface grammars into the existing v0.2 AST, then
+uses the existing type checker and verified CFG compiler. v0.1/v0.2 files are
+not modified. The lowering map records generated-to-original line identity.
+"""
+from __future__ import annotations
+from dataclasses import dataclass
+import re
+from .parser_v2 import parse_v2
+from .ast_v2 import Assign, IfStatement, WhileStatement, ForStatement, Let, Block
+from .typecheck_v2 import check_program, TypeCheckError
+from .control_flow_compiler_v2 import compile_cfg_v2
+
+KEYWORDS = {
+    "en": {"fn":"fn", "let":"let", "const":"const", "return":"return",
+           "if":"if", "else":"else", "while":"while", "Int":"Int",
+           "Bool":"Bool", "true":"true", "false":"false"},
+    "bn": {"কাজ":"fn", "ধরি":"let", "ধ্রুব":"const", "ফেরত":"return",
+           "যদি":"if", "নাহলে":"else", "যতক্ষণ":"while",
+           "পূর্ণসংখ্যা":"Int", "বুলিয়ান":"Bool", "সত্য":"true", "মিথ্যা":"false"},
+    "ar": {"دالة":"fn", "متغير":"let", "ثابت":"const", "أرجع":"return",
+           "إذا":"if", "وإلا":"else", "طالما":"while",
+           "عدد_صحيح":"Int", "منطقي":"Bool", "صحيح":"true", "خطأ":"false"},
+}
+_WORDS = sorted({k for table in KEYWORDS.values() for k in table if k not in ("fn","let","const","return","if","else","while","Int","Bool","true","false")}, key=len, reverse=True)
+@dataclass(frozen=True)
+class LoweredSource:
+    text: str
+    language: str
+    generated_to_original_line: tuple[int, ...]
+    original_source: str
+
+class GrammarError(ValueError):
+    def __init__(self, message, line, column=1):
+        super().__init__(message)
+        self.line, self.column = line, column
+
+def _translate(line: str, language: str) -> str:
+    table = KEYWORDS[language]
+    # Translate only complete lexical words; strings/comments are left intact
+    # by scanning their boundaries before keyword substitution.
+    out=[]; i=0; quote=False; escape=False
+    while i < len(line):
+        ch=line[i]
+        if quote:
+            out.append(ch)
+            if escape: escape=False
+            elif ch=="\\": escape=True
+            elif ch=='"': quote=False
+            i+=1; continue
+        if ch=='"':
+            quote=True; out.append(ch); i+=1; continue
+        if ch=="#":
+            out.append(line[i:]); break
+        match=None
+        if ch=="_" or ch.isalpha() or __import__("unicodedata").category(ch).startswith("L"):
+            j=i+1
+            while j<len(line) and (line[j]=="_" or line[j].isalnum() or __import__("unicodedata").category(line[j]).startswith("M")): j+=1
+            word=line[i:j]; match=table.get(word,word); out.append(match); i=j
+        else:
+            out.append(ch); i+=1
+    return "".join(out)
+
+def lower_indentation_source(source: str, language: str="en", indent_width: int=4) -> LoweredSource:
+    if language not in KEYWORDS: raise ValueError("language must be en, bn, or ar")
+    if not isinstance(source,str) or not source.strip(): raise GrammarError("Empty source",1)
+    if "\t" in source: raise GrammarError("Tabs are forbidden; use spaces",1)
+    lines=source.splitlines()
+    output=[]; levels=[0]; source_lines=[]
+    for number, raw in enumerate(lines,1):
+        if not raw.strip() or raw.lstrip().startswith("#"):
+            output.append(raw); source_lines.append(number); continue
+        indent=len(raw)-len(raw.lstrip(" "))
+        if indent % indent_width: raise GrammarError("Indentation must use multiples of four spaces",number,indent+1)
+        level=indent//indent_width
+        if level>levels[-1]+1: raise GrammarError("Unexpected indentation increase",number,indent+1)
+        while level<levels[-1]:
+            output.append(" "*(levels[-1]*indent_width)+"}")
+            source_lines.append(number)
+            levels.pop()
+        if level>levels[-1]:
+            if not output or not output[-1].rstrip().endswith("{"):
+                raise GrammarError("Indented block has no block header",number,indent+1)
+            levels.append(level)
+        text=_translate(raw.strip(),language)
+        if text.endswith(":"):
+            header=text[:-1].rstrip()
+            if header=="else": text="else {"
+            elif header.startswith("if "): text="if ("+header[3:].strip()+") {"
+            elif header.startswith("while "): text="while ("+header[6:].strip()+") {"
+            elif header.startswith("fn "): text=header+" {"
+            else: raise GrammarError("Colon block header must be fn, if, else, or while",number,indent+1)
+        output.append(" "*(level*indent_width)+text); source_lines.append(number)
+    while len(levels)>1:
+        output.append(" "*(levels[-1]*indent_width)+"}")
+        source_lines.append(len(lines) or 1); levels.pop()
+    lowered="\n".join(output)+"\n"
+    return LoweredSource(lowered,language,tuple(source_lines),source)
+
+def _const_names(source: str, language: str):
+    keyword={"en":"const","bn":"ধ্রুব","ar":"ثابت"}[language]
+    names=set()
+    for line in source.splitlines():
+        match=re.match(r"^\s*"+re.escape(keyword)+r"\s+([\w\u0080-\U0010ffff]+)",line)
+        if match: names.add(match.group(1))
+    return names
+
+def _assignments(statements):
+    for node in statements:
+        if isinstance(node,Assign): yield node.name,node.span
+        elif isinstance(node,IfStatement):
+            yield from _assignments(node.then_block.statements)
+            yield from _assignments(node.else_block.statements)
+        elif isinstance(node,WhileStatement): yield from _assignments(node.body.statements)
+        elif isinstance(node,ForStatement):
+            if isinstance(node.initializer,Assign): yield node.initializer.name,node.initializer.span
+            yield node.update.name,node.update.span
+            yield from _assignments(node.body.statements)
+
+def parse_native(source: str, language: str="en"):
+    lowered=lower_indentation_source(source,language)
+    program=parse_v2(lowered.text)
+    immutable=_const_names(source,language)
+    for fn in program.functions:
+        for name,span in _assignments(fn.body):
+            if name in immutable:
+                raise TypeCheckError(f"Cannot assign to immutable constant {name!r}",span=span,category="immutability")
+    check_program(program)
+    return program,lowered
+
+def compile_native(source: str, language: str="en", entry: str|None=None):
+    program, mapping=parse_native(source,language)
+    return compile_cfg_v2(program,entry=entry),mapping
