@@ -1,0 +1,121 @@
+name: MX NEXUS — Existing AI Connection Inventory
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - research/atom-semantic-prototype-001
+    paths:
+      - '.github/workflows/mx-atom-cleanheart-provider-inventory.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    environment:
+      name: cleanheart-independent-review
+    steps:
+      - name: Report configured credential and model-variable names only
+        env:
+          KEY_OPENAI: ${{ secrets.OPENAI_API_KEY }}
+          KEY_ANTHROPIC: ${{ secrets.ANTHROPIC_API_KEY }}
+          KEY_GEMINI: ${{ secrets.GEMINI_API_KEY }}
+          KEY_DEEPSEEK: ${{ secrets.DEEPSEEK_API_KEY }}
+          KEY_MISTRAL: ${{ secrets.MISTRAL_API_KEY }}
+          KEY_XAI: ${{ secrets.XAI_API_KEY }}
+          KEY_DASHSCOPE: ${{ secrets.DASHSCOPE_API_KEY }}
+          KEY_MOONSHOT: ${{ secrets.MOONSHOT_API_KEY }}
+          KEY_ZAI: ${{ secrets.ZAI_API_KEY }}
+          KEY_COHERE: ${{ secrets.COHERE_API_KEY }}
+          KEY_GROQ: ${{ secrets.GROQ_API_KEY }}
+          KEY_CEREBRAS: ${{ secrets.CEREBRAS_API_KEY }}
+          KEY_TOGETHER: ${{ secrets.TOGETHER_API_KEY }}
+          KEY_FIREWORKS: ${{ secrets.FIREWORKS_API_KEY }}
+          KEY_HF: ${{ secrets.HF_TOKEN }}
+          KEY_PERPLEXITY: ${{ secrets.PERPLEXITY_API_KEY }}
+          KEY_NVIDIA: ${{ secrets.NVIDIA_API_KEY }}
+          KEY_OPENROUTER: ${{ secrets.OPENROUTER_API_KEY }}
+          KEY_AZURE_OPENAI: ${{ secrets.AZURE_OPENAI_API_KEY }}
+          MODEL_OPENAI: ${{ vars.OPENAI_MODEL }}
+          MODEL_ANTHROPIC: ${{ vars.ANTHROPIC_MODEL }}
+          MODEL_GEMINI: ${{ vars.GEMINI_MODEL }}
+          MODEL_DEEPSEEK: ${{ vars.DEEPSEEK_MODEL }}
+          MODEL_MISTRAL: ${{ vars.MISTRAL_MODEL }}
+          MODEL_XAI: ${{ vars.XAI_MODEL }}
+          MODEL_DASHSCOPE: ${{ vars.DASHSCOPE_MODEL }}
+          MODEL_MOONSHOT: ${{ vars.MOONSHOT_MODEL }}
+          MODEL_ZAI: ${{ vars.ZAI_MODEL }}
+          MODEL_COHERE: ${{ vars.COHERE_MODEL }}
+          MODEL_GROQ: ${{ vars.GROQ_MODEL }}
+          MODEL_CEREBRAS: ${{ vars.CEREBRAS_MODEL }}
+          MODEL_TOGETHER: ${{ vars.TOGETHER_MODEL }}
+          MODEL_FIREWORKS: ${{ vars.FIREWORKS_MODEL }}
+          MODEL_HF: ${{ vars.HF_MODEL }}
+          MODEL_PERPLEXITY: ${{ vars.PERPLEXITY_MODEL }}
+          MODEL_NVIDIA: ${{ vars.NVIDIA_MODEL }}
+          MODEL_OPENROUTER_POOL: ${{ vars.OPENROUTER_MODEL_POOL }}
+          MODEL_OPENROUTER_ARABIC: ${{ vars.OPENROUTER_MODEL_ARABIC }}
+          MODEL_OPENROUTER_COMPILER: ${{ vars.OPENROUTER_MODEL_COMPILER }}
+          MODEL_OPENROUTER_MATH: ${{ vars.OPENROUTER_MODEL_MATH }}
+          MODEL_OPENROUTER_SECURITY: ${{ vars.OPENROUTER_MODEL_SECURITY }}
+          MODEL_OPENROUTER_SKEPTIC: ${{ vars.OPENROUTER_MODEL_SKEPTIC }}
+        run: |
+          python - <<'PY'
+          import os
+          providers = {
+              "OpenAI": "KEY_OPENAI",
+              "Anthropic": "KEY_ANTHROPIC",
+              "Google Gemini": "KEY_GEMINI",
+              "DeepSeek": "KEY_DEEPSEEK",
+              "Mistral": "KEY_MISTRAL",
+              "xAI": "KEY_XAI",
+              "Alibaba DashScope/Qwen": "KEY_DASHSCOPE",
+              "Moonshot/Kimi": "KEY_MOONSHOT",
+              "Z.ai/GLM": "KEY_ZAI",
+              "Cohere": "KEY_COHERE",
+              "Groq": "KEY_GROQ",
+              "Cerebras": "KEY_CEREBRAS",
+              "Together AI": "KEY_TOGETHER",
+              "Fireworks AI": "KEY_FIREWORKS",
+              "Hugging Face": "KEY_HF",
+              "Perplexity": "KEY_PERPLEXITY",
+              "NVIDIA": "KEY_NVIDIA",
+              "OpenRouter": "KEY_OPENROUTER",
+              "Azure OpenAI": "KEY_AZURE_OPENAI",
+          }
+          models = {
+              "OpenAI": "MODEL_OPENAI",
+              "Anthropic": "MODEL_ANTHROPIC",
+              "Gemini": "MODEL_GEMINI",
+              "DeepSeek": "MODEL_DEEPSEEK",
+              "Mistral": "MODEL_MISTRAL",
+              "xAI": "MODEL_XAI",
+              "DashScope": "MODEL_DASHSCOPE",
+              "Moonshot": "MODEL_MOONSHOT",
+              "Z.ai": "MODEL_ZAI",
+              "Cohere": "MODEL_COHERE",
+              "Groq": "MODEL_GROQ",
+              "Cerebras": "MODEL_CEREBRAS",
+              "Together": "MODEL_TOGETHER",
+              "Fireworks": "MODEL_FIREWORKS",
+              "Hugging Face": "MODEL_HF",
+              "Perplexity": "MODEL_PERPLEXITY",
+              "NVIDIA": "MODEL_NVIDIA",
+          }
+          print("AI PROVIDER CREDENTIAL INVENTORY (values never printed)")
+          for name, env_name in providers.items():
+              print(f"{name}: {'CONFIGURED' if os.getenv(env_name) else 'NOT_FOUND'}")
+          print("\nMODEL CONFIGURATION INVENTORY (values never printed)")
+          for name, env_name in models.items():
+              print(f"{name}: {'CONFIGURED' if os.getenv(env_name) else 'NOT_FOUND'}")
+          pool = os.getenv("MODEL_OPENROUTER_POOL", "")
+          print(f"OpenRouter model pool list: {'CONFIGURED' if pool else 'NOT_FOUND'}")
+          print("\nOpenRouter specialist model slots:")
+          for name in ("ARABIC", "COMPILER", "MATH", "SECURITY", "SKEPTIC"):
+              key = "MODEL_OPENROUTER_" + name
+              print(f"{name}: {'CONFIGURED' if os.getenv(key) else 'NOT_FOUND'}")
+          print("\nNo provider API requests were made. No secret values were read into output.")
+          PY
