@@ -150,11 +150,11 @@ class SacredNativeFrontendV04Tests(unittest.TestCase):
                 self.assertEqual(len(loop_nodes), 1)
 
     def test_unannotated_int_and_bool_declarations_are_inferred_and_execute(self):
-        int_source = "fn main() -> Int:\\n    let answer = 40 + 2\\n    return answer\\n"
+        int_source = "fn main() -> Int:\n    let answer = 40 + 2\n    return answer\n"
         result, value = execute_native_v04(int_source, "en", entry="main")
         self.assertEqual(value["value"], 42)
         self.assertEqual(result.native_ast.inferred_declarations[0]["type"], "Int")
-        bool_source = "fn main() -> Int:\\n    let enabled = true\\n    if enabled:\\n        return 42\\n    else:\\n        return 0\\n"
+        bool_source = "fn main() -> Int:\n    let enabled = true\n    if enabled:\n        return 42\n    else:\n        return 0\n"
         result, value = execute_native_v04(bool_source, "en", entry="main")
         self.assertEqual(value["value"], 42)
         self.assertEqual(result.native_ast.inferred_declarations[0]["type"], "Bool")
