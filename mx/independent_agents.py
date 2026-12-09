@@ -26,6 +26,7 @@ MAX_RESPONSE_BYTES = 200_000
 MAX_RESPONSE_CHARS = 12000
 TIMEOUT_SECONDS = 45
 MAX_COMPLETION_TOKENS = 3500
+MAX_ATTEMPTS_PER_SEAT = 2
 ADMISSION_PREFIX = "বিসমিল্লাহ"
 HEX40 = re.compile(r"^[0-9a-f]{40}$")
 
@@ -341,14 +342,13 @@ def run_five_specialists(
         attempts = []
         fallback_models = [x.strip() for x in os.environ.get(
             seat["model_env"] + "_FALLBACKS", "").split(",") if x.strip()]
-        model_candidates = list(dict.fromkeys([model] + fallback_models))[:3]
+        model_candidates = list(dict.fromkeys([model] + fallback_models))[:MAX_ATTEMPTS_PER_SEAT]
         answer = provider_request_id = served_model = None
         first_response_prefix = None
         final_error = None
         review = None
         allowed_paths = {item["path"] for item in (source_manifest or []) if item.get("status") != "MISSING"}
-        for attempt_number in range(1, 4):
-            candidate = model_candidates[min(attempt_number - 1, len(model_candidates) - 1)]
+        for attempt_number, candidate in enumerate(model_candidates, start=1):
             attempt_started = _utc_now()
             try:
                 answer, provider_request_id, served_model = calls[provider](prompt, key, candidate)
@@ -382,7 +382,7 @@ def run_five_specialists(
                     "error": str(exc)[:180],
                 })
                 retryable = isinstance(exc, ValueError) or getattr(exc, "status_code", None) in (429, 500, 502, 503, 504) or getattr(exc, "status_code", None) is None
-                if attempt_number >= 3 or not retryable:
+                if attempt_number >= len(model_candidates) or not retryable:
                     break
                 if attempt_number < len(model_candidates):
                     continue
@@ -455,7 +455,7 @@ def run_five_specialists(
             "independent_sessions": True,
             "provider_sessions_via_single_gateway": True,
             "five_independent_vendors": False,
-            "max_attempts_per_seat": 3,
+            "max_attempts_per_seat": MAX_ATTEMPTS_PER_SEAT,
             "max_concurrent_seats": 2,
             "fallback_models_enabled": True,
             "bismillah_required_before_admission": True,
