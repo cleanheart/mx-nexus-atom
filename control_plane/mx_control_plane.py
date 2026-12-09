@@ -117,6 +117,23 @@ class Handler(BaseHTTPRequestHandler):
                   "last_heartbeat":hb["last_seen"] if hb else None,
                   "current_task":hb["current_mission"] if hb else None})
             self.send_json(200,{"agents":rows,"generated_at":now});return
+        agent_research=re.fullmatch(r"/api/v1/agents/([a-zA-Z0-9-]+)/research",path)
+        if agent_research:
+            if not self.auth("owner"): return
+            agent_id=agent_research.group(1)
+            if agent_id not in {x[0] for x in KNOWN_AGENTS}:
+                self.send_json(404,{"error":"agent_not_found"});return
+            with database() as db:
+                rows=db.execute("SELECT id,task,source_sha,status,created,updated,research_worker,verify_worker,result_json,result_sha256,verification_json FROM missions WHERE research_worker=? OR verify_worker=? ORDER BY created DESC LIMIT 100",(agent_id,agent_id)).fetchall()
+            history=[]
+            for row in rows:
+                item=dict(row)
+                for key in ("result_json","verification_json"):
+                    if item.get(key):
+                        try:item[key]=json.loads(item[key])
+                        except (TypeError,ValueError):pass
+                history.append(item)
+            self.send_json(200,{"agent_id":agent_id,"count":len(history),"research":history});return
         match=re.fullmatch(r"/api/v1/missions/([a-f0-9-]{36})",path)
         if match:
             if not self.auth("owner"): return
