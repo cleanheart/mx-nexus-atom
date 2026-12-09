@@ -40,6 +40,7 @@ No v0.1 lexer/parser/evaluator, production compiler/VM, MXBC v1/v2 binary contra
 - New Unicode identifier tests: **3/3 PASS** (Bengali+Arabic identifiers through lexer/parser/type checker/compiler/runtime; leading combining mark rejected; bidi override rejected).
 - Language v0.2, integrated compiler/runtime, counted-loop, CFG, MXBC v1 compatibility and frozen MXBC v2 contract steps all passed.
 - GitHub Actions Run #264: SUCCESS on exact report-head commit `8a5a11822be7d9f94a567347629836d5912f239f` — https://github.com/cleanheart/mx-nexus-atom/actions/runs/48365224111
+- GitHub Actions Run #266: SUCCESS on the exact PR head `c20b7f04222090336b82c2853d3a9808f30960f3` — https://github.com/cleanheart/mx-nexus-atom/actions/runs/48365407550. All workflow steps passed, including full test discovery and explicit v0.1/v0.2/MXBC checks.
 - No AI Specialist API calls or paid services used.
 
 ## 5. Agent participation
