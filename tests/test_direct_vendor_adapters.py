@@ -20,6 +20,7 @@ class FakeResponse:
         return self.payload[:size]
 
 class DirectVendorAdapterTests(unittest.TestCase):
+    """Offline-only contract checks; never call real vendor endpoints."""
     def test_five_vendors_have_five_distinct_direct_hosts(self):
         self.assertEqual(len(ADAPTERS), 5)
         self.assertEqual(len({x.endpoint_host for x in ADAPTERS.values()}), 5)
