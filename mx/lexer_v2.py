@@ -32,7 +32,7 @@ def _ident_start(ch: str) -> bool:
 
 def _ident_continue(ch: str) -> bool:
     category = unicodedata.category(ch)
-    return ch == "_" or category.startswith("L") or category.startswith("N")
+    return ch == "_" or category.startswith(("L", "M", "N"))
 
 
 def lex_v2(source: str) -> tuple[Token, ...]:
