@@ -8,7 +8,7 @@ from jsonschema import Draft202012Validator
 
 from mx.independent_agents import (
     MISSION_ID, SEATS, ProviderError, build_prompt, collect_review_context,
-    redact_review_excerpt, run_five_specialists,
+    redact_review_excerpt, run_five_specialists, _validate_vendor_configuration,
 )
 
 BASE = "a" * 40
@@ -44,6 +44,10 @@ class IndependentAgentTests(unittest.TestCase):
         self.assertIn("[REDACTED", redacted)
         user_id_redacted = redact_review_excerpt('{"user_id":"user_private_identifier"}')
         self.assertNotIn("user_private_identifier", user_id_redacted)
+
+    def test_external_runner_fails_closed_with_single_gateway(self):
+        with self.assertRaisesRegex(ValueError, "five distinct vendor providers"):
+            _validate_vendor_configuration()
 
     def test_exactly_five_distinct_model_sessions_use_one_gateway(self):
         self.assertEqual(len(SEATS), 5)
