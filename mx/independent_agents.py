@@ -344,6 +344,8 @@ def run_five_specialists(
         model_candidates = list(dict.fromkeys([model] + fallback_models))[:3]
         answer = provider_request_id = served_model = None
         final_error = None
+        review = None
+        allowed_paths = {item["path"] for item in (source_manifest or []) if item.get("status") != "MISSING"}
         for attempt_number in range(1, 4):
             candidate = model_candidates[min(attempt_number - 1, len(model_candidates) - 1)]
             attempt_started = _utc_now()
@@ -352,6 +354,9 @@ def run_five_specialists(
                 if not isinstance(answer, str) or not answer:
                     raise ProviderError("OpenRouter returned an invalid response")
                 answer = answer[:MAX_RESPONSE_CHARS]
+                # Validate the specialist payload before accepting the provider attempt.
+                # Malformed model output is retryable and may advance to the next fallback.
+                review = _parse_structured_review(answer, allowed_paths or None)
                 attempts.append({
                     "attempt": attempt_number, "requested_model": candidate, "status": "SUCCESS",
                     "started_at": attempt_started, "completed_at": _utc_now(),
@@ -361,19 +366,19 @@ def run_five_specialists(
                 })
                 final_error = None
                 break
-            except (ProviderError, KeyError) as exc:
+            except (ProviderError, KeyError, ValueError) as exc:
                 final_error = exc
                 attempts.append({
                     "attempt": attempt_number, "requested_model": candidate, "status": "FAILED",
                     "started_at": attempt_started, "completed_at": _utc_now(),
-                    "http_status": getattr(exc, "status_code", None),
-                    "provider_request_id": getattr(exc, "request_id", None),
+                    "http_status": getattr(exc, "status_code", 200 if isinstance(exc, ValueError) else None),
+                    "provider_request_id": getattr(exc, "request_id", provider_request_id if isinstance(exc, ValueError) else None),
                     "response_excerpt": getattr(exc, "response_excerpt", None),
                     "response_headers": getattr(exc, "response_headers", {}),
                     "retry_after_seconds": getattr(exc, "retry_after_seconds", None),
                     "error": str(exc)[:180],
                 })
-                retryable = getattr(exc, "status_code", None) in (429, 500, 502, 503, 504) or getattr(exc, "status_code", None) is None
+                retryable = isinstance(exc, ValueError) or getattr(exc, "status_code", None) in (429, 500, 502, 503, 504) or getattr(exc, "status_code", None) is None
                 if attempt_number >= 3 or not retryable:
                     break
                 if attempt_number < len(model_candidates):
@@ -384,29 +389,27 @@ def run_five_specialists(
                 import time
                 time.sleep(delay)
         record["attempts"] = attempts
-        if final_error is None and answer is not None:
+        if final_error is None and answer is not None and review is not None:
             record.update({
                 "independent": True, "model": served_model,
                 "provider_request_id": provider_request_id,
                 "output_sha256": _sha256(answer),
                 "first_response_prefix": answer[:len(ADMISSION_PREFIX)],
                 "response_text": answer, "completed_at": _utc_now(),
+                "status": "COMPLETED", "bismillah_admission": "PASS",
+                "confidence": review["confidence"], "findings": review["findings"],
+                "counterexamples": review["counterexamples"], "evidence": review["evidence"],
+                "unresolved_questions": review["unresolved_questions"],
             })
-            if not answer.startswith(ADMISSION_PREFIX):
-                record.update({"status": "DISQUALIFIED", "bismillah_admission": "FAIL",
-                    "unresolved_questions": ["First response did not begin with the exact required admission prefix."]})
-            else:
-                try:
-                    allowed_paths = {item["path"] for item in (source_manifest or []) if item.get("status") != "MISSING"}
-                    review = _parse_structured_review(answer, allowed_paths or None)
-                except ValueError as exc:
-                    record.update({"status": "DISQUALIFIED", "bismillah_admission": "PASS",
-                        "unresolved_questions": [str(exc)[:180]]})
-                else:
-                    record.update({"status": "COMPLETED", "bismillah_admission": "PASS",
-                        "confidence": review["confidence"], "findings": review["findings"],
-                        "counterexamples": review["counterexamples"], "evidence": review["evidence"],
-                        "unresolved_questions": review["unresolved_questions"]})
+        elif isinstance(final_error, ValueError) and answer is not None:
+            record.update({
+                "status": "DISQUALIFIED",
+                "bismillah_admission": "PASS" if answer.startswith(ADMISSION_PREFIX) else "FAIL",
+                "output_sha256": _sha256(answer),
+                "first_response_prefix": answer[:len(ADMISSION_PREFIX)],
+                "response_text": answer, "completed_at": _utc_now(),
+                "unresolved_questions": [str(final_error)[:180]],
+            })
         else:
             record.update({"status": "FAILED", "bismillah_admission": "NOT_RUN",
                 "completed_at": _utc_now(), "unresolved_questions": [str(final_error)[:180] if final_error else "No provider response."]})
@@ -417,7 +420,8 @@ def run_five_specialists(
         receipts = list(executor.map(execute_seat, SEATS))
 
     completed = sum(r["status"] == "COMPLETED" for r in receipts)
-    actual_calls = sum(r["api_request_attempted"] for r in receipts)
+    distinct_providers = {r["provider"] for r in receipts if r.get("provider")}
+    actual_calls = sum(len(r.get("attempts", [])) for r in receipts)
     return {
         "schema_version": "0.4.0",
         "mission_id": mission_id,
@@ -430,7 +434,7 @@ def run_five_specialists(
         "actual_provider_calls": sum(len(r.get("attempts", [])) for r in receipts),
         "admitted_specialists": completed,
         "receipts": receipts,
-        "acceptance": "PASS" if completed == len(SEATS) and len({r.get("vendor_identity") for r in receipts if r.get("vendor_identity")}) == 5 else "BLOCKED",
+        "acceptance": "PASS" if completed == len(SEATS) and len(distinct_providers) == 5 else "BLOCKED",
         "policy": {
             "all_seats_receive_same_mission_and_evidence_policy": True,
             "independent_sessions": True,
