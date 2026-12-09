@@ -71,7 +71,7 @@ jobs:
           python -m unittest discover -s tests -p 'test_arabic_store.py' -v
       - name: Upload test evidence
         if: always()
-        uses: actions/upload-artifact@0b7f8abb1508181956e8e162db84b466c27e18ce
+        uses: actions/upload-artifact@v4
         with:
           name: mx-atom-cleanheart-evidence-${{ github.run_number }}
           path: |
