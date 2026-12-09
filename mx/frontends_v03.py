@@ -30,24 +30,34 @@ def _ascii_decimal(text):
     return "".join(str(unicodedata.decimal(ch)) for ch in text)
 
 
+def _prepare_source(source: str) -> str:
+    """Normalize punctuation/digits one code point at a time without shifting indices."""
+    out = []
+    for ch in source:
+        if ch == "،":
+            out.append(",")
+        elif ch.isdecimal():
+            out.append(str(unicodedata.decimal(ch)))
+        else:
+            out.append(ch)
+    return "".join(out)
+
+
 def parse_multilingual(source: str, language: str = "en") -> Program:
     """Parse en/bn/ar source into the exact shared canonical AST node classes."""
     if language not in _KEYWORDS:
         raise ValueError("language must be one of: en, bn, ar")
-    tokens = lex_v2(source)
+    prepared = _prepare_source(source)
+    parser = Parser(prepared)
     aliases = _KEYWORDS[language]
-    mapped = []
-    for token in tokens:
-        value = token.text
-        if token.kind == "IDENT":
-            value = aliases.get(value, value)
-        elif token.kind == "INT":
-            value = _ascii_decimal(value)
-        elif token.kind == "SYMBOL" and value == "،":
-            value = ","
-        mapped.append(replace(token, text=value))
-    parser = Parser(source)
-    parser.tokens = tuple(mapped)
+    parser.tokens = tuple(
+        replace(token, text=aliases.get(token.text, token.text)
+                if token.kind == "IDENT" else token.text)
+        for token in parser.tokens
+    )
+    # One-codepoint substitutions preserve token character indices. Compute
+    # byte offsets and line/column against the original source, not prepared text.
+    parser.source = source
     return parser.parse()
 
 

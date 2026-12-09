@@ -34,8 +34,8 @@ The lexicons are experimental vocabulary, not a frozen linguistic standard. Arab
 - NFC source validation remains in the existing lexer.
 - Identifier start: underscore or Unicode Letter; continuation: Letter/Mark/Number.
 - Bidi control/format characters remain rejected.
-- Decimal digits are normalized token-wise to ASCII numeric values; token offsets remain original-source offsets.
-- Arabic comma U+060C is accepted as a parameter/argument separator.
+- Decimal digits and Arabic comma are normalized one code point at a time in the v0.3 adapter; v0.2 lexer source is unchanged, and parser spans are calculated against the original source.
+- Arabic comma U+060C is accepted as a parameter/argument separator by the v0.3 adapter.
 - AST source spans are computed against the original source; identifier spelling is retained.
 
 ## Canonical semantic representation

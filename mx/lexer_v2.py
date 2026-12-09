@@ -23,7 +23,7 @@ class Token:
 
 
 _TWO = {"->", "==", "!=", "<=", ">="}
-_ONE = set("+-*/%=():,{};<>،")
+_ONE = set("+-*/%=():,{};<>")
 
 
 def _ident_start(ch: str) -> bool:
@@ -107,11 +107,11 @@ def lex_v2(source: str) -> tuple[Token, ...]:
             column += i - start
             tokens.append(Token("STRING", decoded, start, i, start_line, start_column))
             continue
-        if ch.isdecimal():
+        if ch.isascii() and ch.isdigit():
             i += 1
-            while i < len(source) and source[i].isdecimal():
+            while i < len(source) and source[i].isascii() and source[i].isdigit():
                 i += 1
-            value = "".join(str(unicodedata.decimal(digit)) for digit in source[start:i])
+            value = source[start:i]
             column += i - start
             tokens.append(Token("INT", value, start, i, start_line, start_column))
             continue

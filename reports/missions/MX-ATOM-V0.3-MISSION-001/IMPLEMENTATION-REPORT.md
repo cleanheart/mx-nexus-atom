@@ -7,7 +7,8 @@
 ## Implemented
 - Bengali, Arabic and English token adapters.
 - All three feed the same existing parser, AST, type checker, compiler, IR and bounded VM.
-- Token-level keyword, numeral and Arabic comma mapping preserves original source offsets.
+- Token-level keyword mapping and one-codepoint numeral/Arabic-comma normalization preserve original source character positions and original UTF-8 diagnostic spans.
+- Existing v0.2 lexer, parser, compiler, VM, IR and MXBC v1/v2 contracts are unchanged; adaptation is isolated in the v0.3 frontend module.
 - Span-free alpha-normalized canonical AST plus SHA-256 semantic digest.
 - Three paired source fixtures and tests for canonical AST equality and runtime result 42.
 - Negative tests for undefined variable, type mismatch, duplicate declaration, malformed source, invalid function arity, invalid identifier, combining-mark start, bidi override and unsupported language mode. Arabic harakat and Bengali dependent vowel identifiers are tested end-to-end.
