@@ -73,6 +73,27 @@ class NativeV04Error(ValueError):
         self.hint = hint
 
 
+def validate_alias_collisions(registry=None):
+    """Reject aliases that collide after NFC across languages or with native reserved words."""
+    from .native_grammar_v03 import KEYWORDS
+    registry = registry or load_registry()
+    seen = {}
+    reserved = {normalize_alias(word) for table in KEYWORDS.values() for word in table}
+    errors = []
+    for entry in registry.get("entries", []):
+        for language in ("ar", "bn", "en"):
+            for alias in entry.get("aliases", {}).get(language, []):
+                key = normalize_alias(alias)
+                previous = seen.get(key)
+                if previous and previous[0] != entry.get("stable_id"):
+                    errors.append(f"cross-language alias collision {alias!r}: {previous[0]} vs {entry.get('stable_id')}")
+                else:
+                    seen[key] = (entry.get("stable_id"), language)
+                if key in reserved:
+                    errors.append(f"alias {alias!r} collides with a reserved {language} keyword")
+    return errors
+
+
 def _alias_index(language):
     if language not in ("ar", "bn", "en"):
         raise NativeV04Error("V04-LANG-001", "language must be ar, bn, or en")
@@ -122,7 +143,7 @@ def lex_sacred_v04(source, language):
             continue
         if in_comment:
             i += 1
-            column += 1
+            column += len(ch.encode("utf-8"))
             continue
         if in_string:
             if escaped:
@@ -132,17 +153,17 @@ def lex_sacred_v04(source, language):
             elif ch == '"':
                 in_string = False
             i += 1
-            column += 1
+            column += len(ch.encode("utf-8"))
             continue
         if ch == "#":
             in_comment = True
             i += 1
-            column += 1
+            column += len(ch.encode("utf-8"))
             continue
         if ch == '"':
             in_string = True
             i += 1
-            column += 1
+            column += len(ch.encode("utf-8"))
             continue
         matched = None
         for alias in aliases:
@@ -158,17 +179,17 @@ def lex_sacred_v04(source, language):
             tokens.append(SacredToken("SACRED_KEYWORD", alias, entry["stable_id"],
                                       entry["category"], line, column,
                                       byte_offsets[i], byte_offsets[end]))
-            column += end - i
+            column += len(alias.encode("utf-8"))
             i = end
             continue
         i += 1
-        column += 1
+        column += len(ch.encode("utf-8"))
     return tuple(tokens)
 
 
 def parse_native_v04(source, language="en"):
     """Parse ordinary syntax and attach standalone sacred aliases as AST references."""
-    errors = validate_registry()
+    errors = validate_registry() + validate_alias_collisions()
     if errors:
         raise NativeV04Error("V04-REGISTRY-001", "; ".join(errors))
     tokens = lex_sacred_v04(source, language)
@@ -192,7 +213,7 @@ def parse_native_v04(source, language="en"):
                     "V04-SACRED-POSITION-001",
                     "Sacred vocabulary references must occupy a standalone statement line",
                     location=SourceLocation(line_no, token.column,
-                                            token.column + len(token.text),
+                                            token.column + len(token.text.encode("utf-8")),
                                             token.start_utf8, token.end_utf8),
                     hint="Move the sacred alias to its own line; it has no implicit runtime effect.",
                 )
