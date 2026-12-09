@@ -54,6 +54,16 @@ class SacredVocabularyRegistryTests(unittest.TestCase):
         self.assertEqual(entry["category"], "PROPHET_NAME_NOT_ASMA_UL_HUSNA")
         self.assertEqual(entry["stable_id"], "ATOM.SACRED.PROPHET-MUHAMMAD-001")
 
+
+    def test_quran_study_references_are_explicitly_classified(self):
+        asma = [e for e in self.entries if e["category"] == "ASMA_UL_HUSNA"]
+        with_refs = [e for e in asma if e["religious_references"]["name_specific_quran_reference"]]
+        without_refs = [e for e in asma if not e["religious_references"]["name_specific_quran_reference"]]
+        self.assertEqual(len(with_refs), 95)
+        self.assertEqual(len(without_refs), 4)
+        self.assertTrue(all(e["religious_references"]["quran_evidence_kind"] for e in asma))
+        self.assertTrue(all(e["religious_references"]["study_source_id"] == "MYDEENPATH_QURAN_REFERENCE_TABLE" for e in asma))
+
     def test_sacred_names_are_not_global_reserved_keywords(self):
         self.assertFalse(is_globally_reserved("الرَّحْمَٰنُ"))
         self.assertFalse(is_globally_reserved("মুহাম্মাদ"))
