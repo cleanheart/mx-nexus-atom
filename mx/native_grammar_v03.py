@@ -13,13 +13,13 @@ from .typecheck_v2 import check_program, TypeCheckError
 from .control_flow_compiler_v2 import compile_cfg_v2
 
 KEYWORDS = {
-    "en": {"fn":"fn", "let":"let", "const":"const", "return":"return",
+    "en": {"fn":"fn", "let":"let", "const":"let", "return":"return",
            "if":"if", "else":"else", "while":"while", "Int":"Int",
            "Bool":"Bool", "true":"true", "false":"false"},
-    "bn": {"কাজ":"fn", "ধরি":"let", "ধ্রুব":"const", "ফেরত":"return",
+    "bn": {"কাজ":"fn", "ধরি":"let", "ধ্রুব":"let", "ফেরত":"return",
            "যদি":"if", "নাহলে":"else", "যতক্ষণ":"while",
            "পূর্ণসংখ্যা":"Int", "বুলিয়ান":"Bool", "সত্য":"true", "মিথ্যা":"false"},
-    "ar": {"دالة":"fn", "متغير":"let", "ثابت":"const", "أرجع":"return",
+    "ar": {"دالة":"fn", "متغير":"let", "ثابت":"let", "أرجع":"return",
            "إذا":"if", "وإلا":"else", "طالما":"while",
            "عدد_صحيح":"Int", "منطقي":"Bool", "صحيح":"true", "خطأ":"false"},
 }
