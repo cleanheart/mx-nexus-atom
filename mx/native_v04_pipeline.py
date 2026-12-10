@@ -405,40 +405,205 @@ def _infer_unannotated_declarations(source, language, source_map=None, diagnosti
 
 
 def _lower_uninitialized_declarations(source, language, source_map=None):
-    """Lower typed mutable declarations to placeholders while retaining AST flow state."""
-    output = []
-    declarations = []
-    line_offset = 0
-    for line_no, raw in enumerate(source.splitlines(keepends=True), 1):
+    """Infer typed mutable late declarations from all assignments in their lexical scope."""
+    lines = source.splitlines(keepends=True)
+    scopes = [(-1, {})]
+    signatures = {}
+    late_declarations = {}
+    assignment_errors = []
+    offsets = []
+    cursor = 0
+
+    for line_no, raw in enumerate(lines, 1):
+        offsets.append(cursor)
         ending = "\r\n" if raw.endswith("\r\n") else ("\n" if raw.endswith("\n") else "")
         visible = raw[:-len(ending)] if ending else raw
         translated = _translate(visible, language)
-        match = re.match(r"^(\s*)(let|const)\s+([^\s:=]+)(?:\s*:\s*(Int|Bool|String))?\s*(?:#.*)?$", translated)
-        if not match:
-            output.append(raw)
-            line_offset += len(raw)
-            continue
-        indent, keyword, name, declared_type = match.groups()
-        active_map = source_map or SourceMapV04.identity(source)
-        location = active_map.map_span(line_offset, line_offset + len(visible))
-        if keyword == "const":
-            raise NativeV04Error(
-                "V04-FLOW-CONST-UNINITIALIZED-001",
-                f"Constant {name!r} requires an initializer",
-                location=location, phase="semantic",
+        indent = len(visible) - len(visible.lstrip(" "))
+        while len(scopes) > 1 and indent <= scopes[-1][0]:
+            scopes.pop()
+
+        signature = re.match(
+            r"^\s*fn\s+([A-Za-z_][A-Za-z0-9_]*)\s*\((.*?)\)\s*->\s*(Int|Bool|String)\s*:",
+            translated,
+        )
+        if signature:
+            fn_name, raw_params, return_type = signature.groups()
+            param_types = []
+            valid = True
+            for raw_param in filter(None, (part.strip() for part in raw_params.split(","))):
+                param_match = re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*\s*:\s*(Int|Bool|String)", raw_param)
+                if not param_match:
+                    valid = False
+                    break
+                param_types.append(param_match.group(1))
+            if valid:
+                signatures[fn_name] = (tuple(param_types), return_type)
+
+        def lookup(name):
+            return next((scope[name] for _, scope in reversed(scopes) if name in scope), None)
+
+        def infer_expression(expr):
+            expr = expr.strip()
+            if expr.startswith('"') and expr.endswith('"') and len(expr) >= 2:
+                return "String"
+            if expr in ("true", "false"):
+                return "Bool"
+            if re.fullmatch(r"-?[0-9]+", expr):
+                return "Int"
+            call = re.fullmatch(r"([A-Za-z_][A-Za-z0-9_]*)\s*\((.*)\)", expr)
+            if call:
+                signature = signatures.get(call.group(1))
+                if signature is None:
+                    return None
+                args_text = call.group(2).strip()
+                args = [] if not args_text else [part.strip() for part in args_text.split(",")]
+                actual = tuple(infer_expression(item) for item in args)
+                return signature[1] if actual == signature[0] else None
+            if re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", expr):
+                binding = lookup(expr)
+                return binding.get("type") if binding else None
+            comparison = re.search(r"(==|!=|<=|>=|<|>)", expr)
+            if comparison:
+                left = infer_expression(expr[:comparison.start()])
+                right = infer_expression(expr[comparison.end():])
+                return "Bool" if left is not None and left == right else None
+            parts = re.split(r"([+*/%()-])", expr)
+            operands = [part.strip() for part in parts
+                        if part.strip() and part.strip() not in ("+", "-", "*", "/", "%", "(", ")")]
+            kinds = [infer_expression(part) for part in operands]
+            if kinds and all(kind == "Int" for kind in kinds):
+                return "Int"
+            if len(kinds) == 2 and kinds == ["String", "String"] and "+" in parts:
+                return "String"
+            return None
+
+        declaration = re.match(
+            r"^(\s*)(let|const)\s+([^\s:=]+)(?:\s*:\s*(Int|Bool|String))?\s*(?:#.*)?$",
+            translated,
+        )
+        if declaration:
+            _, keyword, name, declared_type = declaration.groups()
+            if keyword == "const":
+                location = (source_map or SourceMapV04.identity(source)).map_span(
+                    cursor, cursor + len(visible)
+                )
+                raise NativeV04Error(
+                    "V04-FLOW-CONST-UNINITIALIZED-001",
+                    f"Constant {name!r} requires an initializer",
+                    location=location, phase="semantic",
+                )
+            record = {
+                "name": name, "line": line_no, "type": declared_type,
+                "assignments": [], "start": cursor, "end": cursor + len(visible),
+            }
+            scopes[-1][name] = record
+            late_declarations[line_no] = record
+        else:
+            initialized = re.match(
+                r"^\s*(?:let|const)\s+([^\s:=]+)\s*:\s*(Int|Bool|String)\s*=\s*(.+)$",
+                translated,
             )
-        if declared_type not in ("Int", "Bool"):
+            if initialized:
+                name, declared_type, expression = initialized.groups()
+                scopes[-1][name] = {
+                    "type": declared_type,
+                    "constant_value": None,
+                }
+            else:
+                assignment = re.match(r"^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.+)$", translated)
+                if assignment:
+                    name, expression = assignment.groups()
+                    target = lookup(name)
+                    if target is not None:
+                        inferred_type = infer_expression(expression)
+                        if target.get("type") is None:
+                            target["assignments"].append(
+                                (inferred_type, line_no, cursor, cursor + len(visible))
+                            )
+                        else:
+                            target["type"] = target["type"]
+
+        if translated.strip().endswith(":"):
+            scopes.append((indent, {}))
+        cursor += len(raw)
+
+    diagnostics = DiagnosticBagV04()
+    inferred_late = []
+    has_string_late = False
+    for line_no, record in late_declarations.items():
+        declared_type = record["type"]
+        if declared_type is not None:
+            if declared_type not in ("Int", "Bool", "String"):
+                location = (source_map or SourceMapV04.identity(source)).map_span(
+                    record["start"], record["end"]
+                )
+                diagnostics.add("V04-FLOW-TYPE-ANNOTATION-001", "type",
+                                f"Uninitialized variable {record['name']!r} requires Int, Bool, or String",
+                                location=location, phase="inference")
+            continue
+        known = [item for item in record["assignments"] if item[0] is not None]
+        if not known:
+            location = (source_map or SourceMapV04.identity(source)).map_span(
+                record["start"], record["end"]
+            )
+            diagnostics.add("V04-INFERENCE-002", "inference",
+                            f"Cannot infer late declaration {record['name']!r} from its assignments",
+                            location=location, phase="inference")
+            continue
+        inferred_types = {item[0] for item in known}
+        if len(inferred_types) > 1:
+            first_type = known[0][0]
+            for inferred_type, assignment_line, start, end in known[1:]:
+                if inferred_type != first_type:
+                    location = (source_map or SourceMapV04.identity(source)).map_span(start, end)
+                    diagnostics.add(
+                        "V04-INFERENCE-BRANCH-CONFLICT-001", "inference",
+                        f"Conflicting branch assignments for {record['name']!r}: {first_type} vs {inferred_type}",
+                        location=location, symbol=record["name"], phase="inference",
+                    )
+            continue
+        inferred_type = next(iter(inferred_types))
+        record["type"] = inferred_type
+        if inferred_type == "String":
+            has_string_late = True
+        inferred_late.append({
+            "name": record["name"], "type": inferred_type,
+            "line": line_no, "inference": "branch_assignments",
+        })
+
+    if diagnostics.has_errors:
+        items = diagnostics.diagnostics
+        first = items[0]
+        raise NativeV04Error(first.code, first.message, location=first.location,
+                             diagnostics=items, phase="inference",
+                             hint="Give late declarations one consistent inferable assignment type.")
+
+    output = []
+    declarations = []
+    for line_no, raw in enumerate(lines, 1):
+        record = late_declarations.get(line_no)
+        if record is None:
+            output.append(raw)
+            continue
+        declared_type = record["type"]
+        if declared_type not in ("Int", "Bool", "String"):
+            location = (source_map or SourceMapV04.identity(source)).map_span(
+                record["start"], record["end"]
+            )
             raise NativeV04Error(
                 "V04-FLOW-TYPE-ANNOTATION-001",
-                f"Uninitialized variable {name!r} requires an explicit Int or Bool annotation",
+                f"Uninitialized variable {record['name']!r} requires an inferable Int, Bool, or String assignment",
                 location=location, phase="semantic",
             )
-        placeholder = "0" if declared_type == "Int" else "false"
-        output.append(f"{indent}let {name}: {declared_type} = {placeholder}{ending}")
-        declarations.append((name, line_no, declared_type))
-        line_offset += len(raw)
-    return "".join(output), tuple(declarations)
+        ending = "\r\n" if raw.endswith("\r\n") else ("\n" if raw.endswith("\n") else "")
+        visible = raw[:-len(ending)] if ending else raw
+        indent = visible[:len(visible) - len(visible.lstrip())]
+        placeholder = "0" if declared_type == "Int" else ("false" if declared_type == "Bool" else '""')
+        output.append(f"{indent}let {record['name']}: {declared_type} = {placeholder}{ending}")
+        declarations.append((record["name"], line_no, declared_type))
 
+    return "".join(output), tuple(declarations), tuple(inferred_late), has_string_late
 
 def _mark_uninitialized_ast(program, declarations, generated_to_original_line=()):
     """Restore uninitialized declaration semantics after parser placeholder lowering."""
@@ -533,7 +698,7 @@ def parse_native_v04(source, language="en"):
     original_map = SourceMapV04.compose(normalization_map, cleaned_map)
 
     before_uninitialized_lowering = executable_source
-    executable_source, uninitialized_declarations = _lower_uninitialized_declarations(
+    executable_source, uninitialized_declarations, inferred_late_declarations, has_string_late = _lower_uninitialized_declarations(
         executable_source, language, source_map=original_map
     )
     uninitialized_map = SourceMapV04.from_text_diff(
@@ -548,6 +713,8 @@ def parse_native_v04(source, language="en"):
     )
     inference_map = SourceMapV04.from_text_diff(before_inference, executable_source)
     original_map = SourceMapV04.compose(original_map, inference_map)
+    inferred_declarations = tuple(inferred_late_declarations) + tuple(inferred_declarations)
+    has_string_inference = has_string_inference or has_string_late
     if not executable_source.strip():
         raise NativeV04Error("V04-PARSE-001", "program requires executable declarations; vocabulary references alone are metadata")
     try:
