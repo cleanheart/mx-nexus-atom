@@ -82,6 +82,17 @@ class SacredNativeFrontendV04Tests(unittest.TestCase):
         self.assertEqual(location.end_column - location.column,
                          len("الرَّحْمَٰنُ".encode("utf-8")))
 
+    def test_parser_diagnostic_maps_to_original_unicode_source_coordinates(self):
+        source = "fn main() -> Int:\\n    let নাম: Int = )\\n    return 0\\n"
+        with self.assertRaises(NativeV04Error) as caught:
+            parse_native_v04(source, "en")
+        location = caught.exception.location
+        self.assertIsNotNone(location)
+        expected = source.index("= )") + 2
+        self.assertEqual(location.start_char, expected)
+        self.assertEqual(location.line, 2)
+        self.assertEqual(location.start_utf8, len(source[:expected].encode("utf-8")))
+
     def test_muhammad_is_a_separate_prophetic_reference_node(self):
         source = 'fn main() -> Int:\n    مُحَمَّد\n    return 7\n'
         ast = parse_native_v04(source, "ar")
