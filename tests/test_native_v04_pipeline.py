@@ -551,6 +551,54 @@ fn main() -> Int:
         declaration = parsed.canonical_program.functions[0].body[0]
         self.assertIsNone(declaration.value)
 
+    def test_branch_definite_assignment_executes_in_english_bengali_and_arabic(self):
+        sources = {
+            "en": """fn main() -> Int:
+    let result: Int
+    if 1 == 1:
+        result = 11
+    else:
+        result = 22
+    return result
+""",
+            "bn": """কাজ main() -> পূর্ণসংখ্যা:
+    ধরি result: পূর্ণসংখ্যা
+    যদি ১ == ১:
+        result = ১১
+    নাহলে:
+        result = ২২
+    ফেরত result
+""",
+            "ar": """دالة main() -> عدد_صحيح:
+    متغير result: عدد_صحيح
+    إذا ١ == ١:
+        result = ١١
+    وإلا:
+        result = ٢٢
+    أرجع result
+""",
+        }
+        for language, source in sources.items():
+            with self.subTest(language=language):
+                result = compile_native_v04(source, language, entry="main")
+                self.assertEqual(result.compiler_result, "SUCCESS")
+                self.assertEqual(result.verification_result, "MXBC_V2_VERIFIED")
+
+    def test_parser_error_after_arabic_sacred_reference_maps_to_original_source(self):
+        source = """fn main() -> Int:
+    الرَّحْمَٰنُ
+    let total = 1
+    let broken: Int = )
+    return total
+"""
+        with self.assertRaises(NativeV04Error) as caught:
+            parse_native_v04(source, "ar")
+        location = caught.exception.location
+        expected = source.index("= )") + 2
+        self.assertEqual(location.start_char, expected)
+        self.assertEqual(location.start_utf8, len(source[:expected].encode("utf-8")))
+        self.assertEqual(location.line, 4)
+
 
 if __name__ == "__main__":
     unittest.main()
