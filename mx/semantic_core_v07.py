@@ -53,13 +53,10 @@ def _walk(value):
         yield value
     if is_dataclass(value):
         for field in fields(value):
-            child = getattr(value, field.name)
-            if is_dataclass(child):
-                yield from _walk(child)
-            elif isinstance(child, (tuple, list)):
-                for item in child:
-                    if is_dataclass(item):
-                        yield from _walk(item)
+            yield from _walk(getattr(value, field.name))
+    elif isinstance(value, (tuple, list)):
+        for item in value:
+            yield from _walk(item)
 
 
 def _reject_recursive_call_graph(program, ordinals):

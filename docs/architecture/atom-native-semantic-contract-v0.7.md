@@ -30,7 +30,7 @@ The existing Bengali, Arabic, and English source fixtures are executable alpha-e
 
 ## ATOM-written component
 
-`function_contract_guard.atom` adds a bounded function-call contract validator to the existing operator type-checker source. It accepts a call only when actual and expected arity and return-type IDs match. It is compiled through the existing ATOM compiler and executed by the existing VM with positive and negative cases. This is one more ATOM-authored compiler component, not a self-hosted compiler. Python bootstrap remains authoritative.
+`operator_and_function_contract_checker.atom` preserves the operator type-checker function and adds a bounded function-call contract validator in the same ATOM source file. It accepts a call only when actual and expected arity and return-type IDs match. It is compiled through the existing ATOM compiler and executed by the existing VM with positive and negative cases. This is one more ATOM-authored compiler component, not a self-hosted compiler. Python bootstrap remains authoritative.
 
 ## String architecture continuation
 
