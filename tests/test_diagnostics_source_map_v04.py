@@ -93,6 +93,19 @@ class SourceMapV04Tests(unittest.TestCase):
         with self.assertRaises(ValueError):
             SourceMapV04.identity("a").map_span(0, 2)
 
+    def test_composed_maps_preserve_original_unicode_origin_through_two_rewrites(self):
+        original = "কাজ x = 1"
+        first = SourceMapV04.from_chunks(original, [
+            ("fn", 0, 3), (" x = 1", 3, len(original))
+        ])
+        second = SourceMapV04.from_chunks(first.transformed, [
+            ("fn x", 0, 4), (" {", 4, 4), (" = 1", 4, len(first.transformed))
+        ])
+        composed = SourceMapV04.compose(first, second)
+        location = composed.map_span(0, 2)
+        self.assertEqual((location.start_char, location.end_char), (0, 3))
+        self.assertEqual(location.start_utf8, 0)
+
 
 class DiagnosticBagV04Tests(unittest.TestCase):
     def test_collects_multiple_independent_errors(self):
