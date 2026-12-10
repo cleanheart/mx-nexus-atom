@@ -40,7 +40,8 @@ class SemanticCoreV05Error(ValueError):
 def _reject_foreign_reserved_words(source: str, language: str) -> None:
     """A language mode is explicit: reserved words from another mode are not guessed."""
     from .frontends_v03 import _KEYWORDS
-    english_reserved = {"fn", "let", "const", "return", "if", "else", "while", "for", "Int", "Bool", "true", "false"}
+    english_reserved = (set() if language == "en" else
+                        {"fn", "let", "const", "return", "if", "else", "while", "for", "Int", "Bool", "true", "false"})
     foreign = (english_reserved | {
         word for mode, table in _KEYWORDS.items() if mode != language
         for word in table
