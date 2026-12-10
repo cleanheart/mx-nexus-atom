@@ -99,7 +99,7 @@ class SourceMapV04Tests(unittest.TestCase):
             ("fn", 0, 3), (" x = 1", 3, len(original))
         ])
         second = SourceMapV04.from_chunks(first.transformed, [
-            ("fn x", 0, 4), (" {", 4, 4), (" = 1", 4, len(first.transformed))
+            ("fn", 0, 2), (" {", 2, 2), (" x = 1", 2, len(first.transformed))
         ])
         composed = SourceMapV04.compose(first, second)
         location = composed.map_span(0, 2)
