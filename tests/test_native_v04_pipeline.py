@@ -541,7 +541,11 @@ fn main() -> Int:
     def test_uninitialized_declaration_is_preserved_in_typed_ast(self):
         source = """fn main() -> Int:
     let result: Int
-    return 0
+    if true:
+        result = 1
+    else:
+        result = 2
+    return result
 """
         parsed = parse_native_v04(source, "en")
         declaration = parsed.canonical_program.functions[0].body[0]
