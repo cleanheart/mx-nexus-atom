@@ -92,7 +92,7 @@ The dependency map identifies missing arrays/collections, structured records, St
 
 Focused regression commands in each successful run: counted for-loop 29, v0.2 language 17, integrated compiler/runtime 11, compiler vertical slice 13, structured control flow 31, v0.1 compatibility 14, Frozen MXBC v2 contract 4. These counts overlap with the full suite and must not be added to 688 as unique tests.
 
-The final execution-report commit itself requires a new Exact-Head CI run. Its commit SHA and matching run evidence are recorded in PR #32 Owner Review Evidence; Runs #473 and #474 must not be attributed to this later report commit.
+The report revision at commit 508bf998c55ced597c6c6145fdd44628cd8e3eb3 was Exact-Head verified by Run #475. This subsequent base-branch metadata correction is a new documentation commit and requires its own Exact-Head CI; the matching commit SHA and run evidence are recorded in PR #32 Owner Review Evidence. Run #475 must not be attributed to this later metadata correction.
 
 ## 10. ChatGPT execution responsibility
 
@@ -112,7 +112,7 @@ ChatGPT coordinated and performed architecture, implementation, test design, int
 
 - PR #30: OPEN / DRAFT / UNMERGED.
 - PR #31: OPEN / DRAFT / UNMERGED.
-- PR #32: OPEN / DRAFT / UNMERGED; base is mission/atom-v0-5-core-001 at verified V0.5 commit ea8f006615feeee16f9947bf8fa4384d79396a83.
+- PR #32: OPEN / DRAFT / UNMERGED; base is the pinned branch mission/atom-v0-5-core-001-verified at V0.5 commit ea8f006615feeee16f9947bf8fa4384d79396a83.
 - Main was verified at SHA 7f2d7894e438123684e755031c279aa95191b69a and remains unchanged by this branch.
 - No v0.1 Compiler/VM change, MXBC v2 contract change, merge, release, deployment, production promotion, or permanent contract freeze.
 - Any merge or promotion requires explicit Clean Heart owner approval.
