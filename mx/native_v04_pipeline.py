@@ -373,7 +373,7 @@ def _infer_unannotated_declarations(source, language):
         bag = DiagnosticBagV04(SourceMapV04.identity(source))
         for code, message, line_no, name in inference_errors:
             line_start = sum(len(item) for item in lines[:line_no - 1])
-            line_end = line_start + len(lines[line_no - 1].rstrip("\\r\\n"))
+            line_end = line_start + len(lines[line_no - 1].rstrip("\r\n"))
             bag.add(code, "inference", message,
                     transformed_span=(line_start, line_end), symbol=name)
         diagnostics = bag.diagnostics
