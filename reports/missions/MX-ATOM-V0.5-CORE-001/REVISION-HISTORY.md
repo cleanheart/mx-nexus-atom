@@ -19,3 +19,11 @@ The report explicitly states that ChatGPT coordinated and performed architecture
 ## Verification boundary
 
 This revision itself requires a new successful Exact-Head CI run. Run #455 does not verify this later documentation change.
+
+## Revision 3 — Run #456 Exact-Head verification
+
+Run #456 / ID 48476968758 completed SUCCESS for documentation revision ea8f006615feeee16f9947bf8fa4384d79396a83. The compiler job completed all 16 steps. The full suite reported 675 tests run followed by OK, with no skipped-test summary: 675 passed, 0 failed, 0 skipped. Run #456 is distinct from Run #455, which tested implementation revision 37c22ea14c24e9b4ff3698d285d42b160dac1a79.
+
+## Revision 4 — Report and history correction
+
+The report now identifies Run #456 as the latest exact-head evidence for the previous corrected report revision and Run #455 as the implementation revision evidence. Run #454 remains historical. The report explicitly requires a new Exact-Head CI run for this subsequent documentation revision; that run must be recorded in PR #31 and must not be confused with Runs #455 or #456.

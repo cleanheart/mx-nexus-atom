@@ -3,8 +3,8 @@
 **Mission:** MX-ATOM-V0.5-CORE-001  
 **Status:** Implementation and acceptance checks PASS for the explicitly supported Int/Bool subset; EXPERIMENTAL / NOT FROZEN  
 **Branch:** mission/atom-v0-5-core-001  
-**Implementation commit:** 63c08a7d780b2fd0498b68f4013694dd8e822840  
-**Final documentation commit:** pending Exact-Head CI  
+**Implementation/test revision:** 37c22ea14c24e9b4ff3698d285d42b160dac1a79  
+**Previous corrected documentation revision:** ea8f006615feeee16f9947bf8fa4384d79396a83 (Exact-Head verified by Run #456)  
 **Owner:** Clean Heart  
 **Coordinator:** ChatGPT  
 **Repository:** cleanheart/mx-nexus-atom
@@ -77,18 +77,23 @@ Source → shared AST → semantic/type check → canonical typed CFG → verifi
 
 The same addition program was compiled and executed through all three frontends. Expected and observed result in all three languages: 42. This is actual compiler/runtime execution, not a mock or hardcoded result.
 
-## 5. CI evidence — corrected after full Run #455 audit
+## 5. CI evidence — full Run #455 and Run #456 audit
 
-**Latest Exact-Head CI:** Run #455 / ID 48475821802  
+**Latest Exact-Head CI for the previous corrected report revision:** Run #456 / ID 48476968758  
 **Conclusion:** SUCCESS  
-**Event:** push  
+**Tested SHA:** ea8f006615feeee16f9947bf8fa4384d79396a83  
+**Branch HEAD at run:** ea8f006615feeee16f9947bf8fa4384d79396a83  
+**Job:** compiler — completed SUCCESS; all 16 steps completed successfully.  
+**Full repository suite:** 675 tests run; 675 passed; 0 failed; 0 skipped. The complete decoded log reports 'Ran 675 tests' followed by 'OK', with no skipped-test summary.  
+**Run:** https://github.com/cleanheart/mx-nexus-atom/actions/runs/48476968758
+
+**Implementation Exact-Head CI:** Run #455 / ID 48475821802  
+**Conclusion:** SUCCESS  
 **Tested SHA:** 37c22ea14c24e9b4ff3698d285d42b160dac1a79  
-**Branch HEAD:** 37c22ea14c24e9b4ff3698d285d42b160dac1a79  
-**Job:** compiler — completed, SUCCESS; all 16 steps completed successfully.  
-**Full repository suite:** 675 tests run; 675 passed; 0 failed; 0 skipped. The decoded log states 'Ran 675 tests' followed by 'OK' and contains no skipped-test summary.  
+**Full repository suite:** 675 tests run; 675 passed; 0 failed; 0 skipped.  
 **Run:** https://github.com/cleanheart/mx-nexus-atom/actions/runs/48475821802
 
-Additional successful regression commands in Run #455:
+Additional successful regression commands in Run #455 and Run #456:
 - P0-010 counted for-loop: 29 passed
 - v0.2 language: 17 passed
 - integrated v0.2 compiler/runtime: 11 passed
@@ -97,15 +102,14 @@ Additional successful regression commands in Run #455:
 - explicit v0.1 compatibility: 14 passed
 - frozen MXBC v2 contract: 4 passed
 
-These focused counts overlap with the full suite and must not be added to 675 as unique tests. The final machine-readable CI evidence in the job log records commit 37c22ea14c24e9b4ff3698d285d42b160dac1a79.
+These focused counts overlap with the full suite and must not be added to 675 as unique tests. Run #456 machine-readable evidence records tested commit ea8f006615feeee16f9947bf8fa4384d79396a83.
 
-**Historical evidence retained:** Run #454 / ID 48475670692 tested 63c08a7d780b2fd0498b68f4013694dd8e822840 and succeeded. It is an earlier implementation/fixture revision, NOT the latest Exact-Head CI and NOT the tested SHA for Run #455. See REVISION-HISTORY.md. Earlier development runs #447–#453 included failures and remain development history, not acceptance evidence.
+**Historical evidence retained:** Run #454 / ID 48475670692 tested 63c08a7d780b2fd0498b68f4013694dd8e822840 and succeeded. It is an earlier implementation/fixture revision, not the latest Exact-Head CI. Earlier development runs #447–#453 included failures and remain development history, not acceptance evidence. See REVISION-HISTORY.md.
 
-**Documentation correction verification:** This report is being changed after Run #455. The new documentation commit is not tested by Run #455. It must receive a new successful Exact-Head CI run before this corrected report can be called verified. The resulting documentation commit SHA and new run evidence must be added in the PR #31 Owner Review Evidence section; do not retroactively attribute Run #455 to that later commit.
-
+**This documentation revision:** The current report/history correction is a new commit after Run #456. Run #456 must not be attributed to that later commit. A new successful Exact-Head CI run for this revision is required; its exact commit and run evidence are recorded in PR #31 Owner Review Evidence after CI.
 ## 6. ChatGPT execution responsibility and evidence
 
-No separate concurrent Agent Sessions or independent specialist approvals are claimed. ChatGPT coordinated and performed the architecture, implementation, test design, integration, and evidence audit in this execution context. The concrete implementation and test artifacts are listed in Section 3; the complete Run #455 job log and Exact-Head metadata are linked in Section 5. These combined responsibilities are not presented as four independent reviewers.
+No separate concurrent Agent Sessions or independent specialist approvals are claimed. ChatGPT coordinated and performed the architecture, implementation, test design, integration, and evidence audit in this execution context. The concrete implementation and test artifacts are listed in Section 3; the complete Run #455 and Run #456 job logs and Exact-Head metadata are linked in Section 5. These combined responsibilities are not presented as four independent reviewers.
 
 ## 7. Explicit limitations and risks
 
