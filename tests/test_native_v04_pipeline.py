@@ -849,6 +849,19 @@ fn make_value() -> Int:
         self.assertIn("V04-INFERENCE-BRANCH-CONFLICT-001",
                       {item.code for item in caught.exception.diagnostics})
 
+    def test_conditional_inference_diagnostic_maps_to_original_false_branch(self):
+        source = """fn main() -> Int:
+    let value = true ? 1 : false
+    return 0
+"""
+        with self.assertRaises(NativeV04Error) as caught:
+            compile_native_v04(source, "en", entry="main")
+        diagnostic = next(item for item in caught.exception.diagnostics
+                          if item.code == "V04-INFERENCE-BRANCH-CONFLICT-001")
+        self.assertEqual(diagnostic.location.start_char, source.index("false"))
+        self.assertEqual(diagnostic.location.start_utf8,
+                         len(source[:source.index("false")].encode("utf-8")))
+
 
 if __name__ == "__main__":
     unittest.main()
