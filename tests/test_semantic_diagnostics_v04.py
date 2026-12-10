@@ -96,7 +96,7 @@ class SemanticDiagnosticsV04Tests(unittest.TestCase):
         self.assertIn("V04-TYPE-RETURN-001", {item.code for item in collect(source)})
 
     def test_unreachable_statement_is_reported(self):
-        source = "fn main() -> Int { return 1; let after: Int = 2; }"
+        source = "fn main() -> Int { return 1; let after: Int = 2; return 3; }"
         self.assertIn("V04-FLOW-UNREACHABLE-001", {item.code for item in collect(source)})
 
     def test_branch_local_does_not_escape_scope(self):
