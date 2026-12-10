@@ -156,6 +156,7 @@ def collect_semantic_diagnostics_v04(program, source_map):
                     emit("V04-TYPE-DECLARATION-001", "type",
                          f"Variable {node.name!r}: expected {declared}, got {actual}", node.span)
                     invalid_symbols.add(node.name)
+                    bag.mark_invalid_symbol(node.name)
                 else:
                     local[node.name] = {
                         "type": declared, "mutable": not is_const(node.span),
@@ -207,7 +208,6 @@ def collect_semantic_diagnostics_v04(program, source_map):
                     declared = initializer.type_name.name
                     if actual is None:
                         invalid_symbols.add(initializer.name)
-                        bag.mark_invalid_symbol(initializer.name)
                         bag.mark_invalid_symbol(initializer.name)
                     elif actual != declared:
                         emit("V04-TYPE-FOR-INIT-001", "type",
