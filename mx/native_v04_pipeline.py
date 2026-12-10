@@ -225,6 +225,9 @@ def _infer_unannotated_declarations(source, language):
     inferred = []
     has_string = False
     signatures = {}
+    inference_errors = []
+    invalid_inference_names = set()
+    UNKNOWN_DEPENDENCY = object()
     for raw_signature in lines:
         translated_signature = _translate(raw_signature.rstrip("\r\n"), language)
         signature_match = re.match(
@@ -260,17 +263,25 @@ def _infer_unannotated_declarations(source, language):
             raw_args = call.group(2).strip()
             args = [] if not raw_args else [part.strip() for part in raw_args.split(",")]
             actual = tuple(infer(arg, visible) for arg in args)
+            if UNKNOWN_DEPENDENCY in actual:
+                return UNKNOWN_DEPENDENCY
             return signature[1] if actual == signature[0] else None
         if re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", expr):
+            if expr in invalid_inference_names:
+                return UNKNOWN_DEPENDENCY
             return visible.get(expr)
         comparison = re.search(r"(==|!=|<=|>=|<|>)", expr)
         if comparison:
             left, right = expr[:comparison.start()].strip(), expr[comparison.end():].strip()
             lt, rt = infer(left, visible), infer(right, visible)
+            if lt is UNKNOWN_DEPENDENCY or rt is UNKNOWN_DEPENDENCY:
+                return UNKNOWN_DEPENDENCY
             return "Bool" if lt and lt == rt else None
         parts = re.split(r"([+*/%()-])", expr)
         operands = [p.strip() for p in parts if p.strip() and p.strip() not in ("+", "-", "*", "/", "%", "(", ")")]
         kinds = [infer(part, visible) for part in operands]
+        if UNKNOWN_DEPENDENCY in kinds:
+            return UNKNOWN_DEPENDENCY
         if kinds and all(kind == "Int" for kind in kinds):
             return "Int"
         if len(kinds) == 2 and kinds == ["String", "String"] and "+" in parts:
@@ -297,11 +308,16 @@ def _infer_unannotated_declarations(source, language):
                 visible.update(scope)
             inferred_type = declared_type or infer(expression, visible)
             if inferred_type is None:
-                raise NativeV04Error(
-                    "V04-INFERENCE-001",
-                    f"Cannot infer type of For initializer {name!r}",
-                    hint="Annotate the loop variable or use a supported inferable initializer.",
-                )
+                inference_errors.append(("V04-INFERENCE-001", f"Cannot infer type of For initializer {name!r}", line_no, name))
+                invalid_inference_names.add(name)
+                output.append(raw)
+                scopes.append((indent, {name: UNKNOWN_DEPENDENCY}))
+                continue
+            if inferred_type is UNKNOWN_DEPENDENCY:
+                invalid_inference_names.add(name)
+                output.append(raw)
+                scopes.append((indent, {name: UNKNOWN_DEPENDENCY}))
+                continue
             if declared_type is None:
                 insert_at = visible_raw.find(name) + len(name)
                 rewritten = visible_raw[:insert_at] + ": " + inferred_type + visible_raw[insert_at:]
@@ -325,11 +341,16 @@ def _infer_unannotated_declarations(source, language):
                     visible.update(scope)
                 inferred_type = infer(expression, visible)
                 if inferred_type is None:
-                    raise NativeV04Error(
-                        "V04-INFERENCE-001",
-                        f"Cannot infer type of unannotated declaration {name!r}",
-                        hint="Add an explicit Int, Bool, or String annotation, or use a supported literal/simple expression.",
-                    )
+                    inference_errors.append(("V04-INFERENCE-001", f"Cannot infer type of unannotated declaration {name!r}", line_no, name))
+                    invalid_inference_names.add(name)
+                    output.append(raw)
+                    scopes[-1][1][name] = UNKNOWN_DEPENDENCY
+                    continue
+                if inferred_type is UNKNOWN_DEPENDENCY:
+                    invalid_inference_names.add(name)
+                    output.append(raw)
+                    scopes[-1][1][name] = UNKNOWN_DEPENDENCY
+                    continue
                 if inferred_type == "String":
                     has_string = True
                 insert_at = visible_raw.find(name) + len(name)
@@ -346,6 +367,20 @@ def _infer_unannotated_declarations(source, language):
             if translated.strip() and not translated.lstrip().startswith("#") and indent > scopes[-1][0]:
                 scopes.append((indent, {}))
             output.append(raw)
+    if inference_errors:
+        from .diagnostics_v04 import DiagnosticBagV04
+        from .source_map_v04 import SourceMapV04
+        bag = DiagnosticBagV04(SourceMapV04.identity(source))
+        for code, message, line_no, name in inference_errors:
+            line_start = sum(len(item) for item in lines[:line_no - 1])
+            line_end = line_start + len(lines[line_no - 1].rstrip("\\r\\n"))
+            bag.add(code, "inference", message,
+                    transformed_span=(line_start, line_end), symbol=name)
+        diagnostics = bag.diagnostics
+        first = diagnostics[0]
+        raise NativeV04Error(first.code, first.message, location=first.location,
+                             diagnostics=diagnostics,
+                             hint="Annotate unresolved declarations; dependent declarations are suppressed.")
     return "".join(output), tuple(inferred), has_string
 
 
