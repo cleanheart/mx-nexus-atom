@@ -696,6 +696,25 @@ fn main() -> Int:
         self.assertEqual(diagnostic.location.start_char, expected)
         self.assertEqual(diagnostic.location.line, 5)
 
+    def test_lowering_error_at_source_beginning_maps_to_original_offset_zero(self):
+        source = "not a function\\n"
+        with self.assertRaises(NativeV04Error) as caught:
+            parse_native_v04(source, "en")
+        self.assertEqual(caught.exception.phase, "parser")
+        self.assertIsNotNone(caught.exception.location)
+        self.assertEqual(caught.exception.location.start_char, 0)
+        self.assertEqual(caught.exception.location.start_utf8, 0)
+
+    def test_parser_error_at_source_end_maps_to_original_end(self):
+        source = "fn main() -> Int:\\n    let value: Int =\\n"
+        with self.assertRaises(NativeV04Error) as caught:
+            parse_native_v04(source, "en")
+        self.assertEqual(caught.exception.phase, "parser")
+        self.assertIsNotNone(caught.exception.location)
+        self.assertEqual(caught.exception.location.start_char, len(source))
+        self.assertEqual(caught.exception.location.start_utf8,
+                         len(source.encode("utf-8")))
+
 
 if __name__ == "__main__":
     unittest.main()
