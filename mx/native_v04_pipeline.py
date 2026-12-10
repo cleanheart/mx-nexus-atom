@@ -415,9 +415,9 @@ def _lower_uninitialized_declarations(source, language, source_map=None):
     cursor = 0
 
     for raw_signature in lines:
-        translated_signature = _translate(raw_signature.rstrip("\\r\\n"), language)
+        translated_signature = _translate(raw_signature.rstrip("\r\n"), language)
         signature_match = re.match(
-            r"^\\s*fn\\s+([A-Za-z_][A-Za-z0-9_]*)\\s*\\((.*?)\\)\\s*->\\s*(Int|Bool|String)\\s*:",
+            r"^\s*fn\s+([A-Za-z_][A-Za-z0-9_]*)\s*\((.*?)\)\s*->\s*(Int|Bool|String)\s*:",
             translated_signature,
         )
         if signature_match:
@@ -425,7 +425,7 @@ def _lower_uninitialized_declarations(source, language, source_map=None):
             param_types = []
             valid = True
             for raw_param in filter(None, (part.strip() for part in raw_params.split(","))):
-                param_match = re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*\\s*:\\s*(Int|Bool|String)", raw_param)
+                param_match = re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*\s*:\s*(Int|Bool|String)", raw_param)
                 if not param_match:
                     valid = False
                     break
