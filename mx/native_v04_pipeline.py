@@ -94,8 +94,27 @@ class NativeV04Error(ValueError):
         self.expected = expected
         self.actual = actual
         self.hint = hint
-        self.diagnostics = tuple(diagnostics)
         self.phase = phase
+        supplied = tuple(diagnostics)
+        if supplied:
+            self.diagnostics = supplied
+        else:
+            category = (
+                "syntax" if code.startswith("V04-PARSE") else
+                "inference" if code.startswith("V04-INFERENCE") else
+                "control-flow" if code.startswith("V04-FLOW") else
+                "type" if code.startswith("V04-TYPE") else
+                "name" if code.startswith("V04-NAME") else
+                "frontend"
+            )
+            canonical_location = (
+                location if hasattr(location, "byte_column")
+                and hasattr(location, "start_char") else None
+            )
+            collector = DiagnosticBagV04()
+            collector.add(code, category, message,
+                          location=canonical_location, phase=phase)
+            self.diagnostics = collector.diagnostics
 
 
 def validate_alias_collisions(registry=None):
