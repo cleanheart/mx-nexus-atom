@@ -147,8 +147,14 @@ def collect_semantic_diagnostics_v04(program, source_map):
                          f"Variable {node.name!r} already declared in this scope", node.span)
                     actual = infer(node.value, scopes, fn_name)
                     continue
-                actual = infer(node.value, scopes, fn_name)
                 declared = node.type_name.name
+                if node.value is None:
+                    local[node.name] = {
+                        "type": declared, "mutable": not is_const(node.span),
+                        "initialized": False,
+                    }
+                    continue
+                actual = infer(node.value, scopes, fn_name)
                 if actual is None:
                     local[node.name] = {"type": None, "mutable": False,
                                         "initialized": False, "invalid": True}
@@ -178,6 +184,8 @@ def collect_semantic_diagnostics_v04(program, source_map):
                     emit("V04-TYPE-ASSIGN-001", "type",
                          f"Assignment to {node.name!r}: expected {target['type']}, got {actual}",
                          node.span)
+                elif actual is not None:
+                    target["initialized"] = True
             elif isinstance(node, Return):
                 actual = infer(node.value, scopes, fn_name)
                 if actual is not None and actual != return_type:
@@ -189,10 +197,20 @@ def collect_semantic_diagnostics_v04(program, source_map):
                 if condition is not None and condition != "Bool":
                     emit("V04-TYPE-CONDITION-001", "type",
                          "if condition must be Bool", node.condition.span)
-                then_returns = walk(node.then_block.statements,
-                                    [scope.copy() for scope in scopes], fn_name, return_type)
-                else_returns = walk(node.else_block.statements,
-                                    [scope.copy() for scope in scopes], fn_name, return_type)
+                then_scopes = [scope.copy() for scope in scopes]
+                else_scopes = [scope.copy() for scope in scopes]
+                then_returns = walk(node.then_block.statements, then_scopes, fn_name, return_type)
+                else_returns = walk(node.else_block.statements, else_scopes, fn_name, return_type)
+                # A binding is definitely assigned after the branch only when
+                # both reachable alternatives establish initialization.
+                for base, then_state, else_state in zip(scopes, then_scopes, else_scopes):
+                    for name, binding_state in base.items():
+                        left = then_state.get(name, binding_state)
+                        right = else_state.get(name, binding_state)
+                        binding_state["initialized"] = (
+                            left.get("initialized", False) and
+                            right.get("initialized", False)
+                        )
                 returns = then_returns and else_returns
             elif isinstance(node, WhileStatement):
                 condition = infer(node.condition, scopes, fn_name)
