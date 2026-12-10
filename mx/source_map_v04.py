@@ -87,6 +87,17 @@ class SourceMapV04:
         return cls(original, transformed, tuple(item for item in origins if item is not None))
 
     @classmethod
+    def compose(cls, previous, following):
+        """Compose original→intermediate and intermediate→final origin maps."""
+        if following.original != previous.transformed:
+            raise ValueError("source maps cannot be composed: intermediate source differs")
+        origins = []
+        for start, end in following._origins:
+            location = previous.map_span(start, end)
+            origins.append((location.start_char, location.end_char))
+        return cls(previous.original, following.transformed, origins)
+
+    @classmethod
     def normalize_nfc(cls, source: str):
         """Normalize Unicode by combining cluster while retaining source spans."""
         output = []
