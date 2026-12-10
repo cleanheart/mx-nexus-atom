@@ -599,6 +599,23 @@ fn main() -> Int:
         self.assertEqual(location.start_utf8, len(source[:expected].encode("utf-8")))
         self.assertEqual(location.line, 4)
 
+    def test_semantic_diagnostic_maps_through_inference_and_arabic_source(self):
+        source = """fn main() -> Int:
+    الرَّحْمَٰنُ
+    let inferred = 1
+    let broken: Int = true
+    return inferred
+"""
+        with self.assertRaises(NativeV04Error) as caught:
+            compile_native_v04(source, "ar", entry="main")
+        diagnostic = next(item for item in caught.exception.diagnostics
+                          if item.code == "V04-TYPE-DECLARATION-001")
+        expected = source.index("let broken")
+        self.assertEqual(diagnostic.location.start_char, expected)
+        self.assertEqual(diagnostic.location.start_utf8,
+                         len(source[:expected].encode("utf-8")))
+        self.assertEqual(diagnostic.location.line, 4)
+
 
 if __name__ == "__main__":
     unittest.main()
