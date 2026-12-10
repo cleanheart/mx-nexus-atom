@@ -470,6 +470,74 @@ fn main() -> Int:
         self.assertEqual(len(caught.exception.diagnostics), 1)
         self.assertEqual(caught.exception.diagnostics[0].phase, "parser")
 
+    def test_definite_assignment_merges_both_if_else_branches(self):
+        source = """fn main() -> Int:
+    let result: Int
+    if true:
+        result = 11
+    else:
+        result = 22
+    return result
+"""
+        result = compile_native_v04(source, "en", entry="main")
+        self.assertEqual(result.compiler_result, "SUCCESS")
+        self.assertTrue(result.mxbc_v2)
+
+    def test_definite_assignment_rejects_only_one_branch_assignment(self):
+        source = """fn main() -> Int:
+    let result: Int
+    if true:
+        result = 11
+    else:
+        let unused: Int = 0
+    return result
+"""
+        with self.assertRaises(NativeV04Error) as caught:
+            compile_native_v04(source, "en", entry="main")
+        self.assertTrue(any(item.code == "V04-FLOW-UNINITIALIZED-001"
+                            for item in caught.exception.diagnostics))
+
+    def test_definite_assignment_rejects_neither_branch_assignment(self):
+        source = """fn main() -> Int:
+    let result: Int
+    if true:
+        let left: Int = 1
+    else:
+        let right: Int = 2
+    return result
+"""
+        with self.assertRaises(NativeV04Error) as caught:
+            compile_native_v04(source, "en", entry="main")
+        self.assertTrue(any(item.code == "V04-FLOW-UNINITIALIZED-001"
+                            for item in caught.exception.diagnostics))
+
+    def test_nested_if_else_assignment_is_merged_conservatively(self):
+        source = """fn main() -> Int:
+    let result: Int
+    if true:
+        if false:
+            result = 1
+        else:
+            result = 2
+    else:
+        result = 3
+    return result
+"""
+        result = compile_native_v04(source, "en", entry="main")
+        self.assertEqual(result.compiler_result, "SUCCESS")
+
+    def test_zero_iteration_while_does_not_prove_assignment(self):
+        source = """fn main() -> Int:
+    let result: Int
+    while false:
+        result = 9
+    return result
+"""
+        with self.assertRaises(NativeV04Error) as caught:
+            compile_native_v04(source, "en", entry="main")
+        self.assertTrue(any(item.code == "V04-FLOW-UNINITIALIZED-001"
+                            for item in caught.exception.diagnostics))
+
 
 if __name__ == "__main__":
     unittest.main()
