@@ -352,7 +352,7 @@ def _infer_unannotated_declarations(source, language):
 def _reject_uninitialized_declarations(source, language):
     offset = 0
     for line_no, raw in enumerate(source.splitlines(keepends=True), 1):
-        visible = raw.rstrip("\\r\\n")
+        visible = raw.rstrip("\r\n")
         translated = _translate(visible, language)
         match = re.match(
             r"^\s*(?:let|const)\s+([^\s:=]+)(?:\s*:\s*(?:Int|Bool|String))?\s*(?:#.*)?$",
