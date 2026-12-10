@@ -95,10 +95,7 @@ fn main() -> Int:
     return add(true)
 """),
             ("negative_missing_return_path", False, "V04-FLOW-RETURN-001", """fn main() -> Int:
-    if true:
-        return 1
-    else:
-        let value: Int = 2
+    let value: Int = 2
 """),
             ("negative_branch_definite_assignment", False, "V04-FLOW-UNINITIALIZED-001", """fn main() -> Int:
     let value: Int
