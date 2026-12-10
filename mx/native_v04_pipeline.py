@@ -611,7 +611,9 @@ def _lower_uninitialized_declarations(source, language, source_map=None):
                         inferred_type = infer_expression(expression)
                         if "assignments" in target:
                             target["assignments"].append(
-                                (inferred_type, line_no, cursor, cursor + len(visible))
+                                (inferred_type, line_no,
+                                 cursor + assignment.start(2),
+                                 cursor + assignment.end(2))
                             )
                             if target.get("type") is None and inferred_type is not None:
                                 target["type"] = inferred_type
