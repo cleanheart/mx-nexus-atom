@@ -168,7 +168,7 @@ class Parser:
                     self.advance()
                 if self.index == failed_index and self.current.kind != "EOF":
                     self.advance()
-                self.separators()
+            self.separators()
         return self._mark(Block(tuple(statements)), opening.start, self.last.end)
 
     def statement(self):
