@@ -358,6 +358,19 @@ fn main() -> Int:
                     [2, 3],
                 )
 
+    def test_uninitialized_declarations_are_explicitly_diagnosed_all_languages(self):
+        sources = {
+            "en": "fn main() -> Int:\n    let missing: Int\n    return 0\n",
+            "bn": "কাজ main() -> পূর্ণসংখ্যা:\n    ধরি missing: পূর্ণসংখ্যা\n    ফেরত ০\n",
+            "ar": "دالة main() -> عدد_صحيح:\n    متغير missing: عدد_صحيح\n    أرجع ٠\n",
+        }
+        for language, source in sources.items():
+            with self.subTest(language=language):
+                with self.assertRaises(NativeV04Error) as caught:
+                    parse_native_v04(source, language)
+                self.assertEqual(caught.exception.code, "V04-FLOW-UNINITIALIZED-001")
+                self.assertEqual(caught.exception.location.line, 2)
+
     def test_mutable_variable_update_type_conflict_is_rejected(self):
         source = """fn main() -> Int:
     let count = 1
