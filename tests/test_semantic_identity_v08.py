@@ -119,7 +119,9 @@ class SemanticIdentityV08Tests(unittest.TestCase):
             for block in fn.blocks:
                 for instruction in block.instructions:
                     if instruction.opcode == "CALL":
-                        bytecode_calls.append((caller_index, instruction.operand[0]))
+                        bytecode_calls.append((caller_index, next(
+                            i for i, target in enumerate(decoded.functions)
+                            if target.name == instruction.operand[0])))
         self.assertEqual(tuple(sorted(cfg_calls)), identity.call_edges)
         self.assertEqual(tuple(sorted(bytecode_calls)), identity.call_edges)
 
