@@ -112,6 +112,8 @@ class Parser:
                 self.separators()
             self.separators()
         if not functions:
+            if self.recover and self.errors:
+                raise self.errors[0]
             raise ParseError("Program must declare at least one function", self.source, start, start)
         names = [fn.name for fn in functions]
         if len(names) != len(set(names)):
