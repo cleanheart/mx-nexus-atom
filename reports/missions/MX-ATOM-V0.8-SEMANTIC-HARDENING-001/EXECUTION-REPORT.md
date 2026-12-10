@@ -36,3 +36,27 @@ The current campaign covers 1,000 deterministic Int arithmetic programs and 500 
 The provenance guard currently validates one-to-one ordered instruction/source records and synthetic tampering mutations. Existing V0.6 source-map construction remains authoritative; a complete adversarial re-audit of every Source Span → AST Node → Semantic Entity → Typed IR → CFG → MXBC stage remains outstanding. The current call graph rejects recursive SCCs in the new standalone validator; runtime recursion remains unsupported. The CFG Block/Terminator Validator is prepared as design only, not yet an ATOM source component.
 
 Native String remains reference-model conformance preparation. No runtime or MXBC v2 modifications were made. Python bootstrap remains authoritative. Exact-Head CI for this final report and String-test revision is pending.
+
+
+## 4. Final code and String-preparation revision evidence
+
+- V0.8 implementation branch: `mission/atom-v0-8-semantic-hardening-001`; it was created from preparation commit `d0e061808b79a0e02e79210cee5a8b6fd1db9378`. The preparation branch remains unchanged at that SHA.
+- Semantic/graph implementation revision: `6541ef7a3563a5b575080b24c2d95da958112e85`; Run #504 / ID `48491684582`, exact tested SHA matches, SUCCESS; compiler job ID `148963863936`; full suite `Ran 731 tests in 5.532s`, `OK`.
+- Final code plus String-boundary-preparation revision: `29c78d3ab053820a62c18092bd5eff30f7144fdd`; Run #505 / ID `48491927787`, exact tested SHA matches, SUCCESS; compiler job ID `148964669770`; full suite `Ran 737 tests in 8.555s`, `OK` (737 passed, 0 failed, 0 skipped). The job's final revision record prints the same SHA. Workflow: https://github.com/cleanheart/mx-nexus-atom/actions/runs/48491927787
+- Run #505 focused regression groups also ended OK (29, 17, 11, 13, 31, 14, 4); these overlap the full suite and are not additive.
+- V0.7 documentation branch final attribution revision `ee18e472797e0a7abc00d0c437923153e0ece9d5` was tested by Run #503 / ID `48491529928`, exact tested SHA matches, SUCCESS; compiler job ID `148963344483`; full suite `Ran 719 tests in 4.838s`, `OK`. This is separate from V0.8 branch evidence.
+- Run #504 artifact: `atom-v08-property-campaign-6541ef7a3563a5b575080b24c2d95da958112e85`, artifact ID `16374452677`, 22,569 bytes, SHA-256 `8dd78d1a4550d6f7dd7ce45048ab2849c9c26bb39fa788b85dbf699f7e7de838`, available until 2027-01-09. It contains 1,000 JSONL test evidence records.
+
+### Exact evidence scope and limitations
+
+The 1,000 generated programs are deterministic Int arithmetic expressions generated with campaign RNG seed `20261210`, generator version `ATOM-PROP-V08-1`; per-case record seed is 0–999. Each record stores input, expected value, compiler acceptance, VM output, direct arithmetic reference output, and a minimized-counterexample field (null for passing cases). The direct arithmetic evaluator is independent of the compiler/VM but only covers this bounded expression subset.
+
+The 500 generated CFG cases are deterministic one-block `CFGProgram` instances generated with seed `5082026`; each valid CFG is checked by `verify_cfg` and paired with an invalid jump-to-missing-block mutation that must be rejected. This is not 500 arbitrary multi-block/join-heavy CFG shapes. Existing CFG regression tests separately cover stack/local-state joins, predecessors/successors, reachability, malformed terminators and invalid control flow.
+
+Iterative SCC is exercised on direct self-cycles, indirect cycles, a 10,000-node acyclic chain, and an oversized-graph rejection. Runtime recursion remains unsupported. Call-edge parity is tested among semantic analysis, verified CFG, and decoded MXBC CALL edges. Provenance validation currently checks ordered one-to-one instruction/source records and synthetic missing, reordered, opcode-tampered and shifted-index cases. It does not yet establish a complete adversarial identity chain for every Source Span → AST Node → Semantic Entity → Typed IR → CFG → MXBC stage; that remains open.
+
+The fourth ATOM-written component is `examples/self_hosting_v08/typed_expression_validator.atom`; `tests/test_typed_expression_validator_v08.py` compiles it with `compile_source_v06`, executes it in `run_mxbc_v2`, checks 9 positive/negative inputs and deterministic MXBC bytes. The existing three ATOM-written components remain present. `docs/roadmap/atom-v0.8-cfg-block-validator-prep.md` prepares the next CFG Block/Terminator Validator; no fifth component is claimed as implemented.
+
+String boundary additions in `tests/test_string_boundary_v08.py` exercise invalid UTF-8 classes, NFC across concatenation, embedded NUL, byte/scalar distinction, borrowed-owner retention and immutable builder snapshots against the Python reference model only. Native String, MXBC v2, v0.1 compiler/VM, type IDs, opcodes, binary sections and production ABI remain unchanged.
+
+This report revision is committed after Run #505 and must itself receive a new Exact-Head CI. Do not treat Run #505 as testing the report-only commit that follows it. Final report verification is pending until that new CI succeeds on the exact report commit SHA.
