@@ -52,9 +52,22 @@ class RecoverableInferenceRepairTests(unittest.TestCase):
         let copied = item
     return 0
 """
+        with self.assertRaises(NativeV04Error) as caught:
+            _infer_unannotated_declarations(source, "en")
+        self.assertEqual(len(caught.exception.diagnostics), 1)
+        self.assertEqual(caught.exception.diagnostics[0].location.line, 2)
+
+    def test_valid_shadowed_binding_uses_inner_scope_type(self):
+        source = """fn main() -> Int:
+    let item = 1
+    if true:
+        let item = true
+        let copied = item
+    return 0
+"""
         rewritten, inferred, _ = _infer_unannotated_declarations(source, "en")
-        self.assertIn("let item: Int = 42", rewritten)
-        self.assertIn("let copied: Int = item", rewritten)
+        self.assertIn("let item: Bool = true", rewritten)
+        self.assertIn("let copied: Bool = item", rewritten)
 
 
 if __name__ == "__main__":
