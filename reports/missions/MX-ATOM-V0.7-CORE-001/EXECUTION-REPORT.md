@@ -99,6 +99,19 @@ Historical failed runs are retained:
 
 Each failed revision was superseded by a correction and a later successful run. Focused regression counts (29, 17, 11, 13, 31, 14, 4) overlap with the full suite and are not additive.
 
+### Run #493 complete job-log verification
+
+- Workflow run: https://github.com/cleanheart/mx-nexus-atom/actions/runs/48485030123
+- Job: `compiler`, job ID `148941678251`, completed SUCCESS.
+- Checkout commit recorded by the runner: `f48bfebcc295100fbfa635a8fcb00d5bd8e92220`.
+- Full suite command: `python -m unittest discover -s tests -v`.
+- Full suite log: `Ran 719 tests in 4.362s` followed by `OK`.
+- V0.7 semantic suite: 19 test methods shown passing in the job log; String Python reference suite: 12 tests shown passing. These are included in, not additional to, the 719.
+- Focused groups: 29, 17, 11, 13, 31, 14 and 4 tests; each ends `OK`, and these focused invocations overlap with the full suite.
+- Runner: Ubuntu 26.04, x86_64, CPython 3.11.18. CI summary JSON records commit SHA `f48bfebcc295100fbfa635a8fcb00d5bd8e92220`.
+
+Run #493 is the final Exact-Head CI evidence for the branch revision before this documentation correction. It is not evidence for the new documentation commit created by MX-ATOM-V0.7-FINAL-EVIDENCE-001. That commit must pass a separate Exact-Head CI before this report can be called finally verified.
+
 ## 11. Known limitations
 
 - Direct and indirect recursion are unsupported and rejected.
