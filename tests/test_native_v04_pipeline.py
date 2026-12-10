@@ -908,6 +908,17 @@ fn make_value() -> Int:
                 result = compile_native_v04(source, language, entry="main")
                 self.assertEqual(result.compiler_result, "SUCCESS")
 
+    def test_guaranteed_for_loop_body_return_makes_following_statement_unreachable(self):
+        source = """fn main() -> Int:
+    for (let index: Int = 0; index < 1; index = index + 1):
+        return 42
+    return 0
+"""
+        with self.assertRaises(NativeV04Error) as caught:
+            compile_native_v04(source, "en", entry="main")
+        self.assertIn("V04-FLOW-UNREACHABLE-001",
+                      {item.code for item in caught.exception.diagnostics})
+
 
 if __name__ == "__main__":
     unittest.main()
