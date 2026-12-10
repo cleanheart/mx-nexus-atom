@@ -697,7 +697,7 @@ fn main() -> Int:
         self.assertEqual(diagnostic.location.line, 5)
 
     def test_lowering_error_at_source_beginning_maps_to_original_offset_zero(self):
-        source = "not a function\\n"
+        source = "@fn main() -> Int:\\n    return 1\\n"
         with self.assertRaises(NativeV04Error) as caught:
             parse_native_v04(source, "en")
         self.assertEqual(caught.exception.phase, "parser")
