@@ -199,6 +199,29 @@ class SacredNativeFrontendV04Tests(unittest.TestCase):
         self.assertEqual(value["value"], 42)
         self.assertEqual(result.native_ast.inferred_declarations[0]["type"], "Bool")
 
+    def test_unannotated_function_call_result_is_inferred(self):
+        source = """fn seed() -> Int:
+    return 40
+fn main() -> Int:
+    let answer = seed()
+    return answer
+"""
+        result, value = execute_native_v04(source, "en", entry="main")
+        self.assertEqual(value["value"], 40)
+        self.assertEqual(result.native_ast.inferred_declarations[0]["type"], "Int")
+
+    def test_unannotated_for_initializer_is_inferred_and_executes(self):
+        source = """fn main() -> Int:
+    let total: Int = 0
+    for (let i = 0; i < 5; i = i + 1):
+        total = total + i
+    return total
+"""
+        result, value = execute_native_v04(source, "en", entry="main")
+        self.assertEqual(value["value"], 10)
+        self.assertEqual(result.native_ast.inferred_declarations[0]["inference"], "for_initializer")
+        self.assertEqual(result.native_ast.inferred_declarations[0]["type"], "Int")
+
     def test_unannotated_string_is_inferred_but_backend_reports_unsupported(self):
         source = 'fn main() -> Int:\n    let label = "mx"\n    return 1\n'
         ast = parse_native_v04(source, "en")
