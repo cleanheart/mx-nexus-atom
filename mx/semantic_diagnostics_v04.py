@@ -15,8 +15,8 @@ from .ast_v2 import (
 from .diagnostics_v04 import DiagnosticBagV04
 
 
-def collect_semantic_diagnostics_v04(program, source_map):
-    bag = DiagnosticBagV04()
+def collect_semantic_diagnostics_v04(program, source_map, diagnostic_bag=None):
+    bag = diagnostic_bag or DiagnosticBagV04()
     signatures = {}
     source_lines = source_map.original.splitlines()
 
