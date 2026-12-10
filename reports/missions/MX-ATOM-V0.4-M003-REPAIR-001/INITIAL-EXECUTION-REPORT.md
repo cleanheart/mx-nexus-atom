@@ -1,6 +1,17 @@
 # MX-ATOM-V0.4-M003-REPAIR-001 — Initial Repair Execution Report
 
-**Status: PARTIAL — NOT READY TO MERGE**  
+**Status: PARTIAL — NOT READY TO MERGE**
+
+## Progress update (2026-12-10)
+
+Additional implementation committed after the initial report:
+- Canonical diagnostics now carry explicit phase metadata (`parser`, `inference`, `semantic`) in `mx/diagnostics_v04.py`.
+- Parser failures from the recoverable lowering/parser exception path are converted to the shared `DiagnosticV04` model with original UTF-8 location where available.
+- Inference diagnostics are tagged as phase `inference`.
+- Semantic diagnostics are tagged as phase `semantic`; failed declarations are represented as invalid lexical bindings so dependent uses do not create unrelated cascade messages and same-spelling names in nested scopes are not globally poisoned.
+- Added integrated regression cases for multiple independent semantic type errors, invalid-binding cascade suppression, parser diagnostic phase metadata, canonical diagnostic phase retention, and valid lexical shadowing after an outer inference failure.
+- The new tests have not yet been executed. No exact-head CI result is available at this point.
+  
 **Mode:** Inspect → Reproduce → Repair → Integrate → Test → Verify → Report
 
 ## 1. Exact branch baseline and current head
@@ -97,3 +108,7 @@
 5. Compose source-origin maps across keyword translation, numeral normalization, indentation lowering, inferred annotation insertion, parser spans, and semantic spans.
 6. Run the full repository suite, v0.1/v0.2, CFG, MXBC v1/v2, Sacred Vocabulary 100, language mappings 300, multilingual and Unicode adversarial tests.
 7. Obtain exact-head GitHub CI evidence before changing any gate to PASS.
+
+## Current implementation note
+
+The inference pass remains a restricted line-based primitive inference recognizer. It now accumulates independent failures and propagates unknown-dependency state through lexical scopes, but branch-merged inference, robust nested expression parsing, and complete function-body return inference are not yet implemented. The semantic AST pass remains conservative and does not yet implement path-sensitive definite-assignment merging. The current source map is integrated into parser/semantic diagnostics, but a formally composable origin map for every rewrite (including repeated-token ambiguity and inferred annotations) remains incomplete.
