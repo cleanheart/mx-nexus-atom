@@ -174,7 +174,7 @@ class SemanticCoreV07Tests(unittest.TestCase):
 
     def test_mixed_language_reserved_tokens_rejected(self):
         with self.assertRaises(SemanticCoreV07Error):
-            compile_source_v07("কাজ main() -> পূর্ণসংখ্যা { ফেরত 1 }", "bn")
+            compile_source_v07("fn প্রধান() -> পূর্ণসংখ্যা { ফেরত 1 }", "bn")
 
 
 if __name__ == "__main__":
