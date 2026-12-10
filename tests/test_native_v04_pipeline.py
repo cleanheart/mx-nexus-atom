@@ -538,6 +538,15 @@ fn main() -> Int:
         self.assertTrue(any(item.code == "V04-FLOW-UNINITIALIZED-001"
                             for item in caught.exception.diagnostics))
 
+    def test_uninitialized_declaration_is_preserved_in_typed_ast(self):
+        source = """fn main() -> Int:
+    let result: Int
+    return 0
+"""
+        parsed = parse_native_v04(source, "en")
+        declaration = parsed.canonical_program.functions[0].body[0]
+        self.assertIsNone(declaration.value)
+
 
 if __name__ == "__main__":
     unittest.main()
