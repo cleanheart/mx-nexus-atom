@@ -737,6 +737,21 @@ fn main() -> Int:
         self.assertIn("V04-FLOW-UNINITIALIZED-001",
                       {item.code for item in caught.exception.diagnostics})
 
+    def test_branch_type_conflict_reports_primary_error_without_uninitialized_cascade(self):
+        source = """fn main() -> Int:
+    let result: Int
+    if true:
+        result = 1
+    else:
+        result = true
+    return result
+"""
+        with self.assertRaises(NativeV04Error) as caught:
+            compile_native_v04(source, "en", entry="main")
+        codes = [item.code for item in caught.exception.diagnostics]
+        self.assertIn("V04-TYPE-ASSIGN-001", codes)
+        self.assertNotIn("V04-FLOW-UNINITIALIZED-001", codes)
+
 
 if __name__ == "__main__":
     unittest.main()
