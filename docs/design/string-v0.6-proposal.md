@@ -26,3 +26,33 @@ Status: RESEARCH / PROPOSAL ONLY. No String type is implemented or added to MXBC
 5. ABI representation must be coordinated with a future native backend.
 
 No item in this proposal authorizes String runtime support or changes the frozen MXBC v2 contract.
+
+
+## Candidate representation and alternatives
+
+The leading candidate is an immutable UTF-8 payload with an explicit byte length. A future runtime object may use an opaque handle referring to a heap allocation; the ABI must not expose an unstable Python object or assume NUL termination. UTF-16 and UTF-32 remain alternatives for backend-specific evaluation, but are not selected.
+
+| Design area | Candidate | Alternative / unresolved risk |
+|---|---|---|
+| Source ingress | Unicode text validated as NFC, then UTF-8 bytes | Raw byte source requires an explicit decoder and error-span model |
+| Runtime payload | Immutable UTF-8 bytes + byte length | UTF-16/UTF-32 simplify some indexing but complicate interoperability |
+| Ownership | Owned immutable object; explicit borrowed view for bounded lifetime | Reference counting, tracing GC, and arena ownership all need a runtime-wide policy |
+| Lifetime | Borrowed view cannot escape owner scope | Static lifetime checking is not yet available |
+| Mutation | No in-place mutation; concatenation allocates a new owned object | Mutable string buffers need aliasing and copy-on-write rules |
+| Allocation | Checked allocator with explicit out-of-memory failure | Arena-only allocation may retain memory too long |
+| Indexing | Byte indexing is internal only; public operations must specify scalar or grapheme semantics | Unicode grapheme segmentation is substantially more complex |
+| Equality | Candidate NFC-normalized scalar equality | Byte equality is faster but makes canonically equivalent sequences unequal |
+| Concatenation | Validate total byte length and normalize boundary result to NFC | Boundary normalization can require copying and extra allocation |
+| ABI | Opaque handle with explicit owned/borrowed transfer rules | Pointer+length is insufficient without owner/lifetime contract |
+
+## Proposed semantic rules (not frozen)
+
+- String values are immutable.
+- Runtime representation stores valid UTF-8 and an explicit byte length; it is not implicitly NUL-terminated.
+- Construction validates UTF-8 and applies the selected normalization policy.
+- Equality compares normalized Unicode scalar sequences, not locale-sensitive collation.
+- Concatenation creates a new owned value, checks overflow and maximum allocation, and preserves the selected normalization invariant.
+- Indexing/slicing semantics are deferred; byte offsets must never be silently treated as character indexes.
+- Native ABI must specify who allocates, who releases, whether a value is borrowed, and how long it remains valid.
+
+These are design candidates only. The language owner must approve the semantic contract and ABI before implementation. No MXBC v2 type ID or opcode is added by this proposal.

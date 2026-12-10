@@ -112,6 +112,37 @@ class NativeSemanticCoreV06Tests(unittest.TestCase):
             with self.subTest(replacements=replacements):
                 self.assertEqual(analyze_source_v06(mutated, "en")["semantic_digest"], expected)
 
+    def test_generated_identifier_property_corpus(self):
+        source = FIXTURES["en"]
+        expected = analyze_source_v06(source, "en")["semantic_digest"]
+        for index in range(20):
+            mutated = source
+            replacements = (
+                ("increment", f"step_{index}"),
+                ("value", f"arg_{index}"),
+                ("main", f"entry_{index}"),
+                ("total", f"sum_{index}"),
+                ("index", f"cursor_{index}"),
+                ("extra", f"counter_{index}"),
+            )
+            for old_name, new_name in replacements:
+                mutated = mutated.replace(old_name, new_name)
+            with self.subTest(index=index):
+                self.assertEqual(analyze_source_v06(mutated, "en")["semantic_digest"], expected)
+
+    def test_semantic_operator_mutations_change_digest(self):
+        source = FIXTURES["en"]
+        changed_arithmetic = source.replace("value + 1", "value - 1")
+        changed_comparison = source.replace("total == 7", "total > 7")
+        expected = analyze_source_v06(source, "en")["semantic_digest"]
+        self.assertNotEqual(analyze_source_v06(changed_arithmetic, "en")["semantic_digest"], expected)
+        self.assertNotEqual(analyze_source_v06(changed_comparison, "en")["semantic_digest"], expected)
+
+    def test_string_remains_unsupported_in_v06(self):
+        bad = 'fn main() -> Int { let text: String = "hello" return 42 }'
+        with self.assertRaises(SemanticCoreV06Error):
+            compile_source_v06(bad, "en")
+
     def test_mutation_corpus_keeps_digests_deterministic(self):
         source = FIXTURES["en"]
         for prefix in ("", "# comment\n", "\n# another comment\n"):
