@@ -752,6 +752,74 @@ fn main() -> Int:
         self.assertIn("V04-TYPE-ASSIGN-001", codes)
         self.assertNotIn("V04-FLOW-UNINITIALIZED-001", codes)
 
+    def test_untyped_late_declaration_infers_from_consistent_branch_assignments(self):
+        source = """fn main() -> Int:
+    let result
+    if true:
+        result = 11
+    else:
+        result = 22
+    return result
+"""
+        result = compile_native_v04(source, "en", entry="main")
+        self.assertEqual(result.compiler_result, "SUCCESS")
+        self.assertTrue(any(item["name"] == "result"
+                            and item["type"] == "Int"
+                            and item["inference"] == "branch_assignments"
+                            for item in result.native_ast.inferred_declarations))
+
+    def test_untyped_late_declaration_rejects_branch_type_conflict(self):
+        source = """fn main() -> Int:
+    let result
+    if true:
+        result = 11
+    else:
+        result = true
+    return 0
+"""
+        with self.assertRaises(NativeV04Error) as caught:
+            compile_native_v04(source, "en", entry="main")
+        self.assertIn("V04-INFERENCE-BRANCH-CONFLICT-001",
+                      {item.code for item in caught.exception.diagnostics})
+
+    def test_untyped_late_declaration_with_one_missing_branch_is_not_definitely_assigned(self):
+        source = """fn main() -> Int:
+    let result
+    if true:
+        result = 11
+    else:
+        let other: Int = 2
+    return result
+"""
+        with self.assertRaises(NativeV04Error) as caught:
+            compile_native_v04(source, "en", entry="main")
+        self.assertIn("V04-FLOW-UNINITIALIZED-001",
+                      {item.code for item in caught.exception.diagnostics})
+
+    def test_untyped_late_declaration_infers_function_result_from_forward_signature(self):
+        source = """fn main() -> Int:
+    let result
+    if true:
+        result = make_value()
+    else:
+        result = 2
+    return result
+fn make_value() -> Int:
+    return 9
+"""
+        result = compile_native_v04(source, "en", entry="main")
+        self.assertEqual(result.compiler_result, "SUCCESS")
+
+    def test_untyped_late_declaration_supports_mutable_update_inference(self):
+        source = """fn main() -> Int:
+    let value
+    value = 1
+    value = value + 1
+    return value
+"""
+        result = compile_native_v04(source, "en", entry="main")
+        self.assertEqual(result.compiler_result, "SUCCESS")
+
 
 if __name__ == "__main__":
     unittest.main()
