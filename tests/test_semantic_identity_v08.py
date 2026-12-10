@@ -28,7 +28,7 @@ FIXTURES = {
     "bn": (ROOT / "examples/semantic_core_v06/bengali.atom").read_text(encoding="utf-8"),
     "ar": (ROOT / "examples/semantic_core_v06/arabic.atom").read_text(encoding="utf-8"),
 }
-GENERATOR_VERSION = "ATOM-PROP-V08-1"
+GENERATOR_VERSION = "ATOM-PROP-V08-2"  # kept in sync with mx.v08_property_campaign
 
 
 class SemanticIdentityV08Tests(unittest.TestCase):
@@ -76,28 +76,51 @@ class SemanticIdentityV08Tests(unittest.TestCase):
         self.assertEqual(len(set(outputs)), 1)
 
     def test_1000_seeded_generated_programs_match_reference_and_vm(self):
-        rng = random.Random(20261210)
-        evidence = []
-        for seed in range(1000):
-            value = rng.randint(-100000, 100000)
-            delta = rng.randint(-1000, 1000)
-            expected = value + delta
-            source = f"fn main() -> Int {{ return {value} + ({delta}) }}"
-            compiled = compile_source_v06(source, "en")
-            actual = run_mxbc_v2(compiled.mxbc)["value"]
-            reference = value + delta
-            self.assertEqual(actual, reference, f"seed={seed}, source={source}")
-            evidence.append({
-                "seed": seed, "generator_version": GENERATOR_VERSION,
-                "input_program": source, "expected_result": expected,
-                "actual_compiler_result": "MXBC_V2_VERIFIED",
-                "vm_output": actual, "reference_output": reference,
-                "minimized_counterexample": None,
-            })
+        """The campaign now carries the v0.8 identity and determinism evidence.
+
+        Every case is compiled through the v0.8 compiler entry point twice, so
+        the artifact records the canonical semantic digest, the canonical byte
+        hash, the MXBC digest and the double-compile determinism verdict next to
+        the input, the expected result and the actual VM result.
+        """
+        from mx.v08_property_campaign import RECORD_FIELDS, run_campaign
+        result = run_campaign(count=1000, write_artifact=True)
+        self.assertEqual(len(result.records), 1000)
+        self.assertEqual(result.failures, ())
+        for record in result.records:
+            self.assertEqual(record["actual_result"], record["expected_result"],
+                             f"seed={record['seed']}, source={record['input_program']}")
+            self.assertEqual(record["status"], "PASS")
+            self.assertTrue(record["canonical_semantic_digest"].startswith("ATOM.SEMANTIC.V1:"))
+            self.assertTrue(record["provenance_digest"].startswith("ATOM.PROVENANCE.V1:"))
+            self.assertEqual(len(record["mxbc_sha256"]), 64)
+            self.assertTrue(record["determinism"]["semantic_digest_stable"])
+            self.assertTrue(record["determinism"]["canonical_bytes_stable"])
+            self.assertTrue(record["determinism"]["bytecode_stable"])
+            self.assertTrue(record["determinism"]["vm_output_stable"])
+            self.assertIsNone(record["minimized_counterexample"])
         target = ROOT / "artifacts" / "v08-property-campaign.jsonl"
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text("".join(json.dumps(item, sort_keys=True) + "\n" for item in evidence), encoding="utf-8")
-        self.assertEqual(len(evidence), 1000)
+        lines = target.read_text(encoding="utf-8").splitlines()
+        self.assertEqual(len(lines), 1000)
+        first = json.loads(lines[0])
+        for field in RECORD_FIELDS:
+            self.assertIn(field, first)
+
+    def test_property_campaign_is_reproducible_and_can_minimize_a_failure(self):
+        from mx.v08_property_campaign import minimize_counterexample, run_campaign
+        first = run_campaign(count=25, write_artifact=False)
+        second = run_campaign(count=25, write_artifact=False)
+        self.assertEqual([item["input_program"] for item in first.records],
+                         [item["input_program"] for item in second.records])
+        self.assertEqual([item["canonical_semantic_digest"] for item in first.records],
+                         [item["canonical_semantic_digest"] for item in second.records])
+        self.assertEqual([item["mxbc_sha256"] for item in first.records],
+                         [item["mxbc_sha256"] for item in second.records])
+        minimized = minimize_counterexample(41, 7, reference_offset=1)
+        self.assertIsNotNone(minimized)
+        self.assertTrue(minimized["reproducible"])
+        self.assertNotEqual(minimized["actual_result"],
+                            minimized["expected_result"] + minimized["reference_offset"])
 
 
     def test_semantic_call_edges_match_cfg_and_decoded_mxbc_calls(self):
