@@ -862,6 +862,52 @@ fn make_value() -> Int:
         self.assertEqual(diagnostic.location.start_utf8,
                          len(source[:source.index("false")].encode("utf-8")))
 
+    def test_same_multiple_semantic_errors_are_collected_in_all_three_languages(self):
+        sources = {
+            "en": """fn main() -> Int:
+    let first: Int = "one"
+    let second: Int = "two"
+    return 0
+""",
+            "bn": """কাজ main() -> পূর্ণসংখ্যা:
+    ধরি first: পূর্ণসংখ্যা = "one"
+    ধরি second: পূর্ণসংখ্যা = "two"
+    ফেরত 0
+""",
+            "ar": """دالة main() -> عدد_صحيح:
+    متغير first: عدد_صحيح = "one"
+    متغير second: عدد_صحيح = "two"
+    أرجع 0
+""",
+        }
+        for language, source in sources.items():
+            with self.subTest(language=language):
+                with self.assertRaises(NativeV04Error) as caught:
+                    parse_native_v04(source, language)
+                self.assertEqual(len(caught.exception.diagnostics), 2)
+                self.assertTrue(all(item.phase == "semantic"
+                                    for item in caught.exception.diagnostics))
+
+    def test_conditional_expression_type_inference_runs_in_all_three_languages(self):
+        sources = {
+            "en": """fn main() -> Int:
+    let value = 1 == 1 ? 11 : 22
+    return value
+""",
+            "bn": """কাজ main() -> পূর্ণসংখ্যা:
+    ধরি value = ১ == ১ ? ১১ : ২২
+    ফেরত value
+""",
+            "ar": """دالة main() -> عدد_صحيح:
+    متغير value = ١ == ١ ? ١١ : ٢٢
+    أرجع value
+""",
+        }
+        for language, source in sources.items():
+            with self.subTest(language=language):
+                result = compile_native_v04(source, language, entry="main")
+                self.assertEqual(result.compiler_result, "SUCCESS")
+
 
 if __name__ == "__main__":
     unittest.main()
