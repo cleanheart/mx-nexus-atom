@@ -222,6 +222,116 @@ fn main() -> Int:
         self.assertEqual(result.native_ast.inferred_declarations[0]["inference"], "for_initializer")
         self.assertEqual(result.native_ast.inferred_declarations[0]["type"], "Int")
 
+    def test_call_result_inference_and_nested_shadowing_execute_in_all_languages(self):
+        sources = {
+            "en": """fn inc(x: Int) -> Int:
+    return x + 1
+fn main() -> Int:
+    let total = inc(1)
+    if true:
+        let total = total + 1
+        return total
+    else:
+        return 0
+""",
+            "bn": """কাজ inc(x: পূর্ণসংখ্যা) -> পূর্ণসংখ্যা:
+    ফেরত x + 1
+কাজ main() -> পূর্ণসংখ্যা:
+    ধরি total = inc(1)
+    যদি সত্য:
+        ধরি total = total + 1
+        ফেরত total
+    নাহলে:
+        ফেরত ০
+""",
+            "ar": """دالة inc(x: عدد_صحيح) -> عدد_صحيح:
+    أرجع x + ١
+دالة main() -> عدد_صحيح:
+    متغير total = inc(١)
+    إذا صحيح:
+        متغير total = total + ١
+        أرجع total
+    وإلا:
+        أرجع ٠
+""",
+        }
+        for language, source in sources.items():
+            with self.subTest(language=language):
+                result, value = execute_native_v04(source, language, entry="main")
+                self.assertEqual(value["value"], 3)
+                self.assertEqual(result.native_ast.inferred_declarations[0]["type"], "Int")
+
+    def test_while_loop_flow_executes_in_all_three_languages(self):
+        sources = {
+            "en": """fn main() -> Int:
+    let total: Int = 0
+    let i: Int = 0
+    while i < 3:
+        total = total + i
+        i = i + 1
+    return total
+""",
+            "bn": """কাজ main() -> পূর্ণসংখ্যা:
+    ধরি total: পূর্ণসংখ্যা = ০
+    ধরি i: পূর্ণসংখ্যা = ০
+    যতক্ষণ i < ৩:
+        total = total + i
+        i = i + ১
+    ফেরত total
+""",
+            "ar": """دالة main() -> عدد_صحيح:
+    متغير total: عدد_صحيح = ٠
+    متغير i: عدد_صحيح = ٠
+    طالما i < ٣:
+        total = total + i
+        i = i + ١
+    أرجع total
+""",
+        }
+        for language, source in sources.items():
+            with self.subTest(language=language):
+                _, value = execute_native_v04(source, language, entry="main")
+                self.assertEqual(value["value"], 3)
+
+    def test_multiple_semantic_errors_are_recovered_in_all_languages(self):
+        sources = {
+            "en": """fn main() -> Int:
+    let a: Int = true
+    let b: Bool = 1
+    return 0
+""",
+            "bn": """কাজ main() -> পূর্ণসংখ্যা:
+    ধরি a: পূর্ণসংখ্যা = সত্য
+    ধরি b: বুলিয়ান = ১
+    ফেরত ০
+""",
+            "ar": """دالة main() -> عدد_صحيح:
+    متغير a: عدد_صحيح = صحيح
+    متغير b: منطقي = ١
+    أرجع ٠
+""",
+        }
+        for language, source in sources.items():
+            with self.subTest(language=language):
+                with self.assertRaises(NativeV04Error) as caught:
+                    parse_native_v04(source, language)
+                self.assertEqual(len(caught.exception.diagnostics), 2)
+                self.assertEqual(
+                    [item.location.line for item in caught.exception.diagnostics],
+                    [2, 3],
+                )
+
+    def test_mutable_variable_update_type_conflict_is_rejected(self):
+        source = """fn main() -> Int:
+    let count = 1
+    count = true
+    return 0
+"""
+        with self.assertRaises(NativeV04Error) as caught:
+            parse_native_v04(source, "en")
+        self.assertIn("V04-TYPE-ASSIGN-001",
+                      {item.code for item in caught.exception.diagnostics})
+
     def test_unannotated_string_is_inferred_but_backend_reports_unsupported(self):
         source = 'fn main() -> Int:\n    let label = "mx"\n    return 1\n'
         ast = parse_native_v04(source, "en")
