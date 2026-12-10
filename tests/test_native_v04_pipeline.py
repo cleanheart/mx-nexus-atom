@@ -210,17 +210,33 @@ fn main() -> Int:
         self.assertEqual(value["value"], 40)
         self.assertEqual(result.native_ast.inferred_declarations[0]["type"], "Int")
 
-    def test_unannotated_for_initializer_is_inferred_and_executes(self):
-        source = """fn main() -> Int:
+    def test_unannotated_for_initializer_is_inferred_and_executes_all_languages(self):
+        sources = {
+            "en": """fn main() -> Int:
     let total: Int = 0
     for (let i = 0; i < 5; i = i + 1):
         total = total + i
     return total
-"""
-        result, value = execute_native_v04(source, "en", entry="main")
-        self.assertEqual(value["value"], 10)
-        self.assertEqual(result.native_ast.inferred_declarations[0]["inference"], "for_initializer")
-        self.assertEqual(result.native_ast.inferred_declarations[0]["type"], "Int")
+""",
+            "bn": """কাজ main() -> পূর্ণসংখ্যা:
+    ধরি total: পূর্ণসংখ্যা = ০
+    প্রতিবার (ধরি i = ০; i < ৫; i = i + ১):
+        total = total + i
+    ফেরত total
+""",
+            "ar": """دالة main() -> عدد_صحيح:
+    متغير total: عدد_صحيح = ٠
+    لكل (متغير i = ٠; i < ٥; i = i + ١):
+        total = total + i
+    أرجع total
+""",
+        }
+        for language, source in sources.items():
+            with self.subTest(language=language):
+                result, value = execute_native_v04(source, language, entry="main")
+                self.assertEqual(value["value"], 10)
+                self.assertEqual(result.native_ast.inferred_declarations[0]["inference"], "for_initializer")
+                self.assertEqual(result.native_ast.inferred_declarations[0]["type"], "Int")
 
     def test_call_result_inference_and_nested_shadowing_execute_in_all_languages(self):
         sources = {
