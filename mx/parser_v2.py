@@ -19,7 +19,7 @@ _SYMBOLS = frozenset({"->", "==", "!=", "<", "<=", ">", ">=", "+", "-", "*", "/"
 
 
 class Parser:
-    def __init__(self, source: str):
+    def __init__(self, source: str, *, recover=False):
         try:
             self.tokens = lex_v2(source)
         except LexError:
@@ -27,6 +27,8 @@ class Parser:
         self.source = source
         self.index = 0
         self.last = self.tokens[0]
+        self.recover = recover
+        self.errors = []
 
     @property
     def current(self):
@@ -94,7 +96,20 @@ class Parser:
         if self.current.kind != "EOF":
             start = self.current.start
         while self.current.kind != "EOF":
-            functions.append(self.function())
+            try:
+                functions.append(self.function())
+            except ParseError as exc:
+                if not self.recover:
+                    raise
+                self.errors.append(exc)
+                failed_line = self.current.line
+                while self.current.kind != "EOF":
+                    if (self.current.kind == "IDENT" and self.current.text == "fn"
+                            and self.current.column == 1
+                            and self.current.line > failed_line):
+                        break
+                    self.advance()
+                self.separators()
             self.separators()
         if not functions:
             raise ParseError("Program must declare at least one function", self.source, start, start)
@@ -138,8 +153,22 @@ class Parser:
         while not self.accept("}"):
             if self.current.kind == "EOF":
                 raise ParseError("Unclosed block: expected '}'", self.source, self.current.start, self.current.end)
-            statements.append(self.statement())
-            self.separators()
+            try:
+                statements.append(self.statement())
+            except ParseError as exc:
+                if not self.recover:
+                    raise
+                self.errors.append(exc)
+                failed_index = self.index
+                while (self.current.kind != "EOF"
+                       and not (self.current.kind == "SYMBOL" and self.current.text == "}")):
+                    if self.current.kind == "NEWLINE":
+                        self.advance()
+                        break
+                    self.advance()
+                if self.index == failed_index and self.current.kind != "EOF":
+                    self.advance()
+                self.separators()
         return self._mark(Block(tuple(statements)), opening.start, self.last.end)
 
     def statement(self):
@@ -282,3 +311,11 @@ def _definitely_returns(statements):
                 and _definitely_returns(statement.else_block.statements)):
             return True
     return False
+
+
+
+def parse_v2_recovering(source: str):
+    """Return a partial AST plus independent syntax errors without changing parse_v2."""
+    parser = Parser(source, recover=True)
+    program = parser.parse()
+    return program, tuple(parser.errors)
