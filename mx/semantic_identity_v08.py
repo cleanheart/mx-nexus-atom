@@ -1,6 +1,13 @@
 """Versioned semantic identity and source provenance domains for ATOM v0.8.
 
 This module is additive: v0.6 remains the authoritative parser/typechecker/backend.
+
+Public error contract (frozen for v0.8):
+
+* analyze_identity_v08 and compile_source_v08 raise SemanticIdentityError for
+  every rejection, including recursion and malformed graph input.
+* The graph module (mx.graph_hardening_v08) raises GraphValidationError for
+  every malformed graph input. It never raises a built-in TypeError.
 """
 from __future__ import annotations
 
@@ -14,10 +21,11 @@ from .semantic_core_v06 import analyze_source_v06
 SCHEMA = "ATOM.SEMANTIC.IDENTITY"
 VERSION = 1
 DOMAINS = ("Program", "Function", "ASTNode", "Binding", "Scope", "Type", "CallEdge")
+V08_RECURSION_POLICY = "REJECT_DIRECT_AND_INDIRECT_RECURSION_V08"
 
 
 class SemanticIdentityError(ValueError):
-    pass
+    """Declared public error type of the v0.8 semantic identity entry points."""
 
 
 def _validate_json(value, path="$"):
@@ -84,6 +92,21 @@ def domain_digest(domain: str, record: dict) -> str:
     return "ATOM.ID.V1." + domain.upper() + ":" + hashlib.sha256(raw).hexdigest()
 
 
+def enforce_recursion_policy_v08(vertex_count: int, edges):
+    """Apply the v0.8 recursion policy to a call graph.
+
+    Returns the strongly connected components of an accepted (acyclic) graph.
+    Direct and indirect recursion are rejected. Malformed graph input is
+    rejected as well; both cases raise the declared public error type
+    SemanticIdentityError, so the entry points keep one deterministic contract.
+    """
+    from .graph_hardening_v08 import reject_recursive_graph, GraphValidationError
+    try:
+        return reject_recursive_graph(vertex_count, edges)
+    except GraphValidationError as exc:
+        raise SemanticIdentityError(str(exc)) from exc
+
+
 @dataclass(frozen=True)
 class SemanticIdentityV08:
     canonical: bytes
@@ -91,6 +114,7 @@ class SemanticIdentityV08:
     provenance_digest: str
     identities: tuple[tuple[str, str], ...]
     call_edges: tuple[tuple[int, int], ...]
+    function_count: int = 0
 
 
 def analyze_identity_v08(source: str, language: str = "en") -> SemanticIdentityV08:
@@ -115,11 +139,7 @@ def analyze_identity_v08(source: str, language: str = "en") -> SemanticIdentityV
     for index, function in enumerate(core["program"].functions):
         current_function = [index]
         walk(function.body)
-    from .graph_hardening_v08 import reject_recursive_graph, GraphValidationError
-    try:
-        reject_recursive_graph(len(names), edges)
-    except GraphValidationError as exc:
-        raise SemanticIdentityError(str(exc)) from exc
+    enforce_recursion_policy_v08(len(names), edges)
     edge_records = [{"caller": a, "callee": b} for a, b in sorted(edges)]
     entities = []
     function_ids = [item["function_id"] for item in model["functions"]]
@@ -147,18 +167,40 @@ def analyze_identity_v08(source: str, language: str = "en") -> SemanticIdentityV
         canonical_serialize(provenance_record, domain="Program")
     ).hexdigest()
     return SemanticIdentityV08(canonical, semantic_digest, provenance_digest,
-                               tuple(entities), tuple(sorted(edges)))
+                               tuple(entities), tuple(sorted(edges)), len(names))
 
 
 @dataclass(frozen=True)
 class SemanticBuildV08:
     core_build: object
     identity: SemanticIdentityV08
+    recursion_policy: str = V08_RECURSION_POLICY
+    graph_components: tuple = ()
 
 
 def compile_source_v08(source: str, language: str = "en", entry: str | None = None) -> SemanticBuildV08:
-    """Reject recursive call graphs before allowing the v0.6 backend to emit an artifact."""
+    """v0.8 compiler entry point.
+
+    Frozen step order:
+
+    1. semantic identity analysis (canonical record, domain-separated digests),
+    2. recursion policy enforcement through the iterative SCC guard, executed
+       by this entry point itself and always before any artifact is emitted,
+    3. artifact emission through the unchanged v0.6 backend.
+
+    Every rejection raises the declared public error type SemanticIdentityError.
+    """
     identity = analyze_identity_v08(source, language)
+    components = enforce_recursion_policy_v08(identity.function_count, identity.call_edges)
     from .semantic_core_v06 import compile_source_v06
     build = compile_source_v06(source, language, entry)
-    return SemanticBuildV08(core_build=build, identity=identity)
+    return SemanticBuildV08(core_build=build, identity=identity,
+                            graph_components=tuple(components))
+
+
+def execute_source_v08(source: str, language: str = "en", entry: str | None = None, args=()):
+    """Compile through the v0.8 entry point and execute on the unchanged MXBC v2 VM."""
+    from .runtime_mxbc_v2 import run_mxbc_v2
+    build = compile_source_v08(source, language, entry)
+    result = run_mxbc_v2(build.core_build.mxbc, args=args)
+    return build, result
