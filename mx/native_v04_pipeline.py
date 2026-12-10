@@ -355,7 +355,7 @@ def _reject_uninitialized_declarations(source, language):
         visible = raw.rstrip("\\r\\n")
         translated = _translate(visible, language)
         match = re.match(
-            r"^\\s*(?:let|const)\\s+([^\\s:=]+)(?:\\s*:\\s*(?:Int|Bool|String))?\\s*(?:#.*)?$",
+            r"^\s*(?:let|const)\s+([^\s:=]+)(?:\s*:\s*(?:Int|Bool|String))?\s*(?:#.*)?$",
             translated,
         )
         if match:
