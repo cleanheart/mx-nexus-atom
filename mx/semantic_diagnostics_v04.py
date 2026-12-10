@@ -46,6 +46,40 @@ def collect_semantic_diagnostics_v04(program, source_map, diagnostic_bag=None):
     def binding(scopes, name):
         return next((scope[name] for scope in reversed(scopes) if name in scope), None)
 
+    def constant_value(expr, scopes):
+        if isinstance(expr, IntLiteral):
+            return expr.value
+        if isinstance(expr, BoolLiteral):
+            return expr.value
+        if isinstance(expr, Name):
+            found = binding(scopes, expr.identifier)
+            return found.get("constant_value") if found else None
+        if isinstance(expr, Unary):
+            value = constant_value(expr.operand, scopes)
+            if isinstance(value, int) and expr.operator == "-":
+                return -value
+            return None
+        if isinstance(expr, Binary):
+            left = constant_value(expr.left, scopes)
+            right = constant_value(expr.right, scopes)
+            if left is None or right is None:
+                return None
+            try:
+                if expr.operator == "+": return left + right
+                if expr.operator == "-": return left - right
+                if expr.operator == "*": return left * right
+                if expr.operator == "/" and right != 0: return left // right
+                if expr.operator == "%" and right != 0: return left % right
+                if expr.operator == "==": return left == right
+                if expr.operator == "!=": return left != right
+                if expr.operator == "<": return left < right
+                if expr.operator == "<=": return left <= right
+                if expr.operator == ">": return left > right
+                if expr.operator == ">=": return left >= right
+            except (TypeError, ZeroDivisionError):
+                return None
+        return None
+
     def infer(expr, scopes, function_name):
         if isinstance(expr, IntLiteral):
             return "Int"
@@ -173,6 +207,7 @@ def collect_semantic_diagnostics_v04(program, source_map, diagnostic_bag=None):
                     local[node.name] = {
                         "type": declared, "mutable": not is_const(node.span),
                         "initialized": True,
+                        "constant_value": constant_value(node.value, scopes),
                     }
             elif isinstance(node, Assign):
                 target = binding(scopes, node.name)
@@ -192,6 +227,11 @@ def collect_semantic_diagnostics_v04(program, source_map, diagnostic_bag=None):
                          node.span)
                 elif actual is not None:
                     target["initialized"] = True
+                    value = constant_value(node.value, scopes)
+                    if value is None:
+                        target.pop("constant_value", None)
+                    else:
+                        target["constant_value"] = value
             elif isinstance(node, Return):
                 actual = infer(node.value, scopes, fn_name)
                 if actual is not None and actual != return_type:
@@ -247,6 +287,7 @@ def collect_semantic_diagnostics_v04(program, source_map, diagnostic_bag=None):
                         loop_scope[initializer.name] = {
                             "type": declared, "mutable": not is_const(initializer.span),
                             "initialized": True,
+                            "constant_value": constant_value(initializer.value, scopes),
                         }
                 elif isinstance(initializer, Assign):
                     target = binding(scopes, initializer.name)
@@ -260,6 +301,13 @@ def collect_semantic_diagnostics_v04(program, source_map, diagnostic_bag=None):
                     elif actual is not None and actual != target["type"]:
                         emit("V04-TYPE-FOR-INIT-002", "type",
                              "For initializer assignment type mismatch", initializer.span)
+                    elif actual is not None:
+                        target["initialized"] = True
+                        value = constant_value(initializer.value, scopes)
+                        if value is None:
+                            target.pop("constant_value", None)
+                        else:
+                            target["constant_value"] = value
                 condition = infer(node.condition, loop_scopes, fn_name)
                 if condition is not None and condition != "Bool":
                     emit("V04-TYPE-FOR-CONDITION-001", "type",
@@ -275,8 +323,21 @@ def collect_semantic_diagnostics_v04(program, source_map, diagnostic_bag=None):
                 elif update_type is not None and update_type != update_target["type"]:
                     emit("V04-TYPE-FOR-UPDATE-001", "type",
                          "For update type mismatch", node.update.span)
-                walk(node.body.statements, clone_scopes(loop_scopes),
-                     fn_name, return_type)
+                guaranteed_entry = constant_value(node.condition, loop_scopes) is True
+                body_scopes = clone_scopes(loop_scopes)
+                walk(node.body.statements, body_scopes, fn_name, return_type)
+                if guaranteed_entry:
+                    # A statically true first condition proves one body entry.
+                    # No break/continue nodes exist in this AST subset, so an
+                    # initialized outer binding remains initialized afterward.
+                    for base, body_state in zip(scopes, body_scopes):
+                        for name, binding_state in base.items():
+                            after_body = body_state.get(name, binding_state)
+                            binding_state["initialized"] = after_body.get("initialized", False)
+                            if "constant_value" in after_body:
+                                binding_state["constant_value"] = after_body["constant_value"]
+                            else:
+                                binding_state.pop("constant_value", None)
             else:
                 emit("V04-STMT-UNSUPPORTED-001", "unsupported",
                      f"Unsupported statement {type(node).__name__}", getattr(node, "span", None))
