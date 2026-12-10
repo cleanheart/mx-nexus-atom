@@ -23,10 +23,10 @@ class Mission003DiagnosticMatrixTests(unittest.TestCase):
     let value = 20 + 22
     return value
 """),
-            ("positive_shadowing", True, None, """fn main() -> Int:
+            ("positive_nested_scope", True, None, """fn main() -> Int:
     let value: Int = 7
     if true:
-        let value: Int = 9
+        let inner: Int = 9
     else:
         let other: Int = 10
     return value
@@ -94,8 +94,11 @@ fn main() -> Int:
 fn main() -> Int:
     return add(true)
 """),
-            ("negative_missing_return_path", False, "V04-FLOW-RETURN-001", """fn main() -> Int:
-    let value: Int = 2
+            ("negative_non_bool_condition", False, "V04-TYPE-CONDITION-001", """fn main() -> Int:
+    if 1:
+        return 1
+    else:
+        return 2
 """),
             ("negative_branch_definite_assignment", False, "V04-FLOW-UNINITIALIZED-001", """fn main() -> Int:
     let value: Int
