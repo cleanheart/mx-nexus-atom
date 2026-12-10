@@ -21,6 +21,7 @@ from .parser_v2 import parse_v2
 from .semantic_core_v04 import analyze_native, SemanticCoreError
 from .bytecode_v2 import encode_mxbc_v2, decode_mxbc_v2
 from .runtime_mxbc_v2 import run_mxbc_v2
+from .source_map_v04 import SourceMapV04
 
 
 @dataclass(frozen=True)
@@ -64,6 +65,7 @@ class NativeProgramV04:
     canonical_program: object
     sacred_references: tuple[SacredVocabularyReference, ...]
     inferred_declarations: tuple[dict, ...] = ()
+    source_map: object = None
 
 
 @dataclass(frozen=True)
@@ -350,11 +352,27 @@ def parse_native_v04(source, language="en"):
             _check_immutable_bindings(canonical, _const_source_lines(executable_source, language),
                                       lowered.generated_to_original_line)
         else:
-            canonical, _ = parse_native(executable_source, language)
+            canonical, lowered = parse_native(executable_source, language)
+        original_source_map = SourceMapV04.from_text_diff(source, lowered.text)
     except Exception as exc:
-        raise NativeV04Error("V04-PARSE-002", str(exc)) from exc
+        location = None
+        try:
+            failed_lowering = lower_indentation_source(executable_source, language)
+            error_map = SourceMapV04.from_text_diff(source, failed_lowering.text)
+            if hasattr(exc, "start") and hasattr(exc, "end"):
+                location = error_map.map_span(exc.start, exc.end)
+            elif hasattr(exc, "line") and hasattr(exc, "column"):
+                line_text = source.splitlines()[max(0, exc.line - 1)] if source.splitlines() else ""
+                offset = sum(len(item) + 1 for item in source.splitlines()[:max(0, exc.line - 1)])
+                location = SourceMapV04.identity(source).map_span(
+                    min(len(source), offset + max(0, exc.column - 1)),
+                    min(len(source), offset + max(0, exc.column))
+                )
+        except Exception:
+            location = None
+        raise NativeV04Error("V04-PARSE-002", str(exc), location=location) from exc
     return NativeProgramV04(language, executable_source, canonical, tuple(refs),
-                            inferred_declarations)
+                            inferred_declarations, original_source_map)
 
 
 def compile_native_v04(source, language="en", entry=None):
@@ -385,8 +403,16 @@ def compile_native_v04(source, language="en", entry=None):
         semantic = replace(semantic, semantic_ir=semantic_ir,
                            semantic_digest=hashlib.sha256(encoded).hexdigest())
     except SemanticCoreError as exc:
+        location = exc.span
+        if exc.span is not None and native_ast.source_map is not None:
+            try:
+                location = native_ast.source_map.map_utf8_span(
+                    exc.span.start_offset, exc.span.end_offset
+                )
+            except (ValueError, AttributeError):
+                location = None
         raise NativeV04Error("V04-SEMANTIC-UNSUPPORTED" if exc.category == "unsupported" else "V04-SEMANTIC-001",
-                             exc.message, location=exc.span,
+                             exc.message, location=location,
                              hint="Resolve the semantic diagnostic before compilation.") from exc
     try:
         cfg, _ = compile_native(native_ast.executable_source, language, entry=entry)
