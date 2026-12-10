@@ -541,7 +541,7 @@ def parse_native_v04(source, language="en"):
     )
     original_map = SourceMapV04.compose(original_map, uninitialized_map)
 
-    diagnostic_bag = DiagnosticBagV04()
+    diagnostic_bag = DiagnosticBagV04(original_map)
     before_inference = executable_source
     executable_source, inferred_declarations, has_string_inference = _infer_unannotated_declarations(
         executable_source, language, source_map=original_map, diagnostic_bag=diagnostic_bag
