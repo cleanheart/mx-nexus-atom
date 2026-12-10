@@ -219,11 +219,19 @@ The 666/666 figure is VERIFIED from the Run #443 job log, not merely copied as a
 - No Production Compiler/VM, MXBC contract, release, deployment, or production promotion was changed by this documentation mission.
 - Merge status: **NOT AUTHORIZED**. Owner approval is required before any merge or promotion.
 
-## 13. Documentation correction and next exact-head requirement
+## 13. Documentation correction and exact-head evidence history
 
-The prior version of this report incorrectly stated that the final report commit still awaited exact-head CI. That statement is now replaced by the verified fact that Run #443 completed successfully on the exact then-current branch HEAD `ad862cca2b744a70711405e4238f7ca838499033`.
+The prior report incorrectly stated that the final report commit still awaited exact-head CI. That statement was inaccurate after Run #443 completed. It has been corrected.
 
-This correction itself creates a new documentation commit. The new commit must not be attributed to Run #443. A new GitHub Actions run must test the new report commit SHA exactly. Only after that run is completed SUCCESS, with branch HEAD equal to the run's `head_sha`, may this documentation-finalization mission be declared complete.
+- Run #443 / ID `48467214656` verified SHA `ad862cca2b744a70711405e4238f7ca838499033`, which matched branch HEAD at that time; full suite 666/666 passed.
+- The first documentation correction commit `8a1075280f2d42e97406a26d4c8806dc98bb244d` was then tested by Run #444 / ID `48469136377`.
+- Run #444 conclusion: SUCCESS; exact tested SHA and branch HEAD both `8a1075280f2d42e97406a26d4c8806dc98bb244d`.
+- Run #444 full suite: 666 tests, 666 passed, 0 failures/errors; log: `Ran 666 tests in 4.999s`, followed by `OK`.
+- Run #444 additional successful regression commands: 29, 17, 11, 13, 31, 14, and 4 tests, each ending `OK`.
+- Run #444 job: `compiler`, job ID `148888622645`, SUCCESS.
+- Run #444 URL: https://github.com/cleanheart/mx-nexus-atom/actions/runs/48469136377
 
-**Owner review status:** PREPARATION ONLY — awaiting final documentation commit's exact-head CI evidence.  
+The final documentation correction revision's own exact commit SHA and matching Exact-Head CI Run ID are recorded in PR #30's Owner Review Evidence section after that CI completes. The PR description is the live evidence index for that final revision; do not attribute Run #443 or #444 to a later commit.
+
+**Owner review status:** PREPARATION ONLY.  
 **Merge status:** NOT AUTHORIZED.
