@@ -268,9 +268,8 @@ def _infer_unannotated_declarations(source, language):
                 return UNKNOWN_DEPENDENCY
             return signature[1] if actual == signature[0] else None
         if re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", expr):
-            if expr in invalid_inference_names:
-                return UNKNOWN_DEPENDENCY
-            return visible.get(expr)
+            resolved = visible.get(expr)
+            return UNKNOWN_DEPENDENCY if resolved is UNKNOWN_DEPENDENCY else resolved
         comparison = re.search(r"(==|!=|<=|>=|<|>)", expr)
         if comparison:
             left, right = expr[:comparison.start()].strip(), expr[comparison.end():].strip()
