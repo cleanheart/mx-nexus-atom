@@ -58,6 +58,21 @@ class SourceMapV04Tests(unittest.TestCase):
         loc = mapping.map_span(5, 10)
         self.assertEqual((loc.start_char, loc.end_char), (5, 5))
 
+    def test_text_diff_maps_rewritten_keyword_to_original_token(self):
+        mapping = SourceMapV04.from_text_diff("কাজ main():", "fn main() {")
+        loc = mapping.map_span(0, 2)
+        self.assertEqual((loc.start_char, loc.end_char), (0, 3))
+
+    def test_utf8_span_maps_without_treating_bytes_as_characters(self):
+        mapping = SourceMapV04.identity("কx")
+        loc = mapping.map_utf8_span(3, 4)
+        self.assertEqual((loc.start_char, loc.end_char), (1, 2))
+
+    def test_utf8_span_rejects_split_multibyte_scalar(self):
+        mapping = SourceMapV04.identity("কx")
+        with self.assertRaises(ValueError):
+            mapping.map_utf8_span(1, 2)
+
     def test_empty_transformed_source_mapping(self):
         loc = SourceMapV04.identity("").map_span(0, 0)
         self.assertEqual((loc.start_char, loc.end_char), (0, 0))
