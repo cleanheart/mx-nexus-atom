@@ -1,0 +1,19 @@
+fn increment(value: Int) -> Int {
+  return value + 1
+}
+fn main() -> Int {
+  let total: Int = 0
+  for (let index: Int = 0; index < 3; index = index + 1) {
+    total = total + increment(index)
+  }
+  let extra: Int = 0
+  while (extra < 1) {
+    total = total + 1
+    extra = extra + 1
+  }
+  if (total == 7) {
+    return total
+  } else {
+    return 0
+  }
+}
