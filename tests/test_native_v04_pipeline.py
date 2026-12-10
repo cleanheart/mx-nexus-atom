@@ -55,7 +55,7 @@ class SacredNativeFrontendV04Tests(unittest.TestCase):
         self.assertEqual(executed.semantic_result.semantic_digest, result.semantic_result.semantic_digest)
 
     def test_compilation_result_contains_source_ast_semantic_and_artifact_integrity(self):
-        source = "fn main() -> Int:\\n    return 42\\n"
+        source = "fn main() -> Int:\n    return 42\n"
         result = compile_native_v04(source, "en", entry="main")
         import hashlib
         self.assertEqual(result.source_sha256, hashlib.sha256(source.encode("utf-8")).hexdigest())
@@ -67,14 +67,14 @@ class SacredNativeFrontendV04Tests(unittest.TestCase):
         self.assertIsNone(result.execution_result)
 
     def test_execution_result_is_attached_to_compilation_record(self):
-        source = "fn main() -> Int:\\n    return 42\\n"
+        source = "fn main() -> Int:\n    return 42\n"
         result, execution = execute_native_v04(source, "en", entry="main")
         self.assertEqual(result.execution_result, execution)
         self.assertEqual(result.execution_result["value"], 42)
 
     def test_sacred_reference_reports_byte_and_character_columns_separately(self):
         program = parse_native_v04(
-            "fn main() -> Int:\\n    الرَّحْمَٰنُ\\n    return 1\\n", "ar"
+            "fn main() -> Int:\n    الرَّحْمَٰنُ\n    return 1\n", "ar"
         )
         location = program.sacred_references[0].location
         self.assertEqual(location.column, 5)
