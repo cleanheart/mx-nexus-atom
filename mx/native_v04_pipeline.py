@@ -420,7 +420,7 @@ def _lower_uninitialized_declarations(source, language):
     return "".join(output), tuple(declarations)
 
 
-def _mark_uninitialized_ast(program, declarations):
+def _mark_uninitialized_ast(program, declarations, generated_to_original_line=()):
     """Restore uninitialized declaration semantics after parser placeholder lowering."""
     from .ast_v2 import Let, IfStatement, WhileStatement, ForStatement
 
@@ -431,7 +431,11 @@ def _mark_uninitialized_ast(program, declarations):
 
     def map_statement(node):
         if isinstance(node, Let):
-            key = (node.name, node.span.line if node.span else -1)
+            generated_line = node.span.line if node.span else -1
+            original_line = (generated_to_original_line[generated_line - 1]
+                             if 0 < generated_line <= len(generated_to_original_line)
+                             else generated_line)
+            key = (node.name, original_line)
             if key in targets:
                 return replace(node, value=None)
             return node
@@ -507,7 +511,7 @@ def parse_native_v04(source, language="en"):
     try:
         lowered = lower_indentation_source(executable_source, language)
         canonical = parse_v2(lowered.text)
-        canonical = _mark_uninitialized_ast(canonical, uninitialized_declarations)
+        canonical = _mark_uninitialized_ast(canonical, uninitialized_declarations, lowered.generated_to_original_line)
         original_source_map = SourceMapV04.from_text_diff(source, lowered.text)
     except Exception as exc:
         location = None
