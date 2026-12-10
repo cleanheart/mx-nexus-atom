@@ -630,14 +630,14 @@ fn main() -> Int:
                          len(source[:expected].encode("utf-8")))
         self.assertEqual(diagnostic.location.line, 3)
 
-    def test_function_without_return_is_rejected_by_semantic_phase(self):
+    def test_function_without_return_is_rejected_by_parser_return_analysis(self):
         source = """fn main() -> Int:
     let value: Int = 2
 """
         with self.assertRaises(NativeV04Error) as caught:
             compile_native_v04(source, "en", entry="main")
-        self.assertIn("V04-FLOW-RETURN-001",
-                      {item.code for item in caught.exception.diagnostics})
+        self.assertEqual(caught.exception.phase, "parser")
+        self.assertEqual(caught.exception.code, "V04-PARSE-002")
 
     def test_unreachable_statement_after_return_is_diagnosed(self):
         source = """fn main() -> Int:
