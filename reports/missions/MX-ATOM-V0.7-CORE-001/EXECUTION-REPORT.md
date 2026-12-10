@@ -1,0 +1,116 @@
+# MX-ATOM-V0.7-CORE-001 — Native Language Semantic Expansion
+
+Mission: MX-ATOM-V0.7-CORE-001
+Status: Gates A–D PASS for the explicitly tested Int/Bool subset and supplied Bengali/Arabic/English fixtures; EXPERIMENTAL / NOT FROZEN
+Branch: mission/atom-v0-7-core-001
+Base branch: mission/atom-v0-6-core-001
+Exact base SHA: 493866f1b975e3cd7db5a6f2fba001e25aa48354
+Owner: Clean Heart
+Coordinator: ChatGPT
+Repository: cleanheart/mx-nexus-atom
+
+## 1. Baseline and isolation
+
+V0.7 was branched from the V0.6 evidence-correction revision 493866f1b975e3cd7db5a6f2fba001e25aa48354. That base passed V0.6 Exact-Head CI Run #479 / ID 48483114666, tested SHA exactly 493866f1b975e3cd7db5a6f2fba001e25aa48354, 688/688.
+
+PR #32 was not merged. V0.7 targets the V0.6 feature branch through draft PR #33. Main, the v0.1 compiler/VM, and the frozen MXBC v2 contract were not modified. No release, deployment, production promotion, or permanent contract freeze occurred.
+
+## 2. Files created
+
+- mx/semantic_core_v07.py — V0.7 semantic contract wrapper, canonical call graph, direct/indirect recursion rejection, contract digest, V0.6 pipeline integration.
+- tests/test_semantic_core_v07.py — function, recursion, multilingual, scope, control-flow, artifact-integrity, and ATOM VM tests.
+- examples/self_hosting_v07/operator_and_function_contract_checker.atom — ATOM source containing the bounded operator type checker plus the new function-contract validator.
+- docs/architecture/atom-native-semantic-contract-v0.7.md — language contract, scope, recursion, control-flow and self-hosting design.
+- mx/string_model_v07.py — executable Python reference model for proposed String representation and ownership rules; not an ATOM VM type.
+- tests/test_string_model_v07.py — 12 executable reference-model conformance tests.
+- docs/design/string-v0.7-architecture.md — UTF-8, ownership, lifetime, immutability, builder, equality, concatenation, bounds and ABI proposal.
+- reports/missions/MX-ATOM-V0.7-CORE-001/EXECUTION-REPORT.md
+- reports/missions/MX-ATOM-V0.7-CORE-001/REVISION-HISTORY.md
+
+## 3. Gate A — Function semantics: PASS for tested subset
+
+The existing V0.6 AST and checker supply declarations, signatures, parameter and return types, call resolution, argument count/type checks, and return-path validation. V0.7 adds an explicit call graph whose nodes are function declaration ordinals and whose edges are caller/callee ordinals. Its digest excludes localized function spelling.
+
+Direct and indirect recursion are explicitly rejected before bytecode generation. This conservative policy remains until stack/resource behavior and recursive-call semantics are fully specified. Nonrecursive calls are supported.
+
+Tests cover successful calls, wrong argument count, wrong argument type, return-type mismatch, direct recursion, indirect recursion, and deterministic call-graph identity.
+
+## 4. Gate B — Binding and scope: PASS for tested subset
+
+The existing checker enforces lexical function, parameter, local, branch, while-body, and counted-loop scopes. Shadowing is forbidden: a local declaration cannot redeclare a visible ancestor binding. Duplicate functions/parameters/declarations, undefined names, and scope escape are rejected.
+
+V0.6 structural Binding IDs and Scope IDs remain the identity basis; localized identifier spelling and UTF-8 source spans remain provenance, not semantic identity. Tests verify diagnostics retain source spans and localized identifier changes do not alter semantic contract identity.
+
+## 5. Gate C — Control flow and type safety: PASS for supported constructs
+
+Supported: if/else, while, counted for, and return. The existing checker validates Bool conditions, assignment types across branches and loops, unreachable statements after a definite return, and reachable return paths. Both if/else branches must return to establish a definite return. Loops are not assumed to execute and cannot alone prove function return.
+
+Break and continue are not supported by the parser and are explicitly rejected before artifact generation. No support or CFG semantics for them is claimed.
+
+## 6. Gate D — Multilingual semantic verification: PASS for supplied corpus
+
+The existing Bengali, Arabic, and English fixtures cover function calls, arithmetic, comparisons, branches, while loops, and counted for loops. Additional nested-scope fixtures use distinct localized identifiers and converge to the same V0.7 semantic-contract digest. All three language fixtures compile to byte-identical MXBC v2 artifacts and execute to the same expected result.
+
+Negative fixtures verify undefined names and return type errors in all three language modes. Mixed-language reserved-token use is rejected. These tests establish equivalence only for the specified corpus and language constructs; arbitrary natural-language equivalence is not claimed.
+
+## 7. ATOM self-hosting progress
+
+The combined ATOM source preserves the operator type checker and adds validate_function_contract, which accepts only when actual/expected argument counts and return-type IDs match. Both functions are compiled through the existing ATOM compiler and executed in the existing VM. Positive and negative inputs are tested.
+
+This is one additional bounded ATOM-authored compiler component. It is not a self-hosted compiler. Python bootstrap remains authoritative; native artifact emission and reproducible self-build remain unimplemented.
+
+## 8. String architecture
+
+The proposal defines NFC-normalized UTF-8 storage with explicit byte length, immutable owned values, read-only borrowed views retaining an owner, a separate mutable builder, bounds-checked slices, bounded concatenation, allocation failure policy, equality, and a read-only ABI pair (const uint8_t *data, size_t byte_length).
+
+The executable Python reference model has 12 tests. They validate the proposal only, not an ATOM VM String runtime. No String opcode, type-table entry, MXBC v2 layout, or frozen contract was changed.
+
+## 9. Compiler integrity
+
+V0.7 validates its call graph before invoking the existing V0.6 pipeline:
+
+Source → AST → Semantic Model → Typed IR → Verified CFG → MXBC v2 → VM.
+
+Tests compare V0.7 and V0.6 MXBC bytes for the same source, verify multilingual artifact equality, and check source-map coverage. Invalid programs are rejected before artifact creation. The full repository CI continues to run the v0.1 compatibility and frozen MXBC v2 contract regressions. No formal semantic-preservation proof is claimed.
+
+## 10. CI evidence
+
+Successful V0.7 runs, each attributed only to its exact tested SHA:
+
+| Run | ID | Tested SHA | Full suite |
+|---|---|---|---|
+| #483 | 48483677880 | aafba6aa95bac327b3931e2554645dfd8e2a3095 | 697 passed |
+| #484 | 48483943090 | ff17103d620e0dd7ae0acd8b45591edbd9b0300f | 709 passed |
+| #485 | 48484008983 | 8de63fff9ffe1f7db60d9c089991df78d7297715 | 716 passed |
+| #489 | 48484352443 | 4dc55ec0541eea6c79d50c2da6b95bd1586be092 | 719 passed |
+
+All successful runs report 0 failed and 0 skipped. The latest completed implementation evidence before this report is Run #489. Run #490 will be the report-commit Exact-Head CI; its result must be recorded in a subsequent report revision only after it completes.
+
+Historical failed runs are retained:
+- Run #481 / ID 48483495160, tested SHA a2c704801493550c056681d92a4230272efcd307: call-graph traversal did not walk tuple roots and the ATOM function signature used unsupported multiline parameter syntax.
+- Run #482 / ID 48483596981, tested SHA 7fb1673e955c5394bad3b3d2054e7cc3cc5da788: ATOM function signature syntax remained invalid.
+- Run #486 / ID 48484209736, tested SHA 9891ab2bfee86366115a6fbc2a185f696af7d5cf: multilingual nested-scope fixtures used reserved type spellings from another language mode; mixed-language negative fixture was ineffective.
+- Run #487 / ID 48484250302, tested SHA e8dc3c8507f50d723b4adfd7e7d745a55bb439e6: same language-mode fixture issue remained.
+- Run #488 / ID 48484278698, tested SHA 8dc4b72bcad873102bb7aa12da4d9e4e98f6b1c0: only the ineffective mixed-language negative fixture remained.
+
+Each failed revision was superseded by a correction and a later successful run. Focused regression counts (29, 17, 11, 13, 31, 14, 4) overlap with the full suite and are not additive.
+
+## 11. Known limitations
+
+- Direct and indirect recursion are unsupported and rejected.
+- Break/continue are unsupported and rejected.
+- Int and Bool remain the only executable native VM types.
+- String is a Python reference model and design proposal, not a native ATOM runtime.
+- Function/Binding/Scope/Type identities remain experimental and unfrozen.
+- Multilingual equivalence is bounded to the tested grammar/corpus.
+- No formal semantic-preservation proof, arbitrary natural-language equivalence, native backend, or full self-hosted compiler exists.
+- Python bootstrap remains authoritative.
+
+## 12. PR and owner controls
+
+- PR #30: OPEN / DRAFT / UNMERGED.
+- PR #31: OPEN / DRAFT / UNMERGED.
+- PR #32: OPEN / DRAFT / UNMERGED.
+- PR #33: OPEN / DRAFT / UNMERGED; base is V0.6 branch at exact SHA 493866f1b975e3cd7db5a6f2fba001e25aa48354.
+- Main remains 7f2d7894e438123684e755031c279aa95191b69a.
+- No merge, release, deployment, production promotion, MXBC v2 change, or permanent contract freeze. Owner approval is required for any promotion.
