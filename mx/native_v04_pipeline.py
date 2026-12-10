@@ -404,6 +404,78 @@ def _infer_unannotated_declarations(source, language, source_map=None, diagnosti
     return "".join(output), tuple(inferred), has_string
 
 
+
+def _split_conditional_expression(expression):
+    """Split one non-nested condition ? yes : no expression, ignoring strings/parens."""
+    quote = None
+    escaped = False
+    depth = 0
+    question = None
+    colon = None
+    for index, char in enumerate(expression):
+        if quote:
+            if escaped:
+                escaped = False
+            elif char == "\\":
+                escaped = True
+            elif char == quote:
+                quote = None
+            continue
+        if char in ("'", '"'):
+            quote = char
+        elif char in "([{":
+            depth += 1
+        elif char in ")]}":
+            depth -= 1
+        elif depth == 0 and char == "?" and question is None:
+            question = index
+        elif depth == 0 and char == ":" and question is not None:
+            colon = index
+            break
+    if question is None or colon is None:
+        return None
+    condition = expression[:question].strip()
+    when_true = expression[question + 1:colon].strip()
+    when_false = expression[colon + 1:].strip()
+    if not condition or not when_true or not when_false:
+        return None
+    return condition, when_true, when_false
+
+
+def _lower_conditional_expressions(source, language):
+    """Lower v0.4 ternary initializers into branch assignments for typed-AST analysis."""
+    output = []
+    changed = False
+    for raw in source.splitlines(keepends=True):
+        ending = "\r\n" if raw.endswith("\r\n") else ("\n" if raw.endswith("\n") else "")
+        visible = raw[:-len(ending)] if ending else raw
+        translated = _translate(visible, language)
+        match = re.match(
+            r"^(\s*)let\s+([A-Za-z_][A-Za-z0-9_]*)(?:\s*:\s*(Int|Bool|String))?\s*=\s*(.+)$",
+            translated,
+        )
+        if not match:
+            output.append(raw)
+            continue
+        indent, name, declared_type, expression = match.groups()
+        parts = _split_conditional_expression(expression)
+        if parts is None:
+            output.append(raw)
+            continue
+        condition, when_true, when_false = parts
+        annotation = f": {declared_type}" if declared_type else ""
+        body_indent = indent + "    "
+        output.extend((
+            f"{indent}let {name}{annotation}{ending}",
+            f"{indent}if {condition}:{ending}",
+            f"{body_indent}{name} = {when_true}{ending}",
+            f"{indent}else:{ending}",
+            f"{body_indent}{name} = {when_false}{ending}",
+        ))
+        changed = True
+    transformed = "".join(output)
+    return transformed, SourceMapV04.from_text_diff(source, transformed) if changed else SourceMapV04.identity(source)
+
 def _lower_uninitialized_declarations(source, language, source_map=None):
     """Infer typed mutable late declarations from all assignments in their lexical scope."""
     lines = source.splitlines(keepends=True)
@@ -716,6 +788,12 @@ def parse_native_v04(source, language="en"):
     executable_source = "".join(cleaned)
     cleaned_map = SourceMapV04.from_text_diff(normalized_source, executable_source)
     original_map = SourceMapV04.compose(normalization_map, cleaned_map)
+
+    before_conditional_lowering = executable_source
+    executable_source, conditional_map = _lower_conditional_expressions(
+        executable_source, language
+    )
+    original_map = SourceMapV04.compose(original_map, conditional_map)
 
     before_uninitialized_lowering = executable_source
     executable_source, uninitialized_declarations, inferred_late_declarations, has_string_late = _lower_uninitialized_declarations(
