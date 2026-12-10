@@ -7,7 +7,7 @@ The V0.7 source examples/self_hosting_v07/operator_and_function_contract_checker
 
 The V0.7 test compiles each entry using compile_source_v06 and executes its MXBC through run_mxbc_v2. Run #493 complete compiler job log shows the V0.7 VM test passing. This demonstrates bounded ATOM-authored helpers, not a compiler pipeline written in ATOM.
 
-## Third component prototype in this branch
+## Third component — verified in V0.8 preparation
 File: examples/self_hosting_v08/binding_contract_validator.atom
 Function: validate_binding_contract(kind, declared_type, initializer_type, duplicate, shadows)
 
@@ -24,15 +24,13 @@ Test: tests/test_self_hosting_v08.py
 - Compiles the ATOM source with existing V0.6 compiler, selecting this function as entry.
 - Executes the produced MXBC in existing VM.
 - Covers four positive and seven negative input cases.
-- CI is the required execution evidence. Until that CI succeeds, prototype is prepared, not verified.
+- Exact-head CI evidence: Run #497 / ID 48488391557, tested SHA d0e061808b79a0e02e79210cee5a8b6fd1db9378, SUCCESS. Compiler job ID 148952908967; full suite 720 tests, 0 failures, 0 skips. The prototype is verified within this bounded scope.
 
 ## Scope boundary
 This is a real ATOM source function and bounded compiler-policy helper. It is not integrated into authoritative semantic builder, does not parse AST nodes, does not emit IR/CFG/MXBC, and does not replace Python logic. Python compiler and VM remain authoritative. Do not call this a self-hosted compiler.
 
-## Next component candidates
-1. Binding record validator (current prototype).
-2. Typed expression operator/type compatibility validator.
-3. CFG block/terminator shape validator.
-4. Deterministic semantic record checksum helper after canonical serialization input is specified.
+## Next component status
+- Typed-expression operator/type compatibility validator and CFG block/terminator shape validator are being implemented separately in PR #35. They are not part of this preparation branch until PR #35 is merged.
+- Deterministic semantic record checksum helper remains a future candidate after canonical serialization input is specified.
 
 Every component requires source, exact compile entry, deterministic VM output, positive/negative cases and CI log evidence.
