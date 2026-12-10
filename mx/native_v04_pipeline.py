@@ -238,7 +238,7 @@ def lex_sacred_v04(source, language):
     return tuple(tokens)
 
 
-def _infer_unannotated_declarations(source, language, source_map=None):
+def _infer_unannotated_declarations(source, language, source_map=None, diagnostic_bag=None):
     """Infer primitive declaration types for literals/simple local expressions."""
     lines = source.splitlines(keepends=True)
     scopes = [(-1, {})]
@@ -390,7 +390,7 @@ def _infer_unannotated_declarations(source, language, source_map=None):
     if inference_errors:
         from .diagnostics_v04 import DiagnosticBagV04
         from .source_map_v04 import SourceMapV04
-        bag = DiagnosticBagV04(source_map or SourceMapV04.identity(source))
+        bag = diagnostic_bag or DiagnosticBagV04(source_map or SourceMapV04.identity(source))
         for code, message, line_no, name in inference_errors:
             line_start = sum(len(item) for item in lines[:line_no - 1])
             line_end = line_start + len(lines[line_no - 1].rstrip("\r\n"))
@@ -541,9 +541,10 @@ def parse_native_v04(source, language="en"):
     )
     original_map = SourceMapV04.compose(original_map, uninitialized_map)
 
+    diagnostic_bag = DiagnosticBagV04()
     before_inference = executable_source
     executable_source, inferred_declarations, has_string_inference = _infer_unannotated_declarations(
-        executable_source, language, source_map=original_map
+        executable_source, language, source_map=original_map, diagnostic_bag=diagnostic_bag
     )
     inference_map = SourceMapV04.from_text_diff(before_inference, executable_source)
     original_map = SourceMapV04.compose(original_map, inference_map)
@@ -584,12 +585,13 @@ def parse_native_v04(source, language="en"):
                 )
             except (ValueError, AttributeError):
                 canonical_location = None
-        parser_bag = DiagnosticBagV04()
-        parser_bag.add("V04-PARSE-002", "syntax", str(exc),
-                       location=canonical_location, phase="parser")
+        diagnostic_bag.add("V04-PARSE-002", "syntax", str(exc),
+                           location=canonical_location, phase="parser")
         raise NativeV04Error("V04-PARSE-002", str(exc), location=canonical_location,
-                             diagnostics=parser_bag.diagnostics, phase="parser") from exc
-    diagnostics = collect_semantic_diagnostics_v04(canonical, original_source_map)
+                             diagnostics=diagnostic_bag.diagnostics, phase="parser") from exc
+    diagnostics = collect_semantic_diagnostics_v04(
+        canonical, original_source_map, diagnostic_bag=diagnostic_bag
+    )
     if diagnostics:
         first = diagnostics[0]
         raise NativeV04Error(first.code, first.message, location=first.location,
