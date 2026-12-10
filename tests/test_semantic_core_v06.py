@@ -63,8 +63,13 @@ class NativeSemanticCoreV06Tests(unittest.TestCase):
             compile_source_v06(bad, "en")
 
     def test_undefined_name_and_scope_escape_are_rejected(self):
-        bad = """fn main() -> Int {
-  if (true) { let hidden: Int = 7 return hidden } else { return 0 }
+        bad = """fn main(flag: Bool) -> Int {
+  if (flag) {
+    let hidden: Int = 7
+  } else {
+    let other: Int = 0
+  }
+  return hidden
 }
 """
         with self.assertRaises(SemanticCoreV06Error):
