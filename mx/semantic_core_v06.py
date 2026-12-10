@@ -373,7 +373,13 @@ class _Builder:
                         function_id, loop_scope, node_path + ("loop-binding",),
                         0, "local", init.name, init.type_name.name, init.span,
                     )
-                    init_semantic = {"kind": "VariableDeclaration",
+                    init_node_id = self.node(
+                        "VariableDeclaration", node_path + ("initializer",),
+                        {"binding_id": binding["binding_id"],
+                         "type_id": init_type, "value": init_value["semantic"]},
+                        init.span, spelling=init.name,
+                    )
+                    init_semantic = {"node_id": init_node_id, "kind": "VariableDeclaration",
                                      "binding_id": binding["binding_id"],
                                      "type_id": init_type, "value": init_value["semantic"]}
                 elif isinstance(init, Assign):
@@ -384,7 +390,13 @@ class _Builder:
                             "for initializer assignment type mismatch",
                             category="type", span=init.span,
                         )
-                    init_semantic = {"kind": "Assignment",
+                    init_node_id = self.node(
+                        "Assignment", node_path + ("initializer",),
+                        {"binding_id": binding["binding_id"],
+                         "value": init_value["semantic"]},
+                        init.span, spelling=init.name,
+                    )
+                    init_semantic = {"node_id": init_node_id, "kind": "Assignment",
                                      "binding_id": binding["binding_id"],
                                      "value": init_value["semantic"]}
                 else:
@@ -408,24 +420,33 @@ class _Builder:
                         "for update type mismatch", category="type",
                         span=statement.update.span,
                     )
+                update_node_id = self.node(
+                    "Assignment", node_path + ("update",),
+                    {"binding_id": update_binding["binding_id"],
+                     "value": update_value["semantic"]},
+                    statement.update.span, spelling=statement.update.name,
+                )
+                update_semantic = {"node_id": update_node_id,
+                                   "binding_id": update_binding["binding_id"],
+                                   "value": update_value["semantic"]}
                 body = self.block(
                     statement.body.statements, function_id, loop_scopes,
                     node_path + ("body",), "for-body", statement.body.span,
                 )
                 node_id = self.node(
                     "For", node_path,
-                    {"initializer": init_semantic,
+                    {"loop_scope_id": loop_scope,
+                     "initializer": init_semantic,
                      "condition": condition["semantic"],
-                     "update": {"binding_id": update_binding["binding_id"],
-                                "value": update_value["semantic"]},
+                     "update": update_semantic,
                      "body": body},
                     statement.span,
                 )
                 typed.append({"node_id": node_id, "kind": "For",
+                              "loop_scope_id": loop_scope,
                               "initializer": init_semantic,
                               "condition": condition["semantic"],
-                              "update": {"binding_id": update_binding["binding_id"],
-                                         "value": update_value["semantic"]},
+                              "update": update_semantic,
                               "body": body})
             else:
                 raise SemanticCoreV06Error(

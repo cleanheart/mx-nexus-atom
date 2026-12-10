@@ -32,6 +32,12 @@ class NativeSemanticCoreV06Tests(unittest.TestCase):
         self.assertTrue(all(any(n["kind"] == "Block" for n in b.semantic_model["nodes"])
                             for b in builds.values()))
         self.assertTrue(all(b.verified_cfg is not None for b in builds.values()))
+        for build in builds.values():
+            nodes = build.semantic_model["nodes"]
+            self.assertTrue(any(n["kind"] == "VariableDeclaration" and "initializer" in n["path"] for n in nodes))
+            self.assertTrue(any(n["kind"] == "Assignment" and "update" in n["path"] for n in nodes))
+            node_provenance = [p for p in build.provenance if "node_id" in p]
+            self.assertEqual(len(node_provenance), len(nodes))
         for language, source in FIXTURES.items():
             build, result = execute_source_v06(source, language)
             self.assertEqual(result["value"], 7)
