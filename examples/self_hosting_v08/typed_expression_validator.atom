@@ -1,0 +1,16 @@
+fn validate_typed_expression(operator_kind: Int, left_type: Int, right_type: Int, result_type: Int) -> Bool {
+  if (operator_kind == 1) {
+    if (left_type == 1) { if (right_type == 1) { if (result_type == 1) { return true } else { return false } } else { return false } }
+    else { return false }
+  } else {
+    if (operator_kind == 2) {
+      if (left_type == right_type) { if (result_type == 2) { return true } else { return false } }
+      else { return false }
+    } else {
+      if (operator_kind == 3) {
+        if (left_type == 1) { if (right_type == 1) { if (result_type == 2) { return true } else { return false } } else { return false } }
+        else { return false }
+      } else { return false }
+    }
+  }
+}

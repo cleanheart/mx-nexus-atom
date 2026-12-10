@@ -33,6 +33,14 @@ jobs:
           PY
       - name: Run full repository test suite
         run: python -m unittest discover -s tests -v
+      - name: Upload deterministic V0.8 property evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: atom-v08-property-campaign-${{ github.sha }}
+          path: artifacts/v08-property-campaign.jsonl
+          if-no-files-found: warn
+          retention-days: 30
       - name: Run P0-010 counted for-loop tests
         run: python -m unittest tests.test_for_loop_p010 -v
       - name: Run language v0.2 tests
@@ -59,7 +67,7 @@ jobs:
               "runner": os.environ.get("RUNNER_OS"),
               "machine": platform.machine(),
               "processor": platform.processor(),
-              "scope": "full repository suite, ATOM v0.2 structured control flow/CFG verifier (including spec-aligned lexical local-lifetime checks), v0.2 IR/runtime, MXBC v1, and explicit v0.1 compatibility regression"
+              "scope": "full repository suite, v0.8 semantic identity/property/SCC/provenance guards, ATOM self-hosting component, v0.2 structured control flow/CFG verifier, MXBC v2 and explicit v0.1 compatibility regression"
           }
           print(json.dumps(report, indent=2))
           PY
