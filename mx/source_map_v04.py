@@ -106,10 +106,10 @@ class SourceMapV04:
             original_line = original_lines[original_line_number - 1]
             line_start = line_starts[original_line_number - 1]
             if generated_line.strip() == "}":
-                if index + 1 < len(generated_lines):
-                    anchor = line_start
-                else:
-                    anchor = len(original)
+                has_following_source_line = any(
+                    item.strip() != "}" for item in generated_lines[index + 1:]
+                )
+                anchor = line_start if has_following_source_line else len(original)
                 origins.extend((anchor, anchor) for _ in generated_line)
                 continue
             local = cls.from_text_diff(original_line, generated_line)
