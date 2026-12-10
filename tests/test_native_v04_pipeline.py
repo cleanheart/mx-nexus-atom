@@ -715,6 +715,28 @@ fn main() -> Int:
         self.assertEqual(caught.exception.location.start_utf8,
                          len(source.encode("utf-8")))
 
+    def test_statically_true_for_condition_proves_one_body_assignment(self):
+        source = """fn main() -> Int:
+    let result: Int
+    for (let index: Int = 0; index < 1; index = index + 1):
+        result = 42
+    return result
+"""
+        result = compile_native_v04(source, "en", entry="main")
+        self.assertEqual(result.compiler_result, "SUCCESS")
+
+    def test_statically_false_for_condition_does_not_prove_assignment(self):
+        source = """fn main() -> Int:
+    let result: Int
+    for (let index: Int = 0; index < 0; index = index + 1):
+        result = 42
+    return result
+"""
+        with self.assertRaises(NativeV04Error) as caught:
+            compile_native_v04(source, "en", entry="main")
+        self.assertIn("V04-FLOW-UNINITIALIZED-001",
+                      {item.code for item in caught.exception.diagnostics})
+
 
 if __name__ == "__main__":
     unittest.main()
