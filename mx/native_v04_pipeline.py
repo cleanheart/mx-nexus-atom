@@ -22,6 +22,7 @@ from .semantic_core_v04 import analyze_native, SemanticCoreError
 from .bytecode_v2 import encode_mxbc_v2, decode_mxbc_v2
 from .runtime_mxbc_v2 import run_mxbc_v2
 from .source_map_v04 import SourceMapV04
+from .semantic_diagnostics_v04 import collect_semantic_diagnostics_v04
 
 
 @dataclass(frozen=True)
@@ -84,13 +85,15 @@ class PipelineResult:
 
 
 class NativeV04Error(ValueError):
-    def __init__(self, code, message, *, location=None, expected=None, actual=None, hint=None):
+    def __init__(self, code, message, *, location=None, expected=None, actual=None,
+                 hint=None, diagnostics=()):
         super().__init__(message)
         self.code = code
         self.location = location
         self.expected = expected
         self.actual = actual
         self.hint = hint
+        self.diagnostics = tuple(diagnostics)
 
 
 def validate_alias_collisions(registry=None):
@@ -346,13 +349,8 @@ def parse_native_v04(source, language="en"):
     if not executable_source.strip():
         raise NativeV04Error("V04-PARSE-001", "program requires executable declarations; vocabulary references alone are metadata")
     try:
-        if has_string_inference:
-            lowered = lower_indentation_source(executable_source, language)
-            canonical = parse_v2(lowered.text)
-            _check_immutable_bindings(canonical, _const_source_lines(executable_source, language),
-                                      lowered.generated_to_original_line)
-        else:
-            canonical, lowered = parse_native(executable_source, language)
+        lowered = lower_indentation_source(executable_source, language)
+        canonical = parse_v2(lowered.text)
         original_source_map = SourceMapV04.from_text_diff(source, lowered.text)
     except Exception as exc:
         location = None
@@ -371,6 +369,12 @@ def parse_native_v04(source, language="en"):
         except Exception:
             location = None
         raise NativeV04Error("V04-PARSE-002", str(exc), location=location) from exc
+    diagnostics = collect_semantic_diagnostics_v04(canonical, original_source_map)
+    if diagnostics:
+        first = diagnostics[0]
+        raise NativeV04Error(first.code, first.message, location=first.location,
+                             diagnostics=diagnostics,
+                             hint="Resolve all listed semantic diagnostics before compilation.")
     return NativeProgramV04(language, executable_source, canonical, tuple(refs),
                             inferred_declarations, original_source_map)
 
