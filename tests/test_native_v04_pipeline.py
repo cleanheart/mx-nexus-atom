@@ -659,6 +659,27 @@ fn main() -> Int:
         result = compile_native_v04(source, "en", entry="main")
         self.assertEqual(result.compiler_result, "SUCCESS")
 
+    def test_inference_and_semantic_phases_share_one_canonical_collector(self):
+        from mx.ast_v2 import Program, Function, Let, TypeName, IntLiteral, BoolLiteral, Return
+        from mx.ast_v2 import SourceSpan
+        from mx.diagnostics_v04 import DiagnosticBagV04
+        from mx.semantic_diagnostics_v04 import collect_semantic_diagnostics_v04
+        from mx.source_map_v04 import SourceMapV04
+
+        span = SourceSpan(0, 1, 1, 1, 1, 2)
+        program = Program((Function(
+            "main", (), TypeName("Int", span),
+            (Let("bad", TypeName("Int", span), BoolLiteral(True, span), span),
+             Return(IntLiteral(0, span), span)), span),), span)
+        bag = DiagnosticBagV04()
+        bag.add("V04-INFERENCE-001", "inference", "independent inference failure",
+                phase="inference")
+        diagnostics = collect_semantic_diagnostics_v04(
+            program, SourceMapV04.identity("x"), diagnostic_bag=bag
+        )
+        self.assertEqual({item.phase for item in diagnostics},
+                         {"inference", "semantic"})
+
 
 if __name__ == "__main__":
     unittest.main()
