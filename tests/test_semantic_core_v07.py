@@ -141,15 +141,15 @@ class SemanticCoreV07Tests(unittest.TestCase):
 
     def test_nested_scope_semantics_converge_across_three_languages(self):
         nested = {
-            "en": ("fn transform(value: Int, flag: Bool) -> Int { let result: Int = 0 "
-                   "if (flag) { if (value > 0) { let inner: Int = value return inner } else { return 0 } "
-                   "} else { return value } } fn main() -> Int { return transform(3, true) }"),
-            "bn": ("কাজ রূপান্তর(মান: পূর্ণসংখ্যা, অবস্থা: Bool) -> পূর্ণসংখ্যা { ধরি ফল: পূর্ণসংখ্যা = ০ "
-                   "যদি (অবস্থা) { যদি (মান > ০) { ধরি ভেতর: পূর্ণসংখ্যা = মান ফেরত ভেতর } নাহলে { ফেরত ০ } "
-                   "} নাহলে { ফেরত মান } } কাজ প্রধান() -> পূর্ণসংখ্যা { ফেরত রূপান্তর(৩, সত্য) }"),
-            "ar": ("دالة تحويل(قيمة: عدد_صحيح, حالة: Bool) -> عدد_صحيح { متغير نتيجة: عدد_صحيح = ٠ "
-                   "إذا (حالة) { إذا (قيمة > ٠) { متغير داخل: عدد_صحيح = قيمة أرجع داخل } وإلا { أرجع ٠ } "
-                   "} وإلا { أرجع قيمة } } دالة رئيسي() -> عدد_صحيح { أرجع تحويل(٣, صحيح) }"),
+            "en": ("fn transform(value: Int, flag: Bool) -> Int { let result: Int = 0; "
+                   "if (flag) { if (value > 0) { let inner: Int = value; return inner } else { return 0 } "
+                   "} else { return value } }; fn main() -> Int { return transform(3, true) }"),
+            "bn": ("কাজ রূপান্তর(মান: পূর্ণসংখ্যা, অবস্থা: Bool) -> পূর্ণসংখ্যা { ধরি ফল: পূর্ণসংখ্যা = ০; "
+                   "যদি (অবস্থা) { যদি (মান > ০) { ধরি ভেতর: পূর্ণসংখ্যা = মান; ফেরত ভেতর } নাহলে { ফেরত ০ } "
+                   "} নাহলে { ফেরত মান } }; কাজ প্রধান() -> পূর্ণসংখ্যা { ফেরত রূপান্তর(৩, সত্য) }"),
+            "ar": ("دالة تحويل(قيمة: عدد_صحيح, حالة: Bool) -> عدد_صحيح { متغير نتيجة: عدد_صحيح = ٠; "
+                   "إذا (حالة) { إذا (قيمة > ٠) { متغير داخل: عدد_صحيح = قيمة; أرجع داخل } وإلا { أرجع ٠ } "
+                   "} وإلا { أرجع قيمة } }; دالة رئيسي() -> عدد_صحيح { أرجع تحويل(٣, صحيح) }"),
         }
         models = {lang: analyze_source_v07(source, lang) for lang, source in nested.items()}
         self.assertEqual(len({m.semantic_contract_digest for m in models.values()}), 1)
