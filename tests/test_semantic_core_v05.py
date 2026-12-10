@@ -59,7 +59,7 @@ fn entry_point() -> Int {
             compile_source(bad)
 
     def test_semantic_error_preserves_original_source_span(self):
-        bad = "fn main() -> Int {\\n  let answer: Int = true\\n  return 0\\n}\\n"
+        bad = "fn main() -> Int {\\n    let answer: Int = true\\n    return 0\\n}\\n"
         with self.assertRaises(SemanticCoreV05Error) as caught:
             compile_source(bad, "en")
         self.assertEqual(caught.exception.category, "type")
@@ -78,6 +78,11 @@ fn entry_point() -> Int {
         mixed = "কাজ main() -> পূর্ণসংখ্যা { return 42 }"
         with self.assertRaises(SemanticCoreV05Error):
             compile_source(mixed, "bn")
+
+    def test_branch_local_binding_cannot_escape_its_scope(self):
+        bad = """fn main() -> Int {\n  if true {\n    let hidden: Int = 7\n    return hidden\n  } else {\n    return 0\n  }\n}\n"""
+        with self.assertRaises(SemanticCoreV05Error):
+            compile_source(bad, "en")
 
     def test_string_backend_remains_explicitly_unsupported(self):
         source = 'fn main() -> Int { let text: String = "hello"; return 42 }'
