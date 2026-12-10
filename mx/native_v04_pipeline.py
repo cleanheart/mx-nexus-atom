@@ -385,27 +385,70 @@ def _infer_unannotated_declarations(source, language):
     return "".join(output), tuple(inferred), has_string
 
 
-def _reject_uninitialized_declarations(source, language):
-    offset = 0
+def _lower_uninitialized_declarations(source, language):
+    """Lower typed mutable declarations to placeholders while retaining AST flow state."""
+    output = []
+    declarations = []
+    line_offset = 0
     for line_no, raw in enumerate(source.splitlines(keepends=True), 1):
-        visible = raw.rstrip("\r\n")
+        ending = "\r\n" if raw.endswith("\r\n") else ("\n" if raw.endswith("\n") else "")
+        visible = raw[:-len(ending)] if ending else raw
         translated = _translate(visible, language)
-        match = re.match(
-            r"^\s*(?:let|const)\s+([^\s:=]+)(?:\s*:\s*(?:Int|Bool|String))?\s*(?:#.*)?$",
-            translated,
-        )
-        if match:
-            start = offset
-            end = offset + len(visible)
-            location = SourceMapV04.identity(source).map_span(start, end)
+        match = re.match(r"^(\s*)(let|const)\s+([^\s:=]+)(?:\s*:\s*(Int|Bool|String))?\s*(?:#.*)?$", translated)
+        if not match:
+            output.append(raw)
+            line_offset += len(raw)
+            continue
+        indent, keyword, name, declared_type = match.groups()
+        location = SourceMapV04.identity(source).map_span(line_offset, line_offset + len(visible))
+        if keyword == "const":
             raise NativeV04Error(
-                "V04-FLOW-UNINITIALIZED-001",
-                f"Declaration {match.group(1)!r} has no initializer",
-                location=location,
-                hint="Initialize the variable at declaration; branch-sensitive late initialization is not yet supported.",
+                "V04-FLOW-CONST-UNINITIALIZED-001",
+                f"Constant {name!r} requires an initializer",
+                location=location, phase="semantic",
             )
-        offset += len(raw)
+        if declared_type not in ("Int", "Bool"):
+            raise NativeV04Error(
+                "V04-FLOW-TYPE-ANNOTATION-001",
+                f"Uninitialized variable {name!r} requires an explicit Int or Bool annotation",
+                location=location, phase="semantic",
+            )
+        placeholder = "0" if declared_type == "Int" else "false"
+        output.append(f"{indent}let {name}: {declared_type} = {placeholder}{ending}")
+        declarations.append((name, line_no, declared_type))
+        line_offset += len(raw)
+    return "".join(output), tuple(declarations)
 
+
+def _mark_uninitialized_ast(program, declarations):
+    """Restore uninitialized declaration semantics after parser placeholder lowering."""
+    from .ast_v2 import Let, IfStatement, WhileStatement, ForStatement
+
+    targets = {(name, line) for name, line, _ in declarations}
+
+    def map_block(value):
+        return replace(value, statements=tuple(map_statement(item) for item in value.statements))
+
+    def map_statement(node):
+        if isinstance(node, Let):
+            key = (node.name, node.span.line if node.span else -1)
+            if key in targets:
+                return replace(node, value=None)
+            return node
+        if isinstance(node, IfStatement):
+            return replace(node, then_block=map_block(node.then_block),
+                           else_block=map_block(node.else_block))
+        if isinstance(node, WhileStatement):
+            return replace(node, body=map_block(node.body))
+        if isinstance(node, ForStatement):
+            return replace(node, initializer=map_statement(node.initializer),
+                           body=map_block(node.body))
+        return node
+
+    return replace(program, functions=tuple(
+        replace(fn, body=tuple(map_statement(item) for item in fn.body))
+        for fn in program.functions
+    ))
 
 def parse_native_v04(source, language="en"):
     """Parse ordinary syntax and attach standalone sacred aliases as AST references."""
@@ -413,7 +456,6 @@ def parse_native_v04(source, language="en"):
     if errors:
         raise NativeV04Error("V04-REGISTRY-001", "; ".join(errors))
     tokens = lex_sacred_v04(source, language)
-    _reject_uninitialized_declarations(source, language)
     lines = source.splitlines(keepends=True)
     refs = []
     token_by_line = {}
@@ -458,12 +500,14 @@ def parse_native_v04(source, language="en"):
             cleaned.append(raw)
         byte_line_start += len(raw.encode("utf-8"))
     executable_source = "".join(cleaned)
+    executable_source, uninitialized_declarations = _lower_uninitialized_declarations(executable_source, language)
     executable_source, inferred_declarations, has_string_inference = _infer_unannotated_declarations(executable_source, language)
     if not executable_source.strip():
         raise NativeV04Error("V04-PARSE-001", "program requires executable declarations; vocabulary references alone are metadata")
     try:
         lowered = lower_indentation_source(executable_source, language)
         canonical = parse_v2(lowered.text)
+        canonical = _mark_uninitialized_ast(canonical, uninitialized_declarations)
         original_source_map = SourceMapV04.from_text_diff(source, lowered.text)
     except Exception as exc:
         location = None
