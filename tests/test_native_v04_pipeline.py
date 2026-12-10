@@ -978,5 +978,40 @@ fn make_value() -> Int:
                       {item.code for item in caught.exception.diagnostics})
 
 
+    def test_inference_reports_three_independent_unknown_declarations(self):
+        source = """fn main() -> Int:
+    let first = missing_first
+    let second = missing_second
+    let third = missing_third
+    return 0
+"""
+        with self.assertRaises(NativeV04Error) as caught:
+            compile_native_v04(source, "en", entry="main")
+        inference_diagnostics = [
+            item for item in caught.exception.diagnostics
+            if item.phase == "inference"
+        ]
+        self.assertEqual(len(inference_diagnostics), 3)
+        self.assertEqual(
+            {item.symbol for item in inference_diagnostics},
+            {"first", "second", "third"},
+        )
+
+    def test_inference_suppresses_dependent_unknown_type_cascade(self):
+        source = """fn main() -> Int:
+    let root = missing_value
+    let dependent = root
+    return 0
+"""
+        with self.assertRaises(NativeV04Error) as caught:
+            compile_native_v04(source, "en", entry="main")
+        inference_diagnostics = [
+            item for item in caught.exception.diagnostics
+            if item.phase == "inference"
+        ]
+        self.assertEqual(len(inference_diagnostics), 1)
+        self.assertEqual(inference_diagnostics[0].symbol, "root")
+
+
 if __name__ == "__main__":
     unittest.main()
