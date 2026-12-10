@@ -83,7 +83,7 @@ class PipelineResult:
     execution_result: object = None
 
 
-class NativeV04Error:(ValueError):
+class NativeV04Error(ValueError):
     def __init__(self, code, message, *, location=None, expected=None, actual=None, hint=None):
         super().__init__(message)
         self.code = code
