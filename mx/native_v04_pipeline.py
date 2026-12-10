@@ -558,10 +558,12 @@ def parse_native_v04(source, language="en"):
         canonical = _mark_uninitialized_ast(canonical, uninitialized_declarations, lowered.generated_to_original_line)
     except Exception as exc:
         location = None
+        error_map = original_map
+        error_text = executable_source
+        if "lowered" in locals() and "original_source_map" in locals():
+            error_map = original_source_map
+            error_text = lowered.text
         try:
-            failed_lowering = lower_indentation_source(executable_source, language)
-            failed_lowering_map = SourceMapV04.from_text_diff(executable_source, failed_lowering.text)
-            error_map = SourceMapV04.compose(original_map, failed_lowering_map)
             if getattr(exc, "span", None) is not None:
                 location = error_map.map_utf8_span(
                     exc.span.start_offset, exc.span.end_offset
@@ -569,13 +571,13 @@ def parse_native_v04(source, language="en"):
             elif hasattr(exc, "start") and hasattr(exc, "end"):
                 location = error_map.map_span(exc.start, exc.end)
             elif hasattr(exc, "line") and hasattr(exc, "column"):
-                normalized_lines = normalized_source.splitlines()
-                offset = sum(len(item) + 1 for item in normalized_lines[:max(0, exc.line - 1)])
-                location = error_map.map_span(
-                    min(len(error_map.transformed), offset + max(0, exc.column - 1)),
-                    min(len(error_map.transformed), offset + max(0, exc.column))
-                )
-        except Exception:
+                error_lines = error_text.splitlines(keepends=True)
+                line_index = max(0, min(len(error_lines), exc.line - 1))
+                offset = sum(len(item) for item in error_lines[:line_index])
+                start = min(len(error_text), offset + max(0, exc.column - 1))
+                end = min(len(error_text), start + 1)
+                location = error_map.map_span(start, end)
+        except (ValueError, IndexError, AttributeError):
             location = None
         canonical_location = None
         if location is not None and hasattr(location, "start_utf8") and hasattr(location, "end_utf8"):
