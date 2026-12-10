@@ -920,5 +920,30 @@ fn make_value() -> Int:
                       {item.code for item in caught.exception.diagnostics})
 
 
+    def test_definite_assignment_ignores_if_branch_that_returns_before_join(self):
+        source = """fn main() -> Int:
+    let result: Int
+    if true:
+        return 1
+    else:
+        result = 2
+    return result
+"""
+        result = compile_native_v04(source, "en", entry="main")
+        self.assertEqual(result.compiler_result, "SUCCESS")
+
+    def test_definite_assignment_ignores_else_branch_that_returns_before_join(self):
+        source = """fn main() -> Int:
+    let result: Int
+    if true:
+        result = 2
+    else:
+        return 1
+    return result
+"""
+        result = compile_native_v04(source, "en", entry="main")
+        self.assertEqual(result.compiler_result, "SUCCESS")
+
+
 if __name__ == "__main__":
     unittest.main()
