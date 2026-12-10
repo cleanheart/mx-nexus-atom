@@ -59,7 +59,11 @@ fn entry_point() -> Int {
             compile_source(bad)
 
     def test_semantic_error_preserves_original_source_span(self):
-        bad = "fn main() -> Int {\\n    let answer: Int = true\\n    return 0\\n}\\n"
+        bad = """fn main() -> Int {
+    let answer: Int = true
+    return 0
+}
+"""
         with self.assertRaises(SemanticCoreV05Error) as caught:
             compile_source(bad, "en")
         self.assertEqual(caught.exception.category, "type")
