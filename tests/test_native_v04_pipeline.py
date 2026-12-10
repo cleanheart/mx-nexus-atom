@@ -1013,5 +1013,22 @@ fn make_value() -> Int:
         self.assertEqual(inference_diagnostics[0].symbol, "root")
 
 
+    def test_one_invalid_inference_does_not_hide_valid_declarations_or_emit_artifact(self):
+        source = """fn main() -> Int:
+    let invalid = missing_value
+    let valid = 42
+    return valid
+"""
+        with self.assertRaises(NativeV04Error) as caught:
+            compile_native_v04(source, "en", entry="main")
+        self.assertEqual(caught.exception.phase, "inference")
+        self.assertEqual(
+            [item.symbol for item in caught.exception.diagnostics
+             if item.phase == "inference"],
+            ["invalid"],
+        )
+        self.assertFalse(hasattr(caught.exception, "mxbc_v2"))
+
+
 if __name__ == "__main__":
     unittest.main()
