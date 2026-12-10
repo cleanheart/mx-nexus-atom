@@ -14,7 +14,8 @@
 - Implementation checkpoint exact HEAD: `119eb8cddc67fad55f706593534fd4b3bb92750b`
 - Implementation checkpoint CI: Run #430 / ID `48462567574`, SUCCESS.
 - Full repository suite on that exact checkpoint: 659 passed.
-- This report is a new artifact commit. The repository workflow is configured to run again on the report commit; the final PR check suite is the authoritative final-head verification.
+- Starting-branch baseline Run #370 / ID `48441657499`: SUCCESS on `858c9ef6946dd6e329e829583345fe67bd8f8348`, with 616 tests passed (prior Mission 003 exact-head evidence).
+- The final report revision and any later report-only revision are validated by exact-head CI. The latest SHA and Run ID are kept in PR #30's final verification section.
 
 ## 2. Real engineering sessions
 
@@ -127,7 +128,7 @@ No v0.1/v0.2 production parser/compiler/VM/IR/MXBC contract files were changed.
 | B — Unified Diagnostics | PASS |
 | C — Branch-sensitive Analysis | PASS |
 | D — Original Source Integrity | PASS |
-| E — Full Integration & Regression | PASS on exact implementation checkpoint; final report commit check pending |
+| E — Full Integration & Regression | PASS — exact-head evidence; see PR #30 final verification section for the latest report revision |
 
 ## 6. Test and regression evidence
 
@@ -189,7 +190,7 @@ Where a syntax construct is not part of the current language subset (Break/Conti
 - Break/Continue are not supported in the current AST/parser subset.
 - Inference expression recognition remains bounded by the currently supported v0.4 expression grammar; it does not claim general-purpose arbitrary expression inference.
 - String runtime/backend execution remains unsupported and explicitly diagnosed.
-- Final report commit requires a fresh exact-head CI run. PR remains Draft and unmerged until the owner decides otherwise.
+- Parser recovery remains fail-fast as described above. All report and branch revisions are subject to exact-head CI; the latest final-head result is recorded in PR #30. PR remains Draft and unmerged until the owner decides otherwise.
 
 ## 11. Pull request
 
