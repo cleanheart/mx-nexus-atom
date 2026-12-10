@@ -44,6 +44,18 @@ class RecoverableInferenceRepairTests(unittest.TestCase):
         self.assertEqual([item.location.line for item in caught.exception.diagnostics],
                          [2, 4])
 
+    def test_valid_shadowed_binding_is_not_poisoned_by_outer_failed_binding(self):
+        source = """fn main() -> Int:
+    let item = unknown()
+    if true:
+        let item = 42
+        let copied = item
+    return 0
+"""
+        rewritten, inferred, _ = _infer_unannotated_declarations(source, "en")
+        self.assertIn("let item: Int = 42", rewritten)
+        self.assertIn("let copied: Int = item", rewritten)
+
 
 if __name__ == "__main__":
     unittest.main()
