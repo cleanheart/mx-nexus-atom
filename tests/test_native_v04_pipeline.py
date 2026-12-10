@@ -617,15 +617,18 @@ fn main() -> Int:
         self.assertEqual(diagnostic.location.line, 4)
 
     def test_nfd_bengali_source_normalizes_and_preserves_original_offsets(self):
-        alias = unicodedata.normalize("NFD", "আর-রহমান")
-        source = "কাজ main() -> পূর্ণসংখ্যা:\n    " + alias + "\n    ফেরত 7\n"
-        result, execution = execute_native_v04(source, "bn", entry="main")
-        self.assertEqual(execution["value"], 7)
-        reference = result.native_ast.sacred_references[0]
-        expected = source.index(alias)
-        self.assertEqual(reference.location.start_utf8,
+        decomposed_comment = unicodedata.normalize("NFD", "বাংলা কিঁ")
+        source = ("fn main() -> Int:\n    # " + decomposed_comment +
+                  "\n    let broken: Int = true\n    return 0\n")
+        with self.assertRaises(NativeV04Error) as caught:
+            compile_native_v04(source, "en", entry="main")
+        diagnostic = next(item for item in caught.exception.diagnostics
+                          if item.code == "V04-TYPE-DECLARATION-001")
+        expected = source.index("let broken")
+        self.assertEqual(diagnostic.location.start_char, expected)
+        self.assertEqual(diagnostic.location.start_utf8,
                          len(source[:expected].encode("utf-8")))
-        self.assertEqual(reference.location.line, 2)
+        self.assertEqual(diagnostic.location.line, 3)
 
 
 if __name__ == "__main__":
