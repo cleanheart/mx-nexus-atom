@@ -224,6 +224,25 @@ def _infer_unannotated_declarations(source, language):
     output = []
     inferred = []
     has_string = False
+    signatures = {}
+    for raw_signature in lines:
+        translated_signature = _translate(raw_signature.rstrip("\r\n"), language)
+        signature_match = re.match(
+            r"^\s*fn\s+([A-Za-z_][A-Za-z0-9_]*)\s*\((.*?)\)\s*->\s*(Int|Bool|String)\s*:",
+            translated_signature,
+        )
+        if signature_match:
+            fn_name, raw_params, return_type = signature_match.groups()
+            param_types = []
+            valid = True
+            for raw_param in filter(None, (part.strip() for part in raw_params.split(","))):
+                param_match = re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*\s*:\s*(Int|Bool|String)", raw_param)
+                if not param_match:
+                    valid = False
+                    break
+                param_types.append(param_match.group(1))
+            if valid:
+                signatures[fn_name] = (tuple(param_types), return_type)
 
     def infer(expr, visible):
         expr = expr.strip()
@@ -233,6 +252,15 @@ def _infer_unannotated_declarations(source, language):
             return "Bool"
         if re.fullmatch(r"-?[0-9]+", expr):
             return "Int"
+        call = re.fullmatch(r"([A-Za-z_][A-Za-z0-9_]*)\s*\((.*)\)", expr)
+        if call:
+            signature = signatures.get(call.group(1))
+            if signature is None:
+                return None
+            raw_args = call.group(2).strip()
+            args = [] if not raw_args else [part.strip() for part in raw_args.split(",")]
+            actual = tuple(infer(arg, visible) for arg in args)
+            return signature[1] if actual == signature[0] else None
         if re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", expr):
             return visible.get(expr)
         comparison = re.search(r"(==|!=|<=|>=|<|>)", expr)
@@ -258,6 +286,32 @@ def _infer_unannotated_declarations(source, language):
             scopes.pop()
         if translated.lstrip().startswith("fn "):
             scopes = [(-1, {})]
+        for_match = re.match(
+            r"^(\s*)for\s*\(\s*(let|const)\s+([^\s:=;]+)\s*(?::\s*(Int|Bool|String))?\s*=\s*([^;]+);",
+            translated,
+        )
+        if for_match:
+            _, keyword, name, declared_type, expression = for_match.groups()
+            visible = {}
+            for _, scope in scopes:
+                visible.update(scope)
+            inferred_type = declared_type or infer(expression, visible)
+            if inferred_type is None:
+                raise NativeV04Error(
+                    "V04-INFERENCE-001",
+                    f"Cannot infer type of For initializer {name!r}",
+                    hint="Annotate the loop variable or use a supported inferable initializer.",
+                )
+            if declared_type is None:
+                insert_at = visible_raw.find(name) + len(name)
+                rewritten = visible_raw[:insert_at] + ": " + inferred_type + visible_raw[insert_at:]
+                output.append(rewritten + ending)
+                inferred.append({"name": name, "type": inferred_type, "line": line_no,
+                                 "inference": "for_initializer"})
+            else:
+                output.append(raw)
+            scopes.append((indent, {name: inferred_type}))
+            continue
         match = re.match(r"^(\s*)(let|const)\s+([^\s:=]+)\s*:\s*(Int|Bool|String)\s*=\s*(.+)$", translated)
         untyped = False
         if not match:
