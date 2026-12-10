@@ -820,6 +820,33 @@ fn make_value() -> Int:
         result = compile_native_v04(source, "en", entry="main")
         self.assertEqual(result.compiler_result, "SUCCESS")
 
+    def test_conditional_expression_infers_common_branch_type_and_executes(self):
+        true_source = """fn main() -> Int:
+    let value = true ? 11 : 22
+    return value
+"""
+        false_source = """fn main() -> Int:
+    let value = false ? 11 : 22
+    return value
+"""
+        true_result, true_execution = execute_native_v04(true_source, "en", entry="main")
+        false_result, false_execution = execute_native_v04(false_source, "en", entry="main")
+        self.assertEqual(true_execution["value"], 11)
+        self.assertEqual(false_execution["value"], 22)
+        self.assertTrue(any(item["name"] == "value"
+                            and item["inference"] == "branch_assignments"
+                            for item in true_result.native_ast.inferred_declarations))
+
+    def test_conditional_expression_rejects_incompatible_branch_types(self):
+        source = """fn main() -> Int:
+    let value = true ? 11 : false
+    return 0
+"""
+        with self.assertRaises(NativeV04Error) as caught:
+            compile_native_v04(source, "en", entry="main")
+        self.assertIn("V04-INFERENCE-BRANCH-CONFLICT-001",
+                      {item.code for item in caught.exception.diagnostics})
+
 
 if __name__ == "__main__":
     unittest.main()
