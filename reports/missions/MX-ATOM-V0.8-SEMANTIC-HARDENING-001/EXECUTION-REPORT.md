@@ -60,3 +60,17 @@ The fourth ATOM-written component is `examples/self_hosting_v08/typed_expression
 String boundary additions in `tests/test_string_boundary_v08.py` exercise invalid UTF-8 classes, NFC across concatenation, embedded NUL, byte/scalar distinction, borrowed-owner retention and immutable builder snapshots against the Python reference model only. Native String, MXBC v2, v0.1 compiler/VM, type IDs, opcodes, binary sections and production ABI remain unchanged.
 
 This report revision is committed after Run #505 and must itself receive a new Exact-Head CI. Do not treat Run #505 as testing the report-only commit that follows it. Final report verification is pending until that new CI succeeds on the exact report commit SHA.
+
+
+## 5. Iterative SCC integration correction and final report verification
+
+Code review after Run #506 found that iterative SCC had been exercised as a standalone validator but was not yet called from the V0.8 semantic-analysis entry point. This was corrected in commit `323764198f15faecccfb8aac23cc0074049d16c2`:
+
+- `analyze_identity_v08` now invokes `reject_recursive_graph` over the extracted semantic call edges and converts recursive-graph rejection into `SemanticIdentityError`.
+- `compile_source_v08` is the guarded compiler entry: semantic identity/SCC validation runs before `compile_source_v06` is allowed to emit an artifact.
+- New tests verify direct and indirect recursive source programs are rejected through the V0.8 compiler entry and a valid source passes semantic validation before producing a verified MXBC v2 build.
+- Exact-Head Run #507 / ID `48492986558` tested SHA exactly `323764198f15faecccfb8aac23cc0074049d16c2`; SUCCESS; compiler job ID `148968217182`; full suite `Ran 739 tests in 8.351s`, `OK` (739 passed, 0 failed, 0 skipped). The final CI revision record prints the same SHA. Workflow: https://github.com/cleanheart/mx-nexus-atom/actions/runs/48492986558
+
+The previous evidence revisions remain distinct: Run #504 tests `6541ef7a3563a5b575080b24c2d95da958112e85` (731/731); Run #505 tests `29c78d3ab053820a62c18092bd5eff30f7144fdd` (737/737); Run #506 tests report revision `044a673d59bfe67501eab0f022acaea74d644510` (737/737); Run #507 tests SCC integration revision `323764198f15faecccfb8aac23cc0074049d16c2` (739/739). Each run proves only its exact tested SHA.
+
+This report now records Run #507 and therefore creates a new documentation commit. A fresh Exact-Head CI is required for that report commit. Final V0.8 report verification is pending until that run succeeds on the exact new report SHA.
