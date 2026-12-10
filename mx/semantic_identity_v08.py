@@ -115,6 +115,11 @@ def analyze_identity_v08(source: str, language: str = "en") -> SemanticIdentityV
     for index, function in enumerate(core["program"].functions):
         current_function = [index]
         walk(function.body)
+    from .graph_hardening_v08 import reject_recursive_graph, GraphValidationError
+    try:
+        reject_recursive_graph(len(names), edges)
+    except GraphValidationError as exc:
+        raise SemanticIdentityError(str(exc)) from exc
     edge_records = [{"caller": a, "callee": b} for a, b in sorted(edges)]
     entities = []
     function_ids = [item["function_id"] for item in model["functions"]]
@@ -143,3 +148,17 @@ def analyze_identity_v08(source: str, language: str = "en") -> SemanticIdentityV
     ).hexdigest()
     return SemanticIdentityV08(canonical, semantic_digest, provenance_digest,
                                tuple(entities), tuple(sorted(edges)))
+
+
+@dataclass(frozen=True)
+class SemanticBuildV08:
+    core_build: object
+    identity: SemanticIdentityV08
+
+
+def compile_source_v08(source: str, language: str = "en", entry: str | None = None) -> SemanticBuildV08:
+    """Reject recursive call graphs before allowing the v0.6 backend to emit an artifact."""
+    identity = analyze_identity_v08(source, language)
+    from .semantic_core_v06 import compile_source_v06
+    build = compile_source_v06(source, language, entry)
+    return SemanticBuildV08(core_build=build, identity=identity)

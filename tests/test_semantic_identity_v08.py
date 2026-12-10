@@ -9,7 +9,7 @@ import unittest
 
 from mx.semantic_identity_v08 import (
     analyze_identity_v08, canonical_deserialize, canonical_serialize,
-    SemanticIdentityError,
+    compile_source_v08, SemanticIdentityError,
 )
 from mx.semantic_core_v06 import compile_source_v06
 from mx.runtime_mxbc_v2 import run_mxbc_v2
@@ -131,6 +131,21 @@ class SemanticIdentityV08Tests(unittest.TestCase):
                        "fn main() -> Int { let x: Int = true return x }"):
             with self.assertRaises(Exception):
                 compile_source_v06(source, "en")
+
+    def test_compiler_entry_rejects_direct_and_indirect_recursion_before_artifact(self):
+        cases = (
+            "fn recur(x: Int) -> Int { return recur(x) }",
+            "fn left(x: Int) -> Int { return right(x) } fn right(x: Int) -> Int { return left(x) }",
+        )
+        for source in cases:
+            with self.subTest(source=source), self.assertRaises(SemanticIdentityError):
+                compile_source_v08(source, "en")
+
+    def test_v08_compiler_entry_emits_only_after_semantic_validation(self):
+        built = compile_source_v08("fn main() -> Int { return 6 * 7 }")
+        self.assertEqual(built.core_build.verification, "MXBC_V2_VERIFIED")
+        self.assertEqual(built.identity.semantic_digest,
+                         analyze_identity_v08("fn main() -> Int { return 6 * 7 }").semantic_digest)
 
     def test_iterative_scc_handles_cycles_deep_dags_and_limits(self):
         self.assertEqual(reject_recursive_graph(3, [(0, 1), (1, 2)]), ((0,), (1,), (2,)))
