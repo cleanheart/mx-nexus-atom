@@ -154,3 +154,10 @@ A further exact-head CI is required for the present documentation commit after t
 The documentation attribution update itself was committed as `52cad30f4950e26e31f10dc2e1dd886b0b00e74f`. GitHub Actions Run #498 / ID `48490664777` tested that exact SHA and completed SUCCESS. The `compiler` job ID is `148960472291`; the full job log records checkout of `52cad30f4950e26e31f10dc2e1dd886b0b00e74f`, `python -m unittest discover -s tests -v`, `Ran 719 tests in 6.165s`, and `OK`. The CI summary records the same commit SHA. Workflow: https://github.com/cleanheart/mx-nexus-atom/actions/runs/48490664777
 
 This proves the report revision at SHA `52cad30...` only. A final documentation-only commit that records this run still requires its own Exact-Head CI; Final Documentation Verification remains pending until that run succeeds.
+
+
+## 15. Exact-Head verification of the final attribution report
+
+The documentation revision at SHA `ee18e472797e0a7abc00d0c437923153e0ece9d5` was tested by GitHub Actions Run #503 / ID `48491529928`. The run's tested SHA exactly matches that revision; conclusion SUCCESS. Compiler job ID `148963344483`; full suite command `python -m unittest discover -s tests -v`; job log: `Ran 719 tests in 4.838s`, `OK` (719 passed, 0 failed, 0 skipped). The final CI revision record prints the same SHA. Workflow: https://github.com/cleanheart/mx-nexus-atom/actions/runs/48491529928
+
+Run #503 verifies SHA `ee18e472...` only. This report now records that result; the resulting final documentation commit requires its own Exact-Head CI before the present report revision is finally verified.

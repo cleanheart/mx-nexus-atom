@@ -15,3 +15,7 @@
 
 - **Historical-attribution update verification:** Run #498 / ID `48490664777`, tested SHA exactly `52cad30f4950e26e31f10dc2e1dd886b0b00e74f`, SUCCESS, full suite 719/719 (0 failed, 0 skipped); compiler job ID `148960472291`, full log records `Ran 719 tests in 6.165s`, `OK`. Workflow: https://github.com/cleanheart/mx-nexus-atom/actions/runs/48490664777
 - The present entry records Run #498 and therefore creates a new documentation commit. Exact-Head CI for that final documentation commit is required before Final Documentation Verification can be marked PASS.
+
+
+- **Final attribution-report revision:** Run #503 / ID `48491529928`, exact tested SHA `ee18e472797e0a7abc00d0c437923153e0ece9d5`, SUCCESS, 719 passed, 0 failed, 0 skipped; compiler job ID `148963344483`; full log `Ran 719 tests in 4.838s`, `OK`; final CI revision record matches the SHA. Workflow: https://github.com/cleanheart/mx-nexus-atom/actions/runs/48491529928
+- This entry records Run #503. The new documentation commit must receive its own Exact-Head CI; do not attribute Run #503 to the new commit.
