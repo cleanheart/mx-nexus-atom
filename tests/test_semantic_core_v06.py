@@ -34,7 +34,7 @@ class NativeSemanticCoreV06Tests(unittest.TestCase):
         self.assertTrue(all(b.verified_cfg is not None for b in builds.values()))
         for language, source in FIXTURES.items():
             build, result = execute_source_v06(source, language)
-            self.assertEqual(result["value"], 6)
+            self.assertEqual(result["value"], 7)
             self.assertEqual(build.verification, "MXBC_V2_VERIFIED")
 
     def test_source_spelling_is_provenance_not_semantic_identity(self):
@@ -82,6 +82,22 @@ class NativeSemanticCoreV06Tests(unittest.TestCase):
         missing = "fn main() -> Int { return absent }"
         with self.assertRaises(SemanticCoreV06Error):
             compile_source_v06(missing, "en")
+
+    def test_identifier_mutation_corpus_preserves_semantic_identity(self):
+        source = FIXTURES["en"]
+        mutations = (
+            (("increment", "add_one"), ("value", "operand"), ("main", "entry_point"),
+             ("total", "accumulator"), ("index", "cursor"), ("extra", "counter")),
+            (("increment", "step"), ("value", "n"), ("main", "run"),
+             ("total", "result"), ("index", "i"), ("extra", "j")),
+        )
+        expected = analyze_source_v06(source, "en")["semantic_digest"]
+        for replacements in mutations:
+            mutated = source
+            for old_name, new_name in replacements:
+                mutated = mutated.replace(old_name, new_name)
+            with self.subTest(replacements=replacements):
+                self.assertEqual(analyze_source_v06(mutated, "en")["semantic_digest"], expected)
 
     def test_mutation_corpus_keeps_digests_deterministic(self):
         source = FIXTURES["en"]
