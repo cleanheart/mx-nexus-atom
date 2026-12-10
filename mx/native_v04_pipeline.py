@@ -552,7 +552,9 @@ def parse_native_v04(source, language="en"):
         raise NativeV04Error("V04-PARSE-001", "program requires executable declarations; vocabulary references alone are metadata")
     try:
         lowered = lower_indentation_source(executable_source, language)
-        lowering_map = SourceMapV04.from_text_diff(executable_source, lowered.text)
+        lowering_map = SourceMapV04.from_generated_line_map(
+            executable_source, lowered.text, lowered.generated_to_original_line
+        )
         original_source_map = SourceMapV04.compose(original_map, lowering_map)
         canonical = parse_v2(lowered.text)
         canonical = _mark_uninitialized_ast(canonical, uninitialized_declarations, lowered.generated_to_original_line)
