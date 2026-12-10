@@ -827,7 +827,15 @@ def parse_native_v04(source, language="en"):
         canonical = _mark_uninitialized_ast(canonical, uninitialized_declarations, lowered.generated_to_original_line)
         for parser_error in parser_errors:
             try:
-                mapped = original_source_map.map_span(parser_error.start, parser_error.end)
+                if getattr(parser_error, "span", None) is not None:
+                    mapped = original_source_map.map_utf8_span(
+                        parser_error.span.start_offset,
+                        parser_error.span.end_offset,
+                    )
+                else:
+                    mapped = original_source_map.map_span(
+                        parser_error.start, parser_error.end
+                    )
                 canonical_location = SourceMapV04.identity(source).map_utf8_span(
                     mapped.start_utf8, mapped.end_utf8
                 )
