@@ -27,6 +27,11 @@ class NativeSemanticCoreV06Tests(unittest.TestCase):
                               for b in builds.values()}), 1)
         self.assertEqual(len({tuple(x["scope_id"] for x in b.semantic_model["scopes"])
                               for b in builds.values()}), 1)
+        self.assertTrue(all(any(n["kind"] == "Program" for n in b.semantic_model["nodes"])
+                            for b in builds.values()))
+        self.assertTrue(all(any(n["kind"] == "Block" for n in b.semantic_model["nodes"])
+                            for b in builds.values()))
+        self.assertTrue(all(b.verified_cfg is not None for b in builds.values()))
         for language, source in FIXTURES.items():
             build, result = execute_source_v06(source, language)
             self.assertEqual(result["value"], 6)

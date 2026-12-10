@@ -14,6 +14,7 @@ from .frontends_v03 import parse_multilingual
 from .typecheck_v2 import check_program, TypeCheckError
 from .semantic_core_v05 import compile_source as compile_source_v05, SemanticCoreV05Error
 from .runtime_mxbc_v2 import run_mxbc_v2
+from .bytecode_v2 import decode_mxbc_v2
 
 
 TYPE_NAMES = ("Int", "Bool")
@@ -33,6 +34,7 @@ class SemanticModelV06:
     source_sha256: str
     provenance: tuple[dict, ...]
     provenance_digest: str
+    verified_cfg: object
     mxbc: bytes
     artifact_digest: str
     verification: str
@@ -566,6 +568,7 @@ def compile_source_v06(source: str, language: str = "en", entry: str | None = No
         raise SemanticCoreV06Error(
             str(exc), category=exc.category, span=exc.span,
         ) from exc
+    verified_cfg, _debug = decode_mxbc_v2(backend.mxbc)
     return SemanticModelV06(
         language=language,
         semantic_model=analysis["semantic_model"],
@@ -575,6 +578,7 @@ def compile_source_v06(source: str, language: str = "en", entry: str | None = No
         source_sha256=analysis["source_sha256"],
         provenance=analysis["provenance"],
         provenance_digest=analysis["provenance_digest"],
+        verified_cfg=verified_cfg,
         mxbc=backend.mxbc,
         artifact_digest=backend.artifact_digest,
         verification=backend.verification,
