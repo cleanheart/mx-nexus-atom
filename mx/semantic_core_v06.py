@@ -751,11 +751,37 @@ def compile_source_v06(source: str, language: str = "en", entry: str | None = No
     analysis = analyze_source_v06(source, language)
     try:
         backend = compile_source_v05(source, language, entry)
+        verified_cfg, _debug = decode_mxbc_v2(backend.mxbc)
+        source_cfg, instruction_records = _compile_cfg_with_provenance(
+            analysis["program"],
+            analysis["ast_node_ids"],
+            analysis["sequence_node_ids"],
+            analysis["semantic_model"]["functions"],
+            entry,
+        )
+        _assert_cfg_instruction_alignment(source_cfg, verified_cfg)
+        source_map = _build_instruction_source_map(
+            source_cfg, instruction_records, analysis["provenance"],
+            analysis["semantic_model"]["functions"],
+        )
     except SemanticCoreV05Error as exc:
         raise SemanticCoreV06Error(
             str(exc), category=exc.category, span=exc.span,
         ) from exc
-    verified_cfg, _debug = decode_mxbc_v2(backend.mxbc)
+    except SemanticCoreV06Error:
+        raise
+    except Exception as exc:
+        raise SemanticCoreV06Error(
+            str(exc), category="provenance", span=getattr(exc, "span", None),
+        ) from exc
+    source_map_digest = _digest(
+        "ATOM.CFG.SOURCE.MAP.V06:",
+        {
+            "source_sha256": analysis["source_sha256"],
+            "artifact_digest": backend.artifact_digest,
+            "entries": list(source_map),
+        },
+    )
     return SemanticModelV06(
         language=language,
         semantic_model=analysis["semantic_model"],
@@ -766,11 +792,12 @@ def compile_source_v06(source: str, language: str = "en", entry: str | None = No
         provenance=analysis["provenance"],
         provenance_digest=analysis["provenance_digest"],
         verified_cfg=verified_cfg,
+        source_map=source_map,
+        source_map_digest=source_map_digest,
         mxbc=backend.mxbc,
         artifact_digest=backend.artifact_digest,
         verification=backend.verification,
     )
-
 
 def execute_source_v06(source: str, language: str = "en", entry: str | None = None, args=()):
     build = compile_source_v06(source, language, entry)

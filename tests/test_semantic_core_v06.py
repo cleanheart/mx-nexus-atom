@@ -33,6 +33,14 @@ class NativeSemanticCoreV06Tests(unittest.TestCase):
                             for b in builds.values()))
         self.assertTrue(all(b.verified_cfg is not None for b in builds.values()))
         for build in builds.values():
+            instruction_count = sum(len(block.instructions) + 1
+                                     for fn in build.verified_cfg.functions for block in fn.blocks)
+            self.assertEqual(len(build.source_map), instruction_count)
+            self.assertEqual([item["mxbc_instruction_index"] for item in build.source_map], list(range(instruction_count)))
+            self.assertTrue(all(item["source_span"] is not None for item in build.source_map))
+            known_nodes = {item["node_id"] for item in build.provenance if "node_id" in item}
+            self.assertTrue(all(item["node_id"] in known_nodes for item in build.source_map))
+        for build in builds.values():
             nodes = build.semantic_model["nodes"]
             self.assertTrue(any(n["kind"] == "VariableDeclaration" and "initializer" in n["path"] for n in nodes))
             self.assertTrue(any(n["kind"] == "Assignment" and "update" in n["path"] for n in nodes))
