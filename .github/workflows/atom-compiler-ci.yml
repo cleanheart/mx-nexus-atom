@@ -4,6 +4,7 @@ on:
     branches:
       - main
       - 'mirror/**'
+      - 'mission/**'
   push:
     branches:
       - 'mirror/**'
