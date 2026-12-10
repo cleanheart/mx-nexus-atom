@@ -59,6 +59,7 @@ def collect_semantic_diagnostics_v04(program, source_map):
             if found.get("invalid"):
                 return None
             if not found["initialized"]:
+                found["reported_uninitialized"] = True
                 emit("V04-FLOW-UNINITIALIZED-001", "control-flow",
                      f"Variable {expr.identifier!r} may be uninitialized", expr.span)
                 return None
@@ -151,7 +152,8 @@ def collect_semantic_diagnostics_v04(program, source_map):
                 if node.value is None:
                     local[node.name] = {
                         "type": declared, "mutable": not is_const(node.span),
-                        "initialized": False,
+                        "initialized": False, "reported_uninitialized": False,
+                        "span": node.span,
                     }
                     continue
                 actual = infer(node.value, scopes, fn_name)
@@ -276,6 +278,12 @@ def collect_semantic_diagnostics_v04(program, source_map):
                      f"Unsupported statement {type(node).__name__}", getattr(node, "span", None))
             if returns:
                 terminated = True
+        for name, binding_state in local.items():
+            if (not binding_state.get("initialized", False)
+                    and not binding_state.get("invalid", False)
+                    and not binding_state.get("reported_uninitialized", False)):
+                emit("V04-FLOW-UNINITIALIZED-001", "control-flow",
+                     f"Variable {name!r} is never definitely initialized", binding_state.get("span"))
         return terminated
 
     for fn in program.functions:
