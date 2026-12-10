@@ -630,6 +630,35 @@ fn main() -> Int:
                          len(source[:expected].encode("utf-8")))
         self.assertEqual(diagnostic.location.line, 3)
 
+    def test_function_without_return_is_rejected_by_semantic_phase(self):
+        source = """fn main() -> Int:
+    let value: Int = 2
+"""
+        with self.assertRaises(NativeV04Error) as caught:
+            compile_native_v04(source, "en", entry="main")
+        self.assertIn("V04-FLOW-RETURN-001",
+                      {item.code for item in caught.exception.diagnostics})
+
+    def test_unreachable_statement_after_return_is_diagnosed(self):
+        source = """fn main() -> Int:
+    return 1
+    let unreachable: Int = 2
+"""
+        with self.assertRaises(NativeV04Error) as caught:
+            compile_native_v04(source, "en", entry="main")
+        self.assertIn("V04-FLOW-UNREACHABLE-001",
+                      {item.code for item in caught.exception.diagnostics})
+
+    def test_both_if_else_branches_return_completes_function(self):
+        source = """fn main() -> Int:
+    if true:
+        return 1
+    else:
+        return 2
+"""
+        result = compile_native_v04(source, "en", entry="main")
+        self.assertEqual(result.compiler_result, "SUCCESS")
+
 
 if __name__ == "__main__":
     unittest.main()
