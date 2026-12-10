@@ -39,6 +39,8 @@ class NativeSemanticCoreV05Tests(unittest.TestCase):
         self.assertEqual(len(digests), 1)
         typed_digests = {build.typed_ir_digest for build in builds.values()}
         self.assertEqual(len(typed_digests), 1)
+        artifacts = {build.mxbc for build in builds.values()}
+        self.assertEqual(len(artifacts), 1)
         for lang, source in SOURCES.items():
             build, result = execute_source(source, lang)
             self.assertEqual(build.verification, "MXBC_V2_VERIFIED")
