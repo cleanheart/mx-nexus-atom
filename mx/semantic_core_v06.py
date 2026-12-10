@@ -15,6 +15,8 @@ from .typecheck_v2 import check_program, TypeCheckError
 from .semantic_core_v05 import compile_source as compile_source_v05, SemanticCoreV05Error, _reject_foreign_reserved_words
 from .runtime_mxbc_v2 import run_mxbc_v2
 from .bytecode_v2 import decode_mxbc_v2
+from .control_flow_compiler_v2 import _FunctionLowerer
+from .control_flow_v2 import CFGProgram, verify_cfg
 
 
 TYPE_NAMES = ("Int", "Bool")
