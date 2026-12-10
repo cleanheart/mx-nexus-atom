@@ -479,8 +479,11 @@ def parse_native_v04(source, language="en"):
     errors = validate_registry() + validate_alias_collisions()
     if errors:
         raise NativeV04Error("V04-REGISTRY-001", "; ".join(errors))
-    tokens = lex_sacred_v04(source, language)
-    lines = source.splitlines(keepends=True)
+    if not isinstance(source, str):
+        raise NativeV04Error("V04-SOURCE-001", "source must be text")
+    normalized_source, normalization_map = SourceMapV04.normalize_nfc(source)
+    tokens = lex_sacred_v04(normalized_source, language)
+    lines = normalized_source.splitlines(keepends=True)
     refs = []
     token_by_line = {}
     for token in tokens:
@@ -496,26 +499,28 @@ def parse_native_v04(source, language="en"):
             stripped = visible.strip()
             if len(line_tokens) != 1 or stripped != line_tokens[0].text:
                 token = line_tokens[0]
+                token_origin = normalization_map.map_utf8_span(token.start_utf8, token.end_utf8)
                 raise NativeV04Error(
                     "V04-SACRED-POSITION-001",
                     "Sacred vocabulary references must occupy a standalone statement line",
-                    location=SourceLocation(line_no, token.column,
-                                            token.column + len(token.text.encode("utf-8")),
-                                            token.start_utf8, token.end_utf8,
-                                            token.character_column,
-                                            token.character_column + len(token.text)),
+                    location=SourceLocation(token_origin.line, token_origin.byte_column,
+                                            token_origin.end_byte_column,
+                                            token_origin.start_utf8, token_origin.end_utf8,
+                                            token_origin.character_column,
+                                            token_origin.end_character_column),
                     hint="Move the sacred alias to its own line; it has no implicit runtime effect.",
                 )
             token = line_tokens[0]
             entry = next(e for e in load_registry()["entries"] if e["stable_id"] == token.stable_id)
+            token_origin = normalization_map.map_utf8_span(token.start_utf8, token.end_utf8)
             refs.append(SacredVocabularyReference(
                 token.stable_id, entry["atom_keyword_identifier"], token.category,
                 token.text, language,
-                SourceLocation(line_no, token.column,
-                               token.column + len(token.text.encode("utf-8")),
-                               token.start_utf8, token.end_utf8,
-                               token.character_column,
-                               token.character_column + len(token.text)),
+                SourceLocation(token_origin.line, token_origin.byte_column,
+                               token_origin.end_byte_column,
+                               token_origin.start_utf8, token_origin.end_utf8,
+                               token_origin.character_column,
+                               token_origin.end_character_column),
             ))
             newline = "\r\n" if raw.endswith("\r\n") else ("\n" if raw.endswith("\n") else "")
             indent = visible[:len(visible) - len(visible.lstrip())]
@@ -524,7 +529,8 @@ def parse_native_v04(source, language="en"):
             cleaned.append(raw)
         byte_line_start += len(raw.encode("utf-8"))
     executable_source = "".join(cleaned)
-    original_map = SourceMapV04.from_text_diff(source, executable_source)
+    cleaned_map = SourceMapV04.from_text_diff(normalized_source, executable_source)
+    original_map = SourceMapV04.compose(normalization_map, cleaned_map)
 
     before_uninitialized_lowering = executable_source
     executable_source, uninitialized_declarations = _lower_uninitialized_declarations(
@@ -562,11 +568,11 @@ def parse_native_v04(source, language="en"):
             elif hasattr(exc, "start") and hasattr(exc, "end"):
                 location = error_map.map_span(exc.start, exc.end)
             elif hasattr(exc, "line") and hasattr(exc, "column"):
-                line_text = source.splitlines()[max(0, exc.line - 1)] if source.splitlines() else ""
-                offset = sum(len(item) + 1 for item in source.splitlines()[:max(0, exc.line - 1)])
-                location = SourceMapV04.identity(source).map_span(
-                    min(len(source), offset + max(0, exc.column - 1)),
-                    min(len(source), offset + max(0, exc.column))
+                normalized_lines = normalized_source.splitlines()
+                offset = sum(len(item) + 1 for item in normalized_lines[:max(0, exc.line - 1)])
+                location = error_map.map_span(
+                    min(len(error_map.transformed), offset + max(0, exc.column - 1)),
+                    min(len(error_map.transformed), offset + max(0, exc.column))
                 )
         except Exception:
             location = None
