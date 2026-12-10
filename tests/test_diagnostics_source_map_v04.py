@@ -156,6 +156,18 @@ class DiagnosticBagV04Tests(unittest.TestCase):
         bag.add("E001", "name", "missing")
         self.assertEqual(bag.as_dicts()[0]["code"], "E001")
 
+    def test_phase_is_preserved_in_canonical_diagnostic(self):
+        bag = DiagnosticBagV04()
+        item = bag.add("P001", "syntax", "bad syntax", phase="parser")
+        self.assertEqual(item.phase, "parser")
+        self.assertEqual(bag.as_dicts()[0]["phase"], "parser")
+
+    def test_same_message_from_different_phases_is_not_collapsed(self):
+        bag = DiagnosticBagV04()
+        bag.add("E001", "type", "invalid", phase="inference")
+        bag.add("E001", "type", "invalid", phase="semantic")
+        self.assertEqual(len(bag.diagnostics), 2)
+
 
 if __name__ == "__main__":
     unittest.main()
