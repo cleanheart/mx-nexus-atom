@@ -1,0 +1,19 @@
+fn validate_cfg_block(block_id: Int, terminator_kind: Int, successor_count: Int, predecessor_count: Int, terminator_is_last: Bool) -> Bool {
+  if (block_id < 0) { return false } else {
+    if (predecessor_count < 0) { return false } else {
+      if (terminator_is_last == false) { return false } else {
+        if (terminator_kind == 1) {
+          if (successor_count == 1) { return true } else { return false }
+        } else {
+          if (terminator_kind == 2) {
+            if (successor_count == 2) { return true } else { return false }
+          } else {
+            if (terminator_kind == 3) {
+              if (successor_count == 0) { return true } else { return false }
+            } else { return false }
+          }
+        }
+      }
+    }
+  }
+}
