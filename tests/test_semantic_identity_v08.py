@@ -19,6 +19,8 @@ from mx.graph_hardening_v08 import (
 )
 from mx.bytecode_v2 import decode_mxbc_v2
 from mx.frontends_v03 import parse_multilingual, canonical_ast
+from mx.ir_v2 import Instruction
+from mx.control_flow_v2 import BasicBlock, CFGFunction, CFGProgram, verify_cfg, CFGValidationError
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURES = {
@@ -94,6 +96,30 @@ class SemanticIdentityV08Tests(unittest.TestCase):
         target.write_text("".join(json.dumps(item, sort_keys=True) + "\n" for item in evidence), encoding="utf-8")
         self.assertEqual(len(evidence), 1000)
 
+
+    def test_semantic_call_edges_match_cfg_and_decoded_mxbc_calls(self):
+        source = ("fn add(x: Int) -> Int { return x + 1 } "
+                  "fn main() -> Int { return add(4) }")
+        identity = analyze_identity_v08(source)
+        build = compile_source_v06(source, "en")
+        cfg_calls = []
+        for caller_index, fn in enumerate(build.verified_cfg.functions):
+            for block in fn.blocks:
+                for instruction in block.instructions:
+                    if instruction.opcode == "CALL":
+                        cfg_calls.append((caller_index, next(
+                            i for i, target in enumerate(build.verified_cfg.functions)
+                            if target.name == instruction.operand[0])))
+        decoded, _ = decode_mxbc_v2(build.mxbc)
+        bytecode_calls = []
+        for caller_index, fn in enumerate(decoded.functions):
+            for block in fn.blocks:
+                for instruction in block.instructions:
+                    if instruction.opcode == "CALL":
+                        bytecode_calls.append((caller_index, instruction.operand[0]))
+        self.assertEqual(tuple(sorted(cfg_calls)), identity.call_edges)
+        self.assertEqual(tuple(sorted(bytecode_calls)), identity.call_edges)
+
     def test_invalid_program_cannot_create_artifact(self):
         for source in ("fn main() -> Int { return true }",
                        "fn main() -> Int { return missing }",
@@ -111,15 +137,21 @@ class SemanticIdentityV08Tests(unittest.TestCase):
         with self.assertRaises(GraphValidationError):
             strongly_connected_components(100001, [])
 
-    def test_500_generated_graphs_and_provenance_mutations(self):
+    def test_500_generated_cfg_programs_and_mutations(self):
         rng = random.Random(5082026)
         for case in range(500):
-            count = rng.randint(1, 30)
-            edges = [(a, b) for a in range(count) for b in range(count)
-                     if a != b and rng.random() < 0.025]
-            components = strongly_connected_components(count, edges)
-            flattened = [node for component in components for node in component]
-            self.assertEqual(sorted(flattened), list(range(count)), f"cfg-seed={case}")
+            value = rng.randint(-100000, 100000)
+            block = BasicBlock(0, (Instruction("CONST_INT", value),),
+                               Instruction("RETURN", None))
+            function = CFGFunction(f"generated_{case}", (), "Int", (), 0, (block,))
+            program = CFGProgram(2, (function,), function.name)
+            self.assertTrue(verify_cfg(program), f"cfg-seed={case}")
+            bad_block = BasicBlock(0, (Instruction("CONST_INT", value),),
+                                   Instruction("JUMP", 99))
+            bad = CFGProgram(2, (CFGFunction(function.name, (), "Int", (), 0,
+                                             (bad_block,)),), function.name)
+            with self.assertRaises(CFGValidationError):
+                verify_cfg(bad)
         instructions = ({"opcode": "CONST_INT"}, {"opcode": "RETURN"})
         good = tuple({"instruction_index": i, "opcode": item["opcode"],
                       "source_span": {"start_utf8": i, "end_utf8": i + 1},

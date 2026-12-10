@@ -104,6 +104,8 @@ def analyze_identity_v08(source: str, language: str = "en") -> SemanticIdentityV
         if isinstance(value, Call):
             if value.function in ordinal:
                 edges.add((current_function[0], ordinal[value.function]))
+            for argument in value.arguments:
+                walk(argument)
         elif hasattr(value, "__dataclass_fields__"):
             for field in value.__dataclass_fields__:
                 walk(getattr(value, field))
