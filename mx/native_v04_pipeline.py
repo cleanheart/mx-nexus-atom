@@ -6,7 +6,7 @@ from executable source before the existing verified CFG/MXBC backend runs.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, replace, fields, is_dataclass
 import hashlib
 import json
 import re
@@ -19,8 +19,10 @@ from .native_grammar_v03 import (
 )
 from .parser_v2 import parse_v2
 from .semantic_core_v04 import analyze_native, SemanticCoreError
-from .bytecode_v2 import encode_mxbc_v2
+from .bytecode_v2 import encode_mxbc_v2, decode_mxbc_v2
 from .runtime_mxbc_v2 import run_mxbc_v2
+from .source_map_v04 import SourceMapV04
+from .semantic_diagnostics_v04 import collect_semantic_diagnostics_v04
 
 
 @dataclass(frozen=True)
@@ -30,6 +32,8 @@ class SourceLocation:
     end_column: int
     start_utf8: int
     end_utf8: int
+    character_column: int = 1
+    end_character_column: int = 1
 
 
 @dataclass(frozen=True)
@@ -52,6 +56,7 @@ class SacredToken:
     column: int
     start_utf8: int
     end_utf8: int
+    character_column: int = 1
 
 
 @dataclass(frozen=True)
@@ -61,6 +66,7 @@ class NativeProgramV04:
     canonical_program: object
     sacred_references: tuple[SacredVocabularyReference, ...]
     inferred_declarations: tuple[dict, ...] = ()
+    source_map: object = None
 
 
 @dataclass(frozen=True)
@@ -69,16 +75,25 @@ class PipelineResult:
     semantic_result: object
     verified_cfg: object
     mxbc_v2: bytes
+    source_sha256: str = ""
+    canonical_ast_digest: str = ""
+    semantic_digest: str = ""
+    compiler_result: str = "SUCCESS"
+    mxbc_artifact_sha256: str = ""
+    verification_result: str = "NOT_VERIFIED"
+    execution_result: object = None
 
 
 class NativeV04Error(ValueError):
-    def __init__(self, code, message, *, location=None, expected=None, actual=None, hint=None):
+    def __init__(self, code, message, *, location=None, expected=None, actual=None,
+                 hint=None, diagnostics=()):
         super().__init__(message)
         self.code = code
         self.location = location
         self.expected = expected
         self.actual = actual
         self.hint = hint
+        self.diagnostics = tuple(diagnostics)
 
 
 def validate_alias_collisions(registry=None):
@@ -131,7 +146,7 @@ def lex_sacred_v04(source, language):
     index = _alias_index(language)
     aliases = sorted(index, key=len, reverse=True)
     tokens = []
-    line = column = 1
+    line = column = character_column = 1
     byte_offsets = [0]
     for ch in source:
         byte_offsets.append(byte_offsets[-1] + len(ch.encode("utf-8")))
@@ -146,12 +161,14 @@ def lex_sacred_v04(source, language):
                 i += 1
             line += 1
             column = 1
+            character_column = 1
             in_comment = False
             i += 1
             continue
         if in_comment:
             i += 1
             column += len(ch.encode("utf-8"))
+            character_column += 1
             continue
         if in_string:
             if escaped:
@@ -162,16 +179,19 @@ def lex_sacred_v04(source, language):
                 in_string = False
             i += 1
             column += len(ch.encode("utf-8"))
+            character_column += 1
             continue
         if ch == "#":
             in_comment = True
             i += 1
             column += len(ch.encode("utf-8"))
+            character_column += 1
             continue
         if ch == '"':
             in_string = True
             i += 1
             column += len(ch.encode("utf-8"))
+            character_column += 1
             continue
         matched = None
         for alias in aliases:
@@ -186,12 +206,14 @@ def lex_sacred_v04(source, language):
             alias, end, entry = matched
             tokens.append(SacredToken("SACRED_KEYWORD", alias, entry["stable_id"],
                                       entry["category"], line, column,
-                                      byte_offsets[i], byte_offsets[end]))
+                                      byte_offsets[i], byte_offsets[end], character_column))
             column += len(alias.encode("utf-8"))
+            character_column += len(alias)
             i = end
             continue
         i += 1
         column += len(ch.encode("utf-8"))
+        character_column += 1
     return tuple(tokens)
 
 
@@ -202,6 +224,25 @@ def _infer_unannotated_declarations(source, language):
     output = []
     inferred = []
     has_string = False
+    signatures = {}
+    for raw_signature in lines:
+        translated_signature = _translate(raw_signature.rstrip("\r\n"), language)
+        signature_match = re.match(
+            r"^\s*fn\s+([A-Za-z_][A-Za-z0-9_]*)\s*\((.*?)\)\s*->\s*(Int|Bool|String)\s*:",
+            translated_signature,
+        )
+        if signature_match:
+            fn_name, raw_params, return_type = signature_match.groups()
+            param_types = []
+            valid = True
+            for raw_param in filter(None, (part.strip() for part in raw_params.split(","))):
+                param_match = re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*\s*:\s*(Int|Bool|String)", raw_param)
+                if not param_match:
+                    valid = False
+                    break
+                param_types.append(param_match.group(1))
+            if valid:
+                signatures[fn_name] = (tuple(param_types), return_type)
 
     def infer(expr, visible):
         expr = expr.strip()
@@ -211,6 +252,15 @@ def _infer_unannotated_declarations(source, language):
             return "Bool"
         if re.fullmatch(r"-?[0-9]+", expr):
             return "Int"
+        call = re.fullmatch(r"([A-Za-z_][A-Za-z0-9_]*)\s*\((.*)\)", expr)
+        if call:
+            signature = signatures.get(call.group(1))
+            if signature is None:
+                return None
+            raw_args = call.group(2).strip()
+            args = [] if not raw_args else [part.strip() for part in raw_args.split(",")]
+            actual = tuple(infer(arg, visible) for arg in args)
+            return signature[1] if actual == signature[0] else None
         if re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", expr):
             return visible.get(expr)
         comparison = re.search(r"(==|!=|<=|>=|<|>)", expr)
@@ -236,6 +286,32 @@ def _infer_unannotated_declarations(source, language):
             scopes.pop()
         if translated.lstrip().startswith("fn "):
             scopes = [(-1, {})]
+        for_match = re.match(
+            r"^(\s*)for\s*\(\s*(let|const)\s+([^\s:=;]+)\s*(?::\s*(Int|Bool|String))?\s*=\s*([^;]+);",
+            translated,
+        )
+        if for_match:
+            _, keyword, name, declared_type, expression = for_match.groups()
+            visible = {}
+            for _, scope in scopes:
+                visible.update(scope)
+            inferred_type = declared_type or infer(expression, visible)
+            if inferred_type is None:
+                raise NativeV04Error(
+                    "V04-INFERENCE-001",
+                    f"Cannot infer type of For initializer {name!r}",
+                    hint="Annotate the loop variable or use a supported inferable initializer.",
+                )
+            if declared_type is None:
+                insert_at = visible_raw.find(name) + len(name)
+                rewritten = visible_raw[:insert_at] + ": " + inferred_type + visible_raw[insert_at:]
+                output.append(rewritten + ending)
+                inferred.append({"name": name, "type": inferred_type, "line": line_no,
+                                 "inference": "for_initializer"})
+            else:
+                output.append(raw)
+            scopes.append((indent, {name: inferred_type}))
+            continue
         match = re.match(r"^(\s*)(let|const)\s+([^\s:=]+)\s*:\s*(Int|Bool|String)\s*=\s*(.+)$", translated)
         untyped = False
         if not match:
@@ -273,12 +349,35 @@ def _infer_unannotated_declarations(source, language):
     return "".join(output), tuple(inferred), has_string
 
 
+def _reject_uninitialized_declarations(source, language):
+    offset = 0
+    for line_no, raw in enumerate(source.splitlines(keepends=True), 1):
+        visible = raw.rstrip("\r\n")
+        translated = _translate(visible, language)
+        match = re.match(
+            r"^\s*(?:let|const)\s+([^\s:=]+)(?:\s*:\s*(?:Int|Bool|String))?\s*(?:#.*)?$",
+            translated,
+        )
+        if match:
+            start = offset
+            end = offset + len(visible)
+            location = SourceMapV04.identity(source).map_span(start, end)
+            raise NativeV04Error(
+                "V04-FLOW-UNINITIALIZED-001",
+                f"Declaration {match.group(1)!r} has no initializer",
+                location=location,
+                hint="Initialize the variable at declaration; branch-sensitive late initialization is not yet supported.",
+            )
+        offset += len(raw)
+
+
 def parse_native_v04(source, language="en"):
     """Parse ordinary syntax and attach standalone sacred aliases as AST references."""
     errors = validate_registry() + validate_alias_collisions()
     if errors:
         raise NativeV04Error("V04-REGISTRY-001", "; ".join(errors))
     tokens = lex_sacred_v04(source, language)
+    _reject_uninitialized_declarations(source, language)
     lines = source.splitlines(keepends=True)
     refs = []
     token_by_line = {}
@@ -300,7 +399,9 @@ def parse_native_v04(source, language="en"):
                     "Sacred vocabulary references must occupy a standalone statement line",
                     location=SourceLocation(line_no, token.column,
                                             token.column + len(token.text.encode("utf-8")),
-                                            token.start_utf8, token.end_utf8),
+                                            token.start_utf8, token.end_utf8,
+                                            token.character_column,
+                                            token.character_column + len(token.text)),
                     hint="Move the sacred alias to its own line; it has no implicit runtime effect.",
                 )
             token = line_tokens[0]
@@ -308,8 +409,11 @@ def parse_native_v04(source, language="en"):
             refs.append(SacredVocabularyReference(
                 token.stable_id, entry["atom_keyword_identifier"], token.category,
                 token.text, language,
-                SourceLocation(line_no, token.column, token.column + len(token.text),
-                               token.start_utf8, token.end_utf8),
+                SourceLocation(line_no, token.column,
+                               token.column + len(token.text.encode("utf-8")),
+                               token.start_utf8, token.end_utf8,
+                               token.character_column,
+                               token.character_column + len(token.text)),
             ))
             newline = "\r\n" if raw.endswith("\r\n") else ("\n" if raw.endswith("\n") else "")
             indent = visible[:len(visible) - len(visible.lstrip())]
@@ -322,17 +426,38 @@ def parse_native_v04(source, language="en"):
     if not executable_source.strip():
         raise NativeV04Error("V04-PARSE-001", "program requires executable declarations; vocabulary references alone are metadata")
     try:
-        if has_string_inference:
-            lowered = lower_indentation_source(executable_source, language)
-            canonical = parse_v2(lowered.text)
-            _check_immutable_bindings(canonical, _const_source_lines(executable_source, language),
-                                      lowered.generated_to_original_line)
-        else:
-            canonical, _ = parse_native(executable_source, language)
+        lowered = lower_indentation_source(executable_source, language)
+        canonical = parse_v2(lowered.text)
+        original_source_map = SourceMapV04.from_text_diff(source, lowered.text)
     except Exception as exc:
-        raise NativeV04Error("V04-PARSE-002", str(exc)) from exc
+        location = None
+        try:
+            failed_lowering = lower_indentation_source(executable_source, language)
+            error_map = SourceMapV04.from_text_diff(source, failed_lowering.text)
+            if getattr(exc, "span", None) is not None:
+                location = error_map.map_utf8_span(
+                    exc.span.start_offset, exc.span.end_offset
+                )
+            elif hasattr(exc, "start") and hasattr(exc, "end"):
+                location = error_map.map_span(exc.start, exc.end)
+            elif hasattr(exc, "line") and hasattr(exc, "column"):
+                line_text = source.splitlines()[max(0, exc.line - 1)] if source.splitlines() else ""
+                offset = sum(len(item) + 1 for item in source.splitlines()[:max(0, exc.line - 1)])
+                location = SourceMapV04.identity(source).map_span(
+                    min(len(source), offset + max(0, exc.column - 1)),
+                    min(len(source), offset + max(0, exc.column))
+                )
+        except Exception:
+            location = None
+        raise NativeV04Error("V04-PARSE-002", str(exc), location=location) from exc
+    diagnostics = collect_semantic_diagnostics_v04(canonical, original_source_map)
+    if diagnostics:
+        first = diagnostics[0]
+        raise NativeV04Error(first.code, first.message, location=first.location,
+                             diagnostics=diagnostics,
+                             hint="Resolve all listed semantic diagnostics before compilation.")
     return NativeProgramV04(language, executable_source, canonical, tuple(refs),
-                            inferred_declarations)
+                            inferred_declarations, original_source_map)
 
 
 def compile_native_v04(source, language="en", entry=None):
@@ -350,6 +475,8 @@ def compile_native_v04(source, language="en", entry=None):
                 "source_location": {
                     "line": ref.location.line,
                     "utf8_column": ref.location.column,
+                    "character_column": ref.location.character_column,
+                    "utf8_end_column": ref.location.end_column,
                     "start_utf8": ref.location.start_utf8,
                     "end_utf8": ref.location.end_utf8,
                 },
@@ -361,8 +488,16 @@ def compile_native_v04(source, language="en", entry=None):
         semantic = replace(semantic, semantic_ir=semantic_ir,
                            semantic_digest=hashlib.sha256(encoded).hexdigest())
     except SemanticCoreError as exc:
+        location = exc.span
+        if exc.span is not None and native_ast.source_map is not None:
+            try:
+                location = native_ast.source_map.map_utf8_span(
+                    exc.span.start_offset, exc.span.end_offset
+                )
+            except (ValueError, AttributeError):
+                location = None
         raise NativeV04Error("V04-SEMANTIC-UNSUPPORTED" if exc.category == "unsupported" else "V04-SEMANTIC-001",
-                             exc.message, location=exc.span,
+                             exc.message, location=location,
                              hint="Resolve the semantic diagnostic before compilation.") from exc
     try:
         cfg, _ = compile_native(native_ast.executable_source, language, entry=entry)
@@ -370,9 +505,39 @@ def compile_native_v04(source, language="en", entry=None):
     except Exception as exc:
         raise NativeV04Error("V04-BACKEND-UNSUPPORTED", str(exc),
                              hint="This construct is not supported by the verified CFG/MXBC v2 backend.") from exc
-    return PipelineResult(native_ast, semantic, cfg, artifact)
+    # Decode through the frozen v2 verifier before exposing a successful result.
+    decode_mxbc_v2(artifact)
+
+    def canonical(value):
+        if is_dataclass(value):
+            return {"node": type(value).__name__, **{
+                field.name: canonical(getattr(value, field.name))
+                for field in fields(value) if field.name != "span"
+            }}
+        if isinstance(value, tuple):
+            return [canonical(item) for item in value]
+        if isinstance(value, list):
+            return [canonical(item) for item in value]
+        if isinstance(value, dict):
+            return {str(key): canonical(value[key]) for key in sorted(value)}
+        if value is None or type(value) in (str, int, bool):
+            return value
+        raise NativeV04Error("V04-AST-DIGEST-001", f"Unsupported AST digest value {type(value).__name__}")
+
+    ast_payload = json.dumps(canonical(native_ast.canonical_program), ensure_ascii=False,
+                             sort_keys=True, separators=(",", ":")).encode("utf-8")
+    return PipelineResult(
+        native_ast, semantic, cfg, artifact,
+        source_sha256=hashlib.sha256(source.encode("utf-8")).hexdigest(),
+        canonical_ast_digest=hashlib.sha256(ast_payload).hexdigest(),
+        semantic_digest=semantic.semantic_digest,
+        compiler_result="SUCCESS",
+        mxbc_artifact_sha256=hashlib.sha256(artifact).hexdigest(),
+        verification_result="MXBC_V2_VERIFIED",
+    )
 
 
 def execute_native_v04(source, language="en", entry=None):
     result = compile_native_v04(source, language, entry)
-    return result, run_mxbc_v2(result.mxbc_v2)
+    execution = run_mxbc_v2(result.mxbc_v2)
+    return replace(result, execution_result=execution), execution

@@ -54,6 +54,45 @@ class SacredNativeFrontendV04Tests(unittest.TestCase):
         self.assertEqual(value["value"], 42)
         self.assertEqual(executed.semantic_result.semantic_digest, result.semantic_result.semantic_digest)
 
+    def test_compilation_result_contains_source_ast_semantic_and_artifact_integrity(self):
+        source = "fn main() -> Int:\n    return 42\n"
+        result = compile_native_v04(source, "en", entry="main")
+        import hashlib
+        self.assertEqual(result.source_sha256, hashlib.sha256(source.encode("utf-8")).hexdigest())
+        self.assertEqual(len(result.canonical_ast_digest), 64)
+        self.assertEqual(result.semantic_digest, result.semantic_result.semantic_digest)
+        self.assertEqual(result.compiler_result, "SUCCESS")
+        self.assertEqual(result.mxbc_artifact_sha256, hashlib.sha256(result.mxbc_v2).hexdigest())
+        self.assertEqual(result.verification_result, "MXBC_V2_VERIFIED")
+        self.assertIsNone(result.execution_result)
+
+    def test_execution_result_is_attached_to_compilation_record(self):
+        source = "fn main() -> Int:\n    return 42\n"
+        result, execution = execute_native_v04(source, "en", entry="main")
+        self.assertEqual(result.execution_result, execution)
+        self.assertEqual(result.execution_result["value"], 42)
+
+    def test_sacred_reference_reports_byte_and_character_columns_separately(self):
+        program = parse_native_v04(
+            "fn main() -> Int:\n    الرَّحْمَٰنُ\n    return 1\n", "ar"
+        )
+        location = program.sacred_references[0].location
+        self.assertEqual(location.column, 5)
+        self.assertEqual(location.character_column, 5)
+        self.assertEqual(location.end_column - location.column,
+                         len("الرَّحْمَٰنُ".encode("utf-8")))
+
+    def test_parser_diagnostic_maps_to_original_unicode_source_coordinates(self):
+        source = "fn main() -> Int:\n    let নাম: Int = )\n    return 0\n"
+        with self.assertRaises(NativeV04Error) as caught:
+            parse_native_v04(source, "en")
+        location = caught.exception.location
+        self.assertIsNotNone(location)
+        expected = source.index("= )") + 2
+        self.assertEqual(location.start_char, expected)
+        self.assertEqual(location.line, 2)
+        self.assertEqual(location.start_utf8, len(source[:expected].encode("utf-8")))
+
     def test_muhammad_is_a_separate_prophetic_reference_node(self):
         source = 'fn main() -> Int:\n    مُحَمَّد\n    return 7\n'
         ast = parse_native_v04(source, "ar")
@@ -90,6 +129,7 @@ class SacredNativeFrontendV04Tests(unittest.TestCase):
         source = "ক " + "الرَّحْمَٰنُ"
         token = lex_sacred_v04(source, "ar")[0]
         self.assertEqual(token.column, 5)
+        self.assertEqual(token.character_column, 3)
         self.assertEqual(token.start_utf8, len("ক ".encode("utf-8")))
 
     def test_arabic_harakat_are_not_discarded_during_matching(self):
@@ -158,6 +198,205 @@ class SacredNativeFrontendV04Tests(unittest.TestCase):
         result, value = execute_native_v04(bool_source, "en", entry="main")
         self.assertEqual(value["value"], 42)
         self.assertEqual(result.native_ast.inferred_declarations[0]["type"], "Bool")
+
+    def test_unannotated_function_call_result_is_inferred(self):
+        source = """fn seed() -> Int:
+    return 40
+fn main() -> Int:
+    let answer = seed()
+    return answer
+"""
+        result, value = execute_native_v04(source, "en", entry="main")
+        self.assertEqual(value["value"], 40)
+        self.assertEqual(result.native_ast.inferred_declarations[0]["type"], "Int")
+
+    def test_unannotated_for_initializer_is_inferred_and_executes_all_languages(self):
+        sources = {
+            "en": """fn main() -> Int:
+    let total: Int = 0
+    for (let i = 0; i < 5; i = i + 1):
+        total = total + i
+    return total
+""",
+            "bn": """কাজ main() -> পূর্ণসংখ্যা:
+    ধরি total: পূর্ণসংখ্যা = ০
+    প্রতিবার (ধরি i = ০; i < ৫; i = i + ১):
+        total = total + i
+    ফেরত total
+""",
+            "ar": """دالة main() -> عدد_صحيح:
+    متغير total: عدد_صحيح = ٠
+    لكل (متغير i = ٠; i < ٥; i = i + ١):
+        total = total + i
+    أرجع total
+""",
+        }
+        for language, source in sources.items():
+            with self.subTest(language=language):
+                result, value = execute_native_v04(source, language, entry="main")
+                self.assertEqual(value["value"], 10)
+                self.assertEqual(result.native_ast.inferred_declarations[0]["inference"], "for_initializer")
+                self.assertEqual(result.native_ast.inferred_declarations[0]["type"], "Int")
+
+    def test_call_result_inference_and_nested_shadowing_execute_in_all_languages(self):
+        sources = {
+            "en": """fn inc(x: Int) -> Int:
+    return x + 1
+fn main() -> Int:
+    let total = inc(1)
+    if true:
+        let inner_total = total + 1
+        return inner_total
+    else:
+        return 0
+""",
+            "bn": """কাজ inc(x: পূর্ণসংখ্যা) -> পূর্ণসংখ্যা:
+    ফেরত x + 1
+কাজ main() -> পূর্ণসংখ্যা:
+    ধরি total = inc(1)
+    যদি সত্য:
+        ধরি inner_total = total + 1
+        ফেরত inner_total
+    নাহলে:
+        ফেরত ০
+""",
+            "ar": """دالة inc(x: عدد_صحيح) -> عدد_صحيح:
+    أرجع x + ١
+دالة main() -> عدد_صحيح:
+    متغير total = inc(١)
+    إذا صحيح:
+        متغير inner_total = total + ١
+        أرجع inner_total
+    وإلا:
+        أرجع ٠
+""",
+        }
+        for language, source in sources.items():
+            with self.subTest(language=language):
+                result, value = execute_native_v04(source, language, entry="main")
+                self.assertEqual(value["value"], 3)
+                self.assertEqual(result.native_ast.inferred_declarations[0]["type"], "Int")
+
+    def test_nested_scope_shadowing_is_preserved_in_semantic_ir_all_languages(self):
+        from mx.semantic_core_v04 import analyze_native
+        sources = {
+            "en": """fn main() -> Int:
+    let value: Int = 1
+    if true:
+        let value: Int = 2
+        return value
+    else:
+        return value
+""",
+            "bn": """কাজ main() -> পূর্ণসংখ্যা:
+    ধরি value: পূর্ণসংখ্যা = ১
+    যদি সত্য:
+        ধরি value: পূর্ণসংখ্যা = ২
+        ফেরত value
+    নাহলে:
+        ফেরত value
+""",
+            "ar": """دالة main() -> عدد_صحيح:
+    متغير value: عدد_صحيح = ١
+    إذا صحيح:
+        متغير value: عدد_صحيح = ٢
+        أرجع value
+    وإلا:
+        أرجع value
+""",
+        }
+        for language, source in sources.items():
+            with self.subTest(language=language):
+                native = parse_native_v04(source, language)
+                semantic = analyze_native(native.executable_source, language)
+                declarations = [item for item in semantic.declarations if item.name == "value"]
+                self.assertEqual(len(declarations), 2)
+                self.assertNotEqual(declarations[0].declaration_id,
+                                    declarations[1].declaration_id)
+
+    def test_while_loop_flow_executes_in_all_three_languages(self):
+        sources = {
+            "en": """fn main() -> Int:
+    let total: Int = 0
+    let i: Int = 0
+    while i < 3:
+        total = total + i
+        i = i + 1
+    return total
+""",
+            "bn": """কাজ main() -> পূর্ণসংখ্যা:
+    ধরি total: পূর্ণসংখ্যা = ০
+    ধরি i: পূর্ণসংখ্যা = ০
+    যতক্ষণ i < ৩:
+        total = total + i
+        i = i + ১
+    ফেরত total
+""",
+            "ar": """دالة main() -> عدد_صحيح:
+    متغير total: عدد_صحيح = ٠
+    متغير i: عدد_صحيح = ٠
+    طالما i < ٣:
+        total = total + i
+        i = i + ١
+    أرجع total
+""",
+        }
+        for language, source in sources.items():
+            with self.subTest(language=language):
+                _, value = execute_native_v04(source, language, entry="main")
+                self.assertEqual(value["value"], 3)
+
+    def test_multiple_semantic_errors_are_recovered_in_all_languages(self):
+        sources = {
+            "en": """fn main() -> Int:
+    let a: Int = true
+    let b: Bool = 1
+    return 0
+""",
+            "bn": """কাজ main() -> পূর্ণসংখ্যা:
+    ধরি a: পূর্ণসংখ্যা = সত্য
+    ধরি b: বুলিয়ান = ১
+    ফেরত ০
+""",
+            "ar": """دالة main() -> عدد_صحيح:
+    متغير a: عدد_صحيح = صحيح
+    متغير b: منطقي = ١
+    أرجع ٠
+""",
+        }
+        for language, source in sources.items():
+            with self.subTest(language=language):
+                with self.assertRaises(NativeV04Error) as caught:
+                    parse_native_v04(source, language)
+                self.assertEqual(len(caught.exception.diagnostics), 2)
+                self.assertEqual(
+                    [item.location.line for item in caught.exception.diagnostics],
+                    [2, 3],
+                )
+
+    def test_uninitialized_declarations_are_explicitly_diagnosed_all_languages(self):
+        sources = {
+            "en": "fn main() -> Int:\n    let missing: Int\n    return 0\n",
+            "bn": "কাজ main() -> পূর্ণসংখ্যা:\n    ধরি missing: পূর্ণসংখ্যা\n    ফেরত ০\n",
+            "ar": "دالة main() -> عدد_صحيح:\n    متغير missing: عدد_صحيح\n    أرجع ٠\n",
+        }
+        for language, source in sources.items():
+            with self.subTest(language=language):
+                with self.assertRaises(NativeV04Error) as caught:
+                    parse_native_v04(source, language)
+                self.assertEqual(caught.exception.code, "V04-FLOW-UNINITIALIZED-001")
+                self.assertEqual(caught.exception.location.line, 2)
+
+    def test_mutable_variable_update_type_conflict_is_rejected(self):
+        source = """fn main() -> Int:
+    let count = 1
+    count = true
+    return 0
+"""
+        with self.assertRaises(NativeV04Error) as caught:
+            parse_native_v04(source, "en")
+        self.assertIn("V04-TYPE-ASSIGN-001",
+                      {item.code for item in caught.exception.diagnostics})
 
     def test_unannotated_string_is_inferred_but_backend_reports_unsupported(self):
         source = 'fn main() -> Int:\n    let label = "mx"\n    return 1\n'
