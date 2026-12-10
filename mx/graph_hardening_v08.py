@@ -1,25 +1,61 @@
-"""Iterative graph and provenance integrity validators for ATOM v0.8."""
+"""Iterative graph and provenance integrity validators for ATOM v0.8.
+
+Error contract (frozen for v0.8):
+
+* Every rejection raised by this module is a GraphValidationError. Malformed
+  input -- a non-iterable edge collection, an edge that is not a pair, a
+  non-integer endpoint, an out-of-range endpoint -- is rejected with that
+  same deterministic error type and never with a built-in TypeError.
+* strongly_connected_components and reject_recursive_graph keep their existing
+  signatures and their existing behaviour for valid input.
+"""
 from __future__ import annotations
 
 
 class GraphValidationError(ValueError):
-    pass
+    """Declared public error type for every rejection raised by this module."""
+
+
+def normalize_graph_edges(vertex_count, edges, *, max_edges=1_000_000):
+    """Validate graph inputs and return normalized (source, target) pairs.
+
+    This is the single input-validation gate of the module. It never raises
+    TypeError: every malformed input is reported as GraphValidationError with a
+    stable message.
+    """
+    if type(vertex_count) is not int or vertex_count < 0:
+        raise GraphValidationError("graph vertex count must be a non-negative int")
+    if edges is None or type(edges) in (str, bytes, bytearray):
+        raise GraphValidationError("graph edges must be an iterable of pairs")
+    try:
+        materialized = list(edges)
+    except TypeError as exc:
+        raise GraphValidationError("graph edges must be an iterable of pairs") from exc
+    normalized = []
+    for edge in materialized:
+        if type(edge) not in (tuple, list) or len(edge) != 2:
+            raise GraphValidationError("malformed graph edge")
+        source, target = edge
+        if type(source) is not int or type(target) is not int:
+            raise GraphValidationError("graph edge endpoints must be integers")
+        if not (0 <= source < vertex_count and 0 <= target < vertex_count):
+            raise GraphValidationError("graph edge endpoint out of range")
+        normalized.append((source, target))
+        if len(normalized) > max_edges:
+            raise GraphValidationError("graph edge limit exceeded")
+    return tuple(normalized)
 
 
 def strongly_connected_components(vertex_count: int, edges, *, max_vertices=100_000,
                                    max_edges=1_000_000):
+    """Compute the strongly connected components of a graph, iteratively.
+
+    The traversal is fully iterative (explicit stacks, no recursion), so the
+    result does not depend on the host call-stack depth.
+    """
     if type(vertex_count) is not int or vertex_count < 0 or vertex_count > max_vertices:
         raise GraphValidationError("graph vertex limit exceeded or invalid")
-    normalized = []
-    for edge in edges:
-        if type(edge) not in (tuple, list) or len(edge) != 2:
-            raise GraphValidationError("malformed graph edge")
-        a, b = edge
-        if type(a) is not int or type(b) is not int or not (0 <= a < vertex_count and 0 <= b < vertex_count):
-            raise GraphValidationError("graph edge endpoint out of range")
-        normalized.append((a, b))
-        if len(normalized) > max_edges:
-            raise GraphValidationError("graph edge limit exceeded")
+    normalized = normalize_graph_edges(vertex_count, edges, max_edges=max_edges)
     adjacency = [[] for _ in range(vertex_count)]
     reverse = [[] for _ in range(vertex_count)]
     for a, b in sorted(set(normalized)):
@@ -61,7 +97,12 @@ def strongly_connected_components(vertex_count: int, edges, *, max_vertices=100_
 
 
 def reject_recursive_graph(vertex_count: int, edges, **limits):
-    normalized = tuple(tuple(edge) for edge in edges)
+    """Reject any direct or indirect recursion in the given call graph.
+
+    Returns the strongly connected components of an accepted (acyclic) graph.
+    Malformed input and recursion are both reported as GraphValidationError.
+    """
+    normalized = normalize_graph_edges(vertex_count, edges)
     components = strongly_connected_components(vertex_count, normalized, **limits)
     recursive = [part for part in components if len(part) > 1]
     recursive.extend((node,) for node, target in normalized if node == target)
