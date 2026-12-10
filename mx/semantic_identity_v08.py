@@ -1,0 +1,164 @@
+"""Versioned semantic identity and source provenance domains for ATOM v0.8.
+
+This module is additive: v0.6 remains the authoritative parser/typechecker/backend.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+import hashlib
+import json
+import unicodedata
+
+from .semantic_core_v06 import analyze_source_v06
+
+SCHEMA = "ATOM.SEMANTIC.IDENTITY"
+VERSION = 1
+DOMAINS = ("Program", "Function", "ASTNode", "Binding", "Scope", "Type", "CallEdge")
+
+
+class SemanticIdentityError(ValueError):
+    pass
+
+
+def _validate_json(value, path="$"):
+    if value is None or type(value) in (bool, int, str):
+        if type(value) is str:
+            if unicodedata.normalize("NFC", value) != value:
+                raise SemanticIdentityError(f"non-NFC string at {path}")
+            if any(0xD800 <= ord(ch) <= 0xDFFF for ch in value):
+                raise SemanticIdentityError(f"surrogate code point at {path}")
+        return
+    if type(value) is list:
+        for index, item in enumerate(value):
+            _validate_json(item, f"{path}[{index}]")
+        return
+    if type(value) is dict:
+        if any(type(key) is not str for key in value):
+            raise SemanticIdentityError(f"non-string object key at {path}")
+        for key in sorted(value):
+            _validate_json(key, f"{path}.<key>")
+            _validate_json(value[key], f"{path}.{key}")
+        return
+    raise SemanticIdentityError(f"unsupported canonical value {type(value).__name__} at {path}")
+
+
+def canonical_serialize(record: dict, *, domain: str) -> bytes:
+    if domain not in DOMAINS:
+        raise SemanticIdentityError("unknown identity domain")
+    if type(record) is not dict:
+        raise SemanticIdentityError("canonical record must be an object")
+    _validate_json(record)
+    envelope = {"schema": SCHEMA, "version": VERSION, "domain": domain, "record": record}
+    return json.dumps(envelope, ensure_ascii=False, sort_keys=True,
+                      separators=(",", ":"), allow_nan=False).encode("utf-8")
+
+
+def canonical_deserialize(raw: bytes, *, domain: str) -> dict:
+    if type(raw) is not bytes:
+        raise SemanticIdentityError("canonical input must be bytes")
+    def no_duplicates(pairs):
+        out = {}
+        for key, value in pairs:
+            if key in out:
+                raise SemanticIdentityError("duplicate JSON key")
+            out[key] = value
+        return out
+    try:
+        value = json.loads(raw.decode("utf-8"), object_pairs_hook=no_duplicates,
+                           parse_constant=lambda token: (_ for _ in ()).throw(
+                               SemanticIdentityError("non-finite JSON number")))
+    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise SemanticIdentityError("invalid canonical JSON") from exc
+    if type(value) is not dict or set(value) != {"schema", "version", "domain", "record"}:
+        raise SemanticIdentityError("invalid canonical envelope")
+    if value["schema"] != SCHEMA or value["version"] != VERSION or value["domain"] != domain:
+        raise SemanticIdentityError("schema/version/domain mismatch")
+    canonical = canonical_serialize(value["record"], domain=domain)
+    if canonical != raw:
+        raise SemanticIdentityError("record is valid JSON but not canonical serialization")
+    return value["record"]
+
+
+def domain_digest(domain: str, record: dict) -> str:
+    raw = canonical_serialize(record, domain=domain)
+    return "ATOM.ID.V1." + domain.upper() + ":" + hashlib.sha256(raw).hexdigest()
+
+
+@dataclass(frozen=True)
+class SemanticIdentityV08:
+    canonical: bytes
+    semantic_digest: str
+    provenance_digest: str
+    identities: tuple[tuple[str, str], ...]
+    call_edges: tuple[tuple[int, int], ...]
+
+
+def analyze_identity_v08(source: str, language: str = "en") -> SemanticIdentityV08:
+    core = analyze_source_v06(source, language)
+    model = core["semantic_model"]
+    names = tuple(fn.name for fn in core["program"].functions)
+    ordinal = {name: index for index, name in enumerate(names)}
+    edges = set()
+    def walk(value):
+        from .ast_v2 import Call
+        if isinstance(value, Call):
+            if value.function in ordinal:
+                edges.add((current_function[0], ordinal[value.function]))
+            for argument in value.arguments:
+                walk(argument)
+        elif hasattr(value, "__dataclass_fields__"):
+            for field in value.__dataclass_fields__:
+                walk(getattr(value, field))
+        elif isinstance(value, (tuple, list)):
+            for item in value:
+                walk(item)
+    for index, function in enumerate(core["program"].functions):
+        current_function = [index]
+        walk(function.body)
+    from .graph_hardening_v08 import reject_recursive_graph, GraphValidationError
+    try:
+        reject_recursive_graph(len(names), edges)
+    except GraphValidationError as exc:
+        raise SemanticIdentityError(str(exc)) from exc
+    edge_records = [{"caller": a, "callee": b} for a, b in sorted(edges)]
+    entities = []
+    function_ids = [item["function_id"] for item in model["functions"]]
+    entities.append(("Program", domain_digest("Program", {"functions": function_ids})))
+    entities.extend(("Function", domain_digest("Function", item)) for item in model["functions"])
+    entities.extend(("ASTNode", domain_digest("ASTNode", item)) for item in model["nodes"])
+    entities.extend(("Binding", domain_digest("Binding", item)) for item in model["bindings"])
+    entities.extend(("Scope", domain_digest("Scope", item)) for item in model["scopes"])
+    entities.extend(("Type", domain_digest("Type", item)) for item in model["types"])
+    entities.extend(("CallEdge", domain_digest("CallEdge", item)) for item in edge_records)
+    semantic_record = {
+        "semantic_model": model,
+        "call_edges": edge_records,
+        "identity_domains": [{"domain": domain, "identity": identity}
+                             for domain, identity in entities],
+    }
+    canonical = canonical_serialize(semantic_record, domain="Program")
+    semantic_digest = "ATOM.SEMANTIC.V1:" + hashlib.sha256(canonical).hexdigest()
+    provenance_record = {
+        "source_sha256": core["source_sha256"],
+        "language": language,
+        "provenance": list(core["provenance"]),
+    }
+    provenance_digest = "ATOM.PROVENANCE.V1:" + hashlib.sha256(
+        canonical_serialize(provenance_record, domain="Program")
+    ).hexdigest()
+    return SemanticIdentityV08(canonical, semantic_digest, provenance_digest,
+                               tuple(entities), tuple(sorted(edges)))
+
+
+@dataclass(frozen=True)
+class SemanticBuildV08:
+    core_build: object
+    identity: SemanticIdentityV08
+
+
+def compile_source_v08(source: str, language: str = "en", entry: str | None = None) -> SemanticBuildV08:
+    """Reject recursive call graphs before allowing the v0.6 backend to emit an artifact."""
+    identity = analyze_identity_v08(source, language)
+    from .semantic_core_v06 import compile_source_v06
+    build = compile_source_v06(source, language, entry)
+    return SemanticBuildV08(core_build=build, identity=identity)
