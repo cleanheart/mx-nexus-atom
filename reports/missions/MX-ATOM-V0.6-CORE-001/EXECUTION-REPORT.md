@@ -92,7 +92,11 @@ The dependency map identifies missing arrays/collections, structured records, St
 
 Focused regression commands in each successful run: counted for-loop 29, v0.2 language 17, integrated compiler/runtime 11, compiler vertical slice 13, structured control flow 31, v0.1 compatibility 14, Frozen MXBC v2 contract 4. These counts overlap with the full suite and must not be added to 688 as unique tests.
 
-The report revision at commit 508bf998c55ced597c6c6145fdd44628cd8e3eb3 was Exact-Head verified by Run #475. This subsequent base-branch metadata correction is a new documentation commit and requires its own Exact-Head CI; the matching commit SHA and run evidence are recorded in PR #32 Owner Review Evidence. Run #475 must not be attributed to this later metadata correction.
+The report revision at commit 508bf998c55ced597c6c6145fdd44628cd8e3eb3 was Exact-Head verified by Run #475 / ID 48480135695. Run #475 tested SHA: `508bf998c55ced597c6c6145fdd44628cd8e3eb3` (SUCCESS; 688/688). It verifies that report revision only.
+
+**Final metadata-correction Exact-Head CI:** Run #478 / ID 48480552517. Tested SHA: `01d087bb2ff468e1be1b8007e9956ad4cf45d4a0` (SUCCESS; 688/688). This run verifies the final metadata-correction revision at the current V0.6 branch HEAD.
+
+The implementation/source-map evidence remains Run #473 / ID 48479806641, tested SHA `ed5342b107f5810dbb3c68409612454e1169346b` (SUCCESS; 688/688). The architecture-documentation evidence remains Run #474 / ID 48479938103, tested SHA `48c9b0f6045fa234789e7d06cd305207fedade4d` (SUCCESS; 688/688). No run is attributed to a commit other than its own tested SHA.
 
 ## 10. ChatGPT execution responsibility
 
@@ -117,4 +121,17 @@ ChatGPT coordinated and performed architecture, implementation, test design, int
 - No v0.1 Compiler/VM change, MXBC v2 contract change, merge, release, deployment, production promotion, or permanent contract freeze.
 - Any merge or promotion requires explicit Clean Heart owner approval.
 
-**Current acceptance:** Gates A–D PASS for the bounded Int/Bool AST subset and the supplied Bengali/Arabic/English fixtures, backed by Run #473. String, arbitrary language equivalence, formal proof, and full self-hosting remain future work.
+**Current acceptance:** Gates A–D PASS for the bounded Int/Bool AST subset and the supplied Bengali/Arabic/English fixtures, backed by implementation/source-map Run #473 and final metadata-correction Exact-Head Run #478. String, arbitrary language equivalence, formal proof, and full self-hosting remain future work.
+
+## 13. Evidence correction revision
+
+This revision explicitly separates the historical evidence by exact tested commit:
+
+| Evidence role | Run / ID | Tested SHA | Result |
+|---|---|---|---|
+| Implementation and source-map | #473 / `48479806641` | `ed5342b107f5810dbb3c68409612454e1169346b` | SUCCESS; 688/688 |
+| Architecture documentation | #474 / `48479938103` | `48c9b0f6045fa234789e7d06cd305207fedade4d` | SUCCESS; 688/688 |
+| Earlier report revision | #475 / `48480135695` | `508bf998c55ced597c6c6145fdd44628cd8e3eb3` | SUCCESS; 688/688 |
+| Final metadata correction | #478 / `48480552517` | `01d087bb2ff468e1be1b8007e9956ad4cf45d4a0` | SUCCESS; 688/688 |
+
+Run #473 does not verify later documentation revisions. Run #475 does not verify the final metadata correction. Run #478 is the Exact-Head evidence for the final V0.6 report revision. This evidence correction preserves the historical run records and does not rewrite their tested commits.
