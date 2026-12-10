@@ -112,3 +112,33 @@ Additional implementation committed after the initial report:
 ## Current implementation note
 
 The inference pass remains a restricted line-based primitive inference recognizer. It now accumulates independent failures and propagates unknown-dependency state through lexical scopes, but branch-merged inference, robust nested expression parsing, and complete function-body return inference are not yet implemented. The semantic AST pass remains conservative and does not yet implement path-sensitive definite-assignment merging. The current source map is integrated into parser/semantic diagnostics, but a formally composable origin map for every rewrite (including repeated-token ambiguity and inferred annotations) remains incomplete.
+
+## Progress update — exact-head evidence (2026-12-10)
+
+### Latest exact-head CI
+- Repair branch HEAD at this checkpoint: `0e365237546e311078216fc12340d90ad48b1c5a`.
+- GitHub Actions Run #403, ID `48459039019`: SUCCESS on that exact SHA.
+- Full repository test suite: 643 tests passed.
+- Dedicated compatibility/regression steps all succeeded: P0-010 for-loop, v0.2 language, integrated v0.2 execution/runtime, compiler vertical slice, structured control-flow compiler, explicit v0.1 compatibility, and frozen MXBC v2 contract.
+- Run URL: https://github.com/cleanheart/mx-nexus-atom/actions/runs/48459039019
+- This is exact-head evidence for the checkpoint SHA only. Any subsequent commit requires a new exact-head run.
+
+### Additional integrated repairs
+- `mx/diagnostics_v04.py`: canonical diagnostics now preserve phase, severity, original location, symbol, deterministic ordering, deduplication, and structured export.
+- `mx/native_v04_pipeline.py`: one `DiagnosticBagV04` is now passed through inference, parser error handling, and semantic analysis. Every `NativeV04Error` also exposes a canonical diagnostic when one was not supplied.
+- `mx/semantic_diagnostics_v04.py`: invalid declarations are represented as lexical-scope invalid bindings; branch states use independent binding copies; If/Else definite assignment is merged with logical AND across both alternatives; while/for body writes are not assumed to execute after a possibly-zero-iteration loop.
+- `mx/source_map_v04.py`: added map composition. The pipeline composes original→NFC→sacred-reference cleanup→late-initializer lowering→type inference→indentation lowering maps. Parser and semantic diagnostics resolve through the composed original-source map.
+- Uninitialized typed mutable declarations are lowered to backend placeholders, but their typed AST values are restored to `None` before semantic analysis. The placeholder cannot prove initialization. Both branches must initialize before a later read is accepted.
+- Tests cover 20 diagnostic/acceptance scenarios, three independent inference errors, dependency cascade suppression, valid shadowing, both-branch assignment, one/neither-branch rejection, nested branches, zero-iteration loop rejection, Arabic/Bengali/English branch flow, NFD Bengali marks, Arabic harakat, inferred-annotation offsets, repeated identifiers, and shared diagnostic phases.
+
+### Current gate assessment
+- Gate A — Recoverable Inference: PARTIAL. Independent errors and dependency cascade suppression are implemented and tested. Remaining: AST-grade conditional/branch-merged inference, richer expression dependency parsing, and full function-result inference beyond declared signatures.
+- Gate B — Unified Diagnostics: PARTIAL. One canonical collector is integrated across phases, with stable codes, phase/severity, source locations, ordering, deduplication, and cascade control. Parser remains fail-fast; multi-error parser recovery is not implemented. Recovery boundary is explicit abort.
+- Gate C — Branch-sensitive Analysis: PARTIAL. If/Else definite assignment, nested branch merge, return completeness, unreachable statements, and conservative zero-iteration loop handling are covered. Guaranteed-loop proof and break/continue flow are not implemented; break/continue are not part of the current parsed AST subset.
+- Gate D — Source Integrity: PARTIAL pending final adversarial matrix review. Composable maps and integrated parser/semantic original-location tests now pass, including Unicode normalization and repeated identifiers. Final edge coverage (beginning/end-of-source and all invalid-span boundaries through the integrated pipeline) still needs completion.
+- Gate E — Full Integration & Regression: BLOCKED as a mission gate. Run #403 passes the repository regression at its exact SHA, but A–D are not all complete.
+
+### PR state
+- PR #30: OPEN / DRAFT / UNMERGED — https://github.com/cleanheart/mx-nexus-atom/pull/30
+- PR #29: CLOSED / UNMERGED, superseded by PR #30.
+- No merge, release, deployment, or promotion performed.
