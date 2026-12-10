@@ -266,7 +266,10 @@ def collect_semantic_diagnostics_v04(program, source_map, diagnostic_bag=None):
                 if condition is not None and condition != "Bool":
                     emit("V04-TYPE-CONDITION-002", "type",
                          "while condition must be Bool", node.condition.span)
-                walk(node.body.statements, clone_scopes(scopes), fn_name, return_type)
+                body_returns = walk(node.body.statements, clone_scopes(scopes),
+                                    fn_name, return_type)
+                if constant_value(node.condition, scopes) is True and body_returns:
+                    returns = True
             elif isinstance(node, ForStatement):
                 loop_scope = {}
                 loop_scopes = scopes + [loop_scope]
@@ -328,8 +331,10 @@ def collect_semantic_diagnostics_v04(program, source_map, diagnostic_bag=None):
                          "For update type mismatch", node.update.span)
                 guaranteed_entry = constant_value(node.condition, loop_scopes) is True
                 body_scopes = clone_scopes(loop_scopes)
-                walk(node.body.statements, body_scopes, fn_name, return_type)
-                if guaranteed_entry:
+                body_returns = walk(node.body.statements, body_scopes, fn_name, return_type)
+                if guaranteed_entry and body_returns:
+                    returns = True
+                elif guaranteed_entry:
                     # A statically true first condition proves one body entry.
                     # No break/continue nodes exist in this AST subset, so an
                     # initialized outer binding remains initialized afterward.
