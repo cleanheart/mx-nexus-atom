@@ -249,7 +249,7 @@ class _Builder:
             "semantic": semantic,
         }
 
-    def block(self, statements, function_id, parent_scopes, path, scope_kind):
+    def block(self, statements, function_id, parent_scopes, path, scope_kind, span=None):
         parent_id = parent_scopes[-1] if parent_scopes else None
         scope_id = self.scope(function_id, path, scope_kind, parent_id)
         scopes = parent_scopes + [scope_id]
@@ -430,9 +430,7 @@ class _Builder:
                     f"Unsupported statement node {type(statement).__name__}",
                     category="unsupported-ast", span=getattr(statement, "span", None),
                 )
-        return typed
-
-    def build(self):
+        block_node_id = self.node(\n            "Block", path + ("block",),\n            {"scope_id": scope_id, "statements": [item["node_id"] for item in typed]},\n            span,\n        )\n        return {"node_id": block_node_id, "scope_id": scope_id, "statements": typed}\n\n    def build(self):
         function_records = []
         for index, fn in enumerate(self.program.functions):
             function_id = _stable("ATOM.FN.V1:", ("function", index), "function")
