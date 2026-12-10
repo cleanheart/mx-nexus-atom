@@ -514,6 +514,7 @@ def _lower_uninitialized_declarations(source, language, source_map=None):
                 )
             record = {
                 "name": name, "line": line_no, "type": declared_type,
+                "declared_type": declared_type,
                 "assignments": [], "start": cursor, "end": cursor + len(visible),
             }
             scopes[-1][1][name] = record
@@ -551,7 +552,7 @@ def _lower_uninitialized_declarations(source, language, source_map=None):
     inferred_late = []
     has_string_late = False
     for line_no, record in late_declarations.items():
-        declared_type = record["type"]
+        declared_type = record["declared_type"]
         if declared_type is not None:
             if declared_type not in ("Int", "Bool", "String"):
                 location = (source_map or SourceMapV04.identity(source)).map_span(
