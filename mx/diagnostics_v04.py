@@ -13,6 +13,7 @@ class DiagnosticV04:
     location: SourceLocationV04 | None = None
     severity: str = "error"
     symbol: str | None = None
+    phase: str = "semantic"
 
 
 class DiagnosticBagV04:
@@ -32,18 +33,18 @@ class DiagnosticBagV04:
 
     def add(self, code: str, category: str, message: str, *,
             transformed_span=None, location=None, severity="error",
-            symbol=None, cascade=False):
+            symbol=None, cascade=False, phase="semantic"):
         if cascade and symbol in self._invalid_symbols:
             return None
         if location is None and transformed_span is not None:
             if self.source_map is None:
                 raise ValueError("a source map is required for transformed spans")
             location = self.source_map.map_span(*transformed_span)
-        item = DiagnosticV04(code, category, message, location, severity, symbol)
+        item = DiagnosticV04(code, category, message, location, severity, symbol, phase)
         loc_key = None if location is None else (
             location.start_utf8, location.end_utf8
         )
-        key = (code, category, message, loc_key, severity, symbol)
+        key = (code, category, message, loc_key, severity, symbol, phase)
         self._items.setdefault(key, item)
         return self._items[key]
 
@@ -51,7 +52,7 @@ class DiagnosticBagV04:
         for diagnostic in diagnostics:
             self.add(diagnostic.code, diagnostic.category, diagnostic.message,
                      location=diagnostic.location, severity=diagnostic.severity,
-                     symbol=diagnostic.symbol)
+                     symbol=diagnostic.symbol, phase=diagnostic.phase)
 
     @property
     def diagnostics(self):
@@ -73,6 +74,7 @@ class DiagnosticBagV04:
             "category": item.category,
             "message": item.message,
             "severity": item.severity,
+            "phase": item.phase,
             "location": None if item.location is None else {
                 "line": item.location.line,
                 "character_column": item.location.character_column,
