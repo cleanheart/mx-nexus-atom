@@ -672,13 +672,15 @@ fn main() -> Int:
             (Let("bad", TypeName("Int", span), BoolLiteral(True, span), span),
              Return(IntLiteral(0, span), span)), span),), span)
         bag = DiagnosticBagV04()
+        bag.add("V04-PARSE-002", "syntax", "independent parser failure",
+                phase="parser")
         bag.add("V04-INFERENCE-001", "inference", "independent inference failure",
                 phase="inference")
         diagnostics = collect_semantic_diagnostics_v04(
             program, SourceMapV04.identity("x"), diagnostic_bag=bag
         )
         self.assertEqual({item.phase for item in diagnostics},
-                         {"inference", "semantic"})
+                         {"parser", "inference", "semantic"})
 
     def test_repeated_identifiers_do_not_shift_semantic_original_location(self):
         source = """fn main() -> Int:
