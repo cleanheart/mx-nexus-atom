@@ -54,6 +54,34 @@ class SacredNativeFrontendV04Tests(unittest.TestCase):
         self.assertEqual(value["value"], 42)
         self.assertEqual(executed.semantic_result.semantic_digest, result.semantic_result.semantic_digest)
 
+    def test_compilation_result_contains_source_ast_semantic_and_artifact_integrity(self):
+        source = "fn main() -> Int:\\n    return 42\\n"
+        result = compile_native_v04(source, "en", entry="main")
+        import hashlib
+        self.assertEqual(result.source_sha256, hashlib.sha256(source.encode("utf-8")).hexdigest())
+        self.assertEqual(len(result.canonical_ast_digest), 64)
+        self.assertEqual(result.semantic_digest, result.semantic_result.semantic_digest)
+        self.assertEqual(result.compiler_result, "SUCCESS")
+        self.assertEqual(result.mxbc_artifact_sha256, hashlib.sha256(result.mxbc_v2).hexdigest())
+        self.assertEqual(result.verification_result, "MXBC_V2_VERIFIED")
+        self.assertIsNone(result.execution_result)
+
+    def test_execution_result_is_attached_to_compilation_record(self):
+        source = "fn main() -> Int:\\n    return 42\\n"
+        result, execution = execute_native_v04(source, "en", entry="main")
+        self.assertEqual(result.execution_result, execution)
+        self.assertEqual(result.execution_result["value"], 42)
+
+    def test_sacred_reference_reports_byte_and_character_columns_separately(self):
+        program = parse_native_v04(
+            "fn main() -> Int:\\n    الرَّحْمَٰنُ\\n    return 1\\n", "ar"
+        )
+        location = program.sacred_references[0].location
+        self.assertEqual(location.column, 5)
+        self.assertEqual(location.character_column, 5)
+        self.assertEqual(location.end_column - location.column,
+                         len("الرَّحْمَٰنُ".encode("utf-8")))
+
     def test_muhammad_is_a_separate_prophetic_reference_node(self):
         source = 'fn main() -> Int:\n    مُحَمَّد\n    return 7\n'
         ast = parse_native_v04(source, "ar")
@@ -90,6 +118,7 @@ class SacredNativeFrontendV04Tests(unittest.TestCase):
         source = "ক " + "الرَّحْمَٰنُ"
         token = lex_sacred_v04(source, "ar")[0]
         self.assertEqual(token.column, 5)
+        self.assertEqual(token.character_column, 3)
         self.assertEqual(token.start_utf8, len("ক ".encode("utf-8")))
 
     def test_arabic_harakat_are_not_discarded_during_matching(self):
