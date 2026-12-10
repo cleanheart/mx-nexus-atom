@@ -17,7 +17,6 @@ from .diagnostics_v04 import DiagnosticBagV04
 
 def collect_semantic_diagnostics_v04(program, source_map):
     bag = DiagnosticBagV04()
-    invalid_symbols = set()
     signatures = {}
     source_lines = source_map.original.splitlines()
 
@@ -53,10 +52,11 @@ def collect_semantic_diagnostics_v04(program, source_map):
         if isinstance(expr, Name):
             found = binding(scopes, expr.identifier)
             if found is None:
-                if expr.identifier not in invalid_symbols:
-                    emit("V04-NAME-001", "name",
-                         f"Undefined variable {expr.identifier!r}", expr.span,
-                         symbol=expr.identifier, cascade=True)
+                emit("V04-NAME-001", "name",
+                     f"Undefined variable {expr.identifier!r}", expr.span,
+                     symbol=expr.identifier, cascade=True)
+                return None
+            if found.get("invalid"):
                 return None
             if not found["initialized"]:
                 emit("V04-FLOW-UNINITIALIZED-001", "control-flow",
@@ -150,13 +150,13 @@ def collect_semantic_diagnostics_v04(program, source_map):
                 actual = infer(node.value, scopes, fn_name)
                 declared = node.type_name.name
                 if actual is None:
-                    invalid_symbols.add(node.name)
-                    bag.mark_invalid_symbol(node.name)
+                    local[node.name] = {"type": None, "mutable": False,
+                                        "initialized": False, "invalid": True}
                 elif actual != declared:
                     emit("V04-TYPE-DECLARATION-001", "type",
                          f"Variable {node.name!r}: expected {declared}, got {actual}", node.span)
-                    invalid_symbols.add(node.name)
-                    bag.mark_invalid_symbol(node.name)
+                    local[node.name] = {"type": declared, "mutable": False,
+                                        "initialized": False, "invalid": True}
                 else:
                     local[node.name] = {
                         "type": declared, "mutable": not is_const(node.span),
@@ -166,10 +166,11 @@ def collect_semantic_diagnostics_v04(program, source_map):
                 target = binding(scopes, node.name)
                 actual = infer(node.value, scopes, fn_name)
                 if target is None:
-                    if node.name not in invalid_symbols:
-                        emit("V04-NAME-ASSIGN-001", "name",
-                             f"Undefined assignment target {node.name!r}", node.span,
-                             symbol=node.name, cascade=True)
+                    emit("V04-NAME-ASSIGN-001", "name",
+                         f"Undefined assignment target {node.name!r}", node.span,
+                         symbol=node.name, cascade=True)
+                elif target.get("invalid"):
+                    pass
                 elif not target["mutable"]:
                     emit("V04-MUTABILITY-001", "immutability",
                          f"Cannot assign to immutable constant {node.name!r}", node.span)
@@ -207,12 +208,17 @@ def collect_semantic_diagnostics_v04(program, source_map):
                     actual = infer(initializer.value, scopes, fn_name)
                     declared = initializer.type_name.name
                     if actual is None:
-                        invalid_symbols.add(initializer.name)
-                        bag.mark_invalid_symbol(initializer.name)
+                        loop_scope[initializer.name] = {
+                            "type": None, "mutable": False,
+                            "initialized": False, "invalid": True,
+                        }
                     elif actual != declared:
                         emit("V04-TYPE-FOR-INIT-001", "type",
                              f"For initializer: expected {declared}, got {actual}", initializer.span)
-                        invalid_symbols.add(initializer.name)
+                        loop_scope[initializer.name] = {
+                            "type": declared, "mutable": False,
+                            "initialized": False, "invalid": True,
+                        }
                     else:
                         loop_scope[initializer.name] = {
                             "type": declared, "mutable": not is_const(initializer.span),
@@ -255,7 +261,6 @@ def collect_semantic_diagnostics_v04(program, source_map):
         return terminated
 
     for fn in program.functions:
-        invalid_symbols = set()
         params = {}
         for param in fn.parameters:
             if param.type_name.name not in ("Int", "Bool", "String"):
