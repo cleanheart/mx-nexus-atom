@@ -17,7 +17,7 @@ from .native_grammar_v03 import (
     parse_native, compile_native, _translate, _const_source_lines,
     _check_immutable_bindings, lower_indentation_source,
 )
-from .parser_v2 import parse_v2
+from .parser_v2 import parse_v2, parse_v2_recovering
 from .semantic_core_v04 import analyze_native, SemanticCoreError
 from .bytecode_v2 import encode_mxbc_v2, decode_mxbc_v2
 from .runtime_mxbc_v2 import run_mxbc_v2
@@ -823,8 +823,20 @@ def parse_native_v04(source, language="en"):
             executable_source, lowered.text, lowered.generated_to_original_line
         )
         original_source_map = SourceMapV04.compose(original_map, lowering_map)
-        canonical = parse_v2(lowered.text)
+        canonical, parser_errors = parse_v2_recovering(lowered.text)
         canonical = _mark_uninitialized_ast(canonical, uninitialized_declarations, lowered.generated_to_original_line)
+        for parser_error in parser_errors:
+            try:
+                mapped = original_source_map.map_span(parser_error.start, parser_error.end)
+                canonical_location = SourceMapV04.identity(source).map_utf8_span(
+                    mapped.start_utf8, mapped.end_utf8
+                )
+            except (ValueError, AttributeError):
+                canonical_location = None
+            diagnostic_bag.add(
+                "V04-PARSE-002", "syntax", str(parser_error),
+                location=canonical_location, phase="parser",
+            )
     except Exception as exc:
         location = None
         error_map = original_map
@@ -866,8 +878,8 @@ def parse_native_v04(source, language="en"):
     if diagnostics:
         first = diagnostics[0]
         raise NativeV04Error(first.code, first.message, location=first.location,
-                             diagnostics=diagnostics, phase="semantic",
-                             hint="Resolve all listed semantic diagnostics before compilation.")
+                             diagnostics=diagnostics, phase=first.phase,
+                             hint="Resolve all listed parser, inference, and semantic diagnostics before compilation.")
     return NativeProgramV04(language, executable_source, canonical, tuple(refs),
                             inferred_declarations, original_source_map)
 
