@@ -142,8 +142,10 @@
 ## 9. PR and branch status
 
 - Mission 003 branch: `mission/atom-v0-4-semantic-correctness-003`
+- PR #28: OPEN / DRAFT / UNMERGED — https://github.com/cleanheart/mx-nexus-atom/pull/28
 - Exact tested head: `da29fec5ad1d17aa65232198fdf18284d0e96063`
 - PR #27: OPEN / DRAFT / UNMERGED; not modified.
+- PR #28: OPEN / DRAFT / UNMERGED; created as a review vehicle only.
 - PR #26 and PR #23–#25: OPEN / DRAFT / UNMERGED at latest audit.
 - Mission 003 has not been merged, released, deployed, promoted, or frozen.
 - Main and production were not targeted for writes.
