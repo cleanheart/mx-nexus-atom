@@ -945,5 +945,38 @@ fn make_value() -> Int:
         self.assertEqual(result.compiler_result, "SUCCESS")
 
 
+    def test_parser_recovers_and_collects_two_independent_statement_errors(self):
+        source = """fn main() -> Int:
+    let first: Int = )
+    let second: Int = (
+    return 0
+"""
+        with self.assertRaises(NativeV04Error) as caught:
+            parse_native_v04(source, "en")
+        parser_diagnostics = [
+            item for item in caught.exception.diagnostics
+            if item.phase == "parser"
+        ]
+        self.assertEqual(len(parser_diagnostics), 2)
+        self.assertEqual(
+            [item.location.line for item in parser_diagnostics],
+            [2, 3],
+        )
+
+    def test_parser_and_semantic_diagnostics_share_one_pipeline_result(self):
+        source = """fn main() -> Int:
+    let malformed: Int = )
+    let wrong: Int = true
+    return 0
+"""
+        with self.assertRaises(NativeV04Error) as caught:
+            compile_native_v04(source, "en", entry="main")
+        phases = {item.phase for item in caught.exception.diagnostics}
+        self.assertIn("parser", phases)
+        self.assertIn("semantic", phases)
+        self.assertIn("V04-TYPE-DECLARATION-001",
+                      {item.code for item in caught.exception.diagnostics})
+
+
 if __name__ == "__main__":
     unittest.main()
