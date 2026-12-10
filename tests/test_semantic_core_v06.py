@@ -61,6 +61,13 @@ class NativeSemanticCoreV06Tests(unittest.TestCase):
         self.assertEqual(first["semantic_digest"], second["semantic_digest"])
         self.assertNotEqual(first["provenance_digest"], second["provenance_digest"])
 
+    def test_mixed_language_reserved_words_are_rejected(self):
+        mixed = "কাজ main() -> পূর্ণসংখ্যা { return 42 }"
+        with self.assertRaises(SemanticCoreV06Error):
+            compile_source_v06(mixed, "bn")
+        with self.assertRaises(SemanticCoreV06Error):
+            compile_source_v06(FIXTURES["bn"], "en")
+
     def test_type_ids_are_stable_and_explicit(self):
         self.assertEqual(TYPE_IDS["Int"], analyze_source_v06(FIXTURES["en"])["semantic_model"]["types"][0]["type_id"])
         self.assertNotEqual(TYPE_IDS["Int"], TYPE_IDS["Bool"])

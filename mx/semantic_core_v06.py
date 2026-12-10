@@ -12,7 +12,7 @@ from .ast_v2 import (
 )
 from .frontends_v03 import parse_multilingual
 from .typecheck_v2 import check_program, TypeCheckError
-from .semantic_core_v05 import compile_source as compile_source_v05, SemanticCoreV05Error
+from .semantic_core_v05 import compile_source as compile_source_v05, SemanticCoreV05Error, _reject_foreign_reserved_words
 from .runtime_mxbc_v2 import run_mxbc_v2
 from .bytecode_v2 import decode_mxbc_v2
 
@@ -538,6 +538,7 @@ def analyze_source_v06(source: str, language: str = "en"):
             category="language-mode",
         )
     try:
+        _reject_foreign_reserved_words(source, language)
         program = parse_multilingual(source, language)
         check_program(program)
         builder = _Builder(program, source, language)
@@ -548,6 +549,8 @@ def analyze_source_v06(source: str, language: str = "en"):
         ) from exc
     except SemanticCoreV06Error:
         raise
+    except SemanticCoreV05Error as exc:
+        raise SemanticCoreV06Error(str(exc), category=exc.category, span=exc.span) from exc
     except Exception as exc:
         raise SemanticCoreV06Error(
             str(exc), category="parse", span=getattr(exc, "span", None),
