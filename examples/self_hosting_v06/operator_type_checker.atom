@@ -1,0 +1,25 @@
+fn infer_binary_result_type(op: Int, left: Int, right: Int) -> Int {
+  if (op == 1) {
+    if (left == 1) {
+      if (right == 1) { return 1 } else { return 0 }
+    } else {
+      return 0
+    }
+  } else {
+    if (op == 5) {
+      if (left == right) {
+        if (left == 1) { return 2 } else {
+          if (left == 2) { return 2 } else { return 0 }
+        }
+      } else { return 0 }
+    } else {
+      if (op == 6) {
+        if (left == 1) {
+          if (right == 1) { return 2 } else { return 0 }
+        } else { return 0 }
+      } else {
+        return 0
+      }
+    }
+  }
+}

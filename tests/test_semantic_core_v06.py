@@ -1,0 +1,97 @@
+import unittest
+from pathlib import Path
+
+from mx.semantic_core_v06 import (
+    analyze_source_v06, compile_source_v06, execute_source_v06,
+    SemanticCoreV06Error, TYPE_IDS,
+)
+from mx.runtime_mxbc_v2 import run_mxbc_v2
+
+ROOT = Path(__file__).resolve().parents[1]
+FIXTURES = {
+    "en": (ROOT / "examples/semantic_core_v06/english.atom").read_text(encoding="utf-8"),
+    "bn": (ROOT / "examples/semantic_core_v06/bengali.atom").read_text(encoding="utf-8"),
+    "ar": (ROOT / "examples/semantic_core_v06/arabic.atom").read_text(encoding="utf-8"),
+}
+
+
+class NativeSemanticCoreV06Tests(unittest.TestCase):
+    def test_multilingual_corpus_has_same_node_binding_scope_type_and_artifact_identity(self):
+        builds = {lang: compile_source_v06(source, lang) for lang, source in FIXTURES.items()}
+        self.assertEqual(len({b.semantic_digest for b in builds.values()}), 1)
+        self.assertEqual(len({b.typed_ir_digest for b in builds.values()}), 1)
+        self.assertEqual(len({b.artifact_digest for b in builds.values()}), 1)
+        self.assertEqual(len({tuple(x["node_id"] for x in b.semantic_model["nodes"])
+                              for b in builds.values()}), 1)
+        self.assertEqual(len({tuple(x["binding_id"] for x in b.semantic_model["bindings"])
+                              for b in builds.values()}), 1)
+        self.assertEqual(len({tuple(x["scope_id"] for x in b.semantic_model["scopes"])
+                              for b in builds.values()}), 1)
+        for language, source in FIXTURES.items():
+            build, result = execute_source_v06(source, language)
+            self.assertEqual(result["value"], 6)
+            self.assertEqual(build.verification, "MXBC_V2_VERIFIED")
+
+    def test_source_spelling_is_provenance_not_semantic_identity(self):
+        original = FIXTURES["en"]
+        renamed = original.replace("increment", "add_one").replace("value", "operand")
+        renamed = renamed.replace("main", "entry_point").replace("total", "accumulator")
+        renamed = renamed.replace("index", "cursor")
+        first = analyze_source_v06(original, "en")
+        second = analyze_source_v06(renamed, "en")
+        self.assertEqual(first["semantic_digest"], second["semantic_digest"])
+        self.assertNotEqual(first["provenance_digest"], second["provenance_digest"])
+        self.assertNotEqual(first["source_sha256"], second["source_sha256"])
+
+    def test_location_changes_provenance_but_not_semantics(self):
+        source = FIXTURES["en"]
+        first = analyze_source_v06(source, "en")
+        second = analyze_source_v06("# source location shift\n" + source, "en")
+        self.assertEqual(first["semantic_digest"], second["semantic_digest"])
+        self.assertNotEqual(first["provenance_digest"], second["provenance_digest"])
+
+    def test_type_ids_are_stable_and_explicit(self):
+        self.assertEqual(TYPE_IDS["Int"], analyze_source_v06(FIXTURES["en"])["semantic_model"]["types"][0]["type_id"])
+        self.assertNotEqual(TYPE_IDS["Int"], TYPE_IDS["Bool"])
+
+    def test_invalid_condition_is_rejected_before_artifact_exists(self):
+        bad = """fn main() -> Int {
+  if (1) { return 1 } else { return 0 }
+}
+"""
+        with self.assertRaises(SemanticCoreV06Error):
+            compile_source_v06(bad, "en")
+
+    def test_undefined_name_and_scope_escape_are_rejected(self):
+        bad = """fn main() -> Int {
+  if (true) { let hidden: Int = 7 return hidden } else { return 0 }
+}
+"""
+        with self.assertRaises(SemanticCoreV06Error):
+            compile_source_v06(bad, "en")
+        missing = "fn main() -> Int { return absent }"
+        with self.assertRaises(SemanticCoreV06Error):
+            compile_source_v06(missing, "en")
+
+    def test_mutation_corpus_keeps_digests_deterministic(self):
+        source = FIXTURES["en"]
+        for prefix in ("", "# comment\n", "\n# another comment\n"):
+            with self.subTest(prefix=prefix):
+                self.assertEqual(
+                    analyze_source_v06(source, "en")["semantic_digest"],
+                    analyze_source_v06(prefix + source, "en")["semantic_digest"],
+                )
+
+    def test_atom_written_operator_type_checker_executes(self):
+        component = (ROOT / "examples/self_hosting_v06/operator_type_checker.atom").read_text(encoding="utf-8")
+        build = compile_source_v06(component, "en", entry="infer_binary_result_type")
+        self.assertEqual(run_mxbc_v2(build.mxbc, args=(1, 1, 1))["value"], 1)
+        self.assertEqual(run_mxbc_v2(build.mxbc, args=(1, 1, 2))["value"], 0)
+        self.assertEqual(run_mxbc_v2(build.mxbc, args=(5, 1, 1))["value"], 2)
+        self.assertEqual(run_mxbc_v2(build.mxbc, args=(5, 1, 2))["value"], 0)
+        self.assertEqual(run_mxbc_v2(build.mxbc, args=(6, 1, 1))["value"], 2)
+        self.assertEqual(run_mxbc_v2(build.mxbc, args=(9, 1, 1))["value"], 0)
+
+
+if __name__ == "__main__":
+    unittest.main()
