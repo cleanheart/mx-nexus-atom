@@ -89,8 +89,8 @@ class SemanticCoreV07Tests(unittest.TestCase):
                 compile_source_v07(source)
 
     def test_shadowing_is_explicitly_forbidden(self):
-        source = ("fn main(flag: Bool) -> Int { let value: Int = 1 "
-                  "if (flag) { let value: Int = 2 return value } else { return value } }")
+        source = ("fn main(flag: Int) -> Int { let value: Int = 1 "
+                  "if (flag == 1) { let value: Int = 2 return value } else { return value } }")
         with self.assertRaises(SemanticCoreV07Error) as caught:
             compile_source_v07(source)
         self.assertEqual(caught.exception.category, "scope")
@@ -98,8 +98,8 @@ class SemanticCoreV07Tests(unittest.TestCase):
 
     def test_undefined_name_and_scope_escape_rejected(self):
         undefined = "fn main() -> Int { return missing }"
-        escaped = ("fn main(flag: Bool) -> Int { "
-                   "if (flag) { let hidden: Int = 4 } else { let other: Int = 0 } "
+        escaped = ("fn main(flag: Int) -> Int { "
+                   "if (flag == 1) { let hidden: Int = 4 } else { let other: Int = 0 } "
                    "return hidden }")
         for source in (undefined, escaped):
             with self.subTest(source=source), self.assertRaises(SemanticCoreV07Error) as caught:
@@ -108,14 +108,14 @@ class SemanticCoreV07Tests(unittest.TestCase):
 
     def test_unreachable_statement_and_incomplete_return_path_rejected(self):
         unreachable = "fn main() -> Int { return 1 let later: Int = 2 }"
-        incomplete = "fn main(flag: Bool) -> Int { if (flag) { return 1 } else { let x: Int = 0 } }"
+        incomplete = "fn main(flag: Int) -> Int { if (flag == 1) { return 1 } else { let x: Int = 0 } }"
         for source in (unreachable, incomplete):
             with self.subTest(source=source), self.assertRaises(SemanticCoreV07Error):
                 compile_source_v07(source)
 
     def test_branch_and_loop_type_errors_rejected(self):
-        bad_branch = ("fn main(flag: Bool) -> Int { let value: Int = 1 "
-                      "if (flag) { value = true } else { value = 2 } return value }")
+        bad_branch = ("fn main(flag: Int) -> Int { let value: Int = 1 "
+                      "if (flag == 1) { value = true } else { value = 2 } return value }")
         bad_loop = ("fn main() -> Int { let value: Int = 0 "
                     "while (value < 1) { value = true } return value }")
         for source in (bad_branch, bad_loop):
@@ -141,15 +141,15 @@ class SemanticCoreV07Tests(unittest.TestCase):
 
     def test_nested_scope_semantics_converge_across_three_languages(self):
         nested = {
-            "en": ("fn transform(value: Int, flag: Bool) -> Int { let result: Int = 0; "
-                   "if (flag) { if (value > 0) { let inner: Int = value; return inner } else { return 0 } "
-                   "} else { return value } }; fn main() -> Int { return transform(3, true) }"),
-            "bn": ("কাজ রূপান্তর(মান: পূর্ণসংখ্যা, অবস্থা: Bool) -> পূর্ণসংখ্যা { ধরি ফল: পূর্ণসংখ্যা = ০; "
-                   "যদি (অবস্থা) { যদি (মান > ০) { ধরি ভেতর: পূর্ণসংখ্যা = মান; ফেরত ভেতর } নাহলে { ফেরত ০ } "
-                   "} নাহলে { ফেরত মান } }; কাজ প্রধান() -> পূর্ণসংখ্যা { ফেরত রূপান্তর(৩, সত্য) }"),
-            "ar": ("دالة تحويل(قيمة: عدد_صحيح, حالة: Bool) -> عدد_صحيح { متغير نتيجة: عدد_صحيح = ٠; "
-                   "إذا (حالة) { إذا (قيمة > ٠) { متغير داخل: عدد_صحيح = قيمة; أرجع داخل } وإلا { أرجع ٠ } "
-                   "} وإلا { أرجع قيمة } }; دالة رئيسي() -> عدد_صحيح { أرجع تحويل(٣, صحيح) }"),
+            "en": ("fn transform(value: Int, flag: Int) -> Int { let result: Int = 0; "
+                   "if (flag == 1) { if (value > 0) { let inner: Int = value; return inner } else { return 0 } "
+                   "} else { return value } }; fn main() -> Int { return transform(3, 1) }"),
+            "bn": ("কাজ রূপান্তর(মান: পূর্ণসংখ্যা, অবস্থা: পূর্ণসংখ্যা) -> পূর্ণসংখ্যা { ধরি ফল: পূর্ণসংখ্যা = ০; "
+                   "যদি (অবস্থা == ১) { যদি (মান > ০) { ধরি ভেতর: পূর্ণসংখ্যা = মান; ফেরত ভেতর } নাহলে { ফেরত ০ } "
+                   "} নাহলে { ফেরত মান } }; কাজ প্রধান() -> পূর্ণসংখ্যা { ফেরত রূপান্তর(৩, ১) }"),
+            "ar": ("دالة تحويل(قيمة: عدد_صحيح, حالة: عدد_صحيح) -> عدد_صحيح { متغير نتيجة: عدد_صحيح = ٠; "
+                   "إذا (حالة == ١) { إذا (قيمة > ٠) { متغير داخل: عدد_صحيح = قيمة; أرجع داخل } وإلا { أرجع ٠ } "
+                   "} وإلا { أرجع قيمة } }; دالة رئيسي() -> عدد_صحيح { أرجع تحويل(٣, ١) }"),
         }
         models = {lang: analyze_source_v07(source, lang) for lang, source in nested.items()}
         self.assertEqual(len({m.semantic_contract_digest for m in models.values()}), 1)
