@@ -6,7 +6,7 @@ from executable source before the existing verified CFG/MXBC backend runs.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, replace, fields, is_dataclass
 import hashlib
 import json
 import re
@@ -19,7 +19,7 @@ from .native_grammar_v03 import (
 )
 from .parser_v2 import parse_v2
 from .semantic_core_v04 import analyze_native, SemanticCoreError
-from .bytecode_v2 import encode_mxbc_v2
+from .bytecode_v2 import encode_mxbc_v2, decode_mxbc_v2
 from .runtime_mxbc_v2 import run_mxbc_v2
 
 
@@ -30,6 +30,8 @@ class SourceLocation:
     end_column: int
     start_utf8: int
     end_utf8: int
+    character_column: int = 1
+    end_character_column: int = 1
 
 
 @dataclass(frozen=True)
@@ -52,6 +54,7 @@ class SacredToken:
     column: int
     start_utf8: int
     end_utf8: int
+    character_column: int = 1
 
 
 @dataclass(frozen=True)
@@ -69,9 +72,16 @@ class PipelineResult:
     semantic_result: object
     verified_cfg: object
     mxbc_v2: bytes
+    source_sha256: str = ""
+    canonical_ast_digest: str = ""
+    semantic_digest: str = ""
+    compiler_result: str = "SUCCESS"
+    mxbc_artifact_sha256: str = ""
+    verification_result: str = "NOT_VERIFIED"
+    execution_result: object = None
 
 
-class NativeV04Error(ValueError):
+class NativeV04Error:(ValueError):
     def __init__(self, code, message, *, location=None, expected=None, actual=None, hint=None):
         super().__init__(message)
         self.code = code
@@ -131,7 +141,7 @@ def lex_sacred_v04(source, language):
     index = _alias_index(language)
     aliases = sorted(index, key=len, reverse=True)
     tokens = []
-    line = column = 1
+    line = column = character_column = 1
     byte_offsets = [0]
     for ch in source:
         byte_offsets.append(byte_offsets[-1] + len(ch.encode("utf-8")))
@@ -146,12 +156,14 @@ def lex_sacred_v04(source, language):
                 i += 1
             line += 1
             column = 1
+            character_column = 1
             in_comment = False
             i += 1
             continue
         if in_comment:
             i += 1
             column += len(ch.encode("utf-8"))
+            character_column += 1
             continue
         if in_string:
             if escaped:
@@ -162,16 +174,19 @@ def lex_sacred_v04(source, language):
                 in_string = False
             i += 1
             column += len(ch.encode("utf-8"))
+            character_column += 1
             continue
         if ch == "#":
             in_comment = True
             i += 1
             column += len(ch.encode("utf-8"))
+            character_column += 1
             continue
         if ch == '"':
             in_string = True
             i += 1
             column += len(ch.encode("utf-8"))
+            character_column += 1
             continue
         matched = None
         for alias in aliases:
@@ -186,12 +201,14 @@ def lex_sacred_v04(source, language):
             alias, end, entry = matched
             tokens.append(SacredToken("SACRED_KEYWORD", alias, entry["stable_id"],
                                       entry["category"], line, column,
-                                      byte_offsets[i], byte_offsets[end]))
+                                      byte_offsets[i], byte_offsets[end], character_column))
             column += len(alias.encode("utf-8"))
+            character_column += len(alias)
             i = end
             continue
         i += 1
         column += len(ch.encode("utf-8"))
+        character_column += 1
     return tuple(tokens)
 
 
@@ -300,7 +317,9 @@ def parse_native_v04(source, language="en"):
                     "Sacred vocabulary references must occupy a standalone statement line",
                     location=SourceLocation(line_no, token.column,
                                             token.column + len(token.text.encode("utf-8")),
-                                            token.start_utf8, token.end_utf8),
+                                            token.start_utf8, token.end_utf8,
+                                            token.character_column,
+                                            token.character_column + len(token.text)),
                     hint="Move the sacred alias to its own line; it has no implicit runtime effect.",
                 )
             token = line_tokens[0]
@@ -308,8 +327,11 @@ def parse_native_v04(source, language="en"):
             refs.append(SacredVocabularyReference(
                 token.stable_id, entry["atom_keyword_identifier"], token.category,
                 token.text, language,
-                SourceLocation(line_no, token.column, token.column + len(token.text),
-                               token.start_utf8, token.end_utf8),
+                SourceLocation(line_no, token.column,
+                               token.column + len(token.text.encode("utf-8")),
+                               token.start_utf8, token.end_utf8,
+                               token.character_column,
+                               token.character_column + len(token.text)),
             ))
             newline = "\r\n" if raw.endswith("\r\n") else ("\n" if raw.endswith("\n") else "")
             indent = visible[:len(visible) - len(visible.lstrip())]
@@ -350,6 +372,8 @@ def compile_native_v04(source, language="en", entry=None):
                 "source_location": {
                     "line": ref.location.line,
                     "utf8_column": ref.location.column,
+                    "character_column": ref.location.character_column,
+                    "utf8_end_column": ref.location.end_column,
                     "start_utf8": ref.location.start_utf8,
                     "end_utf8": ref.location.end_utf8,
                 },
@@ -370,9 +394,39 @@ def compile_native_v04(source, language="en", entry=None):
     except Exception as exc:
         raise NativeV04Error("V04-BACKEND-UNSUPPORTED", str(exc),
                              hint="This construct is not supported by the verified CFG/MXBC v2 backend.") from exc
-    return PipelineResult(native_ast, semantic, cfg, artifact)
+    # Decode through the frozen v2 verifier before exposing a successful result.
+    decode_mxbc_v2(artifact)
+
+    def canonical(value):
+        if is_dataclass(value):
+            return {"node": type(value).__name__, **{
+                field.name: canonical(getattr(value, field.name))
+                for field in fields(value) if field.name != "span"
+            }}
+        if isinstance(value, tuple):
+            return [canonical(item) for item in value]
+        if isinstance(value, list):
+            return [canonical(item) for item in value]
+        if isinstance(value, dict):
+            return {str(key): canonical(value[key]) for key in sorted(value)}
+        if value is None or type(value) in (str, int, bool):
+            return value
+        raise NativeV04Error("V04-AST-DIGEST-001", f"Unsupported AST digest value {type(value).__name__}")
+
+    ast_payload = json.dumps(canonical(native_ast.canonical_program), ensure_ascii=False,
+                             sort_keys=True, separators=(",", ":")).encode("utf-8")
+    return PipelineResult(
+        native_ast, semantic, cfg, artifact,
+        source_sha256=hashlib.sha256(source.encode("utf-8")).hexdigest(),
+        canonical_ast_digest=hashlib.sha256(ast_payload).hexdigest(),
+        semantic_digest=semantic.semantic_digest,
+        compiler_result="SUCCESS",
+        mxbc_artifact_sha256=hashlib.sha256(artifact).hexdigest(),
+        verification_result="MXBC_V2_VERIFIED",
+    )
 
 
 def execute_native_v04(source, language="en", entry=None):
     result = compile_native_v04(source, language, entry)
-    return result, run_mxbc_v2(result.mxbc_v2)
+    execution = run_mxbc_v2(result.mxbc_v2)
+    return replace(result, execution_result=execution), execution
