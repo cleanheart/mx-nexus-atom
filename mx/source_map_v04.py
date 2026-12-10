@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 import unicodedata
+from difflib import SequenceMatcher
 
 
 @dataclass(frozen=True, order=True)
@@ -69,6 +70,23 @@ class SourceMapV04:
         return cls(original, "".join(output), origins)
 
     @classmethod
+    def from_text_diff(cls, original: str, transformed: str):
+        """Map arbitrary deterministic rewrites using equal/replace/insert spans."""
+        matcher = SequenceMatcher(a=original, b=transformed, autojunk=False)
+        origins = [None] * len(transformed)
+        for tag, i1, i2, j1, j2 in matcher.get_opcodes():
+            if tag == "equal":
+                for delta in range(j2 - j1):
+                    origins[j1 + delta] = (i1 + delta, i1 + delta + 1)
+            elif tag == "replace":
+                for index in range(j1, j2):
+                    origins[index] = (i1, i2)
+            elif tag == "insert":
+                for index in range(j1, j2):
+                    origins[index] = (i1, i1)
+        return cls(original, transformed, tuple(item for item in origins if item is not None))
+
+    @classmethod
     def normalize_nfc(cls, source: str):
         """Normalize Unicode by combining cluster while retaining source spans."""
         output = []
@@ -119,6 +137,26 @@ class SourceMapV04:
             line, char_col, byte_col, original_start, original_end,
             utf8_start, utf8_end, end_line, end_char_col, end_byte_col,
         )
+
+    def _character_index_for_utf8(self, byte_offset: int):
+        if byte_offset < 0:
+            raise ValueError("UTF-8 offset cannot be negative")
+        consumed = 0
+        for index, char in enumerate(self.transformed):
+            if consumed == byte_offset:
+                return index
+            consumed += len(char.encode("utf-8"))
+            if consumed > byte_offset:
+                raise ValueError("UTF-8 offset splits a Unicode scalar")
+        if consumed == byte_offset:
+            return len(self.transformed)
+        raise ValueError("UTF-8 offset exceeds transformed source")
+
+    def map_utf8_span(self, transformed_start_utf8: int, transformed_end_utf8: int):
+        """Map parser/lexer byte offsets without confusing them with character indices."""
+        start = self._character_index_for_utf8(transformed_start_utf8)
+        end = self._character_index_for_utf8(transformed_end_utf8)
+        return self.map_span(start, end)
 
     def original_offset_for_transformed_character(self, index: int):
         if not 0 <= index < len(self._origins):
