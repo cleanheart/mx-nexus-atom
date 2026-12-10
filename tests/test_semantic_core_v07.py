@@ -80,5 +80,64 @@ class SemanticCoreV07Tests(unittest.TestCase):
         self.assertIs(run_mxbc_v2(build.mxbc, args=(2, 2, 1, 2))["value"], False)
 
 
+    def test_duplicate_function_and_parameter_declarations_rejected(self):
+        duplicate_function = ("fn same() -> Int { return 1 }\\n"
+                              "fn same() -> Int { return 2 }")
+        duplicate_parameter = "fn main(x: Int, x: Int) -> Int { return x }"
+        for source in (duplicate_function, duplicate_parameter):
+            with self.subTest(source=source), self.assertRaises(SemanticCoreV07Error):
+                compile_source_v07(source)
+
+    def test_shadowing_is_explicitly_forbidden(self):
+        source = ("fn main(flag: Bool) -> Int { let value: Int = 1 "
+                  "if (flag) { let value: Int = 2 return value } else { return value } }")
+        with self.assertRaises(SemanticCoreV07Error) as caught:
+            compile_source_v07(source)
+        self.assertEqual(caught.exception.category, "scope")
+        self.assertIsNotNone(caught.exception.span)
+
+    def test_undefined_name_and_scope_escape_rejected(self):
+        undefined = "fn main() -> Int { return missing }"
+        escaped = ("fn main(flag: Bool) -> Int { "
+                   "if (flag) { let hidden: Int = 4 } else { let other: Int = 0 } "
+                   "return hidden }")
+        for source in (undefined, escaped):
+            with self.subTest(source=source), self.assertRaises(SemanticCoreV07Error) as caught:
+                compile_source_v07(source)
+            self.assertIsNotNone(caught.exception.span)
+
+    def test_unreachable_statement_and_incomplete_return_path_rejected(self):
+        unreachable = "fn main() -> Int { return 1 let later: Int = 2 }"
+        incomplete = "fn main(flag: Bool) -> Int { if (flag) { return 1 } else { let x: Int = 0 } }"
+        for source in (unreachable, incomplete):
+            with self.subTest(source=source), self.assertRaises(SemanticCoreV07Error):
+                compile_source_v07(source)
+
+    def test_branch_and_loop_type_errors_rejected(self):
+        bad_branch = ("fn main(flag: Bool) -> Int { let value: Int = 1 "
+                      "if (flag) { value = true } else { value = 2 } return value }")
+        bad_loop = ("fn main() -> Int { let value: Int = 0 "
+                    "while (value < 1) { value = true } return value }")
+        for source in (bad_branch, bad_loop):
+            with self.subTest(source=source), self.assertRaises(SemanticCoreV07Error):
+                compile_source_v07(source)
+
+    def test_break_and_continue_are_rejected_before_artifact(self):
+        for keyword in ("break", "continue"):
+            source = f"fn main() -> Int {{ while (true) {{ {keyword} }} return 0 }}"
+            with self.subTest(keyword=keyword), self.assertRaises(SemanticCoreV07Error):
+                compile_source_v07(source)
+
+    def test_source_span_and_source_map_survive_v07_pipeline(self):
+        source = FIXTURES["en"]
+        build = compile_source_v07(source, "en")
+        self.assertTrue(build.core_build.source_map)
+        self.assertEqual(
+            len(build.core_build.source_map),
+            sum(len(block.instructions) + 1
+                for fn in build.core_build.verified_cfg.functions for block in fn.blocks),
+        )
+
+
 if __name__ == "__main__":
     unittest.main()
