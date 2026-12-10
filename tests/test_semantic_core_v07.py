@@ -74,6 +74,9 @@ class SemanticCoreV07Tests(unittest.TestCase):
 
     def test_atom_written_function_contract_guard_runs_in_vm(self):
         source = (ROOT / "examples/self_hosting_v07/operator_and_function_contract_checker.atom").read_text(encoding="utf-8")
+        operator_build = compile_source_v06(source, "en", entry="infer_binary_result_type")
+        self.assertEqual(run_mxbc_v2(operator_build.mxbc, args=(1, 1, 1))["value"], 1)
+        self.assertEqual(run_mxbc_v2(operator_build.mxbc, args=(1, 1, 2))["value"], 0)
         build = compile_source_v06(source, "en", entry="validate_function_contract")
         self.assertIs(run_mxbc_v2(build.mxbc, args=(2, 2, 1, 1))["value"], True)
         self.assertIs(run_mxbc_v2(build.mxbc, args=(1, 2, 1, 1))["value"], False)
