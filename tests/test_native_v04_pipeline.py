@@ -437,6 +437,39 @@ fn main() -> Int:
         with self.assertRaises(NativeV04Error):
             parse_native_v04(source, "ar")
 
+    def test_semantic_pipeline_collects_multiple_independent_type_errors(self):
+        source = """fn main() -> Int:
+    let first: Int = true
+    let second: Bool = 7
+    return 0
+"""
+        with self.assertRaises(NativeV04Error) as caught:
+            compile_native_v04(source, "en", entry="main")
+        self.assertEqual(len(caught.exception.diagnostics), 2)
+        self.assertTrue(all(item.phase == "semantic"
+                            for item in caught.exception.diagnostics))
+
+    def test_semantic_pipeline_suppresses_invalid_binding_cascade_only(self):
+        source = """fn main() -> Int:
+    let broken: Int = missing
+    let dependent: Int = broken + 1
+    let independent: Int = missing_again
+    return 0
+"""
+        with self.assertRaises(NativeV04Error) as caught:
+            compile_native_v04(source, "en", entry="main")
+        self.assertEqual(len(caught.exception.diagnostics), 2)
+        self.assertEqual([item.phase for item in caught.exception.diagnostics],
+                         ["semantic", "semantic"])
+
+    def test_parser_failure_is_exposed_as_canonical_parser_diagnostic(self):
+        source = "fn main() -> Int:\\n    let item: Int = )\\n    return 0\\n"
+        with self.assertRaises(NativeV04Error) as caught:
+            parse_native_v04(source, "en")
+        self.assertEqual(caught.exception.phase, "parser")
+        self.assertEqual(len(caught.exception.diagnostics), 1)
+        self.assertEqual(caught.exception.diagnostics[0].phase, "parser")
+
 
 if __name__ == "__main__":
     unittest.main()
