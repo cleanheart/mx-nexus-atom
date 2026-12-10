@@ -95,9 +95,13 @@ class _Builder:
         self.signatures = {}
         self.function_by_name = {}
         self.scope_tables = {}
+        self.ast_node_ids = {}
+        self.sequence_node_ids = {}
 
-    def node(self, kind, path, semantic, span=None, spelling=None):
+    def node(self, kind, path, semantic, span=None, spelling=None, ast_node=None):
         node_id = _stable("ATOM.NODE.V1:", path, kind)
+        if ast_node is not None:
+            self.ast_node_ids[id(ast_node)] = node_id
         self.nodes.append({
             "node_id": node_id,
             "kind": kind,
@@ -243,7 +247,8 @@ class _Builder:
                 category="unsupported-ast", span=getattr(expr, "span", None),
             )
         node_id = self.node(kind, path, semantic, expr.span,
-                            spelling=(expr.identifier if isinstance(expr, Name) else expr.function if isinstance(expr, Call) else None))
+                            spelling=(expr.identifier if isinstance(expr, Name) else expr.function if isinstance(expr, Call) else None),
+                            ast_node=expr)
         return {
             "node_id": node_id,
             "kind": kind,
@@ -251,7 +256,7 @@ class _Builder:
             "semantic": semantic,
         }
 
-    def block(self, statements, function_id, parent_scopes, path, scope_kind, span=None):
+    def block(self, statements, function_id, parent_scopes, path, scope_kind, span=None, ast_block=None):
         parent_id = parent_scopes[-1] if parent_scopes else None
         scope_id = self.scope(function_id, path, scope_kind, parent_id)
         scopes = parent_scopes + [scope_id]
@@ -342,7 +347,7 @@ class _Builder:
                     )
                 body = self.block(
                     statement.body.statements, function_id, scopes,
-                    node_path + ("body",), "while-body", statement.body.span,
+                    node_path + ("body",), "while-body", statement.body.span, statement.body,
                 )
                 node_id = self.node(
                     "While", node_path,
@@ -431,7 +436,7 @@ class _Builder:
                                    "value": update_value["semantic"]}
                 body = self.block(
                     statement.body.statements, function_id, loop_scopes,
-                    node_path + ("body",), "for-body", statement.body.span,
+                    node_path + ("body",), "for-body", statement.body.span, statement.body,
                 )
                 node_id = self.node(
                     "For", node_path,
@@ -456,8 +461,9 @@ class _Builder:
         block_node_id = self.node(
             "Block", path + ("block",),
             {"scope_id": scope_id, "statements": [item["node_id"] for item in typed]},
-            span,
+            span, ast_node=ast_block,
         )
+        self.sequence_node_ids[id(statements)] = block_node_id
         return {"node_id": block_node_id, "scope_id": scope_id, "statements": typed}
 
     def build(self):
