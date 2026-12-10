@@ -349,12 +349,35 @@ def _infer_unannotated_declarations(source, language):
     return "".join(output), tuple(inferred), has_string
 
 
+def _reject_uninitialized_declarations(source, language):
+    offset = 0
+    for line_no, raw in enumerate(source.splitlines(keepends=True), 1):
+        visible = raw.rstrip("\\r\\n")
+        translated = _translate(visible, language)
+        match = re.match(
+            r"^\\s*(?:let|const)\\s+([^\\s:=]+)(?:\\s*:\\s*(?:Int|Bool|String))?\\s*(?:#.*)?$",
+            translated,
+        )
+        if match:
+            start = offset
+            end = offset + len(visible)
+            location = SourceMapV04.identity(source).map_span(start, end)
+            raise NativeV04Error(
+                "V04-FLOW-UNINITIALIZED-001",
+                f"Declaration {match.group(1)!r} has no initializer",
+                location=location,
+                hint="Initialize the variable at declaration; branch-sensitive late initialization is not yet supported.",
+            )
+        offset += len(raw)
+
+
 def parse_native_v04(source, language="en"):
     """Parse ordinary syntax and attach standalone sacred aliases as AST references."""
     errors = validate_registry() + validate_alias_collisions()
     if errors:
         raise NativeV04Error("V04-REGISTRY-001", "; ".join(errors))
     tokens = lex_sacred_v04(source, language)
+    _reject_uninitialized_declarations(source, language)
     lines = source.splitlines(keepends=True)
     refs = []
     token_by_line = {}
