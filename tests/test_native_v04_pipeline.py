@@ -680,6 +680,22 @@ fn main() -> Int:
         self.assertEqual({item.phase for item in diagnostics},
                          {"inference", "semantic"})
 
+    def test_repeated_identifiers_do_not_shift_semantic_original_location(self):
+        source = """fn main() -> Int:
+    let repeated = 1
+    let second = repeated
+    let third = repeated
+    let broken: Int = true
+    return repeated
+"""
+        with self.assertRaises(NativeV04Error) as caught:
+            compile_native_v04(source, "en", entry="main")
+        diagnostic = next(item for item in caught.exception.diagnostics
+                          if item.code == "V04-TYPE-DECLARATION-001")
+        expected = source.index("let broken")
+        self.assertEqual(diagnostic.location.start_char, expected)
+        self.assertEqual(diagnostic.location.line, 5)
+
 
 if __name__ == "__main__":
     unittest.main()
