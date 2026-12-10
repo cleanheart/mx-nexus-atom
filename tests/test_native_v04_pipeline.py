@@ -616,6 +616,17 @@ fn main() -> Int:
                          len(source[:expected].encode("utf-8")))
         self.assertEqual(diagnostic.location.line, 4)
 
+    def test_nfd_bengali_source_normalizes_and_preserves_original_offsets(self):
+        alias = unicodedata.normalize("NFD", "আর-রহমান")
+        source = "কাজ main() -> পূর্ণসংখ্যা:\\n    " + alias + "\\n    ফেরত 7\\n"
+        result, execution = execute_native_v04(source, "bn", entry="main")
+        self.assertEqual(execution["value"], 7)
+        reference = result.native_ast.sacred_references[0]
+        expected = source.index(alias)
+        self.assertEqual(reference.location.start_utf8,
+                         len(source[:expected].encode("utf-8")))
+        self.assertEqual(reference.location.line, 2)
+
 
 if __name__ == "__main__":
     unittest.main()
