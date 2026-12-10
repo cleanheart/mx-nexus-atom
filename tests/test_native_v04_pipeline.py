@@ -83,7 +83,7 @@ class SacredNativeFrontendV04Tests(unittest.TestCase):
                          len("الرَّحْمَٰنُ".encode("utf-8")))
 
     def test_parser_diagnostic_maps_to_original_unicode_source_coordinates(self):
-        source = "fn main() -> Int:\\n    let নাম: Int = )\\n    return 0\\n"
+        source = "fn main() -> Int:\n    let নাম: Int = )\n    return 0\n"
         with self.assertRaises(NativeV04Error) as caught:
             parse_native_v04(source, "en")
         location = caught.exception.location
