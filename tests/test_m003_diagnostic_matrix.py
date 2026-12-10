@@ -27,6 +27,8 @@ class Mission003DiagnosticMatrixTests(unittest.TestCase):
     let value: Int = 7
     if true:
         let value: Int = 9
+    else:
+        let other: Int = 10
     return value
 """),
             ("positive_mutable_update", True, None, """fn main() -> Int:
