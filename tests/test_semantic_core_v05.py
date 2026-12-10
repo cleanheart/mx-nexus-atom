@@ -4,31 +4,13 @@ from mx.semantic_core_v05 import (
     compile_source, execute_source, SemanticCoreV05Error,
 )
 
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
 SOURCES = {
-    "bn": """কাজ যোগ(ক: পূর্ণসংখ্যা, খ: পূর্ণসংখ্যা) -> পূর্ণসংখ্যা {
-  ফেরত ক + খ
-}
-কাজ প্রধান() -> পূর্ণসংখ্যা {
-  ধরি ফল: পূর্ণসংখ্যা = যোগ(২০, ২২)
-  ফেরত ফল
-}
-""",
-    "ar": """دالة جمع(أ: عدد_صحيح، ب: عدد_صحيح) -> عدد_صحيح {
-  أرجع أ + ب
-}
-دالة رئيسي() -> عدد_صحيح {
-  متغير النتيجة: عدد_صحيح = جمع(٢٠، ٢٢)
-  أرجع النتيجة
-}
-""",
-    "en": """fn add(a: Int, b: Int) -> Int {
-  return a + b
-}
-fn main() -> Int {
-  let result: Int = add(20, 22)
-  return result
-}
-""",
+    "bn": (ROOT / "examples/semantic_core_v05/bengali.atom").read_text(encoding="utf-8"),
+    "ar": (ROOT / "examples/semantic_core_v05/arabic.atom").read_text(encoding="utf-8"),
+    "en": (ROOT / "examples/semantic_core_v05/english.atom").read_text(encoding="utf-8"),
 }
 
 
@@ -75,6 +57,15 @@ fn entry_point() -> Int {
 """
         with self.assertRaises(SemanticCoreV05Error):
             compile_source(bad)
+
+    def test_semantic_error_preserves_original_source_span(self):
+        bad = "fn main() -> Int {\\n  let answer: Int = true\\n  return 0\\n}\\n"
+        with self.assertRaises(SemanticCoreV05Error) as caught:
+            compile_source(bad, "en")
+        self.assertEqual(caught.exception.category, "type")
+        self.assertIsNotNone(caught.exception.span)
+        self.assertEqual(caught.exception.span.line, 2)
+        self.assertEqual(bad[ caught.exception.span.start_offset : caught.exception.span.end_offset ], "true")
 
     def test_undefined_name_is_rejected(self):
         bad = "fn main() -> Int { return missing }"
