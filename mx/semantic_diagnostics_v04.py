@@ -130,7 +130,7 @@ def collect_semantic_diagnostics_v04(program, source_map):
             return False
         if not 1 <= line <= len(source_lines):
             return False
-        return bool(re.match(r"^\\s*(?:const|ধ্রুব|ثابت)\\s+", source_lines[line - 1]))
+        return bool(re.match(r"^\s*(?:const|ধ্রুব|ثابت)\s+", source_lines[line - 1]))
 
     def walk(statements, parent_scopes, fn_name, return_type):
         local = {}
