@@ -5,12 +5,13 @@ MXBC v2 encoder and VM. It does not change the v0.1 compiler/VM or MXBC v2.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass, fields, is_dataclass
+from dataclasses import dataclass, fields, is_dataclass, replace
 import hashlib
 import json
-import re
+import unicodedata
 
 from .frontends_v03 import parse_multilingual, canonical_ast as canonical_ast_v03
+from .ast_v2 import Assign, Binary, Call, ForStatement, IfStatement, Let, Name, Return, Unary, WhileStatement
 from .typecheck_v2 import check_program, TypeCheckError
 from .control_flow_compiler_v2 import compile_cfg_v2
 from .bytecode_v2 import encode_mxbc_v2, decode_mxbc_v2
@@ -65,12 +66,12 @@ def _reject_foreign_reserved_words(source: str, language: str) -> None:
             end = source.find("\\n", i)
             i = len(source) if end < 0 else end + 1
             continue
-        if ch == "_" or ch.isalpha() or __import__("unicodedata").category(ch).startswith("M"):
+        if ch == "_" or ch.isalpha() or unicodedata.category(ch).startswith("M"):
             start = i
             i += 1
             while i < len(source):
                 c = source[i]
-                if c == "_" or c.isalnum() or __import__("unicodedata").category(c).startswith("M"):
+                if c == "_" or c.isalnum() or unicodedata.category(c).startswith("M"):
                     i += 1
                 else:
                     break
@@ -117,7 +118,94 @@ def semantic_identity(canonical: dict) -> str:
     return "ATOM.SEM.V1:" + hashlib.sha256(_canonical_json(canonical)).hexdigest()
 
 
-def compile_source(source: str, language: str = "en", entry: str = "main") -> NativeSemanticBuild:
+def _normalize_program_names(program, selected_entry):
+    """Rename declarations and references to canonical IDs before typed lowering."""
+    function_names = {fn.name: f"$fn{i}" for i, fn in enumerate(program.functions)}
+    if selected_entry not in function_names:
+        raise SemanticCoreV05Error(f"Unknown entry function {selected_entry!r}", category="entry")
+
+    def expr(node, scope):
+        if isinstance(node, Name):
+            return replace(node, identifier=scope.get(node.identifier, node.identifier))
+        if isinstance(node, Unary):
+            return replace(node, operand=expr(node.operand, scope))
+        if isinstance(node, Binary):
+            return replace(node, left=expr(node.left, scope), right=expr(node.right, scope))
+        if isinstance(node, Call):
+            return replace(node, function=function_names.get(node.function, node.function),
+                           arguments=tuple(expr(arg, scope) for arg in node.arguments))
+        return node
+
+    for index, fn in enumerate(program.functions):
+        parameter_scope = {
+            param.name: f"$p{index}_{pindex}"
+            for pindex, param in enumerate(fn.parameters)
+        }
+        counter = [0]
+
+        def block(statements, inherited):
+            scope = dict(inherited)
+            output = []
+            for node in statements:
+                if isinstance(node, Let):
+                    value = expr(node.value, scope) if node.value is not None else None
+                    canonical_name = f"$v{index}_{counter[0]}"
+                    counter[0] += 1
+                    output.append(replace(node, name=canonical_name, value=value))
+                    scope[node.name] = canonical_name
+                elif isinstance(node, Assign):
+                    output.append(replace(node, name=scope.get(node.name, node.name),
+                                          value=expr(node.value, scope)))
+                elif isinstance(node, Return):
+                    output.append(replace(node, value=expr(node.value, scope)))
+                elif isinstance(node, IfStatement):
+                    output.append(replace(
+                        node, condition=expr(node.condition, scope),
+                        then_block=replace(node.then_block, statements=tuple(block(node.then_block.statements, scope))),
+                        else_block=replace(node.else_block, statements=tuple(block(node.else_block.statements, scope))),
+                    ))
+                elif isinstance(node, WhileStatement):
+                    output.append(replace(
+                        node, condition=expr(node.condition, scope),
+                        body=replace(node.body, statements=tuple(block(node.body.statements, scope))),
+                    ))
+                elif isinstance(node, ForStatement):
+                    loop_scope = dict(scope)
+                    init = node.initializer
+                    if isinstance(init, Let):
+                        init_value = expr(init.value, scope)
+                        canonical_name = f"$v{index}_{counter[0]}"
+                        counter[0] += 1
+                        normalized_init = replace(init, name=canonical_name, value=init_value)
+                        loop_scope[init.name] = canonical_name
+                    elif isinstance(init, Assign):
+                        normalized_init = replace(init, name=scope.get(init.name, init.name),
+                                                   value=expr(init.value, scope))
+                    else:
+                        normalized_init = init
+                    update = replace(node.update, name=loop_scope.get(node.update.name, node.update.name),
+                                     value=expr(node.update.value, loop_scope))
+                    body = replace(node.body, statements=tuple(block(node.body.statements, loop_scope)))
+                    output.append(replace(node, initializer=normalized_init,
+                                          condition=expr(node.condition, loop_scope),
+                                          update=update, body=body))
+                else:
+                    output.append(node)
+            return output
+
+        normalized_body = tuple(block(fn.body, parameter_scope))
+        normalized_params = tuple(
+            replace(param, name=parameter_scope[param.name]) for param in fn.parameters
+        )
+        normalized_functions.append(replace(
+            fn, name=function_names[fn.name], parameters=normalized_params,
+            body=normalized_body,
+        ))
+    normalized_program = replace(program, functions=tuple(normalized_functions))
+    return normalized_program, function_names[selected_entry]
+
+
+def compile_source(source: str, language: str = "en", entry: str | None = None) -> NativeSemanticBuild:
     if language not in ("bn", "ar", "en"):
         raise SemanticCoreV05Error("language must be explicitly set to bn, ar, or en",
                                    category="language-mode")
@@ -131,18 +219,19 @@ def compile_source(source: str, language: str = "en", entry: str = "main") -> Na
         raise SemanticCoreV05Error(str(exc), category=getattr(exc, "category", "type"),
                                    span=getattr(exc, "span", None)) from exc
     except Exception as exc:
-        # Parser and lexer failures retain their original exception as the cause.
         raise SemanticCoreV05Error(str(exc), category="parse",
                                    span=getattr(exc, "span", None)) from exc
 
     canonical = canonicalize_program(program)
     semantic_digest = semantic_identity(canonical)
+    selected_entry = entry or program.functions[-1].name
     try:
-        cfg = compile_cfg_v2(program, entry=entry)
+        normalized_program, normalized_entry = _normalize_program_names(program, selected_entry)
+        cfg = compile_cfg_v2(normalized_program, entry=normalized_entry)
         typed_ir = {"schema": "ATOM-TYPED-CFG-0.5", "program": _primitive(cfg)}
         typed_ir_digest = hashlib.sha256(_canonical_json(typed_ir)).hexdigest()
         artifact = encode_mxbc_v2(cfg)
-        decode_mxbc_v2(artifact)  # independent decode/structural verification gate
+        decode_mxbc_v2(artifact)
     except Exception as exc:
         raise SemanticCoreV05Error(str(exc), category="verification",
                                    span=getattr(exc, "span", None)) from exc
@@ -152,7 +241,7 @@ def compile_source(source: str, language: str = "en", entry: str = "main") -> Na
     )
 
 
-def execute_source(source: str, language: str = "en", entry: str = "main"):
+def execute_source(source: str, language: str = "en", entry: str | None = None):
     build = compile_source(source, language, entry)
     execution = run_mxbc_v2(build.mxbc)
     return build, execution
