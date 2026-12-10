@@ -340,7 +340,7 @@ class _Builder:
                     )
                 body = self.block(
                     statement.body.statements, function_id, scopes,
-                    node_path + ("body",), "while-body",
+                    node_path + ("body",), "while-body", statement.body.span,
                 )
                 node_id = self.node(
                     "While", node_path,
@@ -408,7 +408,7 @@ class _Builder:
                     )
                 body = self.block(
                     statement.body.statements, function_id, loop_scopes,
-                    node_path + ("body",), "for-body",
+                    node_path + ("body",), "for-body", statement.body.span,
                 )
                 node_id = self.node(
                     "For", node_path,
@@ -430,145 +430,9 @@ class _Builder:
                     f"Unsupported statement node {type(statement).__name__}",
                     category="unsupported-ast", span=getattr(statement, "span", None),
                 )
-        block_node_id = self.node(\n            "Block", path + ("block",),\n            {"scope_id": scope_id, "statements": [item["node_id"] for item in typed]},\n            span,\n        )\n        return {"node_id": block_node_id, "scope_id": scope_id, "statements": typed}\n\n    def build(self):
-        function_records = []
-        for index, fn in enumerate(self.program.functions):
-            function_id = _stable("ATOM.FN.V1:", ("function", index), "function")
-            self.function_by_name[fn.name] = function_id
-            param_types = tuple(_type_id(p.type_name.name, p.type_name.span)
-                                for p in fn.parameters)
-            result_type = _type_id(fn.return_type.name, fn.return_type.span)
-            self.signatures[fn.name] = (param_types, result_type)
-        for index, fn in enumerate(self.program.functions):
-            function_id = self.function_by_name[fn.name]
-            function_path = ("function", index)
-            function_node = self.node(
-                "Function", function_path,
-                {"function_id": function_id,
-                 "parameter_types": list(self.signatures[fn.name][0]),
-                 "return_type_id": self.signatures[fn.name][1]},
-                fn.span, spelling=fn.name,
-            )
-            self.node("TypeName", function_path + ("return-type",),
-                      {"type_id": self.signatures[fn.name][1]},
-                      fn.return_type.span, spelling=fn.return_type.name)
-            root_scope = self.scope(
-                function_id, function_path + ("scope",), "function", None,
-            )
-            parameter_bindings = []
-            for pindex, parameter in enumerate(fn.parameters):
-                binding = self.binding(
-                    function_id, root_scope,
-                    function_path + ("parameter", pindex),
-                    pindex, "parameter", parameter.name,
-                    parameter.type_name.name, parameter.span,
-                )
-                parameter_bindings.append(binding["binding_id"])
-                self.node("TypeName", function_path + ("parameter-type", pindex),
-                          {"type_id": binding["type_id"]},
-                          parameter.type_name.span, spelling=parameter.type_name.name)
-                self.node(
-                    "Parameter", function_path + ("parameter", pindex),
-                    {"binding_id": binding["binding_id"],
-                     "type_id": binding["type_id"]},
-                    parameter.span, spelling=parameter.name,
-                )
-            body = self.block(
-                fn.body, function_id, [root_scope],
-                function_path + ("body",), "function-body",
-            )
-            function_records.append({
-                "function_id": function_id,
-                "parameter_bindings": parameter_bindings,
-                "parameter_types": list(self.signatures[fn.name][0]),
-                "return_type_id": self.signatures[fn.name][1],
-                "body": body,
-            })
-        return {
-            "schema": "ATOM-SEMANTIC-MODEL-0.6",
-            "functions": function_records,
-            "scopes": self.scopes,
-            "bindings": self.bindings,
-            "nodes": self.nodes,
-            "types": [{"type_id": TYPE_IDS[name], "name": name}
-                      for name in TYPE_NAMES],
-        }
-
-
-def analyze_source_v06(source: str, language: str = "en"):
-    if language not in ("bn", "ar", "en"):
-        raise SemanticCoreV06Error(
-            "language must be explicitly bn, ar, or en",
-            category="language-mode",
+        block_node_id = self.node(
+            "Block", path + ("block",),
+            {"scope_id": scope_id, "statements": [item["node_id"] for item in typed]},
+            span,
         )
-    try:
-        program = parse_multilingual(source, language)
-        check_program(program)
-        builder = _Builder(program, source, language)
-        model = builder.build()
-    except TypeCheckError as exc:
-        raise SemanticCoreV06Error(
-            str(exc), category=exc.category, span=exc.span,
-        ) from exc
-    except SemanticCoreV06Error:
-        raise
-    except Exception as exc:
-        raise SemanticCoreV06Error(
-            str(exc), category="parse", span=getattr(exc, "span", None),
-        ) from exc
-
-    semantic_digest = _digest("ATOM.SEM.V06:", model)
-    source_sha = hashlib.sha256(source.encode("utf-8")).hexdigest()
-    provenance = tuple(builder.provenance)
-    provenance_payload = {
-        "source_sha256": source_sha,
-        "language": language,
-        "locations": list(provenance),
-    }
-    provenance_digest = _digest("ATOM.PROVENANCE.V06:", provenance_payload)
-    typed_ir = {
-        "schema": "ATOM-TYPED-IR-0.6",
-        "semantic_digest": semantic_digest,
-        "functions": model["functions"],
-        "types": model["types"],
-    }
-    typed_ir_digest = _digest("ATOM.TYPED.IR.V06:", typed_ir)
-    return {
-        "program": program,
-        "semantic_model": model,
-        "semantic_digest": semantic_digest,
-        "typed_ir": typed_ir,
-        "typed_ir_digest": typed_ir_digest,
-        "source_sha256": source_sha,
-        "provenance": provenance,
-        "provenance_digest": provenance_digest,
-    }
-
-
-def compile_source_v06(source: str, language: str = "en", entry: str | None = None):
-    analysis = analyze_source_v06(source, language)
-    try:
-        backend = compile_source_v05(source, language, entry)
-    except SemanticCoreV05Error as exc:
-        raise SemanticCoreV06Error(
-            str(exc), category=exc.category, span=exc.span,
-        ) from exc
-    return SemanticModelV06(
-        language=language,
-        semantic_model=analysis["semantic_model"],
-        semantic_digest=analysis["semantic_digest"],
-        typed_ir=analysis["typed_ir"],
-        typed_ir_digest=analysis["typed_ir_digest"],
-        source_sha256=analysis["source_sha256"],
-        provenance=analysis["provenance"],
-        provenance_digest=analysis["provenance_digest"],
-        mxbc=backend.mxbc,
-        artifact_digest=backend.artifact_digest,
-        verification=backend.verification,
-    )
-
-
-def execute_source_v06(source: str, language: str = "en", entry: str | None = None, args=()):
-    build = compile_source_v06(source, language, entry)
-    result = run_mxbc_v2(build.mxbc, args=args)
-    return build, result
+        return {"node_id": block_node_id, "scope_id": scope_id, "statements": typed}
