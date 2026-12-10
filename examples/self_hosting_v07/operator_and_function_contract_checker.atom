@@ -26,8 +26,7 @@ fn infer_binary_result_type(op: Int, left: Int, right: Int) -> Int {
 
 # ATOM-written compiler component: validates call arity and return type IDs.
 # 1 = accepted; 0 = rejected. No backend or MXBC contract mutation.
-fn validate_function_contract(actual_arity: Int, expected_arity: Int,
-                              actual_return_type: Int, expected_return_type: Int) -> Bool {
+fn validate_function_contract(actual_arity: Int, expected_arity: Int, actual_return_type: Int, expected_return_type: Int) -> Bool {
   if (actual_arity == expected_arity) {
     if (actual_return_type == expected_return_type) {
       return true
