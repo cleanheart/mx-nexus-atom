@@ -248,18 +248,32 @@ def collect_semantic_diagnostics_v04(program, source_map, diagnostic_bag=None):
                 else_scopes = clone_scopes(scopes)
                 then_returns = walk(node.then_block.statements, then_scopes, fn_name, return_type)
                 else_returns = walk(node.else_block.statements, else_scopes, fn_name, return_type)
-                # A binding is definitely assigned after the branch only when
-                # both reachable alternatives establish initialization.
+                # Merge only paths that can reach the statement after the
+                # branch. A branch that definitely returns is not a predecessor
+                # of the join and must not weaken definite-assignment facts.
                 for base, then_state, else_state in zip(scopes, then_scopes, else_scopes):
                     for name, binding_state in base.items():
                         left = then_state.get(name, binding_state)
                         right = else_state.get(name, binding_state)
-                        binding_state["initialized"] = (
-                            left.get("initialized", False) and
-                            right.get("initialized", False)
-                        )
-                        if left.get("invalid") or right.get("invalid"):
-                            binding_state["invalid"] = True
+                        if then_returns and not else_returns:
+                            reachable_states = (right,)
+                        elif else_returns and not then_returns:
+                            reachable_states = (left,)
+                        elif then_returns and else_returns:
+                            reachable_states = ()
+                        else:
+                            reachable_states = (left, right)
+                        if reachable_states:
+                            binding_state["initialized"] = all(
+                                state.get("initialized", False)
+                                for state in reachable_states
+                            )
+                            if any(state.get("invalid") for state in reachable_states):
+                                binding_state["invalid"] = True
+                        if then_returns and else_returns:
+                            # No path reaches the join; return completeness is
+                            # handled by the enclosing walk's termination flag.
+                            binding_state["initialized"] = True
                 returns = then_returns and else_returns
             elif isinstance(node, WhileStatement):
                 condition = infer(node.condition, scopes, fn_name)
