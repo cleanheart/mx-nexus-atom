@@ -136,6 +136,7 @@ def _normalize_program_names(program, selected_entry):
                            arguments=tuple(expr(arg, scope) for arg in node.arguments))
         return node
 
+    normalized_functions = []
     for index, fn in enumerate(program.functions):
         parameter_scope = {
             param.name: f"$p{index}_{pindex}"
