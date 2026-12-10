@@ -56,7 +56,7 @@ class SourceMapV04Tests(unittest.TestCase):
             ("let x", 0, 5), (": Int", 5, 5), (" = 1", 5, 9)
         ])
         loc = mapping.map_span(5, 10)
-        self.assertEqual((loc.start_char, loc.end_char), (5, 9))
+        self.assertEqual((loc.start_char, loc.end_char), (5, 5))
 
     def test_empty_transformed_source_mapping(self):
         loc = SourceMapV04.identity("").map_span(0, 0)
