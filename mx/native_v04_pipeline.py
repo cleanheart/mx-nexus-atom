@@ -17,11 +17,12 @@ from .native_grammar_v03 import (
     parse_native, compile_native, _translate, _const_source_lines,
     _check_immutable_bindings, lower_indentation_source,
 )
-from .parser_v2 import parse_v2
+from .parser_v2 import parse_v2, parse_v2_recovering
 from .semantic_core_v04 import analyze_native, SemanticCoreError
 from .bytecode_v2 import encode_mxbc_v2, decode_mxbc_v2
 from .runtime_mxbc_v2 import run_mxbc_v2
 from .source_map_v04 import SourceMapV04
+from .diagnostics_v04 import DiagnosticBagV04
 from .semantic_diagnostics_v04 import collect_semantic_diagnostics_v04
 
 
@@ -86,14 +87,34 @@ class PipelineResult:
 
 class NativeV04Error(ValueError):
     def __init__(self, code, message, *, location=None, expected=None, actual=None,
-                 hint=None, diagnostics=()):
+                 hint=None, diagnostics=(), phase="frontend"):
         super().__init__(message)
         self.code = code
         self.location = location
         self.expected = expected
         self.actual = actual
         self.hint = hint
-        self.diagnostics = tuple(diagnostics)
+        self.phase = phase
+        supplied = tuple(diagnostics)
+        if supplied:
+            self.diagnostics = supplied
+        else:
+            category = (
+                "syntax" if code.startswith("V04-PARSE") else
+                "inference" if code.startswith("V04-INFERENCE") else
+                "control-flow" if code.startswith("V04-FLOW") else
+                "type" if code.startswith("V04-TYPE") else
+                "name" if code.startswith("V04-NAME") else
+                "frontend"
+            )
+            canonical_location = (
+                location if hasattr(location, "byte_column")
+                and hasattr(location, "start_char") else None
+            )
+            collector = DiagnosticBagV04()
+            collector.add(code, category, message,
+                          location=canonical_location, phase=phase)
+            self.diagnostics = collector.diagnostics
 
 
 def validate_alias_collisions(registry=None):
@@ -217,7 +238,7 @@ def lex_sacred_v04(source, language):
     return tuple(tokens)
 
 
-def _infer_unannotated_declarations(source, language):
+def _infer_unannotated_declarations(source, language, source_map=None, diagnostic_bag=None):
     """Infer primitive declaration types for literals/simple local expressions."""
     lines = source.splitlines(keepends=True)
     scopes = [(-1, {})]
@@ -225,6 +246,9 @@ def _infer_unannotated_declarations(source, language):
     inferred = []
     has_string = False
     signatures = {}
+    inference_errors = []
+    invalid_inference_names = set()
+    UNKNOWN_DEPENDENCY = object()
     for raw_signature in lines:
         translated_signature = _translate(raw_signature.rstrip("\r\n"), language)
         signature_match = re.match(
@@ -260,17 +284,24 @@ def _infer_unannotated_declarations(source, language):
             raw_args = call.group(2).strip()
             args = [] if not raw_args else [part.strip() for part in raw_args.split(",")]
             actual = tuple(infer(arg, visible) for arg in args)
+            if UNKNOWN_DEPENDENCY in actual:
+                return UNKNOWN_DEPENDENCY
             return signature[1] if actual == signature[0] else None
         if re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", expr):
-            return visible.get(expr)
+            resolved = visible.get(expr)
+            return UNKNOWN_DEPENDENCY if resolved is UNKNOWN_DEPENDENCY else resolved
         comparison = re.search(r"(==|!=|<=|>=|<|>)", expr)
         if comparison:
             left, right = expr[:comparison.start()].strip(), expr[comparison.end():].strip()
             lt, rt = infer(left, visible), infer(right, visible)
+            if lt is UNKNOWN_DEPENDENCY or rt is UNKNOWN_DEPENDENCY:
+                return UNKNOWN_DEPENDENCY
             return "Bool" if lt and lt == rt else None
         parts = re.split(r"([+*/%()-])", expr)
         operands = [p.strip() for p in parts if p.strip() and p.strip() not in ("+", "-", "*", "/", "%", "(", ")")]
         kinds = [infer(part, visible) for part in operands]
+        if UNKNOWN_DEPENDENCY in kinds:
+            return UNKNOWN_DEPENDENCY
         if kinds and all(kind == "Int" for kind in kinds):
             return "Int"
         if len(kinds) == 2 and kinds == ["String", "String"] and "+" in parts:
@@ -297,11 +328,16 @@ def _infer_unannotated_declarations(source, language):
                 visible.update(scope)
             inferred_type = declared_type or infer(expression, visible)
             if inferred_type is None:
-                raise NativeV04Error(
-                    "V04-INFERENCE-001",
-                    f"Cannot infer type of For initializer {name!r}",
-                    hint="Annotate the loop variable or use a supported inferable initializer.",
-                )
+                inference_errors.append(("V04-INFERENCE-001", f"Cannot infer type of For initializer {name!r}", line_no, name))
+                invalid_inference_names.add(name)
+                output.append(raw)
+                scopes.append((indent, {name: UNKNOWN_DEPENDENCY}))
+                continue
+            if inferred_type is UNKNOWN_DEPENDENCY:
+                invalid_inference_names.add(name)
+                output.append(raw)
+                scopes.append((indent, {name: UNKNOWN_DEPENDENCY}))
+                continue
             if declared_type is None:
                 insert_at = visible_raw.find(name) + len(name)
                 rewritten = visible_raw[:insert_at] + ": " + inferred_type + visible_raw[insert_at:]
@@ -325,11 +361,16 @@ def _infer_unannotated_declarations(source, language):
                     visible.update(scope)
                 inferred_type = infer(expression, visible)
                 if inferred_type is None:
-                    raise NativeV04Error(
-                        "V04-INFERENCE-001",
-                        f"Cannot infer type of unannotated declaration {name!r}",
-                        hint="Add an explicit Int, Bool, or String annotation, or use a supported literal/simple expression.",
-                    )
+                    inference_errors.append(("V04-INFERENCE-001", f"Cannot infer type of unannotated declaration {name!r}", line_no, name))
+                    invalid_inference_names.add(name)
+                    output.append(raw)
+                    scopes[-1][1][name] = UNKNOWN_DEPENDENCY
+                    continue
+                if inferred_type is UNKNOWN_DEPENDENCY:
+                    invalid_inference_names.add(name)
+                    output.append(raw)
+                    scopes[-1][1][name] = UNKNOWN_DEPENDENCY
+                    continue
                 if inferred_type == "String":
                     has_string = True
                 insert_at = visible_raw.find(name) + len(name)
@@ -346,39 +387,362 @@ def _infer_unannotated_declarations(source, language):
             if translated.strip() and not translated.lstrip().startswith("#") and indent > scopes[-1][0]:
                 scopes.append((indent, {}))
             output.append(raw)
+    if inference_errors:
+        from .diagnostics_v04 import DiagnosticBagV04
+        from .source_map_v04 import SourceMapV04
+        bag = diagnostic_bag or DiagnosticBagV04(source_map or SourceMapV04.identity(source))
+        for code, message, line_no, name in inference_errors:
+            line_start = sum(len(item) for item in lines[:line_no - 1])
+            line_end = line_start + len(lines[line_no - 1].rstrip("\r\n"))
+            bag.add(code, "inference", message,
+                    transformed_span=(line_start, line_end), symbol=name, phase="inference")
+        diagnostics = bag.diagnostics
+        first = diagnostics[0]
+        raise NativeV04Error(first.code, first.message, location=first.location,
+                             diagnostics=diagnostics, phase="inference",
+                             hint="Annotate unresolved declarations; dependent declarations are suppressed.")
     return "".join(output), tuple(inferred), has_string
 
 
-def _reject_uninitialized_declarations(source, language):
-    offset = 0
-    for line_no, raw in enumerate(source.splitlines(keepends=True), 1):
-        visible = raw.rstrip("\r\n")
+
+def _split_conditional_expression(expression):
+    """Split one non-nested condition ? yes : no expression, ignoring strings/parens."""
+    quote = None
+    escaped = False
+    depth = 0
+    question = None
+    colon = None
+    for index, char in enumerate(expression):
+        if quote:
+            if escaped:
+                escaped = False
+            elif char == "\\":
+                escaped = True
+            elif char == quote:
+                quote = None
+            continue
+        if char in ("'", '"'):
+            quote = char
+        elif char in "([{":
+            depth += 1
+        elif char in ")]}":
+            depth -= 1
+        elif depth == 0 and char == "?" and question is None:
+            question = index
+        elif depth == 0 and char == ":" and question is not None:
+            colon = index
+            break
+    if question is None or colon is None:
+        return None
+    condition = expression[:question].strip()
+    when_true = expression[question + 1:colon].strip()
+    when_false = expression[colon + 1:].strip()
+    if not condition or not when_true or not when_false:
+        return None
+    return condition, when_true, when_false
+
+
+def _lower_conditional_expressions(source, language):
+    """Lower v0.4 ternary initializers into branch assignments for typed-AST analysis."""
+    output = []
+    changed = False
+    for raw in source.splitlines(keepends=True):
+        ending = "\r\n" if raw.endswith("\r\n") else ("\n" if raw.endswith("\n") else "")
+        visible = raw[:-len(ending)] if ending else raw
         translated = _translate(visible, language)
         match = re.match(
-            r"^\s*(?:let|const)\s+([^\s:=]+)(?:\s*:\s*(?:Int|Bool|String))?\s*(?:#.*)?$",
+            r"^(\s*)let\s+([A-Za-z_][A-Za-z0-9_]*)(?:\s*:\s*(Int|Bool|String))?\s*=\s*(.+)$",
             translated,
         )
-        if match:
-            start = offset
-            end = offset + len(visible)
-            location = SourceMapV04.identity(source).map_span(start, end)
-            raise NativeV04Error(
-                "V04-FLOW-UNINITIALIZED-001",
-                f"Declaration {match.group(1)!r} has no initializer",
-                location=location,
-                hint="Initialize the variable at declaration; branch-sensitive late initialization is not yet supported.",
-            )
-        offset += len(raw)
+        if not match:
+            output.append(raw)
+            continue
+        indent, name, declared_type, expression = match.groups()
+        parts = _split_conditional_expression(expression)
+        if parts is None:
+            output.append(raw)
+            continue
+        condition, when_true, when_false = parts
+        annotation = f": {declared_type}" if declared_type else ""
+        body_indent = indent + "    "
+        output.extend((
+            f"{indent}let {name}{annotation}{ending}",
+            f"{indent}if {condition}:{ending}",
+            f"{body_indent}{name} = {when_true}{ending}",
+            f"{indent}else:{ending}",
+            f"{body_indent}{name} = {when_false}{ending}",
+        ))
+        changed = True
+    transformed = "".join(output)
+    return transformed, SourceMapV04.from_text_diff(source, transformed) if changed else SourceMapV04.identity(source)
 
+def _lower_uninitialized_declarations(source, language, source_map=None):
+    """Infer typed mutable late declarations from all assignments in their lexical scope."""
+    lines = source.splitlines(keepends=True)
+    scopes = [(-1, {})]
+    signatures = {}
+    late_declarations = {}
+    assignment_errors = []
+    offsets = []
+    cursor = 0
+
+    for raw_signature in lines:
+        translated_signature = _translate(raw_signature.rstrip("\r\n"), language)
+        signature_match = re.match(
+            r"^\s*fn\s+([A-Za-z_][A-Za-z0-9_]*)\s*\((.*?)\)\s*->\s*(Int|Bool|String)\s*:",
+            translated_signature,
+        )
+        if signature_match:
+            fn_name, raw_params, return_type = signature_match.groups()
+            param_types = []
+            valid = True
+            for raw_param in filter(None, (part.strip() for part in raw_params.split(","))):
+                param_match = re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*\s*:\s*(Int|Bool|String)", raw_param)
+                if not param_match:
+                    valid = False
+                    break
+                param_types.append(param_match.group(1))
+            if valid:
+                signatures[fn_name] = (tuple(param_types), return_type)
+
+    for line_no, raw in enumerate(lines, 1):
+        offsets.append(cursor)
+        ending = "\r\n" if raw.endswith("\r\n") else ("\n" if raw.endswith("\n") else "")
+        visible = raw[:-len(ending)] if ending else raw
+        translated = _translate(visible, language)
+        indent = len(visible) - len(visible.lstrip(" "))
+        while len(scopes) > 1 and indent <= scopes[-1][0]:
+            scopes.pop()
+
+        signature = re.match(
+            r"^\s*fn\s+([A-Za-z_][A-Za-z0-9_]*)\s*\((.*?)\)\s*->\s*(Int|Bool|String)\s*:",
+            translated,
+        )
+        if signature:
+            fn_name, raw_params, return_type = signature.groups()
+            param_types = []
+            valid = True
+            for raw_param in filter(None, (part.strip() for part in raw_params.split(","))):
+                param_match = re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*\s*:\s*(Int|Bool|String)", raw_param)
+                if not param_match:
+                    valid = False
+                    break
+                param_types.append(param_match.group(1))
+            if valid:
+                signatures[fn_name] = (tuple(param_types), return_type)
+
+        def lookup(name):
+            return next((scope[name] for _, scope in reversed(scopes) if name in scope), None)
+
+        def infer_expression(expr):
+            expr = expr.strip()
+            if expr.startswith('"') and expr.endswith('"') and len(expr) >= 2:
+                return "String"
+            if expr in ("true", "false"):
+                return "Bool"
+            if re.fullmatch(r"-?[0-9]+", expr):
+                return "Int"
+            call = re.fullmatch(r"([A-Za-z_][A-Za-z0-9_]*)\s*\((.*)\)", expr)
+            if call:
+                signature = signatures.get(call.group(1))
+                if signature is None:
+                    return None
+                args_text = call.group(2).strip()
+                args = [] if not args_text else [part.strip() for part in args_text.split(",")]
+                actual = tuple(infer_expression(item) for item in args)
+                return signature[1] if actual == signature[0] else None
+            if re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", expr):
+                binding = lookup(expr)
+                return binding.get("type") if binding else None
+            comparison = re.search(r"(==|!=|<=|>=|<|>)", expr)
+            if comparison:
+                left = infer_expression(expr[:comparison.start()])
+                right = infer_expression(expr[comparison.end():])
+                return "Bool" if left is not None and left == right else None
+            parts = re.split(r"([+*/%()-])", expr)
+            operands = [part.strip() for part in parts
+                        if part.strip() and part.strip() not in ("+", "-", "*", "/", "%", "(", ")")]
+            kinds = [infer_expression(part) for part in operands]
+            if kinds and all(kind == "Int" for kind in kinds):
+                return "Int"
+            if len(kinds) == 2 and kinds == ["String", "String"] and "+" in parts:
+                return "String"
+            return None
+
+        declaration = re.match(
+            r"^(\s*)(let|const)\s+([^\s:=]+)(?:\s*:\s*(Int|Bool|String))?\s*(?:#.*)?$",
+            translated,
+        )
+        if declaration:
+            _, keyword, name, declared_type = declaration.groups()
+            if keyword == "const":
+                location = (source_map or SourceMapV04.identity(source)).map_span(
+                    cursor, cursor + len(visible)
+                )
+                raise NativeV04Error(
+                    "V04-FLOW-CONST-UNINITIALIZED-001",
+                    f"Constant {name!r} requires an initializer",
+                    location=location, phase="semantic",
+                )
+            record = {
+                "name": name, "line": line_no, "type": declared_type,
+                "declared_type": declared_type,
+                "assignments": [], "start": cursor, "end": cursor + len(visible),
+            }
+            scopes[-1][1][name] = record
+            late_declarations[line_no] = record
+        else:
+            initialized = re.match(
+                r"^\s*(?:let|const)\s+([^\s:=]+)\s*:\s*(Int|Bool|String)\s*=\s*(.+)$",
+                translated,
+            )
+            if initialized:
+                name, declared_type, expression = initialized.groups()
+                scopes[-1][1][name] = {
+                    "type": declared_type,
+                    "constant_value": None,
+                }
+            else:
+                assignment = re.match(r"^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.+)$", translated)
+                if assignment:
+                    name, expression = assignment.groups()
+                    target = lookup(name)
+                    if target is not None:
+                        inferred_type = infer_expression(expression)
+                        if "assignments" in target:
+                            target["assignments"].append(
+                                (inferred_type, line_no,
+                                 cursor + assignment.start(2),
+                                 cursor + assignment.end(2))
+                            )
+                            if target.get("type") is None and inferred_type is not None:
+                                target["type"] = inferred_type
+
+        if translated.strip().endswith(":"):
+            scopes.append((indent, {}))
+        cursor += len(raw)
+
+    diagnostics = DiagnosticBagV04()
+    inferred_late = []
+    has_string_late = False
+    for line_no, record in late_declarations.items():
+        declared_type = record["declared_type"]
+        if declared_type is not None:
+            if declared_type not in ("Int", "Bool", "String"):
+                location = (source_map or SourceMapV04.identity(source)).map_span(
+                    record["start"], record["end"]
+                )
+                diagnostics.add("V04-FLOW-TYPE-ANNOTATION-001", "type",
+                                f"Uninitialized variable {record['name']!r} requires Int, Bool, or String",
+                                location=location, phase="inference")
+            continue
+        known = [item for item in record["assignments"] if item[0] is not None]
+        if not known:
+            location = (source_map or SourceMapV04.identity(source)).map_span(
+                record["start"], record["end"]
+            )
+            diagnostics.add("V04-INFERENCE-002", "inference",
+                            f"Cannot infer late declaration {record['name']!r} from its assignments",
+                            location=location, phase="inference")
+            continue
+        inferred_types = {item[0] for item in known}
+        if len(inferred_types) > 1:
+            first_type = known[0][0]
+            for inferred_type, assignment_line, start, end in known[1:]:
+                if inferred_type != first_type:
+                    location = (source_map or SourceMapV04.identity(source)).map_span(start, end)
+                    diagnostics.add(
+                        "V04-INFERENCE-BRANCH-CONFLICT-001", "inference",
+                        f"Conflicting branch assignments for {record['name']!r}: {first_type} vs {inferred_type}",
+                        location=location, symbol=record["name"], phase="inference",
+                    )
+            continue
+        inferred_type = next(iter(inferred_types))
+        record["type"] = inferred_type
+        if inferred_type == "String":
+            has_string_late = True
+        inferred_late.append({
+            "name": record["name"], "type": inferred_type,
+            "line": line_no, "inference": "branch_assignments",
+        })
+
+    if diagnostics.has_errors:
+        items = diagnostics.diagnostics
+        first = items[0]
+        raise NativeV04Error(first.code, first.message, location=first.location,
+                             diagnostics=items, phase="inference",
+                             hint="Give late declarations one consistent inferable assignment type.")
+
+    output = []
+    declarations = []
+    for line_no, raw in enumerate(lines, 1):
+        record = late_declarations.get(line_no)
+        if record is None:
+            output.append(raw)
+            continue
+        declared_type = record["type"]
+        if declared_type not in ("Int", "Bool", "String"):
+            location = (source_map or SourceMapV04.identity(source)).map_span(
+                record["start"], record["end"]
+            )
+            raise NativeV04Error(
+                "V04-FLOW-TYPE-ANNOTATION-001",
+                f"Uninitialized variable {record['name']!r} requires an inferable Int, Bool, or String assignment",
+                location=location, phase="semantic",
+            )
+        ending = "\r\n" if raw.endswith("\r\n") else ("\n" if raw.endswith("\n") else "")
+        visible = raw[:-len(ending)] if ending else raw
+        indent = visible[:len(visible) - len(visible.lstrip())]
+        placeholder = "0" if declared_type == "Int" else ("false" if declared_type == "Bool" else '""')
+        output.append(f"{indent}let {record['name']}: {declared_type} = {placeholder}{ending}")
+        declarations.append((record["name"], line_no, declared_type))
+
+    return "".join(output), tuple(declarations), tuple(inferred_late), has_string_late
+
+def _mark_uninitialized_ast(program, declarations, generated_to_original_line=()):
+    """Restore uninitialized declaration semantics after parser placeholder lowering."""
+    from .ast_v2 import Let, IfStatement, WhileStatement, ForStatement
+
+    targets = {(name, line) for name, line, _ in declarations}
+
+    def map_block(value):
+        return replace(value, statements=tuple(map_statement(item) for item in value.statements))
+
+    def map_statement(node):
+        if isinstance(node, Let):
+            generated_line = node.span.line if node.span else -1
+            original_line = (generated_to_original_line[generated_line - 1]
+                             if 0 < generated_line <= len(generated_to_original_line)
+                             else generated_line)
+            key = (node.name, original_line)
+            if key in targets:
+                return replace(node, value=None)
+            return node
+        if isinstance(node, IfStatement):
+            return replace(node, then_block=map_block(node.then_block),
+                           else_block=map_block(node.else_block))
+        if isinstance(node, WhileStatement):
+            return replace(node, body=map_block(node.body))
+        if isinstance(node, ForStatement):
+            return replace(node, initializer=map_statement(node.initializer),
+                           body=map_block(node.body))
+        return node
+
+    return replace(program, functions=tuple(
+        replace(fn, body=tuple(map_statement(item) for item in fn.body))
+        for fn in program.functions
+    ))
 
 def parse_native_v04(source, language="en"):
     """Parse ordinary syntax and attach standalone sacred aliases as AST references."""
     errors = validate_registry() + validate_alias_collisions()
     if errors:
         raise NativeV04Error("V04-REGISTRY-001", "; ".join(errors))
-    tokens = lex_sacred_v04(source, language)
-    _reject_uninitialized_declarations(source, language)
-    lines = source.splitlines(keepends=True)
+    if not isinstance(source, str):
+        raise NativeV04Error("V04-SOURCE-001", "source must be text")
+    normalized_source, normalization_map = SourceMapV04.normalize_nfc(source)
+    tokens = lex_sacred_v04(normalized_source, language)
+    lines = normalized_source.splitlines(keepends=True)
     refs = []
     token_by_line = {}
     for token in tokens:
@@ -394,26 +758,28 @@ def parse_native_v04(source, language="en"):
             stripped = visible.strip()
             if len(line_tokens) != 1 or stripped != line_tokens[0].text:
                 token = line_tokens[0]
+                token_origin = normalization_map.map_utf8_span(token.start_utf8, token.end_utf8)
                 raise NativeV04Error(
                     "V04-SACRED-POSITION-001",
                     "Sacred vocabulary references must occupy a standalone statement line",
-                    location=SourceLocation(line_no, token.column,
-                                            token.column + len(token.text.encode("utf-8")),
-                                            token.start_utf8, token.end_utf8,
-                                            token.character_column,
-                                            token.character_column + len(token.text)),
+                    location=SourceLocation(token_origin.line, token_origin.byte_column,
+                                            token_origin.end_byte_column,
+                                            token_origin.start_utf8, token_origin.end_utf8,
+                                            token_origin.character_column,
+                                            token_origin.end_character_column),
                     hint="Move the sacred alias to its own line; it has no implicit runtime effect.",
                 )
             token = line_tokens[0]
             entry = next(e for e in load_registry()["entries"] if e["stable_id"] == token.stable_id)
+            token_origin = normalization_map.map_utf8_span(token.start_utf8, token.end_utf8)
             refs.append(SacredVocabularyReference(
                 token.stable_id, entry["atom_keyword_identifier"], token.category,
                 token.text, language,
-                SourceLocation(line_no, token.column,
-                               token.column + len(token.text.encode("utf-8")),
-                               token.start_utf8, token.end_utf8,
-                               token.character_column,
-                               token.character_column + len(token.text)),
+                SourceLocation(token_origin.line, token_origin.byte_column,
+                               token_origin.end_byte_column,
+                               token_origin.start_utf8, token_origin.end_utf8,
+                               token_origin.character_column,
+                               token_origin.end_character_column),
             ))
             newline = "\r\n" if raw.endswith("\r\n") else ("\n" if raw.endswith("\n") else "")
             indent = visible[:len(visible) - len(visible.lstrip())]
@@ -422,18 +788,71 @@ def parse_native_v04(source, language="en"):
             cleaned.append(raw)
         byte_line_start += len(raw.encode("utf-8"))
     executable_source = "".join(cleaned)
-    executable_source, inferred_declarations, has_string_inference = _infer_unannotated_declarations(executable_source, language)
+    cleaned_map = SourceMapV04.from_text_diff(normalized_source, executable_source)
+    original_map = SourceMapV04.compose(normalization_map, cleaned_map)
+
+    before_conditional_lowering = executable_source
+    executable_source, conditional_map = _lower_conditional_expressions(
+        executable_source, language
+    )
+    original_map = SourceMapV04.compose(original_map, conditional_map)
+
+    before_uninitialized_lowering = executable_source
+    executable_source, uninitialized_declarations, inferred_late_declarations, has_string_late = _lower_uninitialized_declarations(
+        executable_source, language, source_map=original_map
+    )
+    uninitialized_map = SourceMapV04.from_text_diff(
+        before_uninitialized_lowering, executable_source
+    )
+    original_map = SourceMapV04.compose(original_map, uninitialized_map)
+
+    diagnostic_bag = DiagnosticBagV04(original_map)
+    before_inference = executable_source
+    executable_source, inferred_declarations, has_string_inference = _infer_unannotated_declarations(
+        executable_source, language, source_map=original_map, diagnostic_bag=diagnostic_bag
+    )
+    inference_map = SourceMapV04.from_text_diff(before_inference, executable_source)
+    original_map = SourceMapV04.compose(original_map, inference_map)
+    inferred_declarations = tuple(inferred_late_declarations) + tuple(inferred_declarations)
+    has_string_inference = has_string_inference or has_string_late
     if not executable_source.strip():
         raise NativeV04Error("V04-PARSE-001", "program requires executable declarations; vocabulary references alone are metadata")
     try:
         lowered = lower_indentation_source(executable_source, language)
-        canonical = parse_v2(lowered.text)
-        original_source_map = SourceMapV04.from_text_diff(source, lowered.text)
+        lowering_map = SourceMapV04.from_generated_line_map(
+            executable_source, lowered.text, lowered.generated_to_original_line
+        )
+        original_source_map = SourceMapV04.compose(original_map, lowering_map)
+        canonical, parser_errors = parse_v2_recovering(lowered.text)
+        canonical = _mark_uninitialized_ast(canonical, uninitialized_declarations, lowered.generated_to_original_line)
+        for parser_error in parser_errors:
+            try:
+                if getattr(parser_error, "span", None) is not None:
+                    mapped = original_source_map.map_utf8_span(
+                        parser_error.span.start_offset,
+                        parser_error.span.end_offset,
+                    )
+                else:
+                    mapped = original_source_map.map_span(
+                        parser_error.start, parser_error.end
+                    )
+                canonical_location = SourceMapV04.identity(source).map_utf8_span(
+                    mapped.start_utf8, mapped.end_utf8
+                )
+            except (ValueError, AttributeError):
+                canonical_location = None
+            diagnostic_bag.add(
+                "V04-PARSE-002", "syntax", str(parser_error),
+                location=canonical_location, phase="parser",
+            )
     except Exception as exc:
         location = None
+        error_map = original_map
+        error_text = executable_source
+        if "lowered" in locals() and "original_source_map" in locals():
+            error_map = original_source_map
+            error_text = lowered.text
         try:
-            failed_lowering = lower_indentation_source(executable_source, language)
-            error_map = SourceMapV04.from_text_diff(source, failed_lowering.text)
             if getattr(exc, "span", None) is not None:
                 location = error_map.map_utf8_span(
                     exc.span.start_offset, exc.span.end_offset
@@ -441,21 +860,34 @@ def parse_native_v04(source, language="en"):
             elif hasattr(exc, "start") and hasattr(exc, "end"):
                 location = error_map.map_span(exc.start, exc.end)
             elif hasattr(exc, "line") and hasattr(exc, "column"):
-                line_text = source.splitlines()[max(0, exc.line - 1)] if source.splitlines() else ""
-                offset = sum(len(item) + 1 for item in source.splitlines()[:max(0, exc.line - 1)])
-                location = SourceMapV04.identity(source).map_span(
-                    min(len(source), offset + max(0, exc.column - 1)),
-                    min(len(source), offset + max(0, exc.column))
-                )
-        except Exception:
+                error_lines = error_text.splitlines(keepends=True)
+                line_index = max(0, min(len(error_lines), exc.line - 1))
+                offset = sum(len(item) for item in error_lines[:line_index])
+                start = min(len(error_text), offset + max(0, exc.column - 1))
+                end = min(len(error_text), start + 1)
+                location = error_map.map_span(start, end)
+        except (ValueError, IndexError, AttributeError):
             location = None
-        raise NativeV04Error("V04-PARSE-002", str(exc), location=location) from exc
-    diagnostics = collect_semantic_diagnostics_v04(canonical, original_source_map)
+        canonical_location = None
+        if location is not None and hasattr(location, "start_utf8") and hasattr(location, "end_utf8"):
+            try:
+                canonical_location = SourceMapV04.identity(source).map_utf8_span(
+                    location.start_utf8, location.end_utf8
+                )
+            except (ValueError, AttributeError):
+                canonical_location = None
+        diagnostic_bag.add("V04-PARSE-002", "syntax", str(exc),
+                           location=canonical_location, phase="parser")
+        raise NativeV04Error("V04-PARSE-002", str(exc), location=canonical_location,
+                             diagnostics=diagnostic_bag.diagnostics, phase="parser") from exc
+    diagnostics = collect_semantic_diagnostics_v04(
+        canonical, original_source_map, diagnostic_bag=diagnostic_bag
+    )
     if diagnostics:
         first = diagnostics[0]
         raise NativeV04Error(first.code, first.message, location=first.location,
-                             diagnostics=diagnostics,
-                             hint="Resolve all listed semantic diagnostics before compilation.")
+                             diagnostics=diagnostics, phase=first.phase,
+                             hint="Resolve all listed parser, inference, and semantic diagnostics before compilation.")
     return NativeProgramV04(language, executable_source, canonical, tuple(refs),
                             inferred_declarations, original_source_map)
 
@@ -498,7 +930,8 @@ def compile_native_v04(source, language="en", entry=None):
                 location = None
         raise NativeV04Error("V04-SEMANTIC-UNSUPPORTED" if exc.category == "unsupported" else "V04-SEMANTIC-001",
                              exc.message, location=location,
-                             hint="Resolve the semantic diagnostic before compilation.") from exc
+                             hint="Resolve the semantic diagnostic before compilation.",
+                             phase="semantic") from exc
     try:
         cfg, _ = compile_native(native_ast.executable_source, language, entry=entry)
         artifact = encode_mxbc_v2(cfg)

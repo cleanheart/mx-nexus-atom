@@ -93,6 +93,19 @@ class SourceMapV04Tests(unittest.TestCase):
         with self.assertRaises(ValueError):
             SourceMapV04.identity("a").map_span(0, 2)
 
+    def test_composed_maps_preserve_original_unicode_origin_through_two_rewrites(self):
+        original = "কাজ x = 1"
+        first = SourceMapV04.from_chunks(original, [
+            ("fn", 0, 3), (" x = 1", 3, len(original))
+        ])
+        second = SourceMapV04.from_chunks(first.transformed, [
+            ("fn", 0, 2), (" {", 2, 2), (" x = 1", 2, len(first.transformed))
+        ])
+        composed = SourceMapV04.compose(first, second)
+        location = composed.map_span(0, 2)
+        self.assertEqual((location.start_char, location.end_char), (0, 3))
+        self.assertEqual(location.start_utf8, 0)
+
 
 class DiagnosticBagV04Tests(unittest.TestCase):
     def test_collects_multiple_independent_errors(self):
@@ -155,6 +168,18 @@ class DiagnosticBagV04Tests(unittest.TestCase):
         bag = DiagnosticBagV04()
         bag.add("E001", "name", "missing")
         self.assertEqual(bag.as_dicts()[0]["code"], "E001")
+
+    def test_phase_is_preserved_in_canonical_diagnostic(self):
+        bag = DiagnosticBagV04()
+        item = bag.add("P001", "syntax", "bad syntax", phase="parser")
+        self.assertEqual(item.phase, "parser")
+        self.assertEqual(bag.as_dicts()[0]["phase"], "parser")
+
+    def test_same_message_from_different_phases_is_not_collapsed(self):
+        bag = DiagnosticBagV04()
+        bag.add("E001", "type", "invalid", phase="inference")
+        bag.add("E001", "type", "invalid", phase="semantic")
+        self.assertEqual(len(bag.diagnostics), 2)
 
 
 if __name__ == "__main__":

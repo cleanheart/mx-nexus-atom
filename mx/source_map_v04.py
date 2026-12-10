@@ -87,6 +87,48 @@ class SourceMapV04:
         return cls(original, transformed, tuple(item for item in origins if item is not None))
 
     @classmethod
+    def from_generated_line_map(cls, original: str, transformed: str, generated_to_original_line):
+        """Build exact line-anchored origins for indentation lowering output."""
+        original_lines = original.splitlines(keepends=True)
+        generated_lines = transformed.splitlines(keepends=True)
+        line_starts = []
+        offset = 0
+        for line in original_lines:
+            line_starts.append(offset)
+            offset += len(line)
+        if len(generated_lines) != len(generated_to_original_line):
+            raise ValueError("generated line map length does not match transformed source")
+        origins = []
+        for index, (generated_line, original_line_number) in enumerate(
+                zip(generated_lines, generated_to_original_line)):
+            if not 1 <= original_line_number <= len(original_lines):
+                raise ValueError("generated line maps outside original source")
+            original_line = original_lines[original_line_number - 1]
+            line_start = line_starts[original_line_number - 1]
+            if generated_line.strip() == "}":
+                has_following_source_line = any(
+                    item.strip() != "}" for item in generated_lines[index + 1:]
+                )
+                anchor = line_start if has_following_source_line else len(original)
+                origins.extend((anchor, anchor) for _ in generated_line)
+                continue
+            local = cls.from_text_diff(original_line, generated_line)
+            origins.extend((line_start + start, line_start + end)
+                           for start, end in local._origins)
+        return cls(original, transformed, origins)
+
+    @classmethod
+    def compose(cls, previous, following):
+        """Compose original→intermediate and intermediate→final origin maps."""
+        if following.original != previous.transformed:
+            raise ValueError("source maps cannot be composed: intermediate source differs")
+        origins = []
+        for start, end in following._origins:
+            location = previous.map_span(start, end)
+            origins.append((location.start_char, location.end_char))
+        return cls(previous.original, following.transformed, origins)
+
+    @classmethod
     def normalize_nfc(cls, source: str):
         """Normalize Unicode by combining cluster while retaining source spans."""
         output = []
