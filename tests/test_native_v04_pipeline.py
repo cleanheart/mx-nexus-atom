@@ -239,8 +239,8 @@ fn main() -> Int:
 কাজ main() -> পূর্ণসংখ্যা:
     ধরি total = inc(1)
     যদি সত্য:
-        ধরি total = total + 1
-        ফেরত total
+        ধরি inner_total = total + 1
+        ফেরত inner_total
     নাহলে:
         ফেরত ০
 """,
@@ -249,8 +249,8 @@ fn main() -> Int:
 دالة main() -> عدد_صحيح:
     متغير total = inc(١)
     إذا صحيح:
-        متغير total = total + ١
-        أرجع total
+        متغير inner_total = total + ١
+        أرجع inner_total
     وإلا:
         أرجع ٠
 """,
@@ -260,6 +260,43 @@ fn main() -> Int:
                 result, value = execute_native_v04(source, language, entry="main")
                 self.assertEqual(value["value"], 3)
                 self.assertEqual(result.native_ast.inferred_declarations[0]["type"], "Int")
+
+    def test_nested_scope_shadowing_is_preserved_in_semantic_ir_all_languages(self):
+        from mx.semantic_core_v04 import analyze_native
+        sources = {
+            "en": """fn main() -> Int:
+    let value: Int = 1
+    if true:
+        let value: Int = 2
+        return value
+    else:
+        return value
+""",
+            "bn": """কাজ main() -> পূর্ণসংখ্যা:
+    ধরি value: পূর্ণসংখ্যা = ১
+    যদি সত্য:
+        ধরি value: পূর্ণসংখ্যা = ২
+        ফেরত value
+    নাহলে:
+        ফেরত value
+""",
+            "ar": """دالة main() -> عدد_صحيح:
+    متغير value: عدد_صحيح = ١
+    إذا صحيح:
+        متغير value: عدد_صحيح = ٢
+        أرجع value
+    وإلا:
+        أرجع value
+""",
+        }
+        for language, source in sources.items():
+            with self.subTest(language=language):
+                native = parse_native_v04(source, language)
+                semantic = analyze_native(native.executable_source, language)
+                declarations = [item for item in semantic.declarations if item.name == "value"]
+                self.assertEqual(len(declarations), 2)
+                self.assertNotEqual(declarations[0].declaration_id,
+                                    declarations[1].declaration_id)
 
     def test_while_loop_flow_executes_in_all_three_languages(self):
         sources = {
