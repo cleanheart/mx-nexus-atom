@@ -29,7 +29,7 @@ def collect_semantic_diagnostics_v04(program, source_map):
             except (ValueError, AttributeError):
                 location = None
         bag.add(code, category, message, location=location,
-                symbol=symbol, cascade=cascade)
+                symbol=symbol, cascade=cascade, phase="semantic")
 
     for fn in program.functions:
         if fn.name in signatures:
@@ -151,6 +151,7 @@ def collect_semantic_diagnostics_v04(program, source_map):
                 declared = node.type_name.name
                 if actual is None:
                     invalid_symbols.add(node.name)
+                    bag.mark_invalid_symbol(node.name)
                 elif actual != declared:
                     emit("V04-TYPE-DECLARATION-001", "type",
                          f"Variable {node.name!r}: expected {declared}, got {actual}", node.span)
@@ -206,6 +207,8 @@ def collect_semantic_diagnostics_v04(program, source_map):
                     declared = initializer.type_name.name
                     if actual is None:
                         invalid_symbols.add(initializer.name)
+                        bag.mark_invalid_symbol(initializer.name)
+                        bag.mark_invalid_symbol(initializer.name)
                     elif actual != declared:
                         emit("V04-TYPE-FOR-INIT-001", "type",
                              f"For initializer: expected {declared}, got {actual}", initializer.span)
