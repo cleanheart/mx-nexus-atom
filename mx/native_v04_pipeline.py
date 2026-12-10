@@ -516,7 +516,7 @@ def _lower_uninitialized_declarations(source, language, source_map=None):
                 "name": name, "line": line_no, "type": declared_type,
                 "assignments": [], "start": cursor, "end": cursor + len(visible),
             }
-            scopes[-1][name] = record
+            scopes[-1][1][name] = record
             late_declarations[line_no] = record
         else:
             initialized = re.match(
@@ -525,7 +525,7 @@ def _lower_uninitialized_declarations(source, language, source_map=None):
             )
             if initialized:
                 name, declared_type, expression = initialized.groups()
-                scopes[-1][name] = {
+                scopes[-1][1][name] = {
                     "type": declared_type,
                     "constant_value": None,
                 }
