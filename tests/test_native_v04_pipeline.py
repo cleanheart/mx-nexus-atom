@@ -697,7 +697,7 @@ fn main() -> Int:
         self.assertEqual(diagnostic.location.line, 5)
 
     def test_lowering_error_at_source_beginning_maps_to_original_offset_zero(self):
-        source = "@fn main() -> Int:\\n    return 1\\n"
+        source = "@fn main() -> Int:\n    return 1\n"
         with self.assertRaises(NativeV04Error) as caught:
             parse_native_v04(source, "en")
         self.assertEqual(caught.exception.phase, "parser")
@@ -706,7 +706,7 @@ fn main() -> Int:
         self.assertEqual(caught.exception.location.start_utf8, 0)
 
     def test_parser_error_at_source_end_maps_to_original_end(self):
-        source = "fn main() -> Int:\\n    let value: Int =\\n"
+        source = "fn main() -> Int:\n    let value: Int =\n"
         with self.assertRaises(NativeV04Error) as caught:
             parse_native_v04(source, "en")
         self.assertEqual(caught.exception.phase, "parser")
