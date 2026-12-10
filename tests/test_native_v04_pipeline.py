@@ -229,8 +229,8 @@ fn main() -> Int:
 fn main() -> Int:
     let total = inc(1)
     if true:
-        let total = total + 1
-        return total
+        let inner_total = total + 1
+        return inner_total
     else:
         return 0
 """,
