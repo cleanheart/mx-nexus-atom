@@ -225,6 +225,7 @@ def collect_semantic_diagnostics_v04(program, source_map, diagnostic_bag=None):
                     emit("V04-TYPE-ASSIGN-001", "type",
                          f"Assignment to {node.name!r}: expected {target['type']}, got {actual}",
                          node.span)
+                    target["invalid"] = True
                 elif actual is not None:
                     target["initialized"] = True
                     value = constant_value(node.value, scopes)
@@ -257,6 +258,8 @@ def collect_semantic_diagnostics_v04(program, source_map, diagnostic_bag=None):
                             left.get("initialized", False) and
                             right.get("initialized", False)
                         )
+                        if left.get("invalid") or right.get("invalid"):
+                            binding_state["invalid"] = True
                 returns = then_returns and else_returns
             elif isinstance(node, WhileStatement):
                 condition = infer(node.condition, scopes, fn_name)
@@ -334,6 +337,8 @@ def collect_semantic_diagnostics_v04(program, source_map, diagnostic_bag=None):
                         for name, binding_state in base.items():
                             after_body = body_state.get(name, binding_state)
                             binding_state["initialized"] = after_body.get("initialized", False)
+                            if after_body.get("invalid"):
+                                binding_state["invalid"] = True
                             if "constant_value" in after_body:
                                 binding_state["constant_value"] = after_body["constant_value"]
                             else:
