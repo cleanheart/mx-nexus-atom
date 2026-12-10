@@ -414,6 +414,25 @@ def _lower_uninitialized_declarations(source, language, source_map=None):
     offsets = []
     cursor = 0
 
+    for raw_signature in lines:
+        translated_signature = _translate(raw_signature.rstrip("\\r\\n"), language)
+        signature_match = re.match(
+            r"^\\s*fn\\s+([A-Za-z_][A-Za-z0-9_]*)\\s*\\((.*?)\\)\\s*->\\s*(Int|Bool|String)\\s*:",
+            translated_signature,
+        )
+        if signature_match:
+            fn_name, raw_params, return_type = signature_match.groups()
+            param_types = []
+            valid = True
+            for raw_param in filter(None, (part.strip() for part in raw_params.split(","))):
+                param_match = re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*\\s*:\\s*(Int|Bool|String)", raw_param)
+                if not param_match:
+                    valid = False
+                    break
+                param_types.append(param_match.group(1))
+            if valid:
+                signatures[fn_name] = (tuple(param_types), return_type)
+
     for line_no, raw in enumerate(lines, 1):
         offsets.append(cursor)
         ending = "\r\n" if raw.endswith("\r\n") else ("\n" if raw.endswith("\n") else "")
@@ -517,12 +536,12 @@ def _lower_uninitialized_declarations(source, language, source_map=None):
                     target = lookup(name)
                     if target is not None:
                         inferred_type = infer_expression(expression)
-                        if target.get("type") is None:
+                        if "assignments" in target:
                             target["assignments"].append(
                                 (inferred_type, line_no, cursor, cursor + len(visible))
                             )
-                        else:
-                            target["type"] = target["type"]
+                            if target.get("type") is None and inferred_type is not None:
+                                target["type"] = inferred_type
 
         if translated.strip().endswith(":"):
             scopes.append((indent, {}))
