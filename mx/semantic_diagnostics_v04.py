@@ -39,6 +39,10 @@ def collect_semantic_diagnostics_v04(program, source_map):
                 fn.return_type.name,
             )
 
+    def clone_scopes(scopes):
+        return [{name: (value.copy() if isinstance(value, dict) else value)
+                 for name, value in scope.items()} for scope in scopes]
+
     def binding(scopes, name):
         return next((scope[name] for scope in reversed(scopes) if name in scope), None)
 
@@ -199,8 +203,8 @@ def collect_semantic_diagnostics_v04(program, source_map):
                 if condition is not None and condition != "Bool":
                     emit("V04-TYPE-CONDITION-001", "type",
                          "if condition must be Bool", node.condition.span)
-                then_scopes = [scope.copy() for scope in scopes]
-                else_scopes = [scope.copy() for scope in scopes]
+                then_scopes = clone_scopes(scopes)
+                else_scopes = clone_scopes(scopes)
                 then_returns = walk(node.then_block.statements, then_scopes, fn_name, return_type)
                 else_returns = walk(node.else_block.statements, else_scopes, fn_name, return_type)
                 # A binding is definitely assigned after the branch only when
@@ -219,7 +223,7 @@ def collect_semantic_diagnostics_v04(program, source_map):
                 if condition is not None and condition != "Bool":
                     emit("V04-TYPE-CONDITION-002", "type",
                          "while condition must be Bool", node.condition.span)
-                walk(node.body.statements, [scope.copy() for scope in scopes], fn_name, return_type)
+                walk(node.body.statements, clone_scopes(scopes), fn_name, return_type)
             elif isinstance(node, ForStatement):
                 loop_scope = {}
                 loop_scopes = scopes + [loop_scope]
@@ -271,7 +275,7 @@ def collect_semantic_diagnostics_v04(program, source_map):
                 elif update_type is not None and update_type != update_target["type"]:
                     emit("V04-TYPE-FOR-UPDATE-001", "type",
                          "For update type mismatch", node.update.span)
-                walk(node.body.statements, [scope.copy() for scope in loop_scopes],
+                walk(node.body.statements, clone_scopes(loop_scopes),
                      fn_name, return_type)
             else:
                 emit("V04-STMT-UNSUPPORTED-001", "unsupported",
