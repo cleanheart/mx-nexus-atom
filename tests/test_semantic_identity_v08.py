@@ -35,7 +35,10 @@ class SemanticIdentityV08Tests(unittest.TestCase):
     def test_multilingual_and_alpha_renamed_programs_converge(self):
         identities = [analyze_identity_v08(source, language) for language, source in FIXTURES.items()]
         self.assertEqual(len({item.semantic_digest for item in identities}), 1)
-        alpha = "fn sum(x: Int, y: Int) -> Int { return x + y }\nfn entry() -> Int { return sum(20, 22) }"
+        alpha = (FIXTURES["en"].replace("increment", "increase")
+                 .replace("value", "item").replace("main", "entry")
+                 .replace("total", "aggregate").replace("index", "position")
+                 .replace("extra", "counter"))
         original = analyze_identity_v08(FIXTURES["en"], "en")
         renamed = analyze_identity_v08(alpha, "en")
         self.assertEqual(original.semantic_digest, renamed.semantic_digest)
