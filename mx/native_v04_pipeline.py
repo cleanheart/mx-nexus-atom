@@ -22,6 +22,7 @@ from .semantic_core_v04 import analyze_native, SemanticCoreError
 from .bytecode_v2 import encode_mxbc_v2, decode_mxbc_v2
 from .runtime_mxbc_v2 import run_mxbc_v2
 from .source_map_v04 import SourceMapV04
+from .diagnostics_v04 import DiagnosticBagV04
 from .semantic_diagnostics_v04 import collect_semantic_diagnostics_v04
 
 
@@ -375,7 +376,7 @@ def _infer_unannotated_declarations(source, language):
             line_start = sum(len(item) for item in lines[:line_no - 1])
             line_end = line_start + len(lines[line_no - 1].rstrip("\r\n"))
             bag.add(code, "inference", message,
-                    transformed_span=(line_start, line_end), symbol=name)
+                    transformed_span=(line_start, line_end), symbol=name, phase="inference")
         diagnostics = bag.diagnostics
         first = diagnostics[0]
         raise NativeV04Error(first.code, first.message, location=first.location,
@@ -484,7 +485,19 @@ def parse_native_v04(source, language="en"):
                 )
         except Exception:
             location = None
-        raise NativeV04Error("V04-PARSE-002", str(exc), location=location, phase="parser") from exc
+        canonical_location = None
+        if location is not None and hasattr(location, "start_utf8") and hasattr(location, "end_utf8"):
+            try:
+                canonical_location = SourceMapV04.identity(source).map_utf8_span(
+                    location.start_utf8, location.end_utf8
+                )
+            except (ValueError, AttributeError):
+                canonical_location = None
+        parser_bag = DiagnosticBagV04()
+        parser_bag.add("V04-PARSE-002", "syntax", str(exc),
+                       location=canonical_location, phase="parser")
+        raise NativeV04Error("V04-PARSE-002", str(exc), location=canonical_location,
+                             diagnostics=parser_bag.diagnostics, phase="parser") from exc
     diagnostics = collect_semantic_diagnostics_v04(canonical, original_source_map)
     if diagnostics:
         first = diagnostics[0]
