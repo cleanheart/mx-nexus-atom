@@ -74,3 +74,30 @@ Code review after Run #506 found that iterative SCC had been exercised as a stan
 The previous evidence revisions remain distinct: Run #504 tests `6541ef7a3563a5b575080b24c2d95da958112e85` (731/731); Run #505 tests `29c78d3ab053820a62c18092bd5eff30f7144fdd` (737/737); Run #506 tests report revision `044a673d59bfe67501eab0f022acaea74d644510` (737/737); Run #507 tests SCC integration revision `323764198f15faecccfb8aac23cc0074049d16c2` (739/739). Each run proves only its exact tested SHA.
 
 This report now records Run #507 and therefore creates a new documentation commit. A fresh Exact-Head CI is required for that report commit. Final V0.8 report verification is pending until that run succeeds on the exact new report SHA.
+
+## 6. Fifth ATOM-authored executable component — CFG Block/Terminator Validator
+
+Added:
+- `examples/self_hosting_v08/cfg_block_validator.atom`: ATOM source entry point `validate_cfg_block`.
+- `tests/test_cfg_block_validator_v08.py`: compiles through `compile_source_v08`, executes the resulting MXBC v2 artifact in the existing VM, checks deterministic bytecode, and covers 11 valid/invalid cases.
+
+Executable contract:
+- Reject negative block IDs and predecessor counts.
+- Require the terminator to be the final instruction in its block.
+- JUMP (kind 1) requires exactly one successor.
+- BRANCH (kind 2) requires exactly two successors.
+- RETURN (kind 3) requires zero successors.
+- Reject unknown terminator kinds and inconsistent successor counts.
+
+Exact-head evidence:
+- Final code/test revision: `e94233a5754a357fc8c85cfa1a2e843df619d3d6`.
+- Run #511 / ID `48496068641`, event `push`, tested SHA exactly matches the final code/test revision; conclusion SUCCESS.
+- Compiler job ID `148978708677`; full repository suite: `Ran 740 tests in 6.516s`, `OK`; the new test `test_compiles_executes_valid_and_invalid_block_contracts` is explicitly recorded as passing.
+- Workflow: https://github.com/cleanheart/mx-nexus-atom/actions/runs/48496068641
+- Run #510 / ID `48496063279` tested the preceding source-only commit `814418d01b55c3979785f3c6d3a9d0976e830eff`; it is not the evidence run for the test file. Run #511 is the exact final code/test evidence.
+
+Capability boundary:
+- This is a local single-block contract validator, not a full graph-wide CFG verifier. It does not replace the existing Python `verify_cfg` implementation.
+- It is an ATOM-authored program compiled by the existing V0.8 guarded compiler entry and executed by the existing MXBC v2 VM. It does not modify the frozen MXBC v2 contract, V0.1 compiler/VM, or production runtime.
+- No merge, release, deployment, or production promotion has occurred.
+- This report update itself is a new revision and requires its own exact-head CI before the report can be called final.
