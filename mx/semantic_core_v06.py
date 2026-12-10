@@ -37,6 +37,8 @@ class SemanticModelV06:
     provenance: tuple[dict, ...]
     provenance_digest: str
     verified_cfg: object
+    source_map: tuple[dict, ...]
+    source_map_digest: str
     mxbc: bytes
     artifact_digest: str
     verification: str
