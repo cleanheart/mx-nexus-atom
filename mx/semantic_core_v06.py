@@ -269,7 +269,7 @@ class _Builder:
                 declared_type = _type_id(statement.type_name.name, statement.type_name.span)
                 self.node("TypeName", node_path + ("type",),
                           {"type_id": declared_type}, statement.type_name.span,
-                          spelling=statement.type_name.name)
+                          spelling=statement.type_name.name, ast_node=statement.type_name)
                 if value["type_id"] != declared_type:
                     raise SemanticCoreV06Error(
                         f"Variable {statement.name!r} has incompatible initializer",
@@ -285,7 +285,7 @@ class _Builder:
                     "VariableDeclaration", node_path,
                     {"binding_id": binding["binding_id"],
                      "type_id": declared_type, "value": value["semantic"]},
-                    statement.span, spelling=statement.name,
+                    statement.span, spelling=statement.name, ast_node=statement,
                 )
                 typed.append({
                     "node_id": node_id, "kind": "VariableDeclaration",
@@ -311,7 +311,7 @@ class _Builder:
             elif isinstance(statement, Return):
                 value = self.expression(statement.value, scopes, node_path + ("value",))
                 node_id = self.node("Return", node_path, {"value": value["semantic"]},
-                                    statement.span)
+                                    statement.span, ast_node=statement)
                 typed.append({"node_id": node_id, "kind": "Return",
                               "value": value["semantic"], "type_id": value["type_id"]})
             elif isinstance(statement, IfStatement):
@@ -333,7 +333,7 @@ class _Builder:
                     "If", node_path,
                     {"condition": condition["semantic"],
                      "then": then_block, "else": else_block},
-                    statement.span,
+                    statement.span, ast_node=statement,
                 )
                 typed.append({"node_id": node_id, "kind": "If",
                               "condition": condition["semantic"],
@@ -352,7 +352,7 @@ class _Builder:
                 node_id = self.node(
                     "While", node_path,
                     {"condition": condition["semantic"], "body": body},
-                    statement.span,
+                    statement.span, ast_node=statement,
                 )
                 typed.append({"node_id": node_id, "kind": "While",
                               "condition": condition["semantic"], "body": body})
@@ -369,7 +369,7 @@ class _Builder:
                     init_type = _type_id(init.type_name.name, init.type_name.span)
                     self.node("TypeName", node_path + ("loop-type",),
                               {"type_id": init_type}, init.type_name.span,
-                              spelling=init.type_name.name)
+                              spelling=init.type_name.name, ast_node=init.type_name)
                     if init_value["type_id"] != init_type:
                         raise SemanticCoreV06Error(
                             "for initializer type mismatch", category="type", span=init.span,
@@ -382,7 +382,7 @@ class _Builder:
                         "VariableDeclaration", node_path + ("initializer",),
                         {"binding_id": binding["binding_id"],
                          "type_id": init_type, "value": init_value["semantic"]},
-                        init.span, spelling=init.name,
+                        init.span, spelling=init.name, ast_node=init,
                     )
                     init_semantic = {"node_id": init_node_id, "kind": "VariableDeclaration",
                                      "binding_id": binding["binding_id"],
@@ -429,7 +429,7 @@ class _Builder:
                     "Assignment", node_path + ("update",),
                     {"binding_id": update_binding["binding_id"],
                      "value": update_value["semantic"]},
-                    statement.update.span, spelling=statement.update.name,
+                    statement.update.span, spelling=statement.update.name, ast_node=statement.update,
                 )
                 update_semantic = {"node_id": update_node_id,
                                    "binding_id": update_binding["binding_id"],
@@ -445,7 +445,7 @@ class _Builder:
                      "condition": condition["semantic"],
                      "update": update_semantic,
                      "body": body},
-                    statement.span,
+                    statement.span, ast_node=statement,
                 )
                 typed.append({"node_id": node_id, "kind": "For",
                               "loop_scope_id": loop_scope,
@@ -478,7 +478,7 @@ class _Builder:
         program_node_id = self.node(
             "Program", ("program",),
             {"functions": [self.function_by_name[fn.name] for fn in self.program.functions]},
-            self.program.span,
+            self.program.span, ast_node=self.program,
         )
         for index, fn in enumerate(self.program.functions):
             function_id = self.function_by_name[fn.name]
@@ -488,11 +488,11 @@ class _Builder:
                 {"function_id": function_id,
                  "parameter_types": list(self.signatures[fn.name][0]),
                  "return_type_id": self.signatures[fn.name][1]},
-                fn.span, spelling=fn.name,
+                fn.span, spelling=fn.name, ast_node=fn,
             )
             self.node("TypeName", function_path + ("return-type",),
                       {"type_id": self.signatures[fn.name][1]},
-                      fn.return_type.span, spelling=fn.return_type.name)
+                      fn.return_type.span, spelling=fn.return_type.name, ast_node=fn.return_type)
             root_scope = self.scope(
                 function_id, function_path + ("scope",), "function", None,
             )
@@ -507,12 +507,12 @@ class _Builder:
                 parameter_bindings.append(binding["binding_id"])
                 self.node("TypeName", function_path + ("parameter-type", pindex),
                           {"type_id": binding["type_id"]},
-                          parameter.type_name.span, spelling=parameter.type_name.name)
+                          parameter.type_name.span, spelling=parameter.type_name.name, ast_node=parameter.type_name)
                 self.node(
                     "Parameter", function_path + ("parameter", pindex),
                     {"binding_id": binding["binding_id"],
                      "type_id": binding["type_id"]},
-                    parameter.span, spelling=parameter.name,
+                    parameter.span, spelling=parameter.name, ast_node=parameter,
                 )
             body = self.block(
                 fn.body, function_id, [root_scope],
