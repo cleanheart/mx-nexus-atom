@@ -18,3 +18,21 @@ The 1,000 generated cases are arithmetic expression programs in the current Int 
 
 ## CI
 Pending. Record exact run ID, tested SHA, full test count and artifact link after the first exact-head CI completes. Documentation must be updated and reverified on the final documentation commit before claiming final PASS.
+
+
+## 2. CI evidence and implementation verification
+
+- Code revision `6541ef7a3563a5b575080b24c2d95da958112e85` was tested by Run #504 / ID `48491684582`, compiler job `148963863936`, SUCCESS. Exact tested SHA is the same. Full suite: 731 tests, 0 failures; job log: `Ran 731 tests in 5.532s`. Workflow: https://github.com/cleanheart/mx-nexus-atom/actions/runs/48491684582
+- Run #504 uploaded deterministic property evidence artifact `atom-v08-property-campaign-6541ef7a3563a5b575080b24c2d95da958112e85`, artifact ID `16374452677`, 22,569 bytes, SHA-256 `8dd78d1a4550d6f7dd7ce45048ab2849c9c26bb39fa788b85dbf699f7e7de838`, retained until 2027-01-09. It contains 1,000 JSONL records with seed, generator version, input, expected result, compiler acceptance, VM output, reference output and minimized-counterexample field.
+- Run #500 and #501 failed on the first alpha-renaming fixture, which was not semantically equivalent to the multilingual control-flow sample. Run #502 then exposed a test normalization defect in mapping decoded MXBC CALL target names to function ordinals. These failures were corrected; Run #504 is the successful exact-head evidence.
+- Added String conformance preparation tests for invalid UTF-8 classes, NFC across concatenation boundaries, embedded NUL, byte/scalar distinction, borrowed-owner retention and immutable builder snapshots. These test only the Python reference model.
+- The current 500 generated CFG cases are real `CFGProgram` instances passed through the existing `verify_cfg`; each has a mutated invalid terminator variant rejected. The separate 10,000-node acyclic graph test exercises iterative SCC without recursion depth risk.
+- Call-edge parity is tested across semantic call graph, verified CFG and decoded MXBC CALL instructions using canonical function ordinals.
+
+## 3. Current evidence boundary
+
+The current campaign covers 1,000 deterministic Int arithmetic programs and 500 generated single-block CFG programs. It is not a general arbitrary-AST or arbitrary-shape CFG property campaign. The independent reference evaluator for the generated arithmetic subset is the direct mathematical evaluator in the test. The generated evidence file is uploaded as a GitHub Actions artifact, not committed as source.
+
+The provenance guard currently validates one-to-one ordered instruction/source records and synthetic tampering mutations. Existing V0.6 source-map construction remains authoritative; a complete adversarial re-audit of every Source Span → AST Node → Semantic Entity → Typed IR → CFG → MXBC stage remains outstanding. The current call graph rejects recursive SCCs in the new standalone validator; runtime recursion remains unsupported. The CFG Block/Terminator Validator is prepared as design only, not yet an ATOM source component.
+
+Native String remains reference-model conformance preparation. No runtime or MXBC v2 modifications were made. Python bootstrap remains authoritative. Exact-Head CI for this final report and String-test revision is pending.
