@@ -148,3 +148,9 @@ The historical attribution is deliberately separated by the exact commit each ru
 - These runs are historical evidence for three distinct revisions; none is reassigned to another SHA. Run #495's log is the evidence for commit `03577720...`, not for any later documentation update.
 
 A further exact-head CI is required for the present documentation commit after this attribution update. Final Documentation Verification remains pending until that run succeeds on the exact final documentation SHA.
+
+## 14. Exact-Head verification of the historical-attribution update
+
+The documentation attribution update itself was committed as `52cad30f4950e26e31f10dc2e1dd886b0b00e74f`. GitHub Actions Run #498 / ID `48490664777` tested that exact SHA and completed SUCCESS. The `compiler` job ID is `148960472291`; the full job log records checkout of `52cad30f4950e26e31f10dc2e1dd886b0b00e74f`, `python -m unittest discover -s tests -v`, `Ran 719 tests in 6.165s`, and `OK`. The CI summary records the same commit SHA. Workflow: https://github.com/cleanheart/mx-nexus-atom/actions/runs/48490664777
+
+This proves the report revision at SHA `52cad30...` only. A final documentation-only commit that records this run still requires its own Exact-Head CI; Final Documentation Verification remains pending until that run succeeds.
