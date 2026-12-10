@@ -463,7 +463,7 @@ fn main() -> Int:
                          ["semantic", "semantic"])
 
     def test_parser_failure_is_exposed_as_canonical_parser_diagnostic(self):
-        source = "fn main() -> Int:\\n    let item: Int = )\\n    return 0\\n"
+        source = "fn main() -> Int:\n    let item: Int = )\n    return 0\n"
         with self.assertRaises(NativeV04Error) as caught:
             parse_native_v04(source, "en")
         self.assertEqual(caught.exception.phase, "parser")
