@@ -85,8 +85,9 @@ Successful V0.7 runs, each attributed only to its exact tested SHA:
 | #489 | 48484352443 | 4dc55ec0541eea6c79d50c2da6b95bd1586be092 | 719 passed |
 | #490 | 48484484032 | 3dd585b5c6c5cf5c9c350e9aaac4995545dcb0a1 | 719 passed |
 | #491 | 48484689139 | 3ca5a9e7ba22dc7d26703112c70c75bc02b7f36e | 719 passed |
+| #492 | 48484846582 | 2f3b8c161d2dc3d4ff7fdba676feaf6eaed53860 | 719 passed |
 
-All successful runs report 0 failed and 0 skipped. Run #490 verifies the final implementation/test revision at tested SHA 3dd585b5c6c5cf5c9c350e9aaac4995545dcb0a1. Run #491 is the Exact-Head CI for the initial execution-report commit at tested SHA 3ca5a9e7ba22dc7d26703112c70c75bc02b7f36e. The current report revision below is a further evidence-attribution update and requires its own Exact-Head CI.
+All successful runs report 0 failed and 0 skipped. Run #490 verifies the final implementation/test revision at tested SHA 3dd585b5c6c5cf5c9c350e9aaac4995545dcb0a1. Run #491 is the Exact-Head CI for the initial execution-report commit at tested SHA 3ca5a9e7ba22dc7d26703112c70c75bc02b7f36e. Run #492 verifies the subsequent report evidence-attribution revision at tested SHA 2f3b8c161d2dc3d4ff7fdba676feaf6eaed53860. This latest revision is itself an evidence-record update and requires its own Exact-Head CI.
 
 Historical failed runs are retained:
 - Run #481 / ID 48483495160, tested SHA a2c704801493550c056681d92a4230272efcd307: call-graph traversal did not walk tuple roots and the ATOM function signature used unsupported multiline parameter syntax.
