@@ -131,3 +131,20 @@ Run #493 is the final Exact-Head CI evidence for the branch revision before this
 - PR #33: OPEN / DRAFT / UNMERGED; base is V0.6 branch at exact SHA 493866f1b975e3cd7db5a6f2fba001e25aa48354.
 - Main remains 7f2d7894e438123684e755031c279aa95191b69a.
 - No merge, release, deployment, production promotion, MXBC v2 change, or permanent contract freeze. Owner approval is required for any promotion.
+
+## 13. Final documentation correction audit — Runs #493–#495
+
+The historical attribution is deliberately separated by the exact commit each run checked out:
+
+| Run | Run ID | Tested SHA | Result | Full-suite evidence |
+|---|---:|---|---|---|
+| #493 | 48485030123 | `f48bfebcc295100fbfa635a8fcb00d5bd8e92220` | SUCCESS | 719 passed, 0 failed, 0 skipped |
+| #494 | 48487748873 | `8edaaa8d7f256b769f9975c839f7ce5457ad96e8` | SUCCESS | 719 passed, 0 failed, 0 skipped |
+| #495 | 48487926536 | `03577720d11786bdb8a5cc56ad83c23bbb2b4692` | SUCCESS | 719 passed, 0 failed, 0 skipped |
+
+- Run #493 is the pre-correction implementation/report revision. Its complete `compiler` job log (job ID `148941678251`) checked out SHA `f48bfebcc295100fbfa635a8fcb00d5bd8e92220`, ran `python -m unittest discover -s tests -v`, and recorded `Ran 719 tests in 4.362s`, `OK`. Workflow: https://github.com/cleanheart/mx-nexus-atom/actions/runs/48485030123
+- Run #494 is an intermediate documentation revision, not the final correction. Its complete `compiler` job log (job ID `148950790075`) checked out SHA `8edaaa8d7f256b769f9975c839f7ce5457ad96e8`, and recorded `Ran 719 tests in 6.967s`, `OK`. Workflow: https://github.com/cleanheart/mx-nexus-atom/actions/runs/48487748873
+- Run #495 verifies the documentation correction commit `03577720d11786bdb8a5cc56ad83c23bbb2b4692` exactly. Its complete `compiler` job log (job ID `148951357894`) shows the checkout of that exact SHA, command `python -m unittest discover -s tests -v`, `Ran 719 tests in 5.998s`, `OK`; the CI summary JSON repeats the same commit SHA. Workflow: https://github.com/cleanheart/mx-nexus-atom/actions/runs/48487926536
+- These runs are historical evidence for three distinct revisions; none is reassigned to another SHA. Run #495's log is the evidence for commit `03577720...`, not for any later documentation update.
+
+A further exact-head CI is required for the present documentation commit after this attribution update. Final Documentation Verification remains pending until that run succeeds on the exact final documentation SHA.
