@@ -537,6 +537,161 @@ class _Builder:
         }
 
 
+class _ProvenanceLowerer(_FunctionLowerer):
+    def __init__(self, fn, signatures, ast_node_ids, sequence_node_ids, function_id):
+        super().__init__(fn, signatures)
+        self.ast_node_ids = ast_node_ids
+        self.sequence_node_ids = sequence_node_ids
+        self.current_node_id = function_id
+        self.function_id = function_id
+        self.records = []
+
+    def emit(self, block_id, opcode, operand=None):
+        instruction_index = len(self.blocks[block_id]["instructions"])
+        super().emit(block_id, opcode, operand)
+        self.records.append({
+            "function_id": self.function_id,
+            "block_id": block_id,
+            "instruction_index": instruction_index,
+            "is_terminator": False,
+            "node_id": self.current_node_id,
+            "opcode": opcode,
+        })
+
+    def terminate(self, block_id, opcode, operand=None):
+        instruction_index = len(self.blocks[block_id]["instructions"])
+        super().terminate(block_id, opcode, operand)
+        self.records.append({
+            "function_id": self.function_id,
+            "block_id": block_id,
+            "instruction_index": instruction_index,
+            "is_terminator": True,
+            "node_id": self.current_node_id,
+            "opcode": opcode,
+        })
+
+    def expression(self, expr, block_id, scopes):
+        previous = self.current_node_id
+        self.current_node_id = self.ast_node_ids.get(id(expr), previous)
+        try:
+            return super().expression(expr, block_id, scopes)
+        finally:
+            self.current_node_id = previous
+
+    def lower_block(self, statements, current, scopes):
+        previous = self.current_node_id
+        default_node = self.sequence_node_ids.get(id(statements), previous)
+        self.current_node_id = default_node
+
+        def tagged_statements():
+            for statement in statements:
+                prior = self.current_node_id
+                self.current_node_id = self.ast_node_ids.get(id(statement), prior)
+                yield statement
+                self.current_node_id = prior
+
+        try:
+            return super().lower_block(tagged_statements(), current, scopes)
+        finally:
+            self.current_node_id = previous
+
+
+def _compile_cfg_with_provenance(program, ast_node_ids, sequence_node_ids, function_records, entry=None):
+    signatures = {
+        fn.name: (tuple(p.type_name.name for p in fn.parameters), fn.return_type.name)
+        for fn in program.functions
+    }
+    lowered_functions = []
+    instruction_records = []
+    for index, fn in enumerate(program.functions):
+        function_id = function_records[index]["function_id"]
+        lowerer = _ProvenanceLowerer(
+            fn, signatures, ast_node_ids, sequence_node_ids, function_id,
+        )
+        lowered_functions.append(lowerer.lower())
+        instruction_records.extend({
+            **record, "function_index": index,
+        } for record in lowerer.records)
+    selected_entry = entry or program.functions[-1].name
+    cfg = CFGProgram(2, tuple(lowered_functions), selected_entry)
+    verify_cfg(cfg)
+    return cfg, instruction_records
+
+
+def _assert_cfg_instruction_alignment(source_cfg, artifact_cfg):
+    if len(source_cfg.functions) != len(artifact_cfg.functions):
+        raise SemanticCoreV06Error("Source CFG and MXBC function counts differ", category="provenance")
+    source_function_ids = {fn.name: index for index, fn in enumerate(source_cfg.functions)}
+    artifact_function_ids = {fn.name: index for index, fn in enumerate(artifact_cfg.functions)}
+    for left, right in zip(source_cfg.functions, artifact_cfg.functions):
+        if (left.parameter_types != right.parameter_types
+                or left.return_type != right.return_type
+                or left.local_types != right.local_types
+                or left.entry_block != right.entry_block
+                or len(left.blocks) != len(right.blocks)):
+            raise SemanticCoreV06Error("Source CFG and artifact CFG layouts differ", category="provenance")
+        for lb, rb in zip(sorted(left.blocks, key=lambda x: x.block_id),
+                          sorted(right.blocks, key=lambda x: x.block_id)):
+            if lb.block_id != rb.block_id or len(lb.instructions) != len(rb.instructions):
+                raise SemanticCoreV06Error("Source CFG and artifact block layouts differ", category="provenance")
+            for li, ri in zip(lb.instructions, rb.instructions):
+                if li.opcode != ri.opcode:
+                    raise SemanticCoreV06Error("Source CFG and artifact opcodes differ", category="provenance")
+                if li.opcode == "CALL":
+                    if (source_function_ids.get(li.operand[0]) != artifact_function_ids.get(ri.operand[0])
+                            or li.operand[1] != ri.operand[1]):
+                        raise SemanticCoreV06Error("Call target alignment differs", category="provenance")
+                elif li.operand != ri.operand:
+                    raise SemanticCoreV06Error("Source CFG and artifact operands differ", category="provenance")
+            if lb.terminator.opcode != rb.terminator.opcode or lb.terminator.operand != rb.terminator.operand:
+                raise SemanticCoreV06Error("Source CFG and artifact terminators differ", category="provenance")
+
+
+def _build_instruction_source_map(source_cfg, instruction_records, provenance, function_records):
+    spans = {item["node_id"]: item["span"] for item in provenance if "node_id" in item}
+    record_index = {
+        (item["function_index"], item["block_id"], item["instruction_index"], item["is_terminator"]): item
+        for item in instruction_records
+    }
+    output = []
+    global_instruction_index = 0
+    for function_index, fn in enumerate(source_cfg.functions):
+        function_id = function_records[function_index]["function_id"]
+        for block in sorted(fn.blocks, key=lambda item: item.block_id):
+            instructions = list(block.instructions) + [block.terminator]
+            for instruction_index, instruction in enumerate(instructions):
+                is_terminator = instruction_index == len(block.instructions)
+                record = record_index.get((
+                    function_index, block.block_id, instruction_index, is_terminator,
+                ))
+                if record is None:
+                    raise SemanticCoreV06Error(
+                        "Missing source provenance for emitted CFG instruction",
+                        category="provenance",
+                    )
+                span = spans.get(record["node_id"])
+                if span is None:
+                    raise SemanticCoreV06Error(
+                        "CFG instruction maps to a node without source span",
+                        category="provenance",
+                    )
+                output.append({
+                    "function_index": function_index,
+                    "function_id": function_id,
+                    "block_id": block.block_id,
+                    "instruction_index": instruction_index,
+                    "mxbc_instruction_index": global_instruction_index,
+                    "is_terminator": is_terminator,
+                    "opcode": instruction.opcode,
+                    "node_id": record["node_id"],
+                    "source_span": span,
+                })
+                global_instruction_index += 1
+    if len(output) != len(instruction_records):
+        raise SemanticCoreV06Error("Source map has unmatched CFG instruction records", category="provenance")
+    return tuple(output)
+
+
 def analyze_source_v06(source: str, language: str = "en"):
     if language not in ("bn", "ar", "en"):
         raise SemanticCoreV06Error(
@@ -587,6 +742,8 @@ def analyze_source_v06(source: str, language: str = "en"):
         "source_sha256": source_sha,
         "provenance": provenance,
         "provenance_digest": provenance_digest,
+        "ast_node_ids": builder.ast_node_ids,
+        "sequence_node_ids": builder.sequence_node_ids,
     }
 
 
