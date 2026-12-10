@@ -86,7 +86,7 @@ class PipelineResult:
 
 class NativeV04Error(ValueError):
     def __init__(self, code, message, *, location=None, expected=None, actual=None,
-                 hint=None, diagnostics=()):
+                 hint=None, diagnostics=(), phase="frontend"):
         super().__init__(message)
         self.code = code
         self.location = location
@@ -94,6 +94,7 @@ class NativeV04Error(ValueError):
         self.actual = actual
         self.hint = hint
         self.diagnostics = tuple(diagnostics)
+        self.phase = phase
 
 
 def validate_alias_collisions(registry=None):
@@ -379,7 +380,7 @@ def _infer_unannotated_declarations(source, language):
         diagnostics = bag.diagnostics
         first = diagnostics[0]
         raise NativeV04Error(first.code, first.message, location=first.location,
-                             diagnostics=diagnostics,
+                             diagnostics=diagnostics, phase="inference",
                              hint="Annotate unresolved declarations; dependent declarations are suppressed.")
     return "".join(output), tuple(inferred), has_string
 
@@ -484,12 +485,12 @@ def parse_native_v04(source, language="en"):
                 )
         except Exception:
             location = None
-        raise NativeV04Error("V04-PARSE-002", str(exc), location=location) from exc
+        raise NativeV04Error("V04-PARSE-002", str(exc), location=location, phase="parser") from exc
     diagnostics = collect_semantic_diagnostics_v04(canonical, original_source_map)
     if diagnostics:
         first = diagnostics[0]
         raise NativeV04Error(first.code, first.message, location=first.location,
-                             diagnostics=diagnostics,
+                             diagnostics=diagnostics, phase="semantic",
                              hint="Resolve all listed semantic diagnostics before compilation.")
     return NativeProgramV04(language, executable_source, canonical, tuple(refs),
                             inferred_declarations, original_source_map)
@@ -533,7 +534,8 @@ def compile_native_v04(source, language="en", entry=None):
                 location = None
         raise NativeV04Error("V04-SEMANTIC-UNSUPPORTED" if exc.category == "unsupported" else "V04-SEMANTIC-001",
                              exc.message, location=location,
-                             hint="Resolve the semantic diagnostic before compilation.") from exc
+                             hint="Resolve the semantic diagnostic before compilation.",
+                             phase="semantic") from exc
     try:
         cfg, _ = compile_native(native_ast.executable_source, language, entry=entry)
         artifact = encode_mxbc_v2(cfg)
