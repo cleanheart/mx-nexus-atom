@@ -219,7 +219,7 @@ def lex_sacred_v04(source, language):
     return tuple(tokens)
 
 
-def _infer_unannotated_declarations(source, language):
+def _infer_unannotated_declarations(source, language, source_map=None):
     """Infer primitive declaration types for literals/simple local expressions."""
     lines = source.splitlines(keepends=True)
     scopes = [(-1, {})]
@@ -371,7 +371,7 @@ def _infer_unannotated_declarations(source, language):
     if inference_errors:
         from .diagnostics_v04 import DiagnosticBagV04
         from .source_map_v04 import SourceMapV04
-        bag = DiagnosticBagV04(SourceMapV04.identity(source))
+        bag = DiagnosticBagV04(source_map or SourceMapV04.identity(source))
         for code, message, line_no, name in inference_errors:
             line_start = sum(len(item) for item in lines[:line_no - 1])
             line_end = line_start + len(lines[line_no - 1].rstrip("\r\n"))
@@ -385,7 +385,7 @@ def _infer_unannotated_declarations(source, language):
     return "".join(output), tuple(inferred), has_string
 
 
-def _lower_uninitialized_declarations(source, language):
+def _lower_uninitialized_declarations(source, language, source_map=None):
     """Lower typed mutable declarations to placeholders while retaining AST flow state."""
     output = []
     declarations = []
@@ -400,7 +400,8 @@ def _lower_uninitialized_declarations(source, language):
             line_offset += len(raw)
             continue
         indent, keyword, name, declared_type = match.groups()
-        location = SourceMapV04.identity(source).map_span(line_offset, line_offset + len(visible))
+        active_map = source_map or SourceMapV04.identity(source)
+        location = active_map.map_span(line_offset, line_offset + len(visible))
         if keyword == "const":
             raise NativeV04Error(
                 "V04-FLOW-CONST-UNINITIALIZED-001",
@@ -504,20 +505,37 @@ def parse_native_v04(source, language="en"):
             cleaned.append(raw)
         byte_line_start += len(raw.encode("utf-8"))
     executable_source = "".join(cleaned)
-    executable_source, uninitialized_declarations = _lower_uninitialized_declarations(executable_source, language)
-    executable_source, inferred_declarations, has_string_inference = _infer_unannotated_declarations(executable_source, language)
+    original_map = SourceMapV04.from_text_diff(source, executable_source)
+
+    before_uninitialized_lowering = executable_source
+    executable_source, uninitialized_declarations = _lower_uninitialized_declarations(
+        executable_source, language, source_map=original_map
+    )
+    uninitialized_map = SourceMapV04.from_text_diff(
+        before_uninitialized_lowering, executable_source
+    )
+    original_map = SourceMapV04.compose(original_map, uninitialized_map)
+
+    before_inference = executable_source
+    executable_source, inferred_declarations, has_string_inference = _infer_unannotated_declarations(
+        executable_source, language, source_map=original_map
+    )
+    inference_map = SourceMapV04.from_text_diff(before_inference, executable_source)
+    original_map = SourceMapV04.compose(original_map, inference_map)
     if not executable_source.strip():
         raise NativeV04Error("V04-PARSE-001", "program requires executable declarations; vocabulary references alone are metadata")
     try:
         lowered = lower_indentation_source(executable_source, language)
+        lowering_map = SourceMapV04.from_text_diff(executable_source, lowered.text)
+        original_source_map = SourceMapV04.compose(original_map, lowering_map)
         canonical = parse_v2(lowered.text)
         canonical = _mark_uninitialized_ast(canonical, uninitialized_declarations, lowered.generated_to_original_line)
-        original_source_map = SourceMapV04.from_text_diff(source, lowered.text)
     except Exception as exc:
         location = None
         try:
             failed_lowering = lower_indentation_source(executable_source, language)
-            error_map = SourceMapV04.from_text_diff(source, failed_lowering.text)
+            failed_lowering_map = SourceMapV04.from_text_diff(executable_source, failed_lowering.text)
+            error_map = SourceMapV04.compose(original_map, failed_lowering_map)
             if getattr(exc, "span", None) is not None:
                 location = error_map.map_utf8_span(
                     exc.span.start_offset, exc.span.end_offset
