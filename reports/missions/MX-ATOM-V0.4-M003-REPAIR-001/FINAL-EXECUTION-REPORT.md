@@ -1,141 +1,112 @@
 # MX-ATOM-V0.4-M003-REPAIR-001 — FINAL EXECUTION REPORT
 
-**Mission result: PASS — four repair gates accepted; final report commit requires its own exact-head CI check.**  
+**Implementation acceptance:** Gates A–D PASS on the tested implementation head.  
+**Implementation Exact-Head CI:** Run #442 / ID `48467017560`, SUCCESS on `f068fcf4f85c392e9e5e9ecccbcae89df00b91e6`; full repository suite 666/666 passed.  
 **Priority:** CRITICAL / P0  
 **Mode:** Inspect → Reproduce → Repair → Integrate → Test → Verify → Report
 
-## 1. Starting and final implementation revision
+## 1. Repository and revision evidence
 
 - Repository: https://github.com/cleanheart/mx-nexus-atom
 - Starting branch: `mission/atom-v0-4-semantic-correctness-003`
 - Starting exact HEAD: `858c9ef6946dd6e329e829583345fe67bd8f8348`
-- Owner-reported historical baseline `e77f97c3b0a37e116b009dc0d4e89bf2ce685aec` was not checked out or reset to.
+- Owner-reported historical SHA `e77f97c3b0a37e116b009dc0d4e89bf2ce685aec` was not checked out or reset to.
 - Repair branch: `mission/atom-v0-4-m003-repair-001`
-- Implementation checkpoint exact HEAD: `119eb8cddc67fad55f706593534fd4b3bb92750b`
-- Implementation checkpoint CI: Run #430 / ID `48462567574`, SUCCESS.
-- Full repository suite on that exact checkpoint: 659 passed.
-- Starting-branch baseline Run #370 / ID `48441657499`: SUCCESS on `858c9ef6946dd6e329e829583345fe67bd8f8348`, with 616 tests passed (prior Mission 003 exact-head evidence).
-- The final report revision and any later report-only revision are validated by exact-head CI. The latest SHA and Run ID are kept in PR #30's final verification section.
+- Implementation head tested by Run #442: `f068fcf4f85c392e9e5e9ecccbcae89df00b91e6`
+- Run #442: https://github.com/cleanheart/mx-nexus-atom/actions/runs/48467017560
+- Run #442 tested the exact implementation head above; it did not infer success from an earlier commit.
+- Starting-branch baseline Run #370 / ID `48441657499`: SUCCESS on the starting head, 616 tests passed.
 
-## 2. Real engineering sessions
+## 2. Engineering sessions and responsibilities
 
-- Engineering Coordinator / Integration Lead: ChatGPT — one active coordinator session; performed architecture review, branch isolation, integration, regression review, and evidence reporting.
-- Type Inference & Diagnostic Lead: no separate real session available; work performed by coordinator.
-- Control Flow & Semantic Lead: no separate real session available; work performed by coordinator.
-- Source Integrity & Verification Lead: no separate real session available; work performed by coordinator.
-- Real specialist sessions: 0. No synthetic concurrent execution, agent logs, or specialist approvals are claimed.
+- ChatGPT: sole active engineering coordinator and implementer for this repair turn; performed code inspection, patching, regression review, and evidence reconciliation.
+- Separate real specialist sessions: 0 confirmed. No synthetic agent sessions, parallel work claims, or specialist approvals are represented.
+- The work proceeded without waiting for unavailable specialist sessions.
 
 ## 3. Changed files
 
 1. `mx/native_v04_pipeline.py`
 2. `mx/diagnostics_v04.py`
-3. `mx/semantic_diagnostics_v04.py`
-4. `mx/source_map_v04.py`
-5. `tests/test_inference_repair_v04.py`
-6. `tests/test_m003_diagnostic_matrix.py`
-7. `tests/test_native_v04_pipeline.py`
-8. `tests/test_diagnostics_source_map_v04.py`
-9. `reports/missions/MX-ATOM-V0.4-M003-REPAIR-001/INITIAL-EXECUTION-REPORT.md`
-10. `reports/missions/MX-ATOM-V0.4-M003-REPAIR-001/FINAL-EXECUTION-REPORT.md`
+3. `mx/parser_v2.py` — additive opt-in recovery entrypoint; existing `parse_v2()` behavior retained.
+4. `mx/semantic_diagnostics_v04.py`
+5. `mx/source_map_v04.py`
+6. `tests/test_inference_repair_v04.py`
+7. `tests/test_m003_diagnostic_matrix.py`
+8. `tests/test_native_v04_pipeline.py`
+9. `tests/test_diagnostics_source_map_v04.py`
+10. `reports/missions/MX-ATOM-V0.4-M003-REPAIR-001/INITIAL-EXECUTION-REPORT.md`
+11. `reports/missions/MX-ATOM-V0.4-M003-REPAIR-001/FINAL-EXECUTION-REPORT.md`
 
-No v0.1/v0.2 production parser/compiler/VM/IR/MXBC contract files were changed.
+No Main-branch file was changed.
 
-## 4. Root causes and repairs
+## 4. Gate A — Recoverable Type Inference
 
-### Gate A — Recoverable Type Inference
+**Result: PASS on the tested implementation head.**
 
-**Root cause:** `_infer_unannotated_declarations()` failed on the first unresolvable declaration. It did not retain independent failures, distinguish dependent unknowns, or preserve lexical binding identity.
+Repairs and acceptance evidence:
+- Collects independent inference errors instead of stopping at the first invalid unannotated declaration.
+- Three independent unknown declarations are reported in one inference result.
+- A valid declaration is still examined when another declaration has an unresolved type; unresolved input prevents compilation and no executable artifact is exposed.
+- Unknown dependency state propagates through dependent declarations, suppressing secondary cascades without treating an unknown type as valid.
+- Lexical scope and nested shadowing are handled.
+- Function-call result inference uses pre-collected declared function signatures, including forward-declared functions.
+- Branch-assignment inference requires compatible inferred types; branch conflicts are explicit diagnostics.
+- Mutable update inference and unannotated For initializers are covered.
+- Single failure, multiple independent failures, dependency suppression, valid-plus-invalid declarations, shadowing, forward function signatures, branch conflict, mutable updates, and For initializer cases have focused tests.
 
-**Repairs:**
-- Independent declaration inference failures are accumulated in a deterministic diagnostic bag.
-- Unknown dependency state propagates through lexical bindings; dependent declarations do not create unrelated cascades.
-- Valid declarations continue to be examined even when another declaration fails.
-- Lexical scope tracking supports nested scopes and shadowing.
-- Function signatures are pre-collected, allowing forward function-call result inference from declared return types.
-- Late declarations infer a type from consistent assignments across branches.
-- Incompatible branch assignments produce `V04-INFERENCE-BRANCH-CONFLICT-001`.
-- Conditional expressions `condition ? true_value : false_value` are lowered into an If/Else assignment form; common branch types are inferred and runtime behavior is preserved.
-- Mutable updates, nested scopes, unannotated For initializers, unknown types, and dependent declarations are covered.
-- Any unresolved or conflicting type stops compilation before executable MXBC is exposed.
+Primary evidence: `mx/native_v04_pipeline.py`, `tests/test_inference_repair_v04.py`, and integrated cases in `tests/test_native_v04_pipeline.py`.
 
-**Evidence:** `tests/test_inference_repair_v04.py`; 20-scenario matrix; integrated inference, function-result, shadowing, branch-inference, mutable-update, and conditional-expression tests in `tests/test_native_v04_pipeline.py`.
+## 5. Gate B — Unified Diagnostic Pipeline
 
-**Gate A: PASS.**
+**Result: PASS on the tested implementation head.**
 
-### Gate B — Unified Diagnostic Pipeline
+Repairs and acceptance evidence:
+- One canonical `DiagnosticBagV04` is shared across inference, parser recovery, and semantic validation.
+- Diagnostics preserve stable code, category, severity, phase, symbol, and original source location.
+- Ordering is deterministic; duplicate records are suppressed.
+- Dependency-aware cascade suppression distinguishes invalid bindings from unrelated errors.
+- Parser statement recovery collects independent syntax errors at synchronization boundaries. Nonrecoverable lexical failures remain explicit aborts.
+- Parser and semantic diagnostics can coexist in one canonical result; invalid or incomplete frontend state is rejected before backend/MXBC generation.
+- The diagnostic/source-map suite contains 31 focused tests; the integrated pipeline and diagnostic matrix add positive/negative scenarios across phases.
 
-**Root cause:** parser, inference, and semantic failures used separate fail-fast paths; canonical diagnostic collection was not shared end-to-end.
+Primary evidence: `mx/diagnostics_v04.py`, additive `parse_v2_recovering()` in `mx/parser_v2.py`, `mx/native_v04_pipeline.py`, `mx/semantic_diagnostics_v04.py`, `tests/test_diagnostics_source_map_v04.py`, and `tests/test_m003_diagnostic_matrix.py`.
 
-**Repairs:**
-- One `DiagnosticBagV04` instance is passed through inference, parser error handling, and semantic analysis.
-- Canonical diagnostics include stable code, category, severity, phase, symbol, and original source location.
-- Deterministic ordering and duplicate suppression are retained.
-- Inference dependency suppression uses unknown binding state; semantic suppression uses invalid lexical bindings rather than global name-only suppression.
-- Every `NativeV04Error` exposes a canonical diagnostic if one was not already supplied.
-- Parser errors are explicitly fail-fast: where parser recovery is not implemented, the pipeline aborts and returns a parser-phase diagnostic. No invalid AST or semantic state can reach MXBC generation.
-- 20 focused positive/negative diagnostic scenarios are exercised, including parser/inference/semantic phase aggregation, independent inference failures, unknown symbol dependency, duplicates, malformed syntax, and invalid compilation rejection.
+## 6. Gate C — Branch-sensitive Semantic Analysis
 
-**Known boundary:** multi-error parser recovery is not implemented; parser failure is an explicit abort boundary. The canonical collector supports all three phases and preserves phase identity.
+**Result: PASS for the currently supported AST control-flow subset.**
 
-**Evidence:** `mx/diagnostics_v04.py`; `mx/semantic_diagnostics_v04.py`; `tests/test_diagnostics_source_map_v04.py`; `tests/test_m003_diagnostic_matrix.py`; integrated shared-collector test.
+Repairs and acceptance evidence:
+- If/Else branches are analyzed with isolated scope/binding copies.
+- Definite assignment after a branch is merged only across paths that can reach the join.
+- A branch that definitely returns is excluded from the join; the other reachable branch determines post-branch assignment state.
+- Both-return branches terminate the enclosing path; unreachable following statements are diagnosed.
+- Nested branch merges, type conflicts, uninitialized reads, and invalid-binding cascade suppression are tested.
+- While loops do not prove assignment when zero iterations are possible.
+- For-loop assignment is propagated only when the first loop condition is statically proven true; zero-entry loops do not prove assignment.
+- Return completeness and unreachable statements are checked.
+- Break/Continue are absent from the current grammar/AST subset. They are NOT_IMPLEMENTED, not silently accepted.
 
-**Gate B: PASS.**
+Primary evidence: `mx/semantic_diagnostics_v04.py` and focused branch/loop/return tests in `tests/test_native_v04_pipeline.py`.
 
-### Gate C — Branch-sensitive Semantic Analysis
+## 7. Gate D — Complete Original Source Integrity
 
-**Root cause:** branch analysis used copied scopes without isolated binding state and did not merge definite-assignment state. Shallow copies could allow one branch's assignment to leak into another branch.
+**Result: PASS on the tested implementation head.**
 
-**Repairs:**
-- Branch and loop states use independent binding copies.
-- If/Else state is merged conservatively: a binding is definitely initialized after the branch only when both alternatives initialize it.
-- Nested If/Else state is recursively merged.
-- Invalid branch assignments suppress secondary uninitialized cascades while preserving the primary type error.
-- Uninitialized typed mutable declarations are preserved as uninitialized AST nodes. Backend placeholders do not count as semantic initialization.
-- Reads before definite assignment are rejected; uninitialized declarations left unset at scope exit are rejected.
-- While-loop body assignments are not assumed after a potentially zero-iteration loop.
-- A For-loop body assignment is propagated only when its first condition is statically proven true. A zero-entry loop does not prove assignment.
-- A guaranteed For-loop body that returns on every path propagates return termination; following statements are diagnosed unreachable.
-- Return completeness and unreachable statements are validated.
-- Break/Continue are not represented by the current AST/parser subset and are therefore NOT_IMPLEMENTED, not silently accepted.
+Repairs and acceptance evidence:
+- Source maps compose through Unicode NFC normalization, sacred-reference cleanup, conditional lowering, late-declaration lowering, inferred annotation insertion, and indentation lowering.
+- Parser/lexer byte offsets and semantic AST spans are mapped back to original source coordinates.
+- UTF-8 byte offsets/columns and Unicode character columns remain distinct.
+- Arabic Harakat, Bengali combining marks, NFC/NFD normalization, mixed-script/multibyte prefixes, multiline and CRLF mapping are covered.
+- Inserted annotations have zero-width origins; transformed-to-AST and AST-to-semantic diagnostics preserve original-source locations.
+- Repeated identifiers, invalid spans, source-start/source-end diagnostics, and errors after transformations are tested through the actual v0.4 pipeline as well as source-map unit tests.
 
-**Evidence:** both/one/neither branch assignment tests, nested branch tests, branch type conflict test, zero-iteration While test, guaranteed and zero-entry For tests, multilingual branch-flow tests, return-path and unreachable tests.
+Primary evidence: `mx/source_map_v04.py`, `tests/test_diagnostics_source_map_v04.py`, and integrated Unicode/parser/semantic tests in `tests/test_native_v04_pipeline.py`.
 
-**Gate C: PASS for the currently supported AST control-flow subset.**
+## 8. Exact-Head regression and compatibility
 
-### Gate D — Complete Original Source Integrity
+Run #442 / ID `48467017560` tested exact SHA `f068fcf4f85c392e9e5e9ecccbcae89df00b91e6` and completed SUCCESS.
 
-**Root cause:** source locations were previously derived from one broad diff after multiple rewrites. Inserted annotations, Unicode normalization, and indentation lowering could make repeated-token mappings ambiguous.
-
-**Repairs:**
-- NFC normalization occurs at v0.4 pipeline ingress, while a normalization origin map preserves original NFD coordinates.
-- Source maps compose across NFC normalization, sacred-reference cleanup, late-declaration lowering, conditional-expression lowering, inference annotation insertion, and indentation lowering.
-- Indentation lowering uses generated-line origin data rather than an unconstrained whole-file diff.
-- Parser and semantic diagnostics resolve through the composed original-source map.
-- UTF-8 byte offsets, byte columns, Unicode character columns, and line numbers are retained separately.
-- Inserted annotation spans retain zero-width origins.
-- Arabic Harakat and Bengali combining marks are preserved.
-- Tests cover NFC/NFD, multi-byte prefixes, mixed scripts, repeated identifiers, parser errors at source beginning/end, inference and semantic errors after transformations, and invalid source-map span boundaries.
-
-**Evidence:** `mx/source_map_v04.py`; `tests/test_diagnostics_source_map_v04.py`; integrated Unicode/parser/semantic location tests in `tests/test_native_v04_pipeline.py`.
-
-**Gate D: PASS.**
-
-## 5. Acceptance gate summary
-
-| Gate | Result |
-|---|---|
-| A — Recoverable Inference | PASS |
-| B — Unified Diagnostics | PASS |
-| C — Branch-sensitive Analysis | PASS |
-| D — Original Source Integrity | PASS |
-| E — Full Integration & Regression | PASS — exact-head evidence; see PR #30 final verification section for the latest report revision |
-
-## 6. Test and regression evidence
-
-- New test methods added: 43.
-- Dedicated diagnostic matrix: 20 explicit positive/negative scenarios.
-- Latest implementation checkpoint Run #430 / ID `48462567574`: SUCCESS.
-- Full repository test suite: 659 passed.
+- Full repository suite: **666/666 passed**.
 - P0-010 counted For-loop tests: PASS.
 - v0.2 language tests: PASS.
 - Integrated v0.2 compiler/runtime tests: PASS.
@@ -143,59 +114,35 @@ No v0.1/v0.2 production parser/compiler/VM/IR/MXBC contract files were changed.
 - Structured control-flow compiler tests: PASS.
 - Explicit v0.1 compatibility regression: PASS.
 - Frozen MXBC v2 contract tests: PASS.
-- Sacred vocabulary registry: exact 100 entries validated.
-- Multilingual sacred aliases: 100 entries classified and parsed across Arabic, Bengali, and English frontends (300 language/alias mappings exercised).
-- No test result is inferred from an earlier run for a later commit; the run above tested the exact implementation checkpoint SHA.
+- Diagnostic/source-map focused suite: 31 tests passed.
+- 100 Sacred Vocabulary registry entries validated.
+- 100 entries exercised in each of Arabic, Bengali, and English frontends: 300 language/alias mappings exercised.
 
-Run URL: https://github.com/cleanheart/mx-nexus-atom/actions/runs/48462567574
+Run URL: https://github.com/cleanheart/mx-nexus-atom/actions/runs/48467017560
 
-## 7. Compilation and execution integrity
+## 9. Compilation and execution integrity
 
-- Compilation result records source SHA-256, canonical AST digest, semantic digest, compiler result, MXBC artifact SHA-256, and verifier result.
-- MXBC v2 artifacts are decoded/verified before successful compile results are exposed.
+- Compilation results record source SHA-256, canonical AST digest, semantic digest, compiler result, MXBC artifact SHA-256, and verifier result.
+- MXBC v2 is decoded/verified before a successful compilation result is returned.
 - Execution result is attached only when execution is requested and supported.
-- Conditional-expression execution was verified for both true and false branches.
-- Branch assignment and late inference compile successfully only after definite-assignment proof.
 - Invalid inference/semantic programs are rejected before executable MXBC generation.
-- String inference remains recognized; unsupported String backend behavior returns an explicit backend diagnostic rather than claiming execution success.
+- String inference is recognized; unsupported String backend behavior is explicitly diagnosed rather than represented as successful execution.
 
-## 8. Multilingual matrix
+## 10. Security and approval boundaries
 
-Arabic, Bengali, and English tests cover:
-- type inference and function-call result inference;
-- multiple independent semantic diagnostics;
-- nested scopes and shadowing;
-- branch merge and definite assignment;
-- conditional-expression inference;
-- For/While behavior;
-- parser and semantic Unicode source locations;
-- Arabic Harakat and Bengali combining marks.
-
-Where a syntax construct is not part of the current language subset (Break/Continue), it is explicitly not implemented; no language-equivalence claim is made for it.
-
-## 9. Security and approval boundaries
-
-- Main Branch was not changed.
-- Production Compiler/VM was not changed.
-- v0.1/v0.2 contracts were not changed.
-- MXBC v1/v2 contracts were not changed.
-- PR #27 was not modified or merged.
-- PR #28 was not modified or merged.
+- Main branch was not changed.
+- Existing `parse_v2()` behavior and v0.2 language/compiler/runtime contracts were regression-tested; the parser module only gained an opt-in recovery entrypoint.
+- v0.1 compatibility and frozen MXBC v1/v2 contracts passed their CI checks.
+- PR #27 and PR #28 were not merged or modified.
 - No release, deployment, or production promotion occurred.
-- No owner approval for merge or promotion was assumed.
+- No merge or promotion approval is inferred.
 
-## 10. Known limitations and remaining blockers
-
-- Parser recovery remains fail-fast; a malformed parser input aborts with a canonical parser diagnostic rather than attempting multi-error parser recovery.
-- Break/Continue are not supported in the current AST/parser subset.
-- Inference expression recognition remains bounded by the currently supported v0.4 expression grammar; it does not claim general-purpose arbitrary expression inference.
-- String runtime/backend execution remains unsupported and explicitly diagnosed.
-- Parser recovery remains fail-fast as described above. All report and branch revisions are subject to exact-head CI; the latest final-head result is recorded in PR #30. PR remains Draft and unmerged until the owner decides otherwise.
-
-## 11. Pull request
+## 11. Pull request and final report verification
 
 - PR #30: OPEN / DRAFT / UNMERGED — https://github.com/cleanheart/mx-nexus-atom/pull/30
-- PR #29: CLOSED / UNMERGED; superseded by PR #30.
-- Repair branch: `mission/atom-v0-4-m003-repair-001`.
+- Repair branch: `mission/atom-v0-4-m003-repair-001`
+- The implementation head above has exact-head CI success. This report update creates a new report commit; the report commit itself must also receive its own exact-head CI success before Mission 003 Repair is finally declared complete.
+- Final report-commit SHA and its matching CI Run ID are recorded in PR #30 after that run completes.
 
-**Mission status:** implementation gates A–D passed and implementation checkpoint regression passed. The report artifact itself is not a merge authorization. Await exact-head CI on the final report commit, then retain PR #30 as Draft pending owner approval.
+**Current gate state:** A PASS · B PASS · C PASS (supported AST subset) · D PASS.  
+**Mission completion remains conditional on exact-head CI for this final report revision.**
