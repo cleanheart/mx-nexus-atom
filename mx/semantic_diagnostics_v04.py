@@ -252,8 +252,12 @@ def collect_semantic_diagnostics_v04(program, source_map):
         return terminated
 
     for fn in program.functions:
+        invalid_symbols = set()
         params = {}
         for param in fn.parameters:
+            if param.type_name.name not in ("Int", "Bool", "String"):
+                emit("V04-TYPE-PARAM-001", "type",
+                     f"Unknown parameter type {param.type_name.name!r}", param.type_name.span)
             if param.name in params:
                 emit("V04-PARAM-DUPLICATE-001", "duplicate",
                      f"Duplicate parameter {param.name!r}", param.span)
@@ -261,6 +265,9 @@ def collect_semantic_diagnostics_v04(program, source_map):
                 params[param.name] = {
                     "type": param.type_name.name, "mutable": False, "initialized": True,
                 }
+        if fn.return_type.name not in ("Int", "Bool", "String"):
+            emit("V04-TYPE-RETURN-002", "type",
+                 f"Unknown return type {fn.return_type.name!r}", fn.return_type.span)
         returned = walk(fn.body, [params], fn.name, fn.return_type.name)
         if not returned:
             emit("V04-FLOW-RETURN-001", "control-flow",
