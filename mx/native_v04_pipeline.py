@@ -357,7 +357,11 @@ def parse_native_v04(source, language="en"):
         try:
             failed_lowering = lower_indentation_source(executable_source, language)
             error_map = SourceMapV04.from_text_diff(source, failed_lowering.text)
-            if hasattr(exc, "start") and hasattr(exc, "end"):
+            if getattr(exc, "span", None) is not None:
+                location = error_map.map_utf8_span(
+                    exc.span.start_offset, exc.span.end_offset
+                )
+            elif hasattr(exc, "start") and hasattr(exc, "end"):
                 location = error_map.map_span(exc.start, exc.end)
             elif hasattr(exc, "line") and hasattr(exc, "column"):
                 line_text = source.splitlines()[max(0, exc.line - 1)] if source.splitlines() else ""
