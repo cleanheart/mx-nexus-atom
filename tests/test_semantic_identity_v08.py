@@ -116,31 +116,34 @@ class SemanticIdentityV08Tests(unittest.TestCase):
                          [item["canonical_semantic_digest"] for item in second.records])
         self.assertEqual([item["mxbc_sha256"] for item in first.records],
                          [item["mxbc_sha256"] for item in second.records])
+        from unittest.mock import patch
         from mx.v08_property_campaign import (
-            make_failure_evidence, minimize_counterexample,
+            _compile_and_run, make_failure_evidence, minimize_counterexample,
         )
         original = make_failure_evidence(
             "fn main() -> Int { return 41 + (7) }", 48, 49, 12,
         )
-        values = {
-            "fn main() -> Int { return 0 + (7) }": 8,
-            "fn main() -> Int { return 7 }": 7,
-            "fn main() -> Int { return 0 + (8) }": 7,
-        }
+        smallest = "fn main() -> Int { return 7 }"
+        candidates = (
+            ("fn main() -> Int { return 0 + (7) }", 7),
+            (smallest, 7),
+        )
         calls = []
-        def evaluator(source):
+        real_compile_and_run = _compile_and_run
+        def injected_vm_defect(source):
+            build, actual = real_compile_and_run(source)
             calls.append(source)
-            return values[source]
-        candidates = tuple((source, 7) for source in values)
-        minimized = minimize_counterexample(original, candidates, evaluator)
+            return build, actual + 1
+        with patch("mx.v08_property_campaign._compile_and_run",
+                   side_effect=injected_vm_defect):
+            minimized = minimize_counterexample(original, candidates)
         self.assertEqual(minimized["status"], "REDUCED")
         self.assertEqual(minimized["original_failure"]["expected_result"], 48)
         self.assertEqual(minimized["original_failure"]["actual_result"], 49)
         self.assertEqual(minimized["minimized_failure"]["failure_signature"],
                          ["INT_RESULT_MISMATCH", 1])
-        self.assertEqual(minimized["minimized_failure"]["input_program"],
-                         "fn main() -> Int { return 0 + (7) }")
-        self.assertEqual(calls.count("fn main() -> Int { return 0 + (7) }"), 2)
+        self.assertEqual(minimized["minimized_failure"]["input_program"], smallest)
+        self.assertEqual(calls.count(smallest), 2)
 
     def test_minimizer_rejects_different_failure_and_no_failure(self):
         from mx.v08_property_campaign import make_failure_evidence, minimize_counterexample
