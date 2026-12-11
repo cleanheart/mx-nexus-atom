@@ -36,10 +36,12 @@ def make_bundle():
             "provider": ["openai", "anthropic", "openrouter", "openrouter"][index],
             "requested_model": f"model-{index}",
             "returned_model": f"model-{index}",
+            "model_fingerprint": f"family-{index}",
+            "prompt": f"Review base {BASE} head {HEAD} diff {DIFF}",
             "reviewed_sha": HEAD,
             "base_sha": BASE,
             "diff_sha256": DIFF,
-            "prompt_sha256": PROMPT,
+            "prompt_sha256": hashlib.sha256(f"Review base {BASE} head {HEAD} diff {DIFF}".encode()).hexdigest(),
             "response": response,
             "response_sha256": hashlib.sha256(response.encode()).hexdigest(),
             "timestamp_utc": "2026-12-12T00:00:00+00:00",
@@ -48,7 +50,7 @@ def make_bundle():
         })
     return {
         "pr_number": 99, "base_sha": BASE, "head_sha": HEAD,
-        "head_unchanged": True, "diff_sha256": DIFF,
+        "head_unchanged": True, "current_pr_head_sha": HEAD, "diff_sha256": DIFF,
         "reviewers": reviewers,
         "ci": {
             "run_id": 123, "event": "pull_request", "head_sha": HEAD,
@@ -56,8 +58,9 @@ def make_bundle():
             "steps": [{"name": "tests", "status": "completed", "conclusion": "success"}],
         },
         "artifact": {"uploaded": True, "name": "review-evidence", "id": 789,
-                     "sha256": "e" * 64},
-        "reproductions_verified": True, "repairs_verified": True,
+                     "sha256": "e" * 64, "github_digest": "sha256:" + "e" * 64,
+                     "verified_download_sha256": "e" * 64},
+        "finding_verifications": [],
     }
 
 
@@ -79,6 +82,31 @@ class GateAdversarialTests(unittest.TestCase):
         b["reviewers"][3]["provider"] = b["reviewers"][2]["provider"]
         b["reviewers"][3]["returned_model"] = b["reviewers"][2]["returned_model"]
         self.assertIn("reviewer_3_duplicate_model_identity", evaluate_gate(b)["errors"])
+
+    def test_duplicate_underlying_model_fingerprint_blocks(self):
+        b = make_bundle()
+        b["reviewers"][3]["model_fingerprint"] = b["reviewers"][2]["model_fingerprint"]
+        self.assertIn("reviewer_3_duplicate_model_fingerprint", evaluate_gate(b)["errors"])
+
+    def test_duplicate_reviewer_id_blocks(self):
+        b = make_bundle()
+        b["reviewers"][3]["reviewer_id"] = b["reviewers"][2]["reviewer_id"]
+        self.assertIn("reviewer_3_duplicate_reviewer_id", evaluate_gate(b)["errors"])
+
+    def test_current_pr_head_mismatch_blocks(self):
+        b = make_bundle()
+        b["current_pr_head_sha"] = "f" * 40
+        self.assertIn("head_not_confirmed_unchanged", evaluate_gate(b)["errors"])
+
+    def test_prompt_hash_or_binding_mismatch_blocks(self):
+        b = make_bundle()
+        b["reviewers"][0]["prompt"] += " changed"
+        self.assertIn("reviewer_0_prompt_or_diff_binding_invalid", evaluate_gate(b)["errors"])
+
+    def test_artifact_digest_mismatch_blocks(self):
+        b = make_bundle()
+        b["artifact"]["verified_download_sha256"] = "f" * 64
+        self.assertIn("artifact_hash_invalid_or_unverified", evaluate_gate(b)["errors"])
 
     def test_wrong_reviewed_sha_blocks(self):
         b = make_bundle()
@@ -183,10 +211,24 @@ class GateAdversarialTests(unittest.TestCase):
         b["reviewers"][0]["response_sha256"] = hashlib.sha256(raw.encode()).hexdigest()
         self.assertEqual(evaluate_gate(b)["status"], "BLOCKED")
 
-    def test_repair_verification_missing_blocks(self):
+    def test_finding_without_verification_record_blocks(self):
         b = make_bundle()
-        b["repairs_verified"] = False
-        self.assertIn("finding_repairs_not_verified", evaluate_gate(b)["errors"])
+        raw = json.dumps({"findings": [finding("medium")]})
+        b["reviewers"][0]["response"] = raw
+        b["reviewers"][0]["response_sha256"] = hashlib.sha256(raw.encode()).hexdigest()
+        self.assertIn("finding_reproductions_or_repairs_not_verified", evaluate_gate(b)["errors"])
+
+    def test_verified_finding_evidence_allows_medium_finding(self):
+        b = make_bundle()
+        raw = json.dumps({"findings": [finding("medium")]})
+        b["reviewers"][0]["response"] = raw
+        b["reviewers"][0]["response_sha256"] = hashlib.sha256(raw.encode()).hexdigest()
+        b["finding_verifications"] = [{
+            "finding_id": "R-1", "reviewed_sha": HEAD, "verification_sha": HEAD,
+            "reproduction_status": "verified", "repair_status": "verified",
+            "test_name": "test_malformed_input", "ci_run_id": 123,
+        }]
+        self.assertEqual(evaluate_gate(b)["status"], "PASS")
 
 
 if __name__ == "__main__":
