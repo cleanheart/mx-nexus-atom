@@ -1,37 +1,57 @@
 # M2/M5 Mission Blockers
 
-## BLOCKED — independent agent structure
+Status: **CORRECTIVE IMPLEMENTATION LOCAL PASS; PR/CI BLOCKED BY CREDENTIALS**
 
-The requested four genuinely concurrent virtual agents were not available:
-- Coordinator: performed the live GitHub state checks, source changes, CI evidence collection and coordinator-level review.
-- Property Campaign Engineer: BLOCKED as a separate independent agent.
-- Provenance Integrity Engineer: BLOCKED as a separate independent agent.
-- Independent QA Reviewer: BLOCKED as a separate independent reviewer.
+## BLOCKED — GitHub write access
 
-No simulated agent reports or claims of independent review are made.
+The corrective implementation and tests are committed locally at
+`744a201d5cb45f5a9827bd88c5a705d9e1d97e74` on branch
+`mission/m2-m5-corrective-20261211`, based on
+`0f8480e309cf039101b019483f678a9455980a23`.
 
-## BLOCKED — local execution
+The available GitHub token authenticates as `cleanheart` and reports
+`push: true` in the repository API, but `git push` (including `--dry-run`)
+returns `remote: Write access to repository not granted` / HTTP 403. No remote
+branch, corrective PR, Actions run, merge, release or deploy has been created.
+A write-capable PAT/SSH key or a repository write grant is required to push and
+open the corrective PR.
 
-The ChatGPT container could not clone the repository because DNS could not resolve github.com. No local project test suite was run. Remote GitHub Actions did execute the test commands and returned SUCCESS. This failure is specific to the ChatGPT container and does not establish that the user's Windows environment is unavailable.
+## Completed local evidence
 
-## Completed evidence
+- M2 focused: 25/25 OK.
+- M5 focused: 26/26 OK.
+- M2/M5 adversarial C1/C2/C3: 16/16 OK.
+- V0.1 compatibility + bytecode: 14/14 OK.
+- Frozen MXBC v2 contract: 4/4 OK.
+- Full repository suite: 806/806 OK (baseline on `0f8480e3` was 767/767).
+- Reviewer adversarial suite: 26/26 OK.
 
-- Source and test changes are committed on a separate mission branch.
-- M2 focused tests: 4/4 passed.
-- M5 focused tests: 12/12 passed.
-- Full repository suite: 767/767 passed.
-- V0.1 compatibility, structured control flow, bytecode and frozen MXBC v2 contract regressions passed.
-- Exact run/job/SHA and artifact metadata are in M2-M5-TEST-EVIDENCE.md and SHA-MANIFEST.txt.
+The focused counts overlap with the full suite; the full-suite 806 is the
+authoritative total. Local timings are not CI timings.
+
+## Historical PR state
+
+- PR #34: merged at `0f8480e309cf039101b019483f678a9455980a23`
+  (`2026-12-11T08:29:43Z`, by `cleanheart`). Historical merged fact; not
+  reopened, rebased or modified.
+- PR #35: merged at `adfd12c0fc1ffa693622b7dd8344c94adfef2785`
+  (`2026-12-10T14:31:06Z`, by `cleanheart`). Historical merged fact.
+- Corrective PR: not created because the push is blocked by 403.
 
 ## Safety
 
-- Main unchanged.
-- Production unchanged.
-- Frozen MXBC v2 contract unchanged.
-- PR #34 remains OPEN / UNMERGED and was not updated.
-- PR #35 merged history unchanged.
-- No rebase, merge, force push, release or deploy.
+- Main unchanged (`7f2d7894e438123684e755031c279aa95191b69a`).
+- Production unchanged; no production branch/tag exists.
+- Frozen MXBC v2 contract blob
+  `c01268d49cda864254cd70cc012f9d88e3df7fac` unchanged.
+- No revert, merge, release, deploy, force-push or branch deletion.
+- Old Actions runs #552–#557 are the pre-corrective baseline, not evidence for
+  `744a201`.
 
 ## Final blocker
 
-A genuinely independent QA acceptance review is still required before this mission can be declared complete. CI success does not replace independent review.
+A write-capable GitHub credential/SSH key or repository write grant is needed
+to push the corrective branch and create a draft PR. After that, the updated
+workflow must run on the new SHA and the Project Owner must approve before any
+merge. Until then the overall mission verdict is BLOCKED; the implementation
+and local tests are PASS.

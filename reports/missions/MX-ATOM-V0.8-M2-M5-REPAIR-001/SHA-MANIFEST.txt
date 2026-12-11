@@ -3,12 +3,13 @@ Repository: cleanheart/mx-nexus-atom
 Audit date: 2026-12-11
 
 INITIAL LIVE STATE
-PR #34 HEAD: 83a01674781d8df09560dec6094857f7541df646
-PR #34 RECORDED BASE: 03577720d11786bdb8a5cc56ad83c23bbb2b4692
+PR #34 HEAD: fc25c9db73db4c2b8b131c7ee1e7836226beab5b
+PR #34 MERGE COMMIT: 0f8480e309cf039101b019483f678a9455980a23
+PR #34 STATE: MERGED (historical fact, 2026-12-11T08:29:43Z, by cleanheart)
+PR #35 MERGE SHA: adfd12c0fc1ffa693622b7dd8344c94adfef2785
 MAIN SHA: 7f2d7894e438123684e755031c279aa95191b69a
 FROZEN MXBC V2 CONTRACT BLOB: c01268d49cda864254cd70cc012f9d88e3df7fac
-PR #34 STATE: OPEN / UNMERGED
-PR #35 MERGE SHA: adfd12c0fc1ffa693622b7dd8344c94adfef2785
+PRODUCTION REF: no production branch/tag exists; no production change
 
 BRANCHES
 repair/m2-m5-v08-20261211
@@ -22,27 +23,47 @@ Mission report bundle commit: 8c66d5729d9042ee2939cf16f35d59c3cc6b8551
 M2 focused CI workflow step commit: fe6fbafb4234d86f74dda790c978c2a54a4bf537
 M2 production compiler/VM injected-defect test commit: 93e924d851c1bffe9a402b602d61f4dfff8c87d4
 
-SOURCE BLOBS AT TESTED SHA
-mx/v08_property_campaign.py: edadfcf58f153c131f623c6e2d48fff60bac3ddb
-tests/test_semantic_identity_v08.py: f7c661343eb7a6a7b4420a93112a58ac0fa09865
-mx/semantic_identity_v08.py: 00c6538d6aafa310c092dd93d21d1872df338991
-tests/test_provenance_chain_v08.py: 6e2198aa5faa9bbb0467221b54e583fff752986c
-.github/workflows/atom-compiler-ci.yml: 270044b3ec003c4497871ec07ec60b3c7b9ba3b0
+CORRECTIVE BRANCH AND COMMITS
+Branch: mission/m2-m5-corrective-20261211
+Base: 0f8480e309cf039101b019483f678a9455980a23
+Implementation commit: 744a201d5cb45f5a9827bd88c5a705d9e1d97e74
+Remote push: BLOCKED (HTTP 403 Write access to repository not granted)
+Corrective PR: not created
+
+IMPLEMENTATION FILE BLOBS AT 744a201
+.github/workflows/atom-compiler-ci.yml: 9a613b9719bc1ff5010fd0c4b1ceaa5b71c578b8
+mx/semantic_identity_v08.py: 963541a721edd5c5363ca17c6c2735d3cb00edd9
+mx/v08_property_campaign.py: 6b66dcce18aa287294d4c4a91c8f9e1ae4e9d7fc
+tests/test_provenance_chain_v08.py: 7b97fef924ab7664146453aff7805eb47e693ee3
+tests/test_semantic_identity_v08.py: 1013babd4bf2eba9421d68d8a2d913eb91878b0f
+tests/test_m2_m5_corrective_adversarial.py: bb355581533dced63e47691dc97a8f32ea175991
+tools/atomc_v08.py: 53321a2acad444350458fd301ea22075aaf5a79f
+reports/missions/MX-ATOM-V0.8-M2-M5-CORRECTIVE-001/REVIEW-EVIDENCE.md: 5eba84ed224acebc3f6ed52a4f486209bf3e91d5
+reports/missions/MX-ATOM-V0.8-M2-M5-CORRECTIVE-001/STATE-MAP.md: 5abc95f489994bcc53279e6f76219fec72164aa9
+reports/missions/MX-ATOM-V0.8-M2-M5-CORRECTIVE-001/evidence/test_adversarial_review.py: e4eb72d4bc75bc4ae2489bbd7a4b0b1d356c3b19
 
 FINAL CI EVIDENCE
-Run number: 552
-Run ID: 48743702440
-Job ID: 149841969453
-Event: push
-Exact tested SHA: 93e924d851c1bffe9a402b602d61f4dfff8c87d4
-Conclusion: SUCCESS
+No corrective Actions run exists for 744a201. The push/PR is blocked by 403.
+Old baseline run #552 (ID 48743702440, SHA 93e924d851c1bffe9a402b602d61f4dfff8c87d4,
+SUCCESS) and #553 (ID 48743921092, SHA fc25c9db73db4c2b8b131c7ee1e7836226beab5b,
+SUCCESS) are pre-corrective evidence and are not used for the corrective verdict.
 
-PROPERTY CAMPAIGN ARTIFACT
+PROPERTY CAMPAIGN ARTIFACT (OLD BASELINE)
 ID: 16499907177
 SHA-256 (GitHub-reported): 324b7e7870ac9388bdab3f148d4310ccaa07c030deab0b9d124041bbddc5840d
+Not downloaded/re-hashed; not evidence for the corrective commit.
+
+LOCAL CORRECTIVE TEST COUNTS
+M2 focused: 25/25
+M5 focused: 26/26
+M2/M5 adversarial C1/C2/C3: 16/16
+V0.1 compatibility + bytecode: 14/14
+Frozen MXBC v2 contract: 4/4
+Full suite: 806/806
+Reviewer adversarial suite: 26/26
 
 SAFETY
 Main, Production and frozen contract were not modified.
-PR #34 was not modified or merged.
-PR #35 history was not modified.
-No rebase, force push, release or deploy.
+PR #34 and PR #35 were not modified; both are historical merged facts.
+No corrective PR, merge, revert, release, deploy, force-push or branch deletion.
+The corrective commit is local-only pending write credentials.
