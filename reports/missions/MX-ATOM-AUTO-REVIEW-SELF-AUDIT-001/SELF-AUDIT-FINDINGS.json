@@ -1,0 +1,117 @@
+{
+  "schema_version": "MX-ATOM-SELF-AUDIT-FINDINGS-1",
+  "starting_sha": "fe72c6166a2cd364ac109122b83f561909ee2626",
+  "findings": [
+    {
+      "id": "SA-001",
+      "severity": "high",
+      "status": "corrected",
+      "file": "mx/auto_review_gate.py",
+      "description": "Initial mission branch contained design documents but no executable gate evaluator or dedicated adversarial tests.",
+      "reproduction": "Inventory starting branch and compare to main; only eight mission documentation/schema files existed.",
+      "root_cause": "Prior mission stopped at audit/design deliverables.",
+      "expected": "Executable deterministic fail-closed evidence gate.",
+      "actual": "No gate implementation.",
+      "correction": "Added evaluator, adversarial tests and mission-branch test workflow.",
+      "regression_test": "test_auto_review_gate.py; exact-head GitHub Actions run 48864598378."
+    },
+    {
+      "id": "SA-002",
+      "severity": "high",
+      "status": "corrected",
+      "file": ".github/workflows/mx-atom-self-audit-tests.yml",
+      "description": "The initial workflow read pull_request.head.sha even on push events, yielding an empty target SHA and failing before tests.",
+      "reproduction": "Push commit 3cb03d90404432b615bd009078342f6f336f430f; run 48863867221.",
+      "root_cause": "Event-specific GitHub context was not handled.",
+      "expected": "Checkout and assert the event's exact commit SHA.",
+      "actual": "Empty PR-only context on push; test assertion and artifact upload failed.",
+      "correction": "Use pull_request.head.sha for PR events and github.sha for push events.",
+      "regression_test": "Run 48864037543 and later exact-head runs."
+    },
+    {
+      "id": "SA-003",
+      "severity": "high",
+      "status": "corrected_with_residual_limit",
+      "file": "mx/auto_review_gate.py",
+      "description": "provider:model uniqueness alone cannot detect aliases of one underlying model across provider routes.",
+      "reproduction": "Supply four distinct provider/model strings with the same model_fingerprint; evaluator blocks.",
+      "root_cause": "No trusted model-lineage key was bound to a base-SHA registry.",
+      "expected": "Each counted reviewer maps to a distinct trusted model fingerprint.",
+      "actual": "Names could differ while referring to one model.",
+      "correction": "Require unique model_fingerprint and exact match to a base-SHA-bound registry.",
+      "regression_test": "test_duplicate_underlying_model_fingerprint_blocks; test_registry_source_sha_mismatch_blocks; test_receipt_cannot_override_trusted_model_registry.",
+      "residual": "Fingerprint provenance still requires independent Controller verification; it is not cryptographic proof of model weights or lineage."
+    },
+    {
+      "id": "SA-004",
+      "severity": "high",
+      "status": "corrected",
+      "file": "mx/auto_review_gate.py",
+      "description": "Boolean repair flags and format-only artifact hashes could allow incomplete evidence to appear valid.",
+      "reproduction": "Omit per-finding verification records or supply mismatched downloaded artifact digest; evaluator blocks.",
+      "root_cause": "Evidence fields were not linked to exact finding, SHA, CI run and artifact bytes.",
+      "expected": "Per-finding proof and matching GitHub/downloaded artifact digest.",
+      "actual": "Global booleans and 64-character hash format were sufficient.",
+      "correction": "Require per-finding reproduction/repair record tied to candidate SHA and CI run; require artifact digest equals verified downloaded SHA-256.",
+      "regression_test": "test_finding_without_verification_record_blocks; test_artifact_digest_mismatch_blocks; test_verified_finding_evidence_allows_medium_finding."
+    },
+    {
+      "id": "SA-005",
+      "severity": "medium",
+      "status": "corrected",
+      "file": "mx/auto_review_gate.py",
+      "description": "An arbitrary successful CI event could satisfy the CI predicate.",
+      "reproduction": "Use a non-pull_request event in the CI receipt.",
+      "root_cause": "Event presence was checked, not the required event type.",
+      "expected": "Only a successful pull_request CI run is accepted.",
+      "actual": "Any nonempty event string was accepted.",
+      "correction": "Require event == pull_request.",
+      "regression_test": "Full test suite and exact-head workflow run."
+    },
+    {
+      "id": "SA-006",
+      "severity": "medium",
+      "status": "corrected",
+      "file": "mx/auto_review_gate.py",
+      "description": "Loose report parsing could accept extra tool/command fields from untrusted reviewer output.",
+      "reproduction": "Submit a valid findings array plus a tool_calls command payload.",
+      "root_cause": "Parser checked required keys but did not reject unknown keys.",
+      "expected": "Strict schema; reviewer output is inert data.",
+      "actual": "Unexpected fields were ignored.",
+      "correction": "Reject extra top-level and finding fields; never execute response text.",
+      "regression_test": "test_untrusted_tool_instruction_field_rejected; test_fake_pass_claim_without_findings_schema_blocks."
+    },
+    {
+      "id": "SA-007",
+      "severity": "medium",
+      "status": "corrected",
+      "file": "mx/auto_review_gate.py",
+      "description": "Prompt digest was only checked for hex shape, not recomputed from the actual prompt.",
+      "reproduction": "Change prompt text while keeping a well-formed prompt digest.",
+      "root_cause": "No full prompt was included in the receipt.",
+      "expected": "Recompute prompt hash and verify prompt contains base SHA, head SHA and diff digest.",
+      "actual": "Only hash syntax was checked.",
+      "correction": "Require complete prompt, recompute digest and check all three bindings.",
+      "regression_test": "test_prompt_hash_or_binding_mismatch_blocks."
+    },
+    {
+      "id": "SA-008",
+      "severity": "medium",
+      "status": "unresolved",
+      "file": "mx/auto_review_gate.py; provider adapters",
+      "description": "The evaluator is not yet connected to live OpenAI, Anthropic, OpenRouter or local model calls, bounded retry/backoff, PR comment publication, or controller-side GitHub API verification.",
+      "reproduction": "Inspect workflow and adapter call graph; mission workflow runs tests only and has no provider secrets.",
+      "root_cause": "This increment implements the deterministic gate core, not the end-to-end orchestration.",
+      "expected": "Four distinct live reviewer receipts and an uploaded controller evidence bundle on a Section PR.",
+      "actual": "Only synthetic receipt fixtures are used in unit tests.",
+      "correction": "Implement provider orchestration, retry policy, base-SHA registry fetch, exact PR head recheck, artifact download/hash and PR reporting in a later mission.",
+      "regression_test": "A safe test PR with real model responses and forced failure-path runs is still required."
+    }
+  ],
+  "summary": {
+    "total": 8,
+    "corrected": 6,
+    "corrected_with_residual_limit": 1,
+    "unresolved": 1
+  }
+}
