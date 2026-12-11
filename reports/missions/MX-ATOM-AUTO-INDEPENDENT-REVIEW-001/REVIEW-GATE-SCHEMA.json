@@ -1,0 +1,71 @@
+{
+  "schema_version": "MX-ATOM-REVIEW-GATE-1",
+  "required_reviewers": 4,
+  "statuses": [
+    "PASS",
+    "FAIL",
+    "BLOCKED",
+    "NOT_VERIFIED"
+  ],
+  "reviewer_receipt": {
+    "required": [
+      "reviewer_id",
+      "role",
+      "provider",
+      "requested_model",
+      "returned_model",
+      "reviewed_sha",
+      "base_sha",
+      "diff_sha256",
+      "prompt_sha256",
+      "response",
+      "response_sha256",
+      "timestamp_utc",
+      "attempts",
+      "status"
+    ],
+    "status_enum": [
+      "responded",
+      "error",
+      "timeout",
+      "invalid_response",
+      "identity_mismatch",
+      "not_configured",
+      "not_attempted"
+    ],
+    "response_hash": "sha256(UTF-8 exact response bytes)",
+    "sha_binding": "reviewed_sha must equal immutable PR head SHA",
+    "identity_uniqueness": "normalized provider:returned_model must be unique across counted reviewers"
+  },
+  "finding": {
+    "required": [
+      "finding_id",
+      "severity",
+      "file",
+      "line_start",
+      "line_end",
+      "reviewed_sha",
+      "reproduction_steps",
+      "expected",
+      "actual",
+      "root_cause",
+      "proposed_correction",
+      "regression_test"
+    ],
+    "severity": [
+      "critical",
+      "high",
+      "medium",
+      "low",
+      "info"
+    ],
+    "finding_id_format": "stable normalized signature; preserve source reviewer IDs as aliases"
+  },
+  "gate_rules": {
+    "PASS": "four valid distinct reviewer identities; all bound to same head SHA; no unresolved critical/high; reproductions and repair verification complete; exact-head CI green; reports and audit artifact stored",
+    "FAIL": "validated finding proves a critical gate violation or deterministic test failure",
+    "BLOCKED": "reviewer minimum, identity, SHA, CI, artifact, or repair-verification prerequisite missing",
+    "NOT_VERIFIED": "evidence unavailable or controller could not independently validate it"
+  },
+  "owner_authority": "AI approval never authorizes merge, release, deployment, or production action"
+}
