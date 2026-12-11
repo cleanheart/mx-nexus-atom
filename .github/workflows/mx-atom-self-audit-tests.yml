@@ -1,6 +1,13 @@
 name: MX-ATOM Self-Audit Gate Tests
 
 on:
+  push:
+    branches:
+      - mission/auto-independent-review-001
+    paths:
+      - "mx/auto_review_gate.py"
+      - "tests/test_auto_review_gate.py"
+      - ".github/workflows/mx-atom-self-audit-tests.yml"
   pull_request:
     branches:
       - mission/auto-independent-review-001
@@ -38,6 +45,8 @@ jobs:
         run: |
           mkdir -p output
           python -m unittest discover -s tests -p 'test_auto_review_gate.py' -v 2>&1 | tee output/self_audit_gate_tests.log
+      - name: Run full repository test suite
+        run: python -m unittest discover -s tests -v
       - name: Run existing provider adapter regressions
         run: |
           python -m unittest discover -s tests -p 'test_research_team.py' -v
