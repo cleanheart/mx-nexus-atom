@@ -31,7 +31,7 @@ jobs:
       - name: Checkout exact pull request head
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
+          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -39,8 +39,8 @@ jobs:
           python-version: "3.11"
       - name: Record immutable test target
         run: |
-          echo "PR_HEAD_SHA=${{ github.event.pull_request.head.sha }}" >> "$GITHUB_ENV"
-          test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha }}"
+          echo "PR_HEAD_SHA=${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}" >> "$GITHUB_ENV"
+          test "$(git rev-parse HEAD)" = "${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}"
       - name: Run adversarial review-gate tests
         run: |
           mkdir -p output
@@ -55,7 +55,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: mx-atom-self-audit-${{ github.event.pull_request.number }}-${{ github.event.pull_request.head.sha }}
+          name: mx-atom-self-audit-${{ github.run_id }}-${{ github.sha }}
           path: output/self_audit_gate_tests.log
           if-no-files-found: error
           retention-days: 14
