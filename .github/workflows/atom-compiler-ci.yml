@@ -9,6 +9,13 @@ on:
     branches:
       - 'mirror/**'
       - 'mission/**'
+  merge_group:
+    types:
+      - checks_requested
+    branches:
+      - main
+      - 'mirror/**'
+      - 'mission/**'
   workflow_dispatch:
 permissions:
   contents: read
@@ -64,11 +71,14 @@ jobs:
           report = {
               "commit": os.environ.get("GITHUB_SHA"),
               "event": os.environ.get("GITHUB_EVENT_NAME"),
+              "ref": os.environ.get("GITHUB_REF"),
+              "run_id": os.environ.get("GITHUB_RUN_ID"),
+              "run_number": os.environ.get("GITHUB_RUN_NUMBER"),
               "python": platform.python_version(),
               "runner": os.environ.get("RUNNER_OS"),
               "machine": platform.machine(),
               "processor": platform.processor(),
-              "scope": "full repository suite, v0.8 semantic identity/property/SCC/provenance guards, ATOM self-hosting component, v0.2 structured control flow/CFG verifier, MXBC v2 and explicit v0.1 compatibility regression"
+              "scope": "full repository suite, v0.8 semantic identity/property/SCC/provenance guards, ATOM-authored components, v0.2 structured control flow/CFG verifier, MXBC v2 and explicit v0.1 compatibility regression"
           }
           print(json.dumps(report, indent=2))
           PY
