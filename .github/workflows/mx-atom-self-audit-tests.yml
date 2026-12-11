@@ -1,0 +1,52 @@
+name: MX-ATOM Self-Audit Gate Tests
+
+on:
+  pull_request:
+    branches:
+      - mission/auto-independent-review-001
+    paths:
+      - "mx/auto_review_gate.py"
+      - "tests/test_auto_review_gate.py"
+      - ".github/workflows/mx-atom-self-audit-tests.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mx-atom-self-audit-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+
+jobs:
+  gate-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Checkout exact pull request head
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Record immutable test target
+        run: |
+          echo "PR_HEAD_SHA=${{ github.event.pull_request.head.sha }}" >> "$GITHUB_ENV"
+          test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha }}"
+      - name: Run adversarial review-gate tests
+        run: |
+          mkdir -p output
+          python -m unittest discover -s tests -p 'test_auto_review_gate.py' -v 2>&1 | tee output/self_audit_gate_tests.log
+      - name: Run existing provider adapter regressions
+        run: |
+          python -m unittest discover -s tests -p 'test_research_team.py' -v
+          python -m unittest discover -s tests -p 'test_free_researchers.py' -v
+      - name: Upload self-audit test evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mx-atom-self-audit-${{ github.event.pull_request.number }}-${{ github.event.pull_request.head.sha }}
+          path: output/self_audit_gate_tests.log
+          if-no-files-found: error
+          retention-days: 14
