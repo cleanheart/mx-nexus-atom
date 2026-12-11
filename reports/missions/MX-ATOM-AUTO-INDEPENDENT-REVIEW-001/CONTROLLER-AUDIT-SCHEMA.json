@@ -1,0 +1,24 @@
+{
+  "schema_version": "MX-ATOM-CONTROLLER-AUDIT-1",
+  "fields": {
+    "repository": "string",
+    "pr_number": "integer",
+    "base_sha": "40-char lowercase hex",
+    "head_sha": "40-char lowercase hex",
+    "event": "string",
+    "workflow_run_id": "integer",
+    "workflow_run_url": "https URL",
+    "ci_runs": "array<{run_id,event,head_sha,job_id,steps:[{name,status,conclusion}]}>",
+    "reviewers": "array<{reviewer_id,role,provider,requested_model,returned_model,reviewed_sha,status,response_sha256,artifact_path}>",
+    "findings": "array<finding>",
+    "duplicates": "array<{canonical_finding_id,aliases,reviewers}>",
+    "disagreements": "array<{finding_id,field,values,reviewers}>",
+    "artifacts": "array<{name,id,sha256,expires_at}>",
+    "diff_sha256": "sha256",
+    "consensus": "string",
+    "final_gate_status": "PASS|FAIL|BLOCKED|NOT_VERIFIED",
+    "controller_verified_at": "ISO-8601 UTC",
+    "owner_decision": "PENDING|APPROVED|REJECTED"
+  },
+  "invariant": "All counted reviewer reviewed_sha values exactly equal head_sha; all hashes are recomputed by the controller; artifact metadata and run/job/step IDs are independently fetched."
+}
