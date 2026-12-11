@@ -223,8 +223,7 @@ class M2MinimizerRejectionTests(unittest.TestCase):
         original = make_failure_evidence(ADD_SOURCE, ADD_EXPECTED, 49, 120)
         with _add_right_bug():
             result = minimize_counterexample(
-                original, self._unused_candidates() if hasattr(self, "_unused_candidates") else (),
-                verify_original=False,
+                original, (), verify_original=False,
             )
         self.assertEqual(result["status"], "NO_REDUCTION")
         self.assertFalse(result["reproducible"])
