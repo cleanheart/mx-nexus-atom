@@ -66,7 +66,7 @@ def _finding_signature(finding: dict) -> str:
 
 
 def _validate_finding(finding: Any, head_sha: str) -> str | None:
-    if not isinstance(finding, dict) or not FINDING_FIELDS.issubset(finding):
+    if not isinstance(finding, dict) or set(finding) != FINDING_FIELDS:
         return "finding_schema_invalid"
     if not _nonempty(finding["finding_id"]) or not isinstance(finding["severity"], str) or finding["severity"] not in SEVERITIES:
         return "finding_identity_or_severity_invalid"
@@ -94,7 +94,9 @@ def _parse_response(response: Any, head_sha: str) -> tuple[list[dict], str | Non
         payload = json.loads(response)
     except (json.JSONDecodeError, TypeError):
         return [], "response_json_invalid"
-    if not isinstance(payload, dict) or not isinstance(payload.get("findings"), list):
+    if (not isinstance(payload, dict) or set(payload) - {"findings", "summary"} or
+            not isinstance(payload.get("findings"), list) or
+            ("summary" in payload and not isinstance(payload["summary"], str))):
         return [], "response_schema_invalid"
     findings = payload["findings"]
     for finding in findings:
