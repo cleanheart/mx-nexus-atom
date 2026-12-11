@@ -140,3 +140,23 @@ until the owner enables that configuration.
   MXBC adversarial identity-chain verification is still outstanding.
 - The V0.1 compiler and VM and the frozen MXBC v2 binary contract are
   unchanged.
+
+## V0.8 provenance-chain verification
+
+The v0.8 entry point runs `verify_provenance_chain_v08` after the unchanged
+v0.6 backend has produced a verified MXBC v2 artifact. The audit links the
+source/provenance digest, AST node IDs and source spans, semantic model,
+typed-IR digest and entities, verified CFG, decoded MXBC instructions and
+source-map indices. It fails closed on missing metadata, mismatched identities,
+shifted or duplicated instruction mappings, source-span tampering, typed-IR
+tampering and MXBC integrity failures.
+
+Run the focused adversarial tests:
+
+```bash
+python -m unittest tests.test_provenance_chain_v08 -v
+```
+
+This additive audit does not introduce String support, alter MXBC v2, or replace
+the existing Python compiler/VM. It verifies the currently implemented
+Int/Bool execution pipeline; it is not a claim of full self-hosting.
