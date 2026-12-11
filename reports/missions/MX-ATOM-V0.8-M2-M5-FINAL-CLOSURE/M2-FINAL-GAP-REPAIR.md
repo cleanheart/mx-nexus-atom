@@ -1,61 +1,63 @@
 # MX-ATOM V0.8 — M2 Final Gap Repair
 
-**Status:** PASS on the tested implementation SHA  
-**Repository:** \`cleanheart/mx-nexus-atom\`  
-**PR:** #36  
-**Branch:** \`mission/m2-m5-corrective-20261211\`  
-**Tested implementation SHA:** \`803d8cf113b657b3a62b97898b90b888b00c86bc\`
+**Verdict: PASS**  
+**Initial audited HEAD:** `ff5a616d36278c9cb2404a6373eb36cfba1086f3`  
+**Tested code/test SHA:** `d8f3942ccc905e68a7b9a194c8e637a17bc105ba`  
+**PR:** #36 — Open / Draft / Unmerged
 
-## Previous defects
+## Defects found during this re-verification
 
-1. \`minimize_counterexample(..., verify_original=False)\` could skip original-source execution.
-2. The original expected value was accepted from stored evidence rather than recomputed with the independent oracle.
-3. The original actual value was not necessarily replayed through the evaluator.
-4. A caller-supplied construct identity was accepted when non-null.
-5. Evidence with mutually consistent forged expected/actual/signature values could evade a check that only compared stored fields.
+The initial M2 closure did not directly test Oracle Function Call and Loop execution. Inspection of `mx/v08_property_campaign.py` found two concrete defects:
 
-## Repair
+1. `independent_expected()` used `isinstance(node, Call)`, but `Call` was absent from the `mx.ast_v2` import list. Evaluating a function-call expression therefore reached an undefined symbol.
+2. Nested `execute_block()` modified the outer `loops` counter using `loops += 1`, but did not declare `nonlocal loops`. While/For execution therefore failed when incrementing the counter.
 
-File: \`mx/v08_property_campaign.py\`, \`minimize_counterexample\`.
+## Repairs
 
-- The original source is compiled again to recompute arithmetic construct identity.
-- If supplied, the caller's identity is compared with the recomputed identity; mismatch or malformed identity raises \`ValueError\`.
-- The independent oracle recomputes the original expected value.
-- The evaluator re-executes the original source to obtain the actual value.
-- Both replay results must match the stored evidence, including exact Python value types.
-- A source that no longer fails is rejected.
-- The legacy \`verify_original\` parameter remains for API compatibility, but \`False\` no longer disables replay.
-- Candidate expected values remain untrusted; candidate actual and expected values are recomputed. The final selected candidate is replayed again.
+File: `mx/v08_property_campaign.py`
 
-## Differential / adversarial cases
+- Imported `Call` from `mx.ast_v2`.
+- Declared `nonlocal loops` in `execute_block()`, so nested While/For executions share the bounded counter.
+- Preserved the independent interpreter design: v0.2 parser + Python evaluator; it does not call the v0.8 compiler, typed IR, CFG builder or MXBC VM.
+- Preserved original-source replay as mandatory in minimization. The legacy `verify_original=False` argument cannot bypass replay.
+- Oracle expected values, evaluator actual values and source-derived construct identity are recomputed; caller-supplied claims are not trusted.
 
-| Scenario | Expected after repair | Actual CI result |
-|---|---|---|
-| Valid original ADD failure | Replay confirms oracle/evaluator mismatch; reduction may proceed | PASS |
-| Forged expected, matching forged signature | Reject against independent oracle | PASS |
-| Forged actual, matching forged signature | Reject against fresh evaluator result | PASS |
-| Forged original signature | Return \`NO_REDUCTION\`; record \`forged_signature\` | PASS |
-| Forged construct identity | Reject against source-derived identity | PASS |
-| Original source no longer fails | Reject original evidence | PASS |
-| Original replay raises exception | Raise controlled \`ValueError\`; do not minimize | PASS |
-| Same integer delta but SUB instead of ADD | Reject different construct identity | PASS |
-| \`41+(7)\` ADD-selective regression | Preserve ADD construct and expected/actual mismatch | PASS |
-| Candidate expected value forged | Ignore supplied value; recompute with oracle | PASS |
+## Direct Oracle tests
 
-The original-source replay and identity tests are in \`tests/test_m2_m5_corrective_adversarial.py\`; the existing property-campaign regression remains in place.
+File: `tests/test_m2_m5_corrective_adversarial.py`
 
-## Executed commands and evidence
+The new `IndependentOracleFunctionAndLoopTests` class contains 15 direct tests:
 
-GitHub Actions ran these commands on the exact tested SHA:
+| Test area | Direct evidence |
+|---|---|
+| Arithmetic | Arithmetic precedence returns the expected value |
+| Function Call | Valid call and multiple nested calls execute |
+| Invalid Call | Wrong argument count and wrong argument type reject |
+| Recursion | Recursive calls reject at the configured depth limit |
+| While | Correct loop result; invalid condition rejects; loop limit rejects |
+| For | Correct loop result; invalid condition rejects; loop limit rejects |
+| Nested loops | Nested For loops execute with shared bounded accounting |
+| Malformed source | Parser failure becomes controlled `CampaignOracleError` |
+| Oracle/evaluator mismatch | Minimization rejects a non-reproducible evaluator result |
 
-- \`python -m unittest discover -s tests -v\` — 816 tests, OK.
-- \`python -m unittest tests.test_semantic_identity_v08 tests.test_m2_m5_corrective_adversarial.M2MinimizerRejectionTests tests.test_m2_m5_corrective_adversarial.M2CampaignFailureBranchTests -v\` — 37 tests, OK.
-- \`python -m unittest tests.test_m2_m5_corrective_adversarial -v\` — 26 tests, OK.
+All 15 tests call `independent_expected()` or the real minimizer replay path directly. They are not CFG compilation substitutes.
 
-**Push CI:** run 580, ID \`48792368831\`, job \`150008521861\`, SUCCESS.  
-**Pull-request CI:** run 581, ID \`48792378501\`, job \`150008555570\`, SUCCESS.  
-Both tested \`803d8cf113b657b3a62b97898b90b888b00c86bc\`.
+## Exact commands and CI results
 
-## Finding
+Both GitHub Actions events executed the workflow on exact SHA `d8f3942ccc905e68a7b9a194c8e637a17bc105ba`.
 
-**M2: PASS.** Original source replay, independent expected recomputation, actual evaluator replay, construct identity recomputation and adversarial rejection cases all passed on the exact SHA above. No test was skipped or disabled to obtain the result.
+- `python -m unittest discover -s tests -v` — **831 tests, OK**.
+- `python -m unittest tests.test_semantic_identity_v08 tests.test_m2_m5_corrective_adversarial.M2MinimizerRejectionTests tests.test_m2_m5_corrective_adversarial.M2CampaignFailureBranchTests tests.test_m2_m5_corrective_adversarial.IndependentOracleFunctionAndLoopTests -v` — **52 tests, OK**.
+- `python -m unittest tests.test_provenance_chain_v08 -v` — **26 tests, OK**.
+- `python -m unittest tests.test_m2_m5_corrective_adversarial -v` — **41 tests, OK**.
+
+**Push:** run 600 / ID `48795310296` / job `150018776486` — SUCCESS.  
+**Pull request:** run 601 / ID `48795319341` / job `150018806374` — SUCCESS.
+
+The two CI job logs list all 15 direct Oracle tests as `ok`. Full suite and focused test commands completed with `OK`; no failed or skipped test was used to claim PASS.
+
+## M2 conclusion
+
+**M2: PASS on tested SHA `d8f3942...`.** The missing Call symbol and loop-counter scope defect are repaired. Function Call, While, For, nested loops, invalid inputs, limits and replay mismatch now have direct test evidence.
+
+Local execution in the ChatGPT runtime was unavailable; the reported execution evidence is from the two exact-SHA GitHub Actions runs above.
