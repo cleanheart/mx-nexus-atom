@@ -19,6 +19,13 @@ forged or tampered emitted artifacts and binds build.identity to the exact
 artifact, but it cannot prevent the v0.6 backend from having emitted bytes.
 compile_source_v08 returns a build only after the gate passes; a rejection
 raises SemanticIdentityError and returns no build.
+
+Security limitation: SHA-256 digests establish content integrity and internal
+consistency, not authorship or authenticity. This module has no trusted
+external build anchor or cryptographic signature. A party able to replace the
+entire build, source and every dependent digest can construct a new internally
+consistent build; consumers requiring authenticity must verify an external
+trusted anchor/signature outside this module.
 """
 from __future__ import annotations
 
@@ -443,9 +450,14 @@ def verify_provenance_chain_v08(build, *, require_stored_digest: bool = True) ->
     The v0.6 backend emits the MXBC before this gate runs; the gate is
     post-emission defense-in-depth, not a pre-emission check. It does not change
     the v0.6 compiler, bytecode encoding, VM, or frozen MXBC v2 contract.
-    Returns the deterministic chain digest. Set
-    ``require_stored_digest=False`` only for the pre-store check inside
-    compile_source_v08.
+    Returns the deterministic chain digest. The retained original source
+    is recompiled through the v0.6 source-to-CFG path and compared with the
+    emitted core, binding BRANCH/JUMP targets and CFG edges to source
+    semantics. Set ``require_stored_digest=False`` only for the pre-store
+    check inside compile_source_v08.
+
+    SHA-256 is an integrity mechanism, not an authenticity mechanism. No
+    trusted external anchor or signature is provided by this architecture.
     """
     from .bytecode_v2 import decode_mxbc_v2
     from .control_flow_v2 import verify_cfg
