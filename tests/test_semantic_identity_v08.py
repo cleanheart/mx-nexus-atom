@@ -533,8 +533,14 @@ class SemanticIdentityV08Tests(unittest.TestCase):
             ("fn main() -> Int { return 7 }", 7),
             ("fn main() -> Int { return 41+8 }", 49),
         )
-        actuals = {candidates[0][0]: 6, candidates[1][0]: 7, candidates[2][0]: 50}
-        oracles = {candidates[0][0]: 7, candidates[1][0]: 7, candidates[2][0]: 48}
+        actuals = {
+            ADD_41_7_SOURCE: 49,
+            candidates[0][0]: 6, candidates[1][0]: 7, candidates[2][0]: 50,
+        }
+        oracles = {
+            ADD_41_7_SOURCE: 48,
+            candidates[0][0]: 7, candidates[1][0]: 7, candidates[2][0]: 48,
+        }
         result = minimize_counterexample(
             original, candidates,
             evaluator=lambda source: actuals[source],
@@ -553,8 +559,8 @@ class SemanticIdentityV08Tests(unittest.TestCase):
             ("fn main() -> Int { return 0 + (7) }", 7),
             ("fn main() -> Int { return 7 + (0) }", 7),
         )
-        evaluator = lambda source: 8
-        oracle = lambda source: 8
+        evaluator = lambda source: 49 if source == ADD_41_7_SOURCE else 8
+        oracle = lambda source: 48 if source == ADD_41_7_SOURCE else 8
         first = minimize_counterexample(original, candidates, evaluator, oracle)
         second = minimize_counterexample(original, candidates, evaluator, oracle)
         self.assertEqual(first, second)
