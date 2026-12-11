@@ -1,0 +1,39 @@
+MX-ATOM V0.8 — M2/M5 MISSION SHA MANIFEST
+Repository: cleanheart/mx-nexus-atom
+Audit date: 2026-12-11
+
+PR #34 HEAD (initial verified state):
+83a01674781d8df09560dec6094857f7541df646
+
+Main SHA (rechecked before implementation):
+7f2d7894e438123684e755031c279aa95191b69a
+
+Frozen MXBC v2 contract blob SHA (rechecked before implementation):
+c01268d49cda864254cd70cc012f9d88e3df7fac
+
+PR #34 remained open/unmerged at initial verification.
+
+Repair branch:
+repair/m2-m5-v08-20261211
+mission/m2-m5-repair-20261211
+
+M2/M5 source commit:
+58f4e69ab7efffc200226c2880cb7109980d1c31
+
+Campaign source blob after syntax correction:
+edadfcf58f153c131f623c6e2d48fff60bac3ddb
+
+M2 tests blob:
+630996d5a4cfcbcab6344696c8193fd166d55bd1
+
+M5 verifier blob:
+00c6538d6aafa310c092dd93d21d1872df338991
+
+M5 tests blob:
+6e2198aa5faa9bbb0467221b54e583fff752986c
+
+Syntax/evidence record correction commit:
+474b7d76e0931b1b4e492548a403b48b341c4c4b
+
+CI tested SHA / run / job:
+PENDING
