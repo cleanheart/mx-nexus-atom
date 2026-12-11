@@ -510,6 +510,8 @@ This audit consists of the four required files:
 
 The files are on an isolated audit branch. The exact branch-head commit SHA and the CI run/job IDs for the audit commit are recorded in the final response after push/CI; a commit cannot embed its own SHA without changing itself, so this report does not self-reference the final SHA. The audit branch does not change PR #36, Main, Production, or the frozen Contract.
 
+Supporting reproduction scripts (not part of the four required deliverables): `reports/audits/repro33_recursion.py`, `repro33_chain.py`, `repro34_m2_same_delta_opcode.py`, `repro34_m5_cross_source.py`, `repro35_guard_not_wired.py`, `repro35_graph.py`, and `repro_m5_identity_gap.py`. They are deterministic scratch reproductions for the historical/current gaps and must be run from the relevant PR head worktree (or with `PYTHONPATH` pointing to it).
+
 ---
 
 ## 12. Limitations / unavailable evidence
