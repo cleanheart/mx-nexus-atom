@@ -53,10 +53,13 @@ from mx.semantic_identity_v08 import (
 )
 from mx.runtime_mxbc_v2 import run_mxbc_v2
 from mx.v08_property_campaign import (
+    CampaignOracleError,
+    independent_expected,
     make_failure_evidence,
     minimize_counterexample,
     run_campaign,
 )
+import mx.v08_property_campaign as v08_campaign
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -742,6 +745,103 @@ class ErrorAndCliContractTests(unittest.TestCase):
             self.assertNotIn("Traceback", process.stderr)
         finally:
             os.unlink(path)
+
+
+
+
+# ---------------------------------------------------------------------------
+# Direct independent-oracle coverage: calls, loops, limits and rejection
+# ---------------------------------------------------------------------------
+
+class IndependentOracleFunctionAndLoopTests(unittest.TestCase):
+    def test_arithmetic_expression(self):
+        self.assertEqual(independent_expected(
+            "fn main() -> Int { return 3 + 4 * 2 }"
+        ), 11)
+
+    def test_valid_function_call(self):
+        source = (
+            "fn inc(x: Int) -> Int { return x + 1 } "
+            "fn main() -> Int { return inc(4) }"
+        )
+        self.assertEqual(independent_expected(source), 5)
+
+    def test_multiple_nested_function_calls(self):
+        source = (
+            "fn inc(x: Int) -> Int { return x + 1 } "
+            "fn add(a: Int, b: Int) -> Int { return a + b } "
+            "fn main() -> Int { return add(inc(1), inc(add(2, 3))) }"
+        )
+        self.assertEqual(independent_expected(source), 7)
+
+    def test_function_call_wrong_argument_count_is_rejected(self):
+        source = (
+            "fn add(a: Int, b: Int) -> Int { return a + b } "
+            "fn main() -> Int { return add(1) }"
+        )
+        with self.assertRaisesRegex(CampaignOracleError, "wrong argument count"):
+            independent_expected(source)
+
+    def test_recursive_call_is_rejected_at_depth_limit(self):
+        source = (
+            "fn recur(x: Int) -> Int { return recur(x + 1) } "
+            "fn main() -> Int { return recur(0) }"
+        )
+        with self.assertRaisesRegex(CampaignOracleError, "call depth limit"):
+            independent_expected(source)
+
+    def test_while_loop_returns_correct_result(self):
+        source = (
+            "fn main() -> Int { let i: Int = 0; "
+            "while (i < 4) { i = i + 1; } return i; }"
+        )
+        self.assertEqual(independent_expected(source), 4)
+
+    def test_for_loop_returns_correct_result(self):
+        source = (
+            "fn main() -> Int { let total: Int = 0; "
+            "for (let i: Int = 0; i < 5; i = i + 1) { "
+            "total = total + i; } return total; }"
+        )
+        self.assertEqual(independent_expected(source), 10)
+
+    def test_nested_loops_share_bounded_loop_accounting(self):
+        source = (
+            "fn main() -> Int { let total: Int = 0; "
+            "for (let outer: Int = 0; outer < 2; outer = outer + 1) { "
+            "for (let inner: Int = 0; inner < 3; inner = inner + 1) { "
+            "total = total + 1; } } return total; }"
+        )
+        self.assertEqual(independent_expected(source), 6)
+
+    def test_loop_limit_exceeded_is_rejected(self):
+        source = "fn main() -> Int { let i: Int = 0; while (true) { i = i + 1; } return i; }"
+        with patch_oracle_loop_limit(2):
+            with self.assertRaisesRegex(CampaignOracleError, "loop limit exceeded"):
+                independent_expected(source)
+
+    def test_invalid_loop_condition_is_rejected(self):
+        source = "fn main() -> Int { while (1) { return 1; } return 0; }"
+        with self.assertRaisesRegex(CampaignOracleError, "while condition requires Bool"):
+            independent_expected(source)
+
+    def test_malformed_source_is_rejected(self):
+        with self.assertRaises(CampaignOracleError):
+            independent_expected("fn main() -> Int { return ( }")
+
+    def test_oracle_evaluator_replay_mismatch_rejects_minimization(self):
+        original = make_failure_evidence(ADD_SOURCE, ADD_EXPECTED, 49, 2026121201)
+        with self.assertRaisesRegex(ValueError, "actual result is not reproducible"):
+            minimize_counterexample(
+                original, (),
+                evaluator=lambda _source: 50,
+                oracle=independent_expected,
+            )
+
+
+def patch_oracle_loop_limit(limit):
+    from unittest.mock import patch
+    return patch.object(v08_campaign, "_MAX_ORACLE_LOOPS", limit)
 
 
 if __name__ == "__main__":
