@@ -194,8 +194,10 @@ def compile_source_v08(source: str, language: str = "en", entry: str | None = No
     components = enforce_recursion_policy_v08(identity.function_count, identity.call_edges)
     from .semantic_core_v06 import compile_source_v06
     build = compile_source_v06(source, language, entry)
-    return SemanticBuildV08(core_build=build, identity=identity,
-                            graph_components=tuple(components))
+    result = SemanticBuildV08(core_build=build, identity=identity,
+                              graph_components=tuple(components))
+    verify_provenance_chain_v08(result)
+    return result
 
 
 def execute_source_v08(source: str, language: str = "en", entry: str | None = None, args=()):
