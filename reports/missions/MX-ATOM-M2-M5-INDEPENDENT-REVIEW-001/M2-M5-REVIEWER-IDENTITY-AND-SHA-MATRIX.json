@@ -1,0 +1,88 @@
+{
+  "mission_id": "MX-ATOM-M2-M5-INDEPENDENT-REVIEW-001",
+  "repository": "cleanheart/mx-nexus-atom",
+  "pull_request": 36,
+  "frozen_review_head": "34a1c82804b51f501aa38c30cb566a2f52a2fd5d",
+  "prior_audited_head": "f36cade8e078010df7430e39f9adb374a6dc00f0",
+  "pr_base_sha": "0f8480e309cf039101b019483f678a9455980a23",
+  "reviewer_count_required": 4,
+  "actual_independent_reviewers": 0,
+  "review_freeze": {
+    "candidate_immutable": true,
+    "source_changes_during_review": 0,
+    "package_branch": "review/m2-m5-package-20261212",
+    "package_branch_based_on": "34a1c82804b51f501aa38c30cb566a2f52a2fd5d"
+  },
+  "reviewers": [
+    {
+      "slot": "A",
+      "role": "Semantic Integrity",
+      "identity": null,
+      "environment": null,
+      "reviewed_sha": null,
+      "status": "NOT_ASSIGNED_NO_REPORT",
+      "raw_report_path": "reports/missions/MX-ATOM-M2-M5-INDEPENDENT-REVIEW-001/raw-reports/REVIEWER-A-NOT-RECEIVED.md"
+    },
+    {
+      "slot": "B",
+      "role": "Adversarial Security",
+      "identity": null,
+      "environment": null,
+      "reviewed_sha": null,
+      "status": "NOT_ASSIGNED_NO_REPORT",
+      "raw_report_path": "reports/missions/MX-ATOM-M2-M5-INDEPENDENT-REVIEW-001/raw-reports/REVIEWER-B-NOT-RECEIVED.md"
+    },
+    {
+      "slot": "C",
+      "role": "Compiler Architecture",
+      "identity": null,
+      "environment": null,
+      "reviewed_sha": null,
+      "status": "NOT_ASSIGNED_NO_REPORT",
+      "raw_report_path": "reports/missions/MX-ATOM-M2-M5-INDEPENDENT-REVIEW-001/raw-reports/REVIEWER-C-NOT-RECEIVED.md"
+    },
+    {
+      "slot": "D",
+      "role": "Independent QA",
+      "identity": null,
+      "environment": null,
+      "reviewed_sha": null,
+      "status": "NOT_ASSIGNED_NO_REPORT",
+      "raw_report_path": "reports/missions/MX-ATOM-M2-M5-INDEPENDENT-REVIEW-001/raw-reports/REVIEWER-D-NOT-RECEIVED.md"
+    }
+  ],
+  "known_commits_since_prior_head": [
+    "11381b82d7ece89eb0bcd0633cd39620c7b1abb7",
+    "3a8d1d483549c1ad1a1cb2fb3c5949fe09767035",
+    "34a1c82804b51f501aa38c30cb566a2f52a2fd5d"
+  ],
+  "commits_since_prior_head_total": 5,
+  "missing_intermediate_commit_shas": "GitHub compare endpoint returned ahead_by=5 but the connector did not expose the individual commit objects; exact list available from compare URL in package.",
+  "ci": [
+    {
+      "event": "push",
+      "run_id": 48857994552,
+      "job_id": 150241267880,
+      "head_sha": "34a1c82804b51f501aa38c30cb566a2f52a2fd5d",
+      "conclusion": "success",
+      "url": "https://github.com/cleanheart/mx-nexus-atom/actions/runs/48857994552"
+    },
+    {
+      "event": "pull_request",
+      "run_id": 48858008182,
+      "job_id": 150241241762,
+      "head_sha": "34a1c82804b51f501aa38c30cb566a2f52a2fd5d",
+      "synthetic_merge_sha": "0519b623950394e50ef28313d17d6a5798dc7542",
+      "conclusion": "success",
+      "url": "https://github.com/cleanheart/mx-nexus-atom/actions/runs/48858008182"
+    }
+  ],
+  "protected_state": {
+    "main_sha": "7f2d7894e438123684e755031c279aa95191b69a",
+    "contract_blob_sha": "c01268d49cda864254cd70cc012f9d88e3df7fac",
+    "pr36_state": "OPEN_DRAFT_UNMERGED",
+    "production_branch": "NOT_FOUND_IN_BRANCH_SEARCH",
+    "writes_to_protected_state": 0,
+    "merge_performed": false
+  }
+}
