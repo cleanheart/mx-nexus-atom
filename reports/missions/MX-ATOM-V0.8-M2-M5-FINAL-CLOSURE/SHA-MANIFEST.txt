@@ -11,7 +11,7 @@ d8f3942ccc905e68a7b9a194c8e637a17bc105ba
 PUSH run #600 / ID 48795310296 / job 150018776486 / SUCCESS
 PULL_REQUEST run #601 / ID 48795319341 / job 150018806374 / SUCCESS
 
-Pre-reconciliation branch HEAD:
+Historical pre-reconciliation branch HEAD (not current):
 18bb9602ac62e713b17d1f5ef6f1ac13d337156c
 Base SHA:
 0f8480e309cf039101b019483f678a9455980a23
@@ -58,9 +58,25 @@ REPORT RECONCILIATION COMMITS
 146b741703d550502606bd71b36df62d41af403b  Reconciled FINAL-VERDICT.md against live GitHub evidence.
 The SHA-MANIFEST.md update is being committed as a separate report-only change; its commit SHA is recorded in PR #36's description after the update.
 
-FINAL REPORT-ONLY HEAD AND CI
-PENDING: the report-only commits change the branch HEAD. New Push and pull_request runs must be collected for the final report-only HEAD before declaring final exact-head CI PASS.
-The final report commit SHA and its run/job IDs are maintained in the PR #36 description as post-run evidence. Embedding a commit's own resulting SHA and CI run IDs into that same commit is self-referential: adding those values changes the commit SHA and requires new CI runs. Do not mislabel predecessor CI as CI for the report commit.
+REPORT SNAPSHOT HEAD AND CI
+Report snapshot HEAD: 5a4753f2e8309f6721f7c69f3cbd476d8ea747a5
+PUSH run #614 / ID 48798729369 / job 150031085156 / SUCCESS
+Event: push; head_sha: 5a4753f2e8309f6721f7c69f3cbd476d8ea747a5
+
+PULL_REQUEST run #615 / ID 48798740321 / job 150031191299 / SUCCESS
+Event: pull_request
+Actual PR head / pull_request.head.sha: 5a4753f2e8309f6721f7c69f3cbd476d8ea747a5
+Synthetic merge SHA / GITHUB_SHA: 12bf746202fedfc71c0b1e79552ea46c285f4386
+The actual PR head matches the report snapshot exactly. The synthetic merge SHA is distinct and is not the branch HEAD.
+
+ADDITIONAL PUSH #616 — SEPARATE BRANCH
+Run ID 48798918482 / job 150031362237 / SUCCESS
+Event: push
+Branch: mission/atom-v08-source-to-mxbc-provenance-20261212
+Tested commit SHA: 5a4753f2e8309f6721f7c69f3cbd476d8ea747a5
+This run is an additional push validation of the same commit on the separately prepared next-mission branch. It is not a PR #36 event. No next-mission implementation was started and its prepared specification branch was not changed by this correction.
+
+The above three runs validate the report snapshot SHA only. They do not validate the subsequent report-correction commit. That commit's exact SHA and its own Push/PR run and job IDs are recorded in the PR #36 description after those runs complete; a commit cannot embed its own resulting SHA and post-commit CI IDs without changing itself and triggering another run.
 
 PROTECTED STATE AUDIT
 Main ref resolved live to:
@@ -91,6 +107,6 @@ The roadmap identifies the complete Source Span -> AST Node -> Semantic Entity -
 FINAL STATUS
 M2/M5 implementation and historical regression evidence: PASS.
 Pre-reconciliation exact-head CI and PR-head provenance: PASS.
-Report-only final HEAD exact CI: PENDING.
-Merge readiness: NOT READY — BLOCKED pending final report-only exact-head CI and PR evidence update.
+Report snapshot exact-head Push #614 and PR #615 CI: PASS; additional same-SHA Push #616 on the separate next-mission branch: PASS.
+Merge readiness: NOT READY — BLOCKED because required-check/ruleset enforcement and external deployment/production controls remain NOT VERIFIED.
 No merge authorization is granted.

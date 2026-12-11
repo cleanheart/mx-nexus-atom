@@ -2,7 +2,7 @@
 
 **Mission result:** M2/M5 corrective implementation, direct Oracle verification, full regression and live CI provenance were rechecked.  
 **Historical tested implementation SHA:** `d8f3942ccc905e68a7b9a194c8e637a17bc105ba`  
-**Pre-reconciliation branch HEAD:** `18bb9602ac62e713b17d1f5ef6f1ac13d337156c`  
+**Historical pre-report-reconciliation branch HEAD:** `18bb9602ac62e713b17d1f5ef6f1ac13d337156c`  
 **Base branch:** `mission/atom-v0-7-core-001`  
 **Base SHA:** `0f8480e309cf039101b019483f678a9455980a23`  
 **PR:** #36 — Open / Draft / Unmerged at live audit.
@@ -17,9 +17,9 @@ The implementation/test SHA `d8f3942ccc905e68a7b9a194c8e637a17bc105ba` was teste
 
 These are historical implementation evidence, not the final branch-head CI.
 
-### Pre-reconciliation branch HEAD and exact-head CI
+### Historical pre-reconciliation branch HEAD and its exact-head CI
 
-Live GitHub confirmed branch HEAD `18bb9602ac62e713b17d1f5ef6f1ac13d337156c`, PR base SHA `0f8480e309cf039101b019483f678a9455980a23`, and these exact-head runs:
+At that earlier point in the chronology, GitHub confirmed branch HEAD `18bb9602ac62e713b17d1f5ef6f1ac13d337156c`, PR base SHA `0f8480e309cf039101b019483f678a9455980a23`, and these exact-head runs:
 - Push run #610 / ID `48796374126` / job `150022496683` — SUCCESS.
 - Pull-request run #611 / ID `48796383110` / job `150022527182` — SUCCESS.
 
@@ -59,9 +59,9 @@ The PR head provenance matches the pre-reconciliation branch HEAD. The synthetic
 
 ## Current PR and scope audit
 
-Live GitHub reports:
+At the report snapshot HEAD `5a4753f2e8309f6721f7c69f3cbd476d8ea747a5`, live GitHub reports:
 - PR #36 state: OPEN; draft: true; merged: false.
-- PR head: `18bb9602ac62e713b17d1f5ef6f1ac13d337156c`.
+- Current PR head: `5a4753f2e8309f6721f7c69f3cbd476d8ea747a5`. The older `18bb9602ac62e713b17d1f5ef6f1ac13d337156c` is historical only.
 - PR base: `0f8480e309cf039101b019483f678a9455980a23`.
 - GitHub mergeability at audit: `mergeable = true`.
 - No issue comments, review submissions or inline review threads were returned by the queried GitHub endpoints.
@@ -73,13 +73,23 @@ Live GitHub reports:
 
 The mission made no Main, Production or Contract writes; no force push, rebase, release, deployment, merge, auto-merge or merge-queue action was performed. Repository ruleset/branch-protection enforcement and any external deployment system were not independently inspectable through the available evidence: **NOT VERIFIED**.
 
+## Report-snapshot CI evidence and report-correction boundary
+
+**Report snapshot HEAD:** `5a4753f2e8309f6721f7c69f3cbd476d8ea747a5`.
+
+- Push #614 / run ID `48798729369` / job `150031085156` — SUCCESS; event `push`; `head_sha` exactly `5a4753f2e8309f6721f7c69f3cbd476d8ea747a5`.
+- PR #615 / run ID `48798740321` / job `150031191299` — SUCCESS; event `pull_request`; actual PR head `5a4753f2e8309f6721f7c69f3cbd476d8ea747a5`; synthetic merge SHA `12bf746202fedfc71c0b1e79552ea46c285f4386`.
+- Additional Push #616 / run ID `48798918482` / job `150031362237` — SUCCESS; event `push`; branch `mission/atom-v08-source-to-mxbc-provenance-20261212`; tested the same commit SHA `5a4753f2e8309f6721f7c69f3cbd476d8ea747a5`. This is a separate next-mission-branch push, not a PR #36 run and not implementation work.
+
+These runs validate the report snapshot, not any later report-correction commit.
+
 ## Report-only reconciliation scope
 
 This report reconciliation updates only:
 - `reports/missions/MX-ATOM-V0.8-M2-M5-FINAL-CLOSURE/FINAL-VERDICT.md`
 - `reports/missions/MX-ATOM-V0.8-M2-M5-FINAL-CLOSURE/SHA-MANIFEST.txt`
 
-The exact report-reconciliation commit SHA(s), final branch HEAD, and CI run/job IDs triggered by the final report commit are recorded in the PR #36 description after those runs complete. They cannot be embedded as a self-contained CI attestation inside the very same commit whose SHA and run IDs they identify: changing a report to add its own post-commit run IDs necessarily creates a different commit and requires new runs. The PR description therefore serves as the post-run external evidence index; historical and final CI are explicitly distinguished.
+The report snapshot at `5a4753f2e8309f6721f7c69f3cbd476d8ea747a5` is covered by Push #614 and PR #615 below. The subsequent report-correction commit's own SHA and CI run/job IDs must be recorded in the PR #36 description after those runs complete. They cannot be embedded as a self-contained CI attestation inside the very same commit whose SHA and run IDs they identify: changing a report to add its own post-commit run IDs necessarily creates a different commit and requires new runs. The PR description therefore serves as the post-run external evidence index; historical and final CI are explicitly distinguished.
 
 ## Known limitations
 
@@ -96,21 +106,23 @@ The exact report-reconciliation commit SHA(s), final branch HEAD, and CI run/job
 - [x] M2 adversarial PASS.
 - [x] M5 provenance PASS.
 - [x] Full repository suite PASS (831/831).
-- [x] Pre-reconciliation exact-head Push CI PASS (run #610).
-- [x] Pre-reconciliation exact-head PR CI PASS (run #611).
+- [x] Historical pre-reconciliation exact-head Push CI PASS (run #610).
+- [x] Historical pre-reconciliation exact-head PR CI PASS (run #611).
+- [x] Report-snapshot exact-head Push #614 and PR #615 PASS.
 - [x] PR head provenance matches the pre-reconciliation branch HEAD.
 - [x] Report content reconciles historical implementation SHA vs pre-reconciliation final-head evidence.
 - [x] Main/Production/Contract write protection observed for this mission.
 - [x] PR #36 Open and Unmerged at live audit.
 - [x] No unresolved review threads or submitted reviews were returned.
 - [x] GitHub reports mergeable=true at live audit.
-- [ ] Exact-head Push and PR CI for the new report-only reconciliation HEAD — **PENDING until new runs complete**.
-- [ ] Final report commit SHA and its exact-head CI IDs — **PENDING until commit and runs complete**.
+- [x] Report-snapshot exact-head Push CI PASS (run #614 / job `150031085156`).
+- [x] Report-snapshot exact-head PR CI PASS (run #615 / job `150031191299`).
+- [x] Additional Push #616 / job `150031362237` SUCCESS on the separately prepared next-mission branch at the same commit SHA; it is not a PR #36 event and is not counted as PR #36 CI.
 - [ ] Branch protection/ruleset enforcement — **NOT VERIFIED**.
 - [ ] External deployment/production controls — **NOT VERIFIED**.
 
 ## Verdict
 
-**NOT READY — BLOCKED pending exact-head CI for the report-only reconciliation commit and final report/PR evidence index.**
+**NOT READY — BLOCKED** because required-check/ruleset enforcement and external deployment controls remain NOT VERIFIED. Report-snapshot exact-head CI is PASS; merge authorization remains with the Project Owner.
 
 Do not merge, enable auto-merge or enqueue this PR. Merge authorization remains exclusively with the Project Owner.
