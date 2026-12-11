@@ -1,0 +1,48 @@
+MX-ATOM V0.8 — M2/M5 MISSION SHA MANIFEST
+Repository: cleanheart/mx-nexus-atom
+Audit date: 2026-12-11
+
+INITIAL LIVE STATE
+PR #34 HEAD: 83a01674781d8df09560dec6094857f7541df646
+PR #34 RECORDED BASE: 03577720d11786bdb8a5cc56ad83c23bbb2b4692
+MAIN SHA: 7f2d7894e438123684e755031c279aa95191b69a
+FROZEN MXBC V2 CONTRACT BLOB: c01268d49cda864254cd70cc012f9d88e3df7fac
+PR #34 STATE: OPEN / UNMERGED
+PR #35 MERGE SHA: adfd12c0fc1ffa693622b7dd8344c94adfef2785
+
+BRANCHES
+repair/m2-m5-v08-20261211
+mission/m2-m5-repair-20261211
+
+IMPLEMENTATION COMMITS
+No-op commit from initial branch API sequence: c125a7418d222fff5940c4c959117add95b60859
+M2/M5 source + tests commit: 58f4e69ab7efffc200226c2880cb7109980d1c31
+Campaign evidence newline correction: 474b7d76e0931b1b4e492548a403b48b341c4c4b
+Mission report bundle commit: 8c66d5729d9042ee2939cf16f35d59c3cc6b8551
+M2 focused CI workflow step commit: fe6fbafb4234d86f74dda790c978c2a54a4bf537
+M2 production compiler/VM injected-defect test commit: 93e924d851c1bffe9a402b602d61f4dfff8c87d4
+
+SOURCE BLOBS AT TESTED SHA
+mx/v08_property_campaign.py: edadfcf58f153c131f623c6e2d48fff60bac3ddb
+tests/test_semantic_identity_v08.py: f7c661343eb7a6a7b4420a93112a58ac0fa09865
+mx/semantic_identity_v08.py: 00c6538d6aafa310c092dd93d21d1872df338991
+tests/test_provenance_chain_v08.py: 6e2198aa5faa9bbb0467221b54e583fff752986c
+.github/workflows/atom-compiler-ci.yml: 270044b3ec003c4497871ec07ec60b3c7b9ba3b0
+
+FINAL CI EVIDENCE
+Run number: 552
+Run ID: 48743702440
+Job ID: 149841969453
+Event: push
+Exact tested SHA: 93e924d851c1bffe9a402b602d61f4dfff8c87d4
+Conclusion: SUCCESS
+
+PROPERTY CAMPAIGN ARTIFACT
+ID: 16499907177
+SHA-256 (GitHub-reported): 324b7e7870ac9388bdab3f148d4310ccaa07c030deab0b9d124041bbddc5840d
+
+SAFETY
+Main, Production and frozen contract were not modified.
+PR #34 was not modified or merged.
+PR #35 history was not modified.
+No rebase, force push, release or deploy.
