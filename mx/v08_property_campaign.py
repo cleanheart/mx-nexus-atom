@@ -576,6 +576,25 @@ def minimize_counterexample(original_failure, candidates, evaluator=None, oracle
                 "original construct identity does not match identity recomputed from source"
             )
 
+    claimed_signature = _failure_signature(
+        original_failure.expected_result, original_failure.actual_result
+    )
+    if original_failure.failure_signature != claimed_signature:
+        original_record = _failure_record(
+            original_failure.input_program, original_failure.expected_result,
+            original_failure.actual_result, claimed_signature,
+            construct_identity=original_identity,
+        )
+        original_record["seed"] = original_failure.seed
+        original_record["generator_version"] = original_failure.generator_version
+        return {
+            "status": "NO_REDUCTION",
+            "original_failure": original_record,
+            "minimized_failure": None,
+            "reproducible": False,
+            "candidate_rejections": [("original", "forged_signature")],
+        }
+
     try:
         original_expected = oracle(original_failure.input_program)
         original_actual = evaluator(original_failure.input_program)
