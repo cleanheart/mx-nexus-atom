@@ -227,6 +227,19 @@ def verify_provenance_chain_v08(build) -> str:
 
     core = getattr(build, "core_build", build)
     try:
+        # Authenticate the exact artifact bytes before downstream provenance
+        # decoding or acceptance checks.
+        mxbc = core.mxbc
+        if type(mxbc) is not bytes:
+            raise SemanticIdentityError("missing or malformed MXBC bytes")
+        artifact_digest = core.artifact_digest
+        if (type(artifact_digest) is not str or len(artifact_digest) != 64
+                or any(character not in "0123456789abcdef" for character in artifact_digest)):
+            raise SemanticIdentityError("malformed artifact digest")
+        mxbc_sha256 = hashlib.sha256(mxbc).hexdigest()
+        if mxbc_sha256 != artifact_digest:
+            raise SemanticIdentityError("MXBC artifact digest mismatch")
+
         model = core.semantic_model
         typed_ir = core.typed_ir
         nodes = model["nodes"]
@@ -333,7 +346,7 @@ def verify_provenance_chain_v08(build) -> str:
             "provenance_digest": core.provenance_digest,
             "source_map_digest": core.source_map_digest,
             "artifact_digest": core.artifact_digest,
-            "mxbc_sha256": hashlib.sha256(core.mxbc).hexdigest(),
+            "mxbc_sha256": mxbc_sha256,
             "instruction_count": len(expected),
         }
         return _chain_digest("ATOM.PROVENANCE.CHAIN.V08:", chain_record)

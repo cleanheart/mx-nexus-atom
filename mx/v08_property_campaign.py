@@ -36,7 +36,7 @@ RECORD_FIELDS = (
     "expected_result", "actual_result", "vm_output", "reference_output",
     "status", "canonical_semantic_digest", "canonical_bytes_sha256",
     "canonical_bytes_length", "provenance_digest", "mxbc_sha256",
-    "determinism", "minimized_counterexample",
+    "determinism", "minimized_counterexample", "failure_evidence",
 )
 
 
@@ -59,36 +59,116 @@ def _compile_and_run(source):
     return build, actual
 
 
-def minimize_counterexample(value, delta, reference_offset=0):
-    """Reduce a failing case to a smaller reproducible case.
-
-    The reduction order is fixed and deterministic. The returned dictionary
-    describes the smallest candidate that still reproduces the mismatch, so a
-    failure can be replayed from the artifact alone. Returns None when no
-    candidate reproduces the mismatch.
-    """
-    from .runtime_mxbc_v2 import run_mxbc_v2
-    candidates = (
-        (f"fn main() -> Int {{ return {value} }}", value),
-        (f"fn main() -> Int {{ return {delta} }}", delta),
-        (f"fn main() -> Int {{ return 0 + ({delta}) }}", delta),
+def _failure_signature(expected, actual):
+    """Return a stable identity for a mismatch; return None for no failure."""
+    if type(expected) is type(actual) and expected == actual:
+        return None
+    if type(expected) is int and type(actual) is int:
+        return ("INT_RESULT_MISMATCH", actual - expected)
+    return (
+        "VALUE_MISMATCH", type(expected).__name__, type(actual).__name__,
+        repr(expected), repr(actual),
     )
-    for source, expected in candidates:
-        try:
-            build = compile_source_v08(source, "en")
-        except Exception:
-            continue
-        actual = run_mxbc_v2(build.core_build.mxbc)["value"]
-        if actual != expected + reference_offset:
-            return {
-                "source": source,
-                "expected_result": expected,
-                "actual_result": actual,
-                "reference_offset": reference_offset,
-                "reproducible": True,
-            }
-    return None
 
+
+@dataclass(frozen=True)
+class FailureEvidence:
+    """Immutable snapshot of the exact original campaign failure."""
+    input_program: str
+    expected_result: object
+    actual_result: object
+    failure_signature: tuple
+    seed: int
+    generator_version: str
+
+
+def make_failure_evidence(source, expected, actual, seed):
+    signature = _failure_signature(expected, actual)
+    if signature is None:
+        raise ValueError("cannot minimize a case without an original failure")
+    return FailureEvidence(source, expected, actual, signature, seed, GENERATOR_VERSION)
+
+
+def _evaluate_candidate(source):
+    """Evaluate a candidate through the production V0.8 compiler and VM."""
+    _build, actual = _compile_and_run(source)
+    return actual
+
+
+def _failure_record(source, expected, actual, signature):
+    return {
+        "input_program": source,
+        "expected_result": expected,
+        "actual_result": actual,
+        "failure_signature": list(signature),
+    }
+
+
+def minimize_counterexample(original_failure, candidates, evaluator=_evaluate_candidate):
+    """Accept only smaller candidates that reproduce the original failure.
+
+    candidates is an iterable of (source, oracle_expected_result) pairs.
+    The original evidence is frozen and copied unchanged to the result.
+    """
+    from .semantic_identity_v08 import SemanticIdentityError
+
+    if not isinstance(original_failure, FailureEvidence):
+        raise TypeError("original_failure must be FailureEvidence")
+    if not callable(evaluator):
+        raise TypeError("evaluator must be callable")
+    if type(original_failure.input_program) is not str or not original_failure.input_program.strip():
+        raise ValueError("original failing input must not be empty")
+    if not original_failure.failure_signature:
+        raise ValueError("original failure signature must not be empty")
+
+    original_record = _failure_record(
+        original_failure.input_program, original_failure.expected_result,
+        original_failure.actual_result, original_failure.failure_signature,
+    )
+    original_record["seed"] = original_failure.seed
+    original_record["generator_version"] = original_failure.generator_version
+
+    reproducing = []
+    for candidate in candidates:
+        if not isinstance(candidate, (tuple, list)) or len(candidate) != 2:
+            continue
+        source, expected = candidate
+        if type(source) is not str or not source.strip():
+            continue
+        if len(source) >= len(original_failure.input_program):
+            continue
+        try:
+            actual = evaluator(source)
+        except SemanticIdentityError:
+            continue
+        signature = _failure_signature(expected, actual)
+        if signature == original_failure.failure_signature:
+            reproducing.append((len(source), source, expected, signature))
+
+    if not reproducing:
+        return {
+            "status": "NO_REDUCTION", "original_failure": original_record,
+            "minimized_failure": None, "reproducible": False,
+        }
+
+    _size, source, expected, _signature = min(
+        reproducing, key=lambda item: (item[0], item[1])
+    )
+    # Replay the selected final candidate; the first evaluation is not enough.
+    final_actual = evaluator(source)
+    final_signature = _failure_signature(expected, final_actual)
+    if final_signature != original_failure.failure_signature:
+        return {
+            "status": "NO_REDUCTION", "original_failure": original_record,
+            "minimized_failure": None, "reproducible": False,
+        }
+    return {
+        "status": "REDUCED", "original_failure": original_record,
+        "minimized_failure": _failure_record(
+            source, expected, final_actual, final_signature,
+        ),
+        "reproducible": True,
+    }
 
 @dataclass(frozen=True)
 class CampaignResult:
@@ -111,8 +191,22 @@ def run_campaign(count=DEFAULT_COUNT, seed=CAMPAIGN_SEED, write_artifact=True,
         bytecode_stable = build.core_build.mxbc == second.core_build.mxbc
         status = "PASS" if actual == expected else "FAIL"
         counterexample = None
+        failure_evidence = None
         if status == "FAIL":
-            counterexample = minimize_counterexample(value, delta)
+            original_failure = make_failure_evidence(source, expected, actual, case_seed)
+            candidate_sources = (
+                (f"fn main() -> Int {{ return {value} }}", value),
+                (f"fn main() -> Int {{ return {delta} }}", delta),
+                (f"fn main() -> Int {{ return 0 + ({delta}) }}", delta),
+            )
+            counterexample = minimize_counterexample(
+                original_failure, candidate_sources, evaluator=_evaluate_candidate,
+            )
+            failure_evidence = {
+                "original": counterexample["original_failure"],
+                "minimized": counterexample["minimized_failure"],
+                "minimization_status": counterexample["status"],
+            }
             failures.append(case_seed)
         records.append({
             "seed": case_seed,
@@ -135,7 +229,7 @@ def run_campaign(count=DEFAULT_COUNT, seed=CAMPAIGN_SEED, write_artifact=True,
                 "bytecode_stable": bytecode_stable,
                 "vm_output_stable": actual == second_actual,
             },
-            "minimized_counterexample": counterexample,
+            "minimized_counterexample": counterexample,\n            "failure_evidence": failure_evidence,
         })
     if write_artifact:
         write_artifact_file(records, artifact_path)

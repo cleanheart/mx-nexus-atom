@@ -116,11 +116,66 @@ class SemanticIdentityV08Tests(unittest.TestCase):
                          [item["canonical_semantic_digest"] for item in second.records])
         self.assertEqual([item["mxbc_sha256"] for item in first.records],
                          [item["mxbc_sha256"] for item in second.records])
-        minimized = minimize_counterexample(41, 7, reference_offset=1)
-        self.assertIsNotNone(minimized)
-        self.assertTrue(minimized["reproducible"])
-        self.assertNotEqual(minimized["actual_result"],
-                            minimized["expected_result"] + minimized["reference_offset"])
+        from mx.v08_property_campaign import (
+            make_failure_evidence, minimize_counterexample,
+        )
+        original = make_failure_evidence(
+            "fn main() -> Int { return 41 + (7) }", 48, 49, 12,
+        )
+        values = {
+            "fn main() -> Int { return 0 + (7) }": 8,
+            "fn main() -> Int { return 7 }": 7,
+            "fn main() -> Int { return 0 + (8) }": 7,
+        }
+        calls = []
+        def evaluator(source):
+            calls.append(source)
+            return values[source]
+        candidates = tuple((source, 7) for source in values)
+        minimized = minimize_counterexample(original, candidates, evaluator)
+        self.assertEqual(minimized["status"], "REDUCED")
+        self.assertEqual(minimized["original_failure"]["expected_result"], 48)
+        self.assertEqual(minimized["original_failure"]["actual_result"], 49)
+        self.assertEqual(minimized["minimized_failure"]["failure_signature"],
+                         ["INT_RESULT_MISMATCH", 1])
+        self.assertEqual(minimized["minimized_failure"]["input_program"],
+                         "fn main() -> Int { return 0 + (7) }")
+        self.assertEqual(calls.count("fn main() -> Int { return 0 + (7) }"), 2)
+
+    def test_minimizer_rejects_different_failure_and_no_failure(self):
+        from mx.v08_property_campaign import make_failure_evidence, minimize_counterexample
+        original = make_failure_evidence("fn main() -> Int { return 41 + (7) }", 48, 49, 1)
+        candidates = (
+            ("fn main() -> Int { return 0 + (7) }", 7),
+            ("fn main() -> Int { return 7 }", 7),
+        )
+        actuals = {candidates[0][0]: 6, candidates[1][0]: 7}
+        result = minimize_counterexample(original, candidates, lambda source: actuals[source])
+        self.assertEqual(result["status"], "NO_REDUCTION")
+        self.assertIsNone(result["minimized_failure"])
+        self.assertEqual(result["original_failure"]["failure_signature"],
+                         ["INT_RESULT_MISMATCH", 1])
+
+    def test_minimizer_is_deterministic_and_handles_empty_candidates(self):
+        from mx.v08_property_campaign import make_failure_evidence, minimize_counterexample
+        original = make_failure_evidence("fn main() -> Int { return 41 + (7) }", 48, 49, 1)
+        candidates = (
+            ("fn main() -> Int { return 0 + (7) }", 7),
+            ("fn main() -> Int { return 7 + (0) }", 7),
+        )
+        evaluator = lambda source: 8
+        first = minimize_counterexample(original, candidates, evaluator)
+        second = minimize_counterexample(original, candidates, evaluator)
+        self.assertEqual(first, second)
+        empty = minimize_counterexample(original, (("", 0),), evaluator)
+        self.assertEqual(empty["status"], "NO_REDUCTION")
+
+    def test_original_failure_evidence_is_immutable(self):
+        from dataclasses import FrozenInstanceError
+        from mx.v08_property_campaign import make_failure_evidence
+        original = make_failure_evidence("fn main() -> Int { return 41 + (7) }", 48, 49, 1)
+        with self.assertRaises(FrozenInstanceError):
+            original.actual_result = 50
 
 
     def test_semantic_call_edges_match_cfg_and_decoded_mxbc_calls(self):
