@@ -204,3 +204,138 @@ def execute_source_v08(source: str, language: str = "en", entry: str | None = No
     build = compile_source_v08(source, language, entry)
     result = run_mxbc_v2(build.core_build.mxbc, args=args)
     return build, result
+
+
+def _chain_digest(prefix: str, value) -> str:
+    import json
+    payload = json.dumps(value, ensure_ascii=False, sort_keys=True,
+                         separators=(",", ":"), allow_nan=False).encode("utf-8")
+    return prefix + hashlib.sha256(payload).hexdigest()
+
+
+def verify_provenance_chain_v08(build) -> str:
+    """Verify Source→AST→Semantic→Typed-IR→CFG→MXBC links for one v0.8 build.
+
+    This is an additive audit gate. It does not change the v0.6 compiler,
+    bytecode encoding, VM, or frozen MXBC v2 contract. Any mismatch fails
+    closed with SemanticIdentityError. Returns a deterministic chain digest.
+    """
+    from .bytecode_v2 import decode_mxbc_v2
+    from .control_flow_v2 import verify_cfg
+
+    core = getattr(build, "core_build", build)
+    try:
+        model = core.semantic_model
+        typed_ir = core.typed_ir
+        nodes = model["nodes"]
+        functions = model["functions"]
+        types = model["types"]
+        provenance = tuple(core.provenance)
+        source_map = tuple(core.source_map)
+        if core.verification != "MXBC_V2_VERIFIED":
+            raise SemanticIdentityError("MXBC artifact is not verified")
+        if type(model) is not dict or type(typed_ir) is not dict:
+            raise SemanticIdentityError("missing semantic or typed-IR metadata")
+        if typed_ir.get("schema") != "ATOM-TYPED-IR-0.6":
+            raise SemanticIdentityError("typed-IR schema mismatch")
+        if typed_ir.get("semantic_digest") != core.semantic_digest:
+            raise SemanticIdentityError("typed-IR semantic digest mismatch")
+        if typed_ir.get("functions") != functions or typed_ir.get("types") != types:
+            raise SemanticIdentityError("typed-IR entities differ from semantic model")
+        if _chain_digest("ATOM.SEM.V06:", model) != core.semantic_digest:
+            raise SemanticIdentityError("semantic model digest mismatch")
+        if _chain_digest("ATOM.TYPED.IR.V06:", typed_ir) != core.typed_ir_digest:
+            raise SemanticIdentityError("typed-IR digest mismatch")
+
+        node_ids = [item["node_id"] for item in nodes]
+        if any(type(node_id) is not str or not node_id for node_id in node_ids):
+            raise SemanticIdentityError("invalid AST node identity")
+        if len(set(node_ids)) != len(node_ids):
+            raise SemanticIdentityError("duplicate AST node identity")
+        node_id_set = set(node_ids)
+        span_by_node = {}
+        for item in provenance:
+            if "node_id" not in item:
+                continue
+            node_id = item["node_id"]
+            if node_id not in node_id_set or node_id in span_by_node:
+                raise SemanticIdentityError("orphan or duplicate AST provenance record")
+            span_by_node[node_id] = item.get("span")
+        if set(span_by_node) != node_id_set:
+            raise SemanticIdentityError("AST node is missing source provenance")
+        if model.get("program_node_id") not in node_id_set:
+            raise SemanticIdentityError("program root has no AST identity")
+        provenance_payload = {
+            "source_sha256": core.source_sha256,
+            "language": core.language,
+            "locations": list(provenance),
+        }
+        if _chain_digest("ATOM.PROVENANCE.V06:", provenance_payload) != core.provenance_digest:
+            raise SemanticIdentityError("source provenance digest mismatch")
+
+        decoded, _debug = decode_mxbc_v2(core.mxbc)
+        if not verify_cfg(decoded):
+            raise SemanticIdentityError("decoded CFG verification failed")
+        if decoded != core.verified_cfg:
+            raise SemanticIdentityError("verified CFG differs from decoded MXBC")
+        if len(functions) != len(decoded.functions):
+            raise SemanticIdentityError("semantic/CFG function cardinality mismatch")
+
+        expected = []
+        global_index = 0
+        for function_index, function in enumerate(decoded.functions):
+            function_id = functions[function_index]["function_id"]
+            for block in sorted(function.blocks, key=lambda item: item.block_id):
+                instructions = list(block.instructions) + [block.terminator]
+                for instruction_index, instruction in enumerate(instructions):
+                    expected.append((function_index, function_id, block.block_id,
+                                     instruction_index,
+                                     instruction_index == len(block.instructions),
+                                     global_index, instruction.opcode))
+                    global_index += 1
+        if len(source_map) != len(expected):
+            raise SemanticIdentityError("source-map/MXBC instruction cardinality mismatch")
+        seen_mxbc = set()
+        normalized_entries = []
+        for mapping, wanted in zip(source_map, expected):
+            if type(mapping) is not dict:
+                raise SemanticIdentityError("malformed source-map entry")
+            (function_index, function_id, block_id, instruction_index,
+             is_terminator, mxbc_index, opcode) = wanted
+            actual = (mapping.get("function_index"), mapping.get("function_id"),
+                      mapping.get("block_id"), mapping.get("instruction_index"),
+                      mapping.get("is_terminator"), mapping.get("mxbc_instruction_index"),
+                      mapping.get("opcode"))
+            if actual != wanted:
+                raise SemanticIdentityError("source-map location/opcode does not match MXBC")
+            if mxbc_index in seen_mxbc:
+                raise SemanticIdentityError("duplicate MXBC instruction provenance")
+            seen_mxbc.add(mxbc_index)
+            node_id = mapping.get("node_id")
+            if node_id not in node_id_set:
+                raise SemanticIdentityError("source-map node is absent from AST")
+            if mapping.get("source_span") != span_by_node[node_id]:
+                raise SemanticIdentityError("source-map span does not match AST provenance")
+            normalized_entries.append(mapping)
+        source_map_payload = {
+            "source_sha256": core.source_sha256,
+            "artifact_digest": core.artifact_digest,
+            "entries": normalized_entries,
+        }
+        if _chain_digest("ATOM.CFG.SOURCE.MAP.V06:", source_map_payload) != core.source_map_digest:
+            raise SemanticIdentityError("source-map digest mismatch")
+        chain_record = {
+            "source_sha256": core.source_sha256,
+            "semantic_digest": core.semantic_digest,
+            "typed_ir_digest": core.typed_ir_digest,
+            "provenance_digest": core.provenance_digest,
+            "source_map_digest": core.source_map_digest,
+            "artifact_digest": core.artifact_digest,
+            "mxbc_sha256": hashlib.sha256(core.mxbc).hexdigest(),
+            "instruction_count": len(expected),
+        }
+        return _chain_digest("ATOM.PROVENANCE.CHAIN.V08:", chain_record)
+    except SemanticIdentityError:
+        raise
+    except Exception as exc:
+        raise SemanticIdentityError(f"provenance chain validation failed: {exc}") from exc
