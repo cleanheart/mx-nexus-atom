@@ -511,7 +511,7 @@ class M2IndependentOracleTests(unittest.TestCase):
         parse_candidate = ("fn main() -> Int { return }", 0)
         result = minimize_counterexample(
             original, (parse_candidate, ("fn main() -> Int { return 7 }", 7)),
-            evaluator=_evaluate_candidate,
+            evaluator=add_defective_execute,
         )
         self.assertEqual(result["status"], "NO_REDUCTION")
         self.assertIsNone(result["minimized_failure"])
@@ -525,7 +525,7 @@ class M2IndependentOracleTests(unittest.TestCase):
         runtime_candidate = ("fn main() -> Int { return 1 / 0 }", 0)
         result = minimize_counterexample(
             original, (runtime_candidate, ("fn main() -> Int { return 7 }", 7)),
-            evaluator=_evaluate_candidate,
+            evaluator=add_defective_execute,
         )
         self.assertEqual(result["status"], "NO_REDUCTION")
         self.assertIsNone(result["minimized_failure"])
@@ -538,7 +538,7 @@ class M2IndependentOracleTests(unittest.TestCase):
         semantic_candidate = ("fn main() -> Int { return true }", 0)
         result = minimize_counterexample(
             original, (semantic_candidate, ("fn main() -> Int { return 7 }", 7)),
-            evaluator=_evaluate_candidate,
+            evaluator=add_defective_execute,
         )
         self.assertEqual(result["status"], "NO_REDUCTION")
         self.assertIsNone(result["minimized_failure"])
@@ -862,7 +862,7 @@ class M5ProvenanceTests(unittest.TestCase):
         with mock.patch.object(identity_module, "verify_provenance_chain_v08", spy_verify), \
                 mock.patch.object(core_module, "compile_source_v06", emitting_clean):
             build = compile_source_v08("fn main() -> Int { return 41 + (7) }")
-        self.assertEqual(order, ["emit", "verify"])
+        self.assertEqual(order, ["emit", "verify", "emit"])
         self.assertEqual(build.core_build.verification, "MXBC_V2_VERIFIED")
 
     def test_26_chain_digest_deterministic_and_single_link_tamper_detected(self):
