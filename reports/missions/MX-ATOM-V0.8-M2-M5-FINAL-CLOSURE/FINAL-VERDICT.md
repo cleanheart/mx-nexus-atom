@@ -1,83 +1,116 @@
-# MX-ATOM V0.8 — M2/M5 Final Verdict
+# MX-ATOM V0.8 — M2/M5 Final Verdict & Evidence Reconciliation
 
-**Mission result:** M2/M5 corrective implementation, direct Oracle verification and exact-SHA CI completed.  
-**Tested code/test SHA:** `d8f3942ccc905e68a7b9a194c8e637a17bc105ba`  
-**Initial audited HEAD:** `ff5a616d36278c9cb2404a6373eb36cfba1086f3`  
+**Mission result:** M2/M5 corrective implementation, direct Oracle verification, full regression and live CI provenance were rechecked.  
+**Historical tested implementation SHA:** `d8f3942ccc905e68a7b9a194c8e637a17bc105ba`  
+**Pre-reconciliation branch HEAD:** `18bb9602ac62e713b17d1f5ef6f1ac13d337156c`  
+**Base branch:** `mission/atom-v0-7-core-001`  
 **Base SHA:** `0f8480e309cf039101b019483f678a9455980a23`  
-**PR:** #36 — Open / Draft / Unmerged
+**PR:** #36 — Open / Draft / Unmerged at live audit.
 
-## M2
+## Evidence chronology — do not conflate these revisions
 
-**PASS.** Repaired missing AST `Call` import and missing `nonlocal loops` declaration. Added 15 direct Oracle tests for arithmetic, function calls, wrong arguments, recursion, While/For loops, nested loops, loop bounds, invalid conditions, malformed source and Oracle/evaluator replay mismatch.
+### Historical implementation/test SHA
 
-## M5
+The implementation/test SHA `d8f3942ccc905e68a7b9a194c8e637a17bc105ba` was tested by:
+- Push run #600 / ID `48795310296` / job `150018776486` — SUCCESS.
+- Pull-request run #601 / ID `48795319341` / job `150018806374` — SUCCESS.
 
-**PASS.** Required artifact/source-map digests, build identity matching, source recompilation, semantic/CFG/source-map/MXBC binding and branch/jump correspondence passed. No unnecessary M5 implementation changes were made in this follow-up.
+These are historical implementation evidence, not the final branch-head CI.
 
-## Exact-SHA test results
+### Pre-reconciliation branch HEAD and exact-head CI
 
-| Suite | Result |
-|---|---:|
-| Full repository | **831/831 PASS** |
-| M2 focused | **52/52 PASS** |
-| M5 provenance | **26/26 PASS** |
-| Combined M2/M5 adversarial | **41/41 PASS** |
-| CFG/IR | **31/31 PASS** |
-| V0.1 compatibility + bytecode | **14/14 PASS** |
-| Frozen MXBC v2 | **4/4 PASS** |
-| P0-010 counted For loop | **29/29 PASS** |
-| Language v0.2 | **17/17 PASS** |
-| Integrated compiler/runtime | **11/11 PASS** |
-| Compiler vertical slice | **13/13 PASS** |
+Live GitHub confirmed branch HEAD `18bb9602ac62e713b17d1f5ef6f1ac13d337156c`, PR base SHA `0f8480e309cf039101b019483f678a9455980a23`, and these exact-head runs:
+- Push run #610 / ID `48796374126` / job `150022496683` — SUCCESS.
+- Pull-request run #611 / ID `48796383110` / job `150022527182` — SUCCESS.
+
+Both jobs completed every workflow step successfully. Their logs show:
+- Full repository suite: 831 tests — OK.
+- M2 focused: 52 tests — OK.
+- M5 provenance: 26 tests — OK.
+- Combined M2/M5 adversarial: 41 tests — OK.
+- P0-010 counted For loop: 29 tests — OK.
+- Language v0.2: 17 tests — OK.
+- Integrated compiler/runtime: 11 tests — OK.
+- Compiler vertical slice: 13 tests — OK.
+- CFG/IR: 31 tests — OK.
+- V0.1 compatibility + bytecode: 14 tests — OK.
+- Frozen MXBC v2: 4 tests — OK.
 
 Focused suites overlap with the full suite; totals are not additive.
 
-## GitHub Actions — same exact SHA
+### PR CI head provenance
 
-| Event | Run | Run ID | Job ID | SHA | Conclusion |
-|---|---:|---:|---:|---|---|
-| push | 600 | `48795310296` | `150018776486` | `d8f3942ccc905e68a7b9a194c8e637a17bc105ba` | SUCCESS |
-| pull_request | 601 | `48795319341` | `150018806374` | `d8f3942ccc905e68a7b9a194c8e637a17bc105ba` | SUCCESS |
+For PR run #611:
+- GitHub event: `pull_request`.
+- Synthetic merge commit tested by the runner (`GITHUB_SHA`): `ff9beccd285346a883471b374ab70133bb6ca1b7`.
+- Actual PR head recorded in the workflow event payload (`pull_request_head_sha`): `18bb9602ac62e713b17d1f5ef6f1ac13d337156c`.
+- Workflow `head_sha`: `18bb9602ac62e713b17d1f5ef6f1ac13d337156c`.
+- Run ID: `48796383110`; run number: `611`.
 
-All workflow steps completed successfully in both events.
+The PR head provenance matches the pre-reconciliation branch HEAD. The synthetic merge SHA is not represented as the branch HEAD.
 
-## Changed files for this follow-up
+## M2
 
-- `mx/v08_property_campaign.py`
-- `tests/test_m2_m5_corrective_adversarial.py`
-- `.github/workflows/atom-compiler-ci.yml`
-- Six closure reports in this directory (report-only follow-up commits).
+**PASS on the tested implementation and regression revision.** The missing AST `Call` import and missing `nonlocal loops` declaration were repaired. Direct Oracle tests cover arithmetic, valid/nested calls, wrong argument count/type, recursion rejection, While/For loops, nested loops, loop limits, invalid conditions, malformed source and Oracle/evaluator mismatch rejection.
 
-Implementation commits:
-- `469ca35aa0ca8ab9618b56e8a7177eb5424b0827` — Oracle Call and loop-scope repair.
-- `b3823b5222deafb254d6cd9ed5bbe12764bdea54` — direct Oracle test suite.
-- `482ca3480b41969f6c9e271fc778ddee8a1f99eb` — nested-call expected value correction.
-- `ffb6c258e5e74f454093d90a80200480da91c534` — CI focused job includes direct Oracle tests.
-- `d8f3942ccc905e68a7b9a194c8e637a17bc105ba` — For-loop limit, invalid For condition and argument-type tests.
+## M5
 
-## Protected state
+**PASS on the tested implementation and regression revision.** Required artifact/source-map digests, source recompilation, semantic identity, CFG/source-map/MXBC binding and branch/jump correspondence are covered by provenance tests. No unnecessary M5 implementation change was made in the Oracle follow-up.
 
-- Base branch SHA remains `0f8480e309cf039101b019483f678a9455980a23`; PR base is unchanged.
-- Main: no write performed by this mission; last audited SHA recorded as `7f2d7894e438123684e755031c279aa95191b69a`.
-- Production: no write or deployment performed; branch search found no `production` branch.
-- Frozen Contract: no Contract file appears in PR #36 changed-file list; no Contract write performed.
-- PR #36 remains Open / Draft / Unmerged.
-- No merge, release, deployment, force push, rebase or history rewrite.
+## Current PR and scope audit
 
-## Review and limitations
+Live GitHub reports:
+- PR #36 state: OPEN; draft: true; merged: false.
+- PR head: `18bb9602ac62e713b17d1f5ef6f1ac13d337156c`.
+- PR base: `0f8480e309cf039101b019483f678a9455980a23`.
+- GitHub mergeability at audit: `mergeable = true`.
+- No issue comments, review submissions or inline review threads were returned by the queried GitHub endpoints.
+- The PR has 22 changed files. These include the implementation, tests, workflow, roadmap and mission evidence; this is the overall PR scope, not the later report-only reconciliation scope.
+- Main ref resolved to `7f2d7894e438123684e755031c279aa95191b69a`, matching the prior audited Main SHA.
+- PR base branch has zero commits behind the exact base SHA at the live comparison.
+- No Contract-named path appears in the PR changed-file list.
+- No `production` branch was returned by repository branch search.
 
-Four role-separated findings were performed by one ChatGPT coordinator, not four independent agents. SHA-256 proves integrity/internal consistency, not authorship. No external trusted build anchor or cryptographic signature is claimed. The provenance gate is post-emission defense-in-depth.
+The mission made no Main, Production or Contract writes; no force push, rebase, release, deployment, merge, auto-merge or merge-queue action was performed. Repository ruleset/branch-protection enforcement and any external deployment system were not independently inspectable through the available evidence: **NOT VERIFIED**.
 
-## Final owner recommendation
+## Report-only reconciliation scope
 
-- **M2: PASS**
-- **M5: PASS**
-- **Function Call Oracle: PASS**
-- **While/For Loop Oracle: PASS**
-- **Adversarial: PASS**
-- **Full regression: PASS**
-- **Exact SHA Push CI: PASS**
-- **Exact SHA PR CI: PASS**
-- **PR #36: READY FOR OWNER REVIEW**
+This report reconciliation updates only:
+- `reports/missions/MX-ATOM-V0.8-M2-M5-FINAL-CLOSURE/FINAL-VERDICT.md`
+- `reports/missions/MX-ATOM-V0.8-M2-M5-FINAL-CLOSURE/SHA-MANIFEST.txt`
 
-This is not merge authorization. Merge remains exclusively the Project Owner's decision.
+The exact report-reconciliation commit SHA(s), final branch HEAD, and CI run/job IDs triggered by the final report commit are recorded in the PR #36 description after those runs complete. They cannot be embedded as a self-contained CI attestation inside the very same commit whose SHA and run IDs they identify: changing a report to add its own post-commit run IDs necessarily creates a different commit and requires new runs. The PR description therefore serves as the post-run external evidence index; historical and final CI are explicitly distinguished.
+
+## Known limitations
+
+- Four role-separated findings were performed by one ChatGPT coordinator, not four independent concurrent agents.
+- SHA-256 proves integrity/internal consistency, not trusted authorship. No external trusted build anchor or cryptographic signature is claimed.
+- The provenance gate is post-emission defense-in-depth.
+- The roadmap still records the complete Source Span → AST Node → Semantic Entity → Typed IR → CFG → MXBC adversarial identity chain as incomplete.
+- The self-hosted compiler, native String runtime/ABI, graph-wide CFG verifier written in ATOM and full multi-block/join-heavy generated CFG campaign remain unimplemented or incomplete.
+
+## Merge-readiness checklist
+
+- [x] M2 Function Call Oracle PASS (direct tests).
+- [x] M2 While/For Oracle PASS (direct tests).
+- [x] M2 adversarial PASS.
+- [x] M5 provenance PASS.
+- [x] Full repository suite PASS (831/831).
+- [x] Pre-reconciliation exact-head Push CI PASS (run #610).
+- [x] Pre-reconciliation exact-head PR CI PASS (run #611).
+- [x] PR head provenance matches the pre-reconciliation branch HEAD.
+- [x] Report content reconciles historical implementation SHA vs pre-reconciliation final-head evidence.
+- [x] Main/Production/Contract write protection observed for this mission.
+- [x] PR #36 Open and Unmerged at live audit.
+- [x] No unresolved review threads or submitted reviews were returned.
+- [x] GitHub reports mergeable=true at live audit.
+- [ ] Exact-head Push and PR CI for the new report-only reconciliation HEAD — **PENDING until new runs complete**.
+- [ ] Final report commit SHA and its exact-head CI IDs — **PENDING until commit and runs complete**.
+- [ ] Branch protection/ruleset enforcement — **NOT VERIFIED**.
+- [ ] External deployment/production controls — **NOT VERIFIED**.
+
+## Verdict
+
+**NOT READY — BLOCKED pending exact-head CI for the report-only reconciliation commit and final report/PR evidence index.**
+
+Do not merge, enable auto-merge or enqueue this PR. Merge authorization remains exclusively with the Project Owner.
