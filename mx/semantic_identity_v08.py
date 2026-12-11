@@ -308,7 +308,7 @@ def _verify_identity_binding(build, core) -> None:
     if (type(artifact_digest) is not str or len(artifact_digest) != 64
             or any(character not in "0123456789abcdef" for character in artifact_digest)):
         raise SemanticIdentityError(
-            "build identity is missing or has malformed required artifact_digest"
+            "build identity missing or malformed required artifact_digest"
         )
     source_map_digest = identity.source_map_digest
     source_map_prefix = "ATOM.CFG.SOURCE.MAP.V06:"
@@ -320,7 +320,7 @@ def _verify_identity_binding(build, core) -> None:
     if (len(source_map_hex) != 64
             or any(character not in "0123456789abcdef" for character in source_map_hex)):
         raise SemanticIdentityError(
-            "build identity is missing or has malformed required source_map_digest"
+            "build identity missing or malformed required source_map_digest"
         )
     if identity.artifact_digest != core.artifact_digest:
         raise SemanticIdentityError("build identity artifact digest does not match core MXBC")
@@ -553,32 +553,6 @@ def verify_provenance_chain_v08(build, *, require_stored_digest: bool = True) ->
         if decoded != core.verified_cfg:
             raise SemanticIdentityError("verified CFG differs from decoded MXBC")
 
-        # Rebuild the complete source-to-CFG path from the retained source.
-        # This binds branch/jump targets and their predecessor/successor
-        # semantics to the source program, not merely to a self-consistent CFG
-        # and a recomputable source-map digest.
-        source = getattr(build, "source", None)
-        if type(source) is not str or not source:
-            raise SemanticIdentityError("missing original source for CFG semantic binding")
-        if hashlib.sha256(source.encode("utf-8")).hexdigest() != core.source_sha256:
-            raise SemanticIdentityError("original source digest does not match core source")
-        from .semantic_core_v06 import compile_source_v06
-        entry = getattr(build, "entry", None)
-        if entry is not None and type(entry) is not str:
-            raise SemanticIdentityError("malformed source-level entry selector")
-        rebuilt = compile_source_v06(source, core.language, entry)
-        rebuilt_core = rebuilt
-        semantic_fields = (
-            "semantic_model", "typed_ir", "provenance", "verified_cfg",
-            "source_map", "source_map_digest", "mxbc", "artifact_digest",
-            "source_sha256", "semantic_digest", "typed_ir_digest",
-            "provenance_digest",
-        )
-        for field_name in semantic_fields:
-            if getattr(rebuilt_core, field_name) != getattr(core, field_name):
-                raise SemanticIdentityError(
-                    f"source semantic rebuild mismatch for {field_name}"
-                )
         if len(functions) != len(decoded.functions):
             raise SemanticIdentityError("semantic/CFG function cardinality mismatch")
 
@@ -637,6 +611,33 @@ def verify_provenance_chain_v08(build, *, require_stored_digest: bool = True) ->
         if _chain_digest("ATOM.CFG.SOURCE.MAP.V06:", source_map_payload) != core.source_map_digest:
             raise SemanticIdentityError("source-map digest mismatch")
         _verify_identity_binding(build, core)
+
+        # Rebuild the complete source-to-CFG path from the retained source.
+        # This binds branch/jump targets and their predecessor/successor
+        # semantics to the source program, not merely to a self-consistent CFG
+        # and a recomputable source-map digest.
+        source = getattr(build, "source", None)
+        if type(source) is not str or not source:
+            raise SemanticIdentityError("missing original source for CFG semantic binding")
+        if hashlib.sha256(source.encode("utf-8")).hexdigest() != core.source_sha256:
+            raise SemanticIdentityError("original source digest does not match core source")
+        from .semantic_core_v06 import compile_source_v06
+        entry = getattr(build, "entry", None)
+        if entry is not None and type(entry) is not str:
+            raise SemanticIdentityError("malformed source-level entry selector")
+        rebuilt = compile_source_v06(source, core.language, entry)
+        rebuilt_core = rebuilt
+        semantic_fields = (
+            "semantic_model", "typed_ir", "provenance", "verified_cfg",
+            "source_map", "source_map_digest", "mxbc", "artifact_digest",
+            "source_sha256", "semantic_digest", "typed_ir_digest",
+            "provenance_digest",
+        )
+        for field_name in semantic_fields:
+            if getattr(rebuilt_core, field_name) != getattr(core, field_name):
+                raise SemanticIdentityError(
+                    f"source semantic rebuild mismatch for {field_name}"
+                )
         chain_record = {
             "source_sha256": core.source_sha256,
             "semantic_digest": core.semantic_digest,
