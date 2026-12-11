@@ -1,13 +1,13 @@
 # Self-Audit Test Report
 
-## Latest verified exact-HEAD run before this report refresh
+## Latest exact-HEAD run before this report refresh
 
-- Workflow run: `48865331729`
-- Job: `150267020681`
+- Workflow run: `48865528897`
+- Job: `150267715308`
 - Event: `push` on the isolated mission branch
-- Tested SHA: `cbb9bae189ed19858d05f9cb93b60fac40b50ba8`
+- Tested SHA: `ce0b5bb40daa24baabb251b97d398bc2c09ed619`
 - Conclusion: SUCCESS
-- All workflow steps completed, including exact target SHA assertion and artifact upload.
+- Exact event target SHA assertion, focused tests, full suite, provider regressions and artifact upload all completed successfully.
 
 | Test group | Result |
 |---|---:|
@@ -20,12 +20,12 @@ Counts overlap; do not add them to derive a unique test total.
 
 ## Artifact
 
-- Name: `mx-atom-self-audit-48865331729-cbb9bae189ed19858d05f9cb93b60fac40b50ba8`
-- ID: `16563343919`
-- Size: 758 bytes
-- GitHub SHA-256 digest: `754c2448f8a5a268dacd6c2776166cb992c41a25c20aed6cd4ca2b316ae668c2`
-- Retention expiry: 2026-12-25T20:07:02Z
-- [GitHub Actions run](https://github.com/cleanheart/mx-nexus-atom/actions/runs/48865331729)
+- Name: `mx-atom-self-audit-48865528897-ce0b5bb40daa24baabb251b97d398bc2c09ed619`
+- ID: `16565425964`
+- Size: 759 bytes
+- GitHub SHA-256 digest: `fa20bd5343abb67f3f353202560b69c721c72564abbd776a3c8f1124b61ff7ba`
+- Retention expiry: 2026-12-25T20:08:05Z
+- [GitHub Actions run](https://github.com/cleanheart/mx-nexus-atom/actions/runs/48865528897)
 
 ## Prior failed attempt retained
 
