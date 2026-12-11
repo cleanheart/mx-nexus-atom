@@ -1,62 +1,60 @@
 # MX-ATOM V0.8 — M2/M5 Differential and Adversarial Test Evidence
 
-**Tested implementation SHA:** \`803d8cf113b657b3a62b97898b90b888b00c86bc\`  
-**Push run:** \`48792368831\` / job \`150008521861\` — SUCCESS  
-**PR run:** \`48792378501\` / job \`150008555570\` — SUCCESS
+**Tested SHA:** `d8f3942ccc905e68a7b9a194c8e637a17bc105ba`  
+**Push run:** 600 / `48795310296` / job `150018776486` — SUCCESS  
+**PR run:** 601 / `48795319341` / job `150018806374` — SUCCESS
 
-This report distinguishes the former acceptance path from the repaired behavior. "Actual" below means the behavior observed in the successful Actions test run, not a test merely authored.
+## Direct M2 Oracle coverage
 
-## M2 — property minimizer
+The 15 tests in `IndependentOracleFunctionAndLoopTests` directly execute `independent_expected()` or the minimizer's replay path.
 
-| Old bypass / defect | Repaired behavior | Test evidence | Execution |
-|---|---|---|---|
-| \`verify_original=False\` skipped original replay | Replay is mandatory even when the legacy flag is explicitly false | \`test_original_replay_cannot_be_disabled_by_legacy_flag\` | PASS |
-| Stored expected result could be forged | Independent oracle recomputes original expected; stored claim must match | \`test_forged_original_expected_is_rejected_by_independent_oracle\` | PASS |
-| Stored actual result could be forged | Evaluator reruns original source; stored claim must match | \`test_forged_original_actual_is_rejected_by_evaluator_replay\` | PASS |
-| Stored expected/actual and signature could be mutually forged | Signature is checked, then source replay validates the underlying result | C1 forged signature + forged expected/actual tests | PASS |
-| Caller-supplied construct identity could be trusted | Source is recompiled; supplied identity must equal recomputed identity | \`test_forged_original_construct_identity_is_rejected\` | PASS |
-| Replay exception could be mistaken for evidence | Original replay exception becomes a controlled rejection | \`test_original_replay_exception_is_reported_and_rejected\` | PASS |
-| Original program could be non-failing while evidence claimed failure | Fresh replay rejects evidence when actual equals independent expected | \`test_original_source_without_failure_is_rejected\` | PASS |
-| Same integer delta could hide a different opcode | Construct identity distinguishes ADD from SUB | \`test_c1_same_delta_different_opcode_is_rejected\` | PASS |
-| ADD regression could be minimized to unrelated expression | \`41+(7)\` retains ADD identity and original mismatch | C2 \`41+7\` regression | PASS |
-| Candidate expected value could be forged | Candidate expected is ignored and recomputed | \`test_c1_forged_candidate_expected_is_not_trusted\` | PASS |
+| Case | Expected behavior | CI result |
+|---|---|---|
+| Arithmetic expression | Return independently computed value | PASS |
+| Valid function call | Execute function and return result | PASS |
+| Multiple nested function calls | Evaluate nested argument calls and function body | PASS |
+| Wrong argument count | Controlled rejection | PASS |
+| Wrong argument type | Controlled rejection | PASS |
+| Recursive call | Reject at depth limit | PASS |
+| While loop | Correct accumulated result | PASS |
+| For loop | Correct accumulated result | PASS |
+| Nested For loops | Correct result with shared loop counter | PASS |
+| While loop limit | Reject after configured bound | PASS |
+| For loop limit | Reject after configured bound | PASS |
+| Invalid While condition | Reject non-Bool condition | PASS |
+| Invalid For condition | Reject non-Bool condition | PASS |
+| Malformed source | Controlled parser/oracle rejection | PASS |
+| Oracle/evaluator disagreement | Reject minimization replay | PASS |
 
-## M5 — provenance integrity
+M2 minimizer adversarial cases additionally cover original replay bypass attempt, forged expected/actual/signature/identity, original source with no reproducible failure, replay exception, forged candidate expected, same-delta different opcode and no-failure candidate.
 
-| Old bypass / defect | Repaired behavior | Test evidence | Execution |
-|---|---|---|---|
-| Empty artifact digest bypassed identity check | Required artifact digest format and equality enforced | Required-digest adversarial test | PASS |
-| Empty/missing source-map digest bypassed identity check | Required domain-prefixed digest and canonical recomputation enforced | Required-digest adversarial test | PASS |
-| Missing/null/malformed identity digest | Fail closed | Required-digest adversarial test | PASS |
-| Recomputed digest could hide altered artifact | Rebuild from retained source must reproduce exact MXBC and CFG | Self-consistent artifact and source rebuild tests | PASS |
-| Recomputed source-map digest could hide altered mapping | Source map must match rebuilt source map and AST provenance | \`test_changed_source_map_with_recomputed_digest_is_rejected\` | PASS |
-| Structurally valid branch target could differ from source | Rebuilt CFG comparison rejects target alteration | \`test_structurally_valid_forged_branch_target_is_rejected_by_source_rebuild\` | PASS |
-| Structurally valid jump target could differ from source | Rebuilt CFG comparison rejects target alteration | \`test_structurally_valid_forged_jump_target_is_rejected_by_source_rebuild\` | PASS |
-| Self-consistent metadata could claim authenticity | Explicitly documented that SHA-256 is not authenticity | Module/verifier security limitation | Recorded |
+## M5 adversarial coverage
 
-## Commands executed on the tested SHA
+The provenance suite checks missing/empty/malformed/mismatched digests, stale artifact digest, identity/core mismatch, source-map tampering, semantic-core forgery, structurally valid forged branch/jump targets, malformed input and CLI error behavior.
 
-| Command / suite | Actual result |
+## Regression results on the same exact SHA
+
+| Command / suite | Result |
 |---|---:|
-| \`python -m unittest discover -s tests -v\` | 816 tests — OK |
-| M2 focused workflow command (semantic identity + M2 minimizer + campaign failure classes) | 37 tests — OK |
-| \`python -m unittest tests.test_provenance_chain_v08 -v\` | 26 tests — OK |
-| \`python -m unittest tests.test_m2_m5_corrective_adversarial -v\` | 26 tests — OK |
-| P0-010 counted for-loop | 29 tests — OK |
-| Language v0.2 | 17 tests — OK |
-| Integrated v0.2 compiler/runtime | 11 tests — OK |
-| Compiler vertical slice | 13 tests — OK |
-| CFG compiler + CFG verifier | 31 tests — OK |
-| V0.1 compatibility + bytecode | 14 tests — OK |
-| Frozen MXBC v2 contract | 4 tests — OK |
+| Full repository: `python -m unittest discover -s tests -v` | **831/831 PASS** |
+| M2 focused (semantic identity + minimizer + campaign + direct Oracle) | **52/52 PASS** |
+| M5 provenance-chain | **26/26 PASS** |
+| Combined M2/M5 adversarial module | **41/41 PASS** |
+| P0-010 counted For loop | **29/29 PASS** |
+| Language v0.2 | **17/17 PASS** |
+| Integrated compiler/runtime | **11/11 PASS** |
+| Compiler vertical slice / bytecode | **13/13 PASS** |
+| Structured control-flow compiler + CFG | **31/31 PASS** |
+| V0.1 compatibility + bytecode | **14/14 PASS** |
+| Frozen MXBC v2 contract | **4/4 PASS** |
 
-Counts overlap; do not sum them as a unique test total. Full repository suite is the authoritative 816-test count.
+Focused counts overlap with the full suite; do not add them together. The full suite count is the authoritative repository total.
 
-## Execution provenance
+## Exact event and job evidence
 
-The GitHub Actions job completed every workflow step successfully for both events:
+Both events ran the same tested SHA `d8f3942ccc905e68a7b9a194c8e637a17bc105ba`:
 
-- Push: run \`48792368831\`, job \`150008521861\`, exact SHA \`803d8cf113b657b3a62b97898b90b888b00c86bc\`.
-- Pull request: run \`48792378501\`, job \`150008555570\`, exact SHA \`803d8cf113b657b3a62b97898b90b888b00c86bc\`.
+- Push event: run number 600, run ID `48795310296`, job ID `150018776486`, conclusion SUCCESS.
+- Pull-request event: run number 601, run ID `48795319341`, job ID `150018806374`, conclusion SUCCESS.
 
-No test was disabled or skipped to obtain a green result. Local execution in the ChatGPT runtime was unavailable because the repository working tree was not mounted there; all counts above are from actual GitHub Actions execution logs.
+All 17 named workflow steps, including test commands and revision recording, completed successfully in both jobs. No test failure was hidden. No local ChatGPT-runtime test execution is claimed; evidence comes from GitHub Actions logs.
