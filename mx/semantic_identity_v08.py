@@ -225,6 +225,9 @@ class SemanticBuildV08:
     recursion_policy: str = V08_RECURSION_POLICY
     graph_components: tuple = ()
     provenance_chain_digest: str = ""
+    # Exact UTF-8 source is retained so verification can independently rebuild
+    # the semantic model, CFG, branch/jump edges, source map and emitted bytes.
+    source: str = ""
 
 
 def _model_identity_entities(model: dict) -> tuple[tuple[str, str], ...]:
@@ -289,10 +292,20 @@ def _verify_identity_binding(build, core) -> None:
     if record.get("identity_domains") != [{"domain": domain, "identity": identity_value}
                                          for domain, identity_value in identity.identities]:
         raise SemanticIdentityError("build identity domain list is inconsistent with its canonical record")
-    # Populated by compile_source_v08: bind the identity to the exact emission.
-    if identity.artifact_digest and identity.artifact_digest != core.artifact_digest:
+    # These are required security bindings, not optional metadata.  An
+    # analyze_identity_v08 result is pre-emission and cannot authorize a build.
+    for field_name, digest in (
+        ("artifact_digest", identity.artifact_digest),
+        ("source_map_digest", identity.source_map_digest),
+    ):
+        if (type(digest) is not str or len(digest) != 64
+                or any(character not in "0123456789abcdef" for character in digest)):
+            raise SemanticIdentityError(
+                f"build identity is missing or has malformed required {field_name}"
+            )
+    if identity.artifact_digest != core.artifact_digest:
         raise SemanticIdentityError("build identity artifact digest does not match core MXBC")
-    if identity.source_map_digest and identity.source_map_digest != core.source_map_digest:
+    if identity.source_map_digest != core.source_map_digest:
         raise SemanticIdentityError("build identity source-map digest does not match core source map")
 
 
@@ -377,7 +390,7 @@ def compile_source_v08(source: str, language: str = "en", entry: str | None = No
             source_map_digest=build.source_map_digest,
         )
         result = SemanticBuildV08(core_build=build, identity=bound_identity,
-                                  graph_components=tuple(components))
+                                  graph_components=tuple(components), source=source)
         try:
             chain_digest = _compute_provenance_chain_digest_v08(result)
         except Exception:
@@ -513,6 +526,30 @@ def verify_provenance_chain_v08(build, *, require_stored_digest: bool = True) ->
             raise SemanticIdentityError("decoded CFG verification failed")
         if decoded != core.verified_cfg:
             raise SemanticIdentityError("verified CFG differs from decoded MXBC")
+
+        # Rebuild the complete source-to-CFG path from the retained source.
+        # This binds branch/jump targets and their predecessor/successor
+        # semantics to the source program, not merely to a self-consistent CFG
+        # and a recomputable source-map digest.
+        source = getattr(build, "source", None)
+        if type(source) is not str or not source:
+            raise SemanticIdentityError("missing original source for CFG semantic binding")
+        if hashlib.sha256(source.encode("utf-8")).hexdigest() != core.source_sha256:
+            raise SemanticIdentityError("original source digest does not match core source")
+        from .semantic_core_v06 import compile_source_v06
+        rebuilt = compile_source_v06(source, core.language, decoded.entry)
+        rebuilt_core = rebuilt
+        semantic_fields = (
+            "semantic_model", "typed_ir", "provenance", "verified_cfg",
+            "source_map", "source_map_digest", "mxbc", "artifact_digest",
+            "source_sha256", "semantic_digest", "typed_ir_digest",
+            "provenance_digest",
+        )
+        for field_name in semantic_fields:
+            if getattr(rebuilt_core, field_name) != getattr(core, field_name):
+                raise SemanticIdentityError(
+                    f"source semantic rebuild mismatch for {field_name}"
+                )
         if len(functions) != len(decoded.functions):
             raise SemanticIdentityError("semantic/CFG function cardinality mismatch")
 
