@@ -1,0 +1,15 @@
+fn validate_binding_contract(kind: Int, declared_type: Int, initializer_type: Int, duplicate: Int, shadows: Int) -> Bool {
+  if (duplicate == 0) {
+    if (shadows == 0) {
+      if (declared_type == 1) {
+        if (kind == 1) { if (initializer_type == 1) { return true } else { return false } }
+        else { if (kind == 2) { if (initializer_type == 0) { return true } else { return false } } else { return false } }
+      } else {
+        if (declared_type == 2) {
+          if (kind == 1) { if (initializer_type == 2) { return true } else { return false } }
+          else { if (kind == 2) { if (initializer_type == 0) { return true } else { return false } } else { return false } }
+        } else { return false }
+      }
+    } else { return false }
+  } else { return false }
+}
