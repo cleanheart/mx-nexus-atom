@@ -47,6 +47,7 @@ jobs:
           tests.test_semantic_identity_v08
           tests.test_m2_m5_corrective_adversarial.M2MinimizerRejectionTests
           tests.test_m2_m5_corrective_adversarial.M2CampaignFailureBranchTests
+          tests.test_m2_m5_corrective_adversarial.IndependentOracleFunctionAndLoopTests
           -v
       - name: Run V0.8 provenance-chain adversarial tests
         run: python -m unittest tests.test_provenance_chain_v08 -v
