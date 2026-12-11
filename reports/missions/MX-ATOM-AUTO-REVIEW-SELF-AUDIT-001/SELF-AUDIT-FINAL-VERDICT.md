@@ -5,8 +5,8 @@
 ## SHA and repository state
 
 - Starting SHA: `fe72c6166a2cd364ac109122b83f561909ee2626`
-- Latest exact-HEAD test before this verdict refresh: `cbb9bae189ed19858d05f9cb93b60fac40b50ba8`
-- Workflow run: `48865331729`; job: `150267020681`; conclusion: SUCCESS.
+- Latest exact-HEAD test before this report refresh: `ce0b5bb40daa24baabb251b97d398bc2c09ed619`
+- Workflow run: `48865528897`; job: `150267715308`; conclusion: SUCCESS.
 - Main remained `7f2d7894e438123684e755031c279aa95191b69a`.
 - Contract blob remained `c01268d49cda864254cd70cc012f9d88e3df7fac`.
 - No branch named `production` appeared in the repository's current branch listing; no production/deployment action was run.
@@ -27,8 +27,8 @@
 - Full repository suite: 287/287 PASS
 - OpenAI/Anthropic adapter regressions: 11/11 PASS
 - OpenRouter adapter regressions: 13/13 PASS
-- Artifact ID: `16563343919`
-- Artifact SHA-256: `754c2448f8a5a268dacd6c2776166cb992c41a25c20aed6cd4ca2b316ae668c2`
+- Artifact ID: `16565425964`
+- Artifact SHA-256: `fa20bd5343abb67f3f353202560b69c721c72564abbd776a3c8f1124b61ff7ba`
 
 ## Implemented versus not implemented
 
