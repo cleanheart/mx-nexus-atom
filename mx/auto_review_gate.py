@@ -68,7 +68,7 @@ def _finding_signature(finding: dict) -> str:
 def _validate_finding(finding: Any, head_sha: str) -> str | None:
     if not isinstance(finding, dict) or not FINDING_FIELDS.issubset(finding):
         return "finding_schema_invalid"
-    if not _nonempty(finding["finding_id"]) or finding["severity"] not in SEVERITIES:
+    if not _nonempty(finding["finding_id"]) or not isinstance(finding["severity"], str) or finding["severity"] not in SEVERITIES:
         return "finding_identity_or_severity_invalid"
     if not _nonempty(finding["file"]):
         return "finding_file_invalid"
@@ -143,7 +143,7 @@ def evaluate_gate(bundle: dict) -> dict:
             errors.append(prefix + "_receipt_invalid")
             continue
         status = receipt.get("status")
-        if status not in RECEIPT_STATUSES:
+        if not isinstance(status, str) or status not in RECEIPT_STATUSES:
             errors.append(prefix + "_status_invalid")
             continue
         if status != "responded":
@@ -152,14 +152,14 @@ def evaluate_gate(bundle: dict) -> dict:
         provider, model = receipt.get("provider"), receipt.get("returned_model")
         role = receipt.get("role")
         identity = f"{str(provider).strip().lower()}:{str(model).strip().lower()}"
-        if not _nonempty(provider) or not _nonempty(model):
+        if not isinstance(provider, str) or not isinstance(model, str) or not _nonempty(provider) or not _nonempty(model):
             errors.append(prefix + "_identity_missing")
             continue
         if identity in identities:
             errors.append(prefix + "_duplicate_model_identity")
             continue
         identities.add(identity)
-        if role not in REQUIRED_ROLES or role in roles:
+        if not isinstance(role, str) or role not in REQUIRED_ROLES or role in roles:
             errors.append(prefix + "_role_missing_or_duplicate")
             continue
         roles.add(role)
