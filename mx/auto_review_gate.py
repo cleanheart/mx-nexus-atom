@@ -129,6 +129,17 @@ def evaluate_gate(bundle: dict) -> dict:
     if not _is_hash(diff_hash):
         errors.append("diff_hash_invalid")
 
+    registry = bundle.get("reviewer_registry")
+    registry_roles = {}
+    if not isinstance(registry, dict) or registry.get("source_sha") != base_sha or not isinstance(registry.get("roles"), dict):
+        errors.append("trusted_reviewer_registry_missing_or_unbound")
+    else:
+        registry_roles = registry["roles"]
+        registry_payload = {"source_sha": registry.get("source_sha"), "roles": registry_roles}
+        registry_digest = hashlib.sha256(json.dumps(registry_payload, sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest()
+        if registry.get("sha256") != registry_digest or set(registry_roles) != REQUIRED_ROLES:
+            errors.append("trusted_reviewer_registry_hash_or_roles_invalid")
+
     receipts = bundle.get("reviewers")
     accepted: list[dict] = []
     identities: set[str] = set()
@@ -181,6 +192,12 @@ def evaluate_gate(bundle: dict) -> dict:
             errors.append(prefix + "_role_missing_or_duplicate")
             continue
         roles.add(role)
+        expected_identity = registry_roles.get(role) if isinstance(registry_roles, dict) else None
+        if (not isinstance(expected_identity, dict) or
+                expected_identity.get("provider") != provider or
+                expected_identity.get("requested_model") != requested_model or
+                expected_identity.get("model_fingerprint") != fingerprint):
+            errors.append(prefix + "_trusted_registry_identity_mismatch")
         if receipt.get("reviewed_sha") != head_sha:
             errors.append(prefix + "_sha_mismatch")
         if receipt.get("base_sha") != base_sha:
