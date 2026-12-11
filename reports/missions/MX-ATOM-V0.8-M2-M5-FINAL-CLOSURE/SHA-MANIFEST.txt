@@ -1,0 +1,66 @@
+MX-ATOM V0.8 — M2/M5 FINAL CLOSURE SHA MANIFEST
+Repository: cleanheart/mx-nexus-atom
+PR: #36
+Branch: mission/m2-m5-corrective-20261211
+Base branch: mission/atom-v0-7-core-001
+
+STATE
+Initial audit HEAD: 4cd75eb374aa87a47df82f17173b3fc8cf277071
+Implementation/tested SHA: 803d8cf113b657b3a62b97898b90b888b00c86bc
+Report bundle parent HEAD before this manifest: 7c7fe509eff17c931688848ddded75ad8f0215f0
+PR state at manifest creation: OPEN / DRAFT / UNMERGED
+PR base SHA: 0f8480e309cf039101b019483f678a9455980a23
+
+IMPLEMENTATION COMMITS AFTER INITIAL AUDIT
+11712c182d512894ce296f5ab605305568446ec7  M2 mandatory original-source replay
+48aab7eb38c6fda039959c119ab1a0f779ab6152  M5 required digest and source-bound CFG rebuild
+f9232c588506c51e1cee52122ad04522482ca175  M2 forged signature rejection
+dfe3dff6c982b5bf256313aca43af59169f8ccf7  M2/M5 adversarial test additions
+54befaecbe85d3720e2db31808edb318d2c36dcb  M2/M5 replay, digest, branch/jump tests
+e5171a879f733d80a17b23ddd2c48adb90dfe516  SHA-256 authenticity limitation documentation
+a7326683179a18f555b958ee134393b7bb9c8f01  source-level entry selector for replay
+a3ca4825eded0f95a348f35882bcd7682804cf8c  source-map digest format validation
+72721faff529d4db89f066573b3d94e068d08b24  M2 replay fixture compatibility
+d102ed25d84c67d87c7813456e90591b7f89eaf2  verifier rejection order and regression compatibility
+803d8cf113b657b3a62b97898b90b888b00c86bc  final M2 test fixture cleanup; tested implementation SHA
+
+IMPLEMENTATION FILE BLOBS AT TESTED SHA
+mx/v08_property_campaign.py  3afc10597ddfa22cd1b30be866b5cd8e329ce251
+mx/semantic_identity_v08.py  d4eb692bd172593ac8f98f19656ceb3893c56b93
+tests/test_m2_m5_corrective_adversarial.py  c069557983ad65818ea1f5aa802ed9c75b327f70
+tests/test_semantic_identity_v08.py  05d0d25b83b2614e310cf9d8963ec628a24784ac
+
+CLOSURE REPORT BLOBS
+reports/missions/MX-ATOM-V0.8-M2-M5-FINAL-CLOSURE/M2-FINAL-GAP-REPAIR.md  cf843e1f5c3d87adec3f2a32f87156ea505096b7
+reports/missions/MX-ATOM-V0.8-M2-M5-FINAL-CLOSURE/M5-FINAL-GAP-REPAIR.md  6ca2aa93afa01d6d8806f8edf9aa000dee3c7537
+reports/missions/MX-ATOM-V0.8-M2-M5-FINAL-CLOSURE/M2-M5-DIFFERENTIAL-TESTS.md  4ca2d165e3d294b2e9796a772d1f6285f859b4cb
+reports/missions/MX-ATOM-V0.8-M2-M5-FINAL-CLOSURE/INDEPENDENT-REVIEW.md  6062ce65ca9b2fb3f695eefe210a77527421f432
+reports/missions/MX-ATOM-V0.8-M2-M5-FINAL-CLOSURE/FINAL-VERDICT.md  a303efbd9d00a696a1fe32707407de7cf09b1c9b
+
+CI — EXACT TESTED IMPLEMENTATION SHA
+SHA: 803d8cf113b657b3a62b97898b90b888b00c86bc
+PUSH event: run 580 / ID 48792368831 / job 150008521861 / SUCCESS
+PULL_REQUEST event: run 581 / ID 48792378501 / job 150008555570 / SUCCESS
+Full suite: 816/816
+M2 focused: 37/37
+M5 provenance: 26/26
+Combined M2/M5 adversarial: 26/26
+CFG/IR: 31/31
+V0.1 compatibility + bytecode: 14/14
+Frozen MXBC v2: 4/4
+Other compatibility suites: P0-010 29/29; language v0.2 17/17; integrated compiler/runtime 11/11; compiler vertical slice 13/13.
+
+PROTECTED STATE
+Main SHA read: 7f2d7894e438123684e755031c279aa95191b69a (no write performed)
+Base branch SHA read: 0f8480e309cf039101b019483f678a9455980a23 (no write performed)
+Frozen Contract: no Contract file in PR changed-file list; no Contract write performed.
+Production: no Production write performed.
+No merge, release, deployment, force push or history rewrite.
+
+REVIEW LIMITATION
+Four genuinely independent concurrent reviewers were unavailable. Four role findings are recorded separately; no independent-agent or human-review claim is made.
+
+AUTHENTICITY LIMITATION
+SHA-256 proves integrity/internal consistency, not authorship. No trusted external build anchor or cryptographic signature is implemented.
+
+The manifest file's own commit SHA is returned by GitHub when this file is created; the final branch HEAD is verified separately after the report bundle is committed.
