@@ -48,9 +48,20 @@ def make_bundle():
             "attempts": 1,
             "status": "responded",
         })
+    registry_roles = {
+        role: {"provider": reviewers[i]["provider"],
+               "requested_model": reviewers[i]["requested_model"],
+               "model_fingerprint": reviewers[i]["model_fingerprint"]}
+        for i, role in enumerate(ROLES)
+    }
+    registry_payload = {"source_sha": BASE, "roles": registry_roles}
+    registry = {**registry_payload,
+                "sha256": hashlib.sha256(json.dumps(registry_payload, sort_keys=True,
+                    separators=(",", ":")).encode()).hexdigest()}
     return {
         "pr_number": 99, "base_sha": BASE, "head_sha": HEAD,
         "head_unchanged": True, "current_pr_head_sha": HEAD, "diff_sha256": DIFF,
+        "reviewer_registry": registry,
         "reviewers": reviewers,
         "ci": {
             "run_id": 123, "event": "pull_request", "head_sha": HEAD,
@@ -87,6 +98,16 @@ class GateAdversarialTests(unittest.TestCase):
         b = make_bundle()
         b["reviewers"][3]["model_fingerprint"] = b["reviewers"][2]["model_fingerprint"]
         self.assertIn("reviewer_3_duplicate_model_fingerprint", evaluate_gate(b)["errors"])
+
+    def test_registry_source_sha_mismatch_blocks(self):
+        b = make_bundle()
+        b["reviewer_registry"]["source_sha"] = "f" * 40
+        self.assertIn("trusted_reviewer_registry_missing_or_unbound", evaluate_gate(b)["errors"])
+
+    def test_receipt_cannot_override_trusted_model_registry(self):
+        b = make_bundle()
+        b["reviewers"][0]["model_fingerprint"] = "forged-family"
+        self.assertIn("reviewer_0_trusted_registry_identity_mismatch", evaluate_gate(b)["errors"])
 
     def test_duplicate_reviewer_id_blocks(self):
         b = make_bundle()
