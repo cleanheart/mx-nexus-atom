@@ -1,0 +1,60 @@
+{
+  "schema_version": "MX-ATOM-AI-REVIEWER-REGISTRY-1",
+  "status": "AUDITED_CONFIGURATION_NOT_ACTIVATED",
+  "roles": [
+    {
+      "role": "semantic_integrity",
+      "required": true,
+      "preferred_provider": "openai",
+      "model_source": "vars.MX_OPENAI_MODEL",
+      "secret_name": "OPENAI_API_KEY",
+      "identity_rule": "provider response plus exact returned model ID"
+    },
+    {
+      "role": "compiler_architecture",
+      "required": true,
+      "preferred_provider": "anthropic",
+      "model_source": "vars.MX_ANTHROPIC_MODEL",
+      "secret_name": "ANTHROPIC_API_KEY",
+      "identity_rule": "provider response plus exact returned model ID"
+    },
+    {
+      "role": "security_adversarial",
+      "required": true,
+      "preferred_provider": "openrouter",
+      "model_source": "runtime-discovered distinct :free model",
+      "secret_name": "OPENROUTER_API_KEY",
+      "identity_rule": "OpenRouter returned model ID must equal requested model ID"
+    },
+    {
+      "role": "independent_qa",
+      "required": true,
+      "preferred_provider": "openrouter",
+      "model_source": "second runtime-discovered distinct :free model",
+      "secret_name": "OPENROUTER_API_KEY",
+      "identity_rule": "must differ from every other normalized provider:model identity"
+    }
+  ],
+  "optional_local": {
+    "provider": "local_llama_cpp",
+    "workflow": "mx-local-ten-agents.yml",
+    "model_source": "Qwen/Qwen2.5-Coder-1.5B-Instruct-GGUF:Q4_K_M",
+    "constraint": "One underlying model with multiple role prompts counts as one reviewer identity, not ten."
+  },
+  "configured_secret_names_observed_in_workflows": [
+    "OPENROUTER_API_KEY",
+    "OPENAI_API_KEY",
+    "ANTHROPIC_API_KEY",
+    "MX_RELEASE_KEYSTORE_BASE64",
+    "MX_RELEASE_STORE_PASSWORD",
+    "MX_RELEASE_KEY_ALIAS",
+    "MX_RELEASE_KEY_PASSWORD"
+  ],
+  "configured_variable_names_observed_in_workflows": [
+    "MX_OPENAI_MODEL",
+    "MX_ANTHROPIC_MODEL"
+  ],
+  "secret_values_read": false,
+  "secret_presence_verified": false,
+  "rule": "No provider/model identity is activated until a nonempty authenticated response is received and its returned model identity is validated."
+}
