@@ -80,8 +80,17 @@ jobs:
         run: |
           python - <<'PY'
           import json, os, platform
+          event_payload = {}
+          event_path = os.environ.get("GITHUB_EVENT_PATH")
+          if event_path and os.path.isfile(event_path):
+              with open(event_path, encoding="utf-8") as handle:
+                  event_payload = json.load(handle)
+          pull_request = event_payload.get("pull_request") or {}
+          pull_request_head = (pull_request.get("head") or {}).get("sha")
           report = {
               "commit": os.environ.get("GITHUB_SHA"),
+              "head_sha": pull_request_head or os.environ.get("GITHUB_SHA"),
+              "pull_request_head_sha": pull_request_head,
               "event": os.environ.get("GITHUB_EVENT_NAME"),
               "ref": os.environ.get("GITHUB_REF"),
               "run_id": os.environ.get("GITHUB_RUN_ID"),
