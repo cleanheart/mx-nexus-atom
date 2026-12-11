@@ -772,7 +772,7 @@ class IndependentOracleFunctionAndLoopTests(unittest.TestCase):
             "fn add(a: Int, b: Int) -> Int { return a + b } "
             "fn main() -> Int { return add(inc(1), inc(add(2, 3))) }"
         )
-        self.assertEqual(independent_expected(source), 7)
+        self.assertEqual(independent_expected(source), 8)
 
     def test_function_call_wrong_argument_count_is_rejected(self):
         source = (
