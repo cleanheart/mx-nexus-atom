@@ -1,12 +1,13 @@
 # Self-Audit Test Report
 
-## Final verified run for the executable gate version
+## Final exact-HEAD verification
 
-- Workflow run: `48864598378`
-- Job: `150264338409`
-- Tested SHA: `f151bbea7c3ba84dc5ecbaf0e6fd7ae863fdc7aa`
+- Workflow run: `48865147713`
+- Job: `150266395017`
+- Event: `push` on the isolated mission branch
+- Tested SHA: `a7a27e8e82596847411fa8f3017f4681289b76bd`
 - Conclusion: SUCCESS
-- Steps: exact checkout, Python setup, exact-SHA assertion, focused gate tests, full repository suite, provider adapter regressions, artifact upload — all completed successfully.
+- All eight workflow steps completed successfully, including exact target SHA assertion and artifact upload.
 
 | Test group | Result |
 |---|---:|
@@ -17,18 +18,22 @@
 
 Counts overlap; do not add them to derive a unique test total.
 
-## Artifact
+## Exact-HEAD artifact
 
-- Name: `mx-atom-self-audit-48864598378-f151bbea7c3ba84dc5ecbaf0e6fd7ae863fdc7aa`
-- ID: `16565286254`
+- Name: `mx-atom-self-audit-48865147713-a7a27e8e82596847411fa8f3017f4681289b76bd`
+- ID: `16565410506`
 - Size: 759 bytes
-- SHA-256: `3d7273df4e9c33733f3ab8e403ae59742f962a5ca7c41fb43c0eeb2160b9bf81`
-- Retention expiry shown by GitHub: 2026-12-25T20:02:46Z
+- GitHub SHA-256 digest: `136cae10d9395fedbccfa5547ef42a896a89d3219855ef1092522a87b4b873d9`
+- Retention expiry: 2026-12-25T20:05:59Z
+- [GitHub Actions run](https://github.com/cleanheart/mx-nexus-atom/actions/runs/48865147713)
 
-## Additional failed run retained as evidence
+## Prior iteration evidence
 
-Run `48863867221` failed at exact-SHA assertion due to the push/PR event context bug. This is retained as a reproduced defect, not hidden or reclassified as success.
+- Run `48863867221` failed at exact-SHA assertion due to the push/PR event context bug.
+- Run `48864037543` passed after event-specific SHA selection.
+- Run `48864335631` passed with 25 focused tests and 287 full-suite tests.
+- Run `48864598378` passed with 27 focused tests and 287 full-suite tests after identity/prompt/artifact hardening.
 
 ## Scope limits
 
-The successful run proves the committed evaluator and test suite execute on GitHub Actions. It does not prove four live AI providers responded, the provider retry system works, or a Section PR review pipeline is active.
+The successful exact-HEAD run proves the committed evaluator and test suite execute on GitHub Actions. It does not prove four live AI providers responded, provider retry/backoff works, or a Section PR review pipeline is active.
