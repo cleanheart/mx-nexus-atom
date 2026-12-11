@@ -161,11 +161,8 @@ def evaluate_gate(bundle: dict) -> dict:
         if (not isinstance(provider, str) or not isinstance(model, str) or
                 not isinstance(requested_model, str) or not isinstance(reviewer_id, str) or
                 not isinstance(fingerprint, str) or not all(_nonempty(x) for x in
-                (provider, model, requested_model, reviewer_id, fingerprint)):
+                (provider, model, requested_model, reviewer_id, fingerprint))):
             errors.append(prefix + "_identity_missing")
-            continue
-        if identity in identities:
-            errors.append(prefix + "_duplicate_model_identity")
             continue
         identity = f"{provider.strip().lower()}:{model.strip().lower()}"
         if identity in identities:
