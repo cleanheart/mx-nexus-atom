@@ -12,8 +12,8 @@
 
 | Run | Event / PR | Head SHA | Job | Conclusion | Steps | Time |
 |---|---|---|---|---|---|---|
-| #618 / ID `48805008071` | push | `f36cade8...` | `150052870151` (`compiler`) | success | 17/17 success | 14:41:06–14:42:08Z |
-| #619 / ID `48805021015` | pull_request / PR #36 | `f36cade8...` (`pull_request.head.sha`, `pull_request_head_sha`) | `150052914195` (`compiler`) | success | 17/17 success | 14:41:10–14:42:14Z |
+| #618 / ID `48805008071` | push | `f36cade8...` | `150052870151` (`compiler`) | success | 16/16 success | 14:41:06–14:42:08Z |
+| #619 / ID `48805021015` | pull_request / PR #36 | `f36cade8...` (`pull_request.head.sha`, `pull_request_head_sha`) | `150052914195` (`compiler`) | success | 16/16 success | 14:41:10–14:42:14Z |
 
 Run #619 log metadata:
 
@@ -76,6 +76,14 @@ The CI job/step conclusions are VERIFIED from GitHub metadata; the exact CI log 
 The suite uses a **documented test-only decoded-program mutation** to construct adversarial CFG/MXBC/construct fixtures; it is not a mocked production path. The reviewer suite (`reports/missions/.../evidence/test_adversarial_review.py`, 902 lines) also includes `test_16_AC_forged_self_consistent_core_model_tamper_rejected` and `test_17_AC_build_identity_swap_rejected`.
 
 **M2 status:** strong; **VERIFIED** for the tested adversarial behaviors and deterministic reduction.
+
+### 3.3 Historical predecessor gaps (#34, merged `fc25c9db`)
+
+- **M2 cause-blind minimization:** `#34`'s `_failure_signature` is only `(type, numeric delta)`. Under a uniform off-by-one evaluator, original `41+(7)` (expected 48, actual 47) and candidate `41-7` (expected 34, actual 33) both have `["INT_RESULT_MISMATCH", -1]`; `#34` returns `REDUCED` and picks the SUB expression. Reproduction: `reports/audits/repro34_m2_same_delta_opcode.py` → `STATUS: REDUCED`, minimized `fn main() -> Int { return 41-7 }`, actual 33. `#36` rejects with `different_construct_identity`.
+- **M5 cross-source constant swap:** `#34`'s `verify_provenance_chain_v08` accepts an honest `42+(7)` build swapped with a `41+(7)` MXBC/verified_cfg when artifact/source-map digests are recomputed: `FORGED_ACCEPT ...32af12ef5ff1ab05883d3aea2d2a82901ef210d3dde5a5334d990d872280320d` (original `...34ff9a38...`). Reproduction: `reports/audits/repro34_m5_cross_source.py`. `#36` rejects with `MXBC constant does not match AST literal value`.
+- **#34 call/loop defects:** `fc25c9db`'s `mx/v08_property_campaign.py` lacked AST `Call` import and `nonlocal loops`; `#36` commit `469ca35` fixed them. These are historical, not current HEAD defects.
+
+**Historical status:** FAILED as closure for the minimizer/verifier; `#36` repairs are VERIFIED.
 
 ## 4. M5 adversarial verification
 
@@ -149,6 +157,13 @@ and add an adversarial test: “forged identity digests with recomputed chain re
 - Native String/ABI/self-hosting/runtime recursion incomplete; Python bootstrap authoritative.
 - Test-only decoded-program mutation is fixture construction, not production mocking; still requires human fixture review.
 
+### 4.4 Historical predecessor gaps (#35, merged `d0e46a08`)
+
+- **Guard not wired:** `validate_instruction_provenance` is not called by `compile_source_v08`; patching it to raise still yields `MXBC_V2_VERIFIED` with 0 guard invocations. Reproduction: `reports/audits/repro35_guard_not_wired.py` → `BUILD_VERIFICATION: MXBC_V2_VERIFIED`, `GUARD_INVOCATIONS: 0`.
+- **1000-case campaign is v0.6:** `tests/test_semantic_identity_v08.py:78-100` calls `compile_source_v06`, not `compile_source_v08`, and hardcodes `actual_compiler_result = "MXBC_V2_VERIFIED"`; it is not v0.8 evidence despite its name.
+- **Graph hardening TypeError leaks:** `strongly_connected_components(3, None)/(3,5)` and `reject_recursive_graph(3, None)` raise built-in `TypeError`, contradicting the docstring “never raises a built-in TypeError.” Reproduction: `reports/audits/repro35_graph.py`.
+- These are historical merged-#35 gaps, not current `#36` defects; they remain in #36’s dependency list for the next mission.
+
 ## 5. CI / test summary
 
 | Claim | Evidence | Status |
@@ -160,12 +175,17 @@ and add an adversarial test: “forged identity digests with recomputed chain re
 | M2 original failure preservation / deterministic reduction | `11712c1`, `f9232c5`, `dfe3dff6`, `b3823b5`, tests | VERIFIED |
 | M5 stale artifact/CFG/source-map/chain rejection | 41-test suite + 26 provenance tests | VERIFIED for those cases |
 | M5 identity-digest field binding | Reproduction script accepts forged digests | **FAILED** |
-| “M5 source-bound implementation was not unnecessarily modified” | `semantic_identity_v08.py` +355/−22; commits 48aab7e/a3ca482/d102ed2 | OVERSTATED/imprecise |
+| “M5 source-bound implementation was not unnecessarily modified” | `semantic_identity_v08.py` +355/−22; commits 48aab7e/a3ca482/d102ed2 | PARTIALLY VERIFIED / imprecise |
 | Required checks/ruleset/external controls | 403 / not available | BLOCKED / NOT VERIFIED |
+| Included reviewer suite `test_adversarial_review.py` at `f36cade8` | 22/26: 3 errors + 1 failure; QA 26/26 historical 744a201 | FAILED |
+| Historical #34 M2 same-delta/M5 cross-source gaps | #34 `fc25c9db` reproduction; #36 rejects | FAILED as closure; #36 repair VERIFIED |
+| Historical #35 guard not wired / 1000-case v0.6 campaign / TypeError leaks | `d0e46a08` reproduction | FAILED for enforcement/campaign/docstring claims |
 
 ## 6. Conclusion
 
 - M2 verification is strong: forged/no-failure/same-delta/construct rejection, original-failure preservation, deterministic reduction, and 15 direct Oracle tests pass at exact HEAD.
 - M5 verification is strong except the identity-digest field gap: the verifier accepts a self-consistent forged build when only `identity.semantic_digest`/`provenance_digest` are replaced and the chain is recomputed. The specific “fail-closed against forged/tampered identity digests” claim is **FAILED**.
-- Current CI #618/#619 is green at `f36cade8...`; check-runs/ruleset/external controls are NOT VERIFIED; #36 is not merge-ready.
-- Required corrective action: add the two digest comparisons and a regression test, commit/push a new SHA, rerun Push/PR CI, update the PR body/QA evidence, then Owner review/merge decision.
+- Current CI #618/#619 is green at `f36cade8...` (16/16 steps each); check-runs/ruleset/external controls are NOT VERIFIED; #36 is not merge-ready.
+- The included reviewer suite `reports/missions/MX-ATOM-V0.8-M2-M5-CORRECTIVE-001/evidence/test_adversarial_review.py` is **FAILED 22/26** at the tip (3 errors + 1 failure; stale fixtures/test_25 order); QA 26/26 is historical at `744a201`. The evidence bundle must be updated/labeled before Owner review.
+- Historical predecessor gaps: #34 M2 cause-blind minimization/M5 cross-source forgery and #35 guard-not-wired/1000-case v0.6 campaign/TypeError leaks were reproduced and are superseded by #36’s source rebuild/construct identity/rejection fixes, but remain documented dependency risks.
+- Required corrective action: add the two digest comparisons and a regression test, fix/label the reviewer suite, commit/push a new SHA, rerun Push/PR CI, update the PR body/QA evidence, then Owner review/merge decision.

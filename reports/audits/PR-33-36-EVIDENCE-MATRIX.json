@@ -76,10 +76,13 @@
       },
       "status": "PARTIALLY VERIFIED",
       "key_findings": [
-        "Current head 0f8480e is the PR #34 merge commit and includes V0.8 files/reports; the 41-file diff is cumulative V0.7/V0.8, not a clean V0.7-only change set.",
-        "PR body's 'Final report Exact-Head CI Run #493 ... f48bfebc ... 719/719' is historical; current head 0f8480e has 767/767 local and CI #557/#556 success.",
-        "PR #33 remains open/draft/unmerged; head includes PR #34/#35 history.",
-        "Direct/indirect recursion rejection and full suite pass are verified; exact per-fixture/multilingual/12-test claims are PARTIALLY VERIFIED."
+        "Current head 0f8480e is the PR #34 merge commit and includes V0.8 files/reports; 29 of 41 changed files are V0.8/M2/M5, only 9 are V0.7-specific and 3 are metadata; the body describes only V0.7.",
+        "PR #33's base 493866f is PR #32's head; PR #32 is open/draft/unmerged, so PR #33 is stacked on an unmerged PR.",
+        "PR body 'Final report Exact-Head CI Run #493 ... f48bfebc ... 719/719' is historical. Current head 0f8480e has local 767/767; #556 (push, job 149847412645) is the exact-head run, while #557 (PR event, job 149847424936) records the synthetic PR merge commit 0408f51fcf25063f211dd6a41ec2bc74d92fc3b3, not the head SHA.",
+        "CHANGELOG claims 'Run #552 passed: 767...' but #552 is on mission/m2-m5-repair-20261211 at 93e924d..., an ancestor of the PR head, not the PR head; this is a different-branch citation.",
+        "V0.7 wrapper rejects direct/indirect recursion, but mx/semantic_core_v06.compile_source_v06 accepts recursion and emits MXBC_V2_VERIFIED; rejection is not a V0.6/production-pipeline invariant.",
+        "The V0.7 recursive DFS raises unhandled RecursionError on a valid 1500-function acyclic chain; 950 functions were accepted and 1000 timed out in the subagent probe. No test covers deep acyclic chains.",
+        "V0.7 semantic/SCC tests and full 767/767 pass; exact per-fixture/multilingual/12-test claims remain PARTIALLY VERIFIED."
       ]
     },
     "pr34": {
@@ -125,9 +128,11 @@
       "key_findings": [
         "Merge fact and ancestry VERIFIED: merge commit 0f8480e has parents 1f8a7a7f and fc25c9db; PR #35 head d0e46a08 and merge adfd12c0 are ancestors of fc25c9db/f36cade8.",
         "At fc25c9db, mx/v08_property_campaign.py lacked AST Call import and nonlocal loops; #36 commit 469ca35 fixed them. #34 'M2 closure' is historical/superseded.",
+        "M2 minimizer is cause-blind: _failure_signature is only (type, numeric delta). With a uniform off-by-one evaluator, original 41+(7) expected 48 actual 47 and candidate 41-7 expected 34 actual 33 have the same -1 delta; PR #34 minimizer returns REDUCED and picks the SUB construct. PR #36 rejects with different_construct_identity.",
+        "M5 verifier accepts a self-consistent cross-source constant swap: honest 42+(7) build, swap in the 41+(7) MXBC and verified_cfg, recompute artifact/source-map digests; PR #34 verifier accepts chain 32af12ef5ff1ab05883d3aea2d2a82901ef210d3dde5a5334d990d872280320d. PR #36 rejects with 'MXBC constant does not match AST literal value'.",
         "#34 M5 was later extended by #36 commits 48aab7e/a3ca482/d102ed2; semantic_identity_v08.py PR #34->#36 diff is +355/-22.",
-        "Artifact 16499907177 / SHA-256 324b7e7870ac9388bdab3f148d4310ccaa07c030deab0b9d124041bbddc5840d was not downloaded/re-hashed; NOT VERIFIED.",
-        "Merge fact/CI job/step metadata and local 767/767 are VERIFIED; closure/implementation wording is PARTIALLY VERIFIED/SUPERSEDED."
+        "Artifact 16499907177 / SHA-256 324b7e7870ac9388bdab3f148d4310ccaa07c030deab0b9d124041bbddc5840d was not downloaded/re-hashed in this audit; NOT VERIFIED.",
+        "Merge fact/CI job/step metadata and local 767/767 are VERIFIED; closure/implementation wording is FAILED as closure and SUPERSEDED by #36."
       ]
     },
     "pr35": {
@@ -181,10 +186,12 @@
       "status": "PARTIALLY VERIFIED",
       "key_findings": [
         "Merge fact/ancestry VERIFIED: d0e46a08 and merge adfd12c0 are ancestors of fc25c9db/f36cade8; 03577720 is ancestor of fc25c9db.",
-        "CI #519/#518 job/step success and local 740/740 are VERIFIED.",
-        "PR #35 body candidly documents remaining gaps: full Source-to-MXBC chain, single-block CFG, graph-wide Python-only CFG, native String/runtime, self-hosting.",
-        "10k/500/1000 graph counts and per-claim mapping are PARTIALLY VERIFIED; full suite 740 passes.",
-        "No major overstatement found; 'hardening' should be read with explicit limitations."
+        "CI #519/#518 job/step success and local 740/740 are VERIFIED. #519's workflow prints GITHUB_SHA=806fb164d120b0dc70ef49e06fe5c2c19a34f903 (synthetic merge) and does not record pull_request.head_sha; #518 is the self-binding exact-head run.",
+        "The source-map integrity guard validate_instruction_provenance is not called by compile_source_v08. Patching it to raise still yields MXBC_V2_VERIFIED with 0 guard invocations; the PR body's 'guard' is a utility, not an enforcement gate.",
+        "The 1000-case campaign test (tests/test_semantic_identity_v08.py:78-100) calls compile_source_v06, not compile_source_v08, and writes a literal actual_compiler_result='MXBC_V2_VERIFIED'; the test name is misleading and the campaign is not v0.8 evidence.",
+        "mx/graph_hardening_v08.py leaks built-in TypeError for malformed inputs: strongly_connected_components(3, None)/(3,5) and reject_recursive_graph(3, None) all raise TypeError; the module docstring's 'never raises a built-in TypeError' is false at PR #35 head.",
+        "SCC pre-emission rejection is verified (direct/indirect recursion, 0 backend calls), and full 740/740 passes; the call-edge parity test uses compile_source_v06 and one program; the SCC test asserts only SemanticIdentityError, not backend non-invocation.",
+        "PR #35 is merged only into mission/atom-v0-8-prep-001; main 7f2d789 lacks it; PR #36 is unmerged. No main/production promotion."
       ]
     },
     "pr36": {
@@ -272,11 +279,11 @@
       "key_findings": [
         "Current CI #618/#619 job/step success at exact head f36cade8 is VERIFIED; PR #619 log records pull_request.head.sha=f36cade8 and GITHUB_SHA=211e5873 synthetic merge.",
         "Local full 831/831 and focused suites (M2 52/52, M5 26/26, adversarial 41/41, plus subsets) are VERIFIED at exact SHA; CI log tail full-count line is NOT directly readable, so counts are local-reproduction verified.",
-        "M5 identity-digest field gap FAILED: _verify_identity_binding computes expected_semantic_digest/expected_provenance_digest but does not compare them to identity.semantic_digest/provenance_digest; a forged build with same canonical model/entities and recomputed chain is ACCEPTED.",
-        "M2 adversarial rejection behaviors (forged signature/expected/no-failure/same-delta/construct, original replay, deterministic reduction) are VERIFIED for tested cases; suite uses a documented test-only decoded-program mutation, not production mocking.",
+        "M5 identity-digest field gap FAILED: _verify_identity_binding computes expected semantic/provenance digests but does not compare them to identity.semantic_digest/provenance_digest; a forged build with same canonical model/entities and recomputed chain is ACCEPTED.",
+        "Included reviewer suite reports/missions/MX-ATOM-V0.8-M2-M5-CORRECTIVE-001/evidence/test_adversarial_review.py is RED at f36cade8: 22/26 pass, 3 errors + 1 failure. Errors are stale fixtures (original actual 49 but no injected defect); test_25 expects order ['emit','verify'] but gets ['emit','verify','emit'] because the verifier source-rebuild emits again; rejection behavior still passes.",
+        "QA report 26/26 is historical (744a201); the final evidence bundle is red at the tip. The M2/M5 implementation/adversarial suites themselves are green (52/52, 26/26, 41/41), but the included reviewer suite must be updated or explicitly labeled pre-fix.",
         "PR body 'M5 source-bound implementation was not unnecessarily modified' is imprecise: semantic_identity_v08.py +355/-22; commits 48aab7e/a3ca482/d102ed2.",
         "Check-runs/combined status 403; required checks/ruleset/branch protection/external controls NOT VERIFIED; mergeable: clean is not merge-readiness.",
-        "QA report root is stale (744a201/806/16); FINAL-VERDICT/SHA-MANIFEST are report-snapshot 5a4753f and do not include #618/#619; PR body is current external index.",
         "Next-mission spec is prepared but not authorized: final line 'Implementation authorization: *** GRANTED' contradicts 'NOT AUTHORIZED'; branch base is 5a4753f, not f36cade8; spec blob e521131f; branch head b13b0bec."
       ]
     }
@@ -424,6 +431,116 @@
       "command": "git show b13b0bec:.../MISSION-SPEC.md; git merge-base b13b0bec f36cade8",
       "observed": "GRANTED contradiction; parent 5a4753f; f36cade8 not ancestor",
       "status": "FAILED"
+    },
+    {
+      "id": "A-03",
+      "severity": "High",
+      "pr": 33,
+      "finding": "29 of 41 changed files are V0.8/M2/M5; only 9 are V0.7-specific and 3 are metadata. PR #33 is a cumulative V0.7/V0.8 prep branch, not a clean V0.7 PR; PR body/description describe only V0.7.",
+      "file": "PR #33 diff / body / README / CHANGELOG / workflow",
+      "sha": "0f8480e309cf039101b019483f678a9455980a23",
+      "command": "git diff --name-only 493866f..0f8480e; classify 41 paths",
+      "observed": "29 V0.8/M2/M5 files, 9 V0.7-specific, 3 metadata; merge commit message acknowledges V0.8/M2/M5 bundle",
+      "status": "FAILED"
+    },
+    {
+      "id": "A-04",
+      "severity": "High",
+      "pr": 33,
+      "finding": "PR body's 'Final report Exact-Head CI Run #493 / f48bfebc / 719' is historical; current head 0f8480e has #556 exact head and #557 synthetic merge 0408f51f; CHANGELOG cites #552 on a different branch.",
+      "file": "PR #33 body / CHANGELOG / Actions runs",
+      "sha": "0f8480e309cf039101b019483f678a9455980a23",
+      "command": "get_job_logs job 149847424936/#557 and 149847412645/#556; run #493/#552 metadata; local suites",
+      "observed": "#557 PR merge commit 0408f51f...; #556 head 0f8480e...; #493 historical 719; #552 different branch/93e924d...",
+      "status": "FAILED"
+    },
+    {
+      "id": "A-05",
+      "severity": "Medium",
+      "pr": 33,
+      "finding": "V0.7 wrapper rejects recursion, but mx/semantic_core_v06.compile_source_v06 accepts recursion and emits MXBC_V2_VERIFIED; the V0.7 recursive DFS raises unhandled RecursionError on a 1500-function acyclic chain. No test covers deep acyclic chains.",
+      "file": "mx/semantic_core_v06.py / mx/semantic_core_v07.py / PR #33 tests",
+      "sha": "0f8480e309cf039101b019483f678a9455980a23",
+      "command": "PYTHONPATH=. python repro33_recursion.py; PYTHONPATH=. python repro33_chain.py in wt-33",
+      "observed": "v07 REJECTED; v06 ACCEPTED_RECURSION MXBC_V2_VERIFIED; V07_1500_CHAIN RAISED RecursionError maximum recursion depth exceeded",
+      "status": "PARTIALLY VERIFIED"
+    },
+    {
+      "id": "B-04",
+      "severity": "High (historical)",
+      "pr": 34,
+      "finding": "M2 minimizer is cause-blind: _failure_signature is only (type, numeric delta). Under a uniform off-by-one evaluator, original 41+(7) expected 48 actual 47 and candidate 41-7 expected 34 actual 33 share delta -1; PR #34 minimizer returns REDUCED and picks the SUB construct. PR #36 rejects with different_construct_identity.",
+      "file": "mx/v08_property_campaign.py (_failure_signature/minimize_counterexample) at fc25c9db",
+      "sha": "fc25c9db73db4c2b8b131c7ee1e7836226beab5b",
+      "command": "PYTHONPATH=. python repro34_m2c.py in wt-34",
+      "observed": "STATUS: REDUCED; MINIMIZED input_program 'fn main() -> Int { return 41-7 }', actual 33, signature [-1]",
+      "status": "FAILED"
+    },
+    {
+      "id": "B-05",
+      "severity": "High (historical)",
+      "pr": 34,
+      "finding": "M5 verifier accepts a self-consistent cross-source constant swap: honest 42+(7) build, swap in 41+(7) MXBC/verified_cfg, recompute artifact/source-map digests; PR #34 verifier accepts chain 32af12ef5ff1ab05883d3aea2d2a82901ef210d3dde5a5334d990d872280320d. PR #36 rejects with 'MXBC constant does not match AST literal value'.",
+      "file": "mx/semantic_identity_v08.py verify_provenance_chain_v08 at fc25c9db",
+      "sha": "fc25c9db73db4c2b8b131c7ee1e7836226beab5b",
+      "command": "PYTHONPATH=. python repro34_m5b.py in wt-34",
+      "observed": "ORIGINAL_ACCEPT 34ff9a38...; FORGED_ACCEPT 32af12ef5ff1ab05883d3aea2d2a82901ef210d3dde5a5334d990d872280320d",
+      "status": "FAILED"
+    },
+    {
+      "id": "C-03",
+      "severity": "Medium",
+      "pr": 35,
+      "finding": "validate_instruction_provenance is not called by compile_source_v08; patching it to raise still yields MXBC_V2_VERIFIED with 0 guard invocations. The PR body's 'guard' is a utility, not an enforcement gate.",
+      "file": "mx/graph_hardening_v08.py / mx/semantic_identity_v08.py compile_source_v08",
+      "sha": "d0e46a08354f6dd34253dcd169de7fa5182ef117",
+      "command": "PYTHONPATH=. python repro35_guard_not_wired.py in wt-35",
+      "observed": "BUILD_VERIFICATION: MXBC_V2_VERIFIED; GUARD_INVOCATIONS: 0",
+      "status": "FAILED"
+    },
+    {
+      "id": "C-04",
+      "severity": "Medium",
+      "pr": 35,
+      "finding": "The 1000-case campaign test calls compile_source_v06, not compile_source_v08, and writes a literal actual_compiler_result='MXBC_V2_VERIFIED'; the test name is misleading and the campaign is not v0.8 evidence.",
+      "file": "tests/test_semantic_identity_v08.py:78-100",
+      "sha": "d0e46a08354f6dd34253dcd169de7fa5182ef117",
+      "command": "read test_1000_seeded_generated_programs_match_reference_and_vm",
+      "observed": "compile_source_v06; hardcoded 'MXBC_V2_VERIFIED'; no v0.8 digest/determinism/double-compile fields",
+      "status": "PARTIALLY VERIFIED"
+    },
+    {
+      "id": "C-05",
+      "severity": "Low/Medium",
+      "pr": 35,
+      "finding": "mx/graph_hardening_v08.py leaks built-in TypeError for malformed inputs: strongly_connected_components(3, None)/(3,5) and reject_recursive_graph(3, None) raise TypeError; the module docstring's 'never raises a built-in TypeError' is false at PR #35 head.",
+      "file": "mx/graph_hardening_v08.py",
+      "sha": "d0e46a08354f6dd34253dcd169de7fa5182ef117",
+      "command": "PYTHONPATH=. python repro35_graph.py in wt-35",
+      "observed": "all three RAISED TypeError",
+      "status": "FAILED"
+    },
+    {
+      "id": "D-07",
+      "severity": "Medium",
+      "pr": 36,
+      "finding": "Included reviewer suite reports/missions/MX-ATOM-V0.8-M2-M5-CORRECTIVE-001/evidence/test_adversarial_review.py is RED at f36cade8: 22/26 pass, 3 errors + 1 failure. Errors are stale fixtures (original actual 49 but no injected defect); test_25 expects order ['emit','verify'] but gets ['emit','verify','emit'] due source rebuild; rejection behavior still passes. QA report 26/26 is historical (744a201).",
+      "file": "reports/missions/MX-ATOM-V0.8-M2-M5-CORRECTIVE-001/evidence/test_adversarial_review.py",
+      "sha": "f36cade8e078010df7430e39f9adb374a6dc00f0",
+      "command": "python -m unittest discover -s reports/missions/MX-ATOM-V0.8-M2-M5-CORRECTIVE-001/evidence -p 'test_adversarial_review.py' -v in wt-36b",
+      "observed": "Ran 26 tests; FAILED (failures=1, errors=3); test_11/12/13 ValueError original actual 48 != 49; test_25 AssertionError ['emit','verify','emit'] != ['emit','verify']",
+      "status": "FAILED"
+    },
+    {
+      "id": "D-08",
+      "severity": "Low/Medium",
+      "pr": 36,
+      "finding": "M5-FINAL-GAP-REPAIR.md says 'No new M5 implementation change was required in this follow-up,' but the PR #36 diff includes four M5 commits before the tested SHA (48aab7e/a3ca482/a732668/d102ed2) that modify mx/semantic_identity_v08.py; the report's scope is ambiguous.",
+      "file": "reports/missions/MX-ATOM-V0.8-M2-M5-FINAL-CLOSURE/M5-FINAL-GAP-REPAIR.md",
+      "sha": "f36cade8e078010df7430e39f9adb374a6dc00f0",
+      "command": "git show --stat 48aab7e/a3ca482/a732668/d102ed2; read M5-FINAL-GAP-REPAIR.md",
+      "observed": "Four M5 commits modify semantic_identity_v08.py; report says no new M5 implementation change required",
+      "status": "PARTIALLY VERIFIED"
     }
   ],
   "overstated_or_superseded_claims": [
@@ -466,6 +583,16 @@
       "claim": "Next-mission spec 'Implementation authorization: GRANTED'",
       "status": "FAILED",
       "reason": "Contradicts 'PREPARED - NOT AUTHORIZED' and the Owner approval gate; no Owner approval exists in evidence."
+    },
+    {
+      "claim": "PR #35 'source-map integrity guard' / 1000-case v0.8 campaign",
+      "status": "FAILED",
+      "reason": "validate_instruction_provenance is not called by compile_source_v08 (0 invocations), and the 1000-case test calls compile_source_v06 with a hardcoded status."
+    },
+    {
+      "claim": "PR #36 reviewer suite 26/26 OK / QA report 26/26",
+      "status": "FAILED",
+      "reason": "At f36cade8 the included reviewer suite is 22/26 (3 errors + 1 failure); the 26/26 claim is historical at 744a201."
     }
   ],
   "next_mission": {
@@ -509,12 +636,18 @@
   "limitations": [
     "Check-runs/combined status 403; required checks/ruleset/branch protection/merge-readiness NOT VERIFIED.",
     "production ref/tag not found; production deployment/external controls NOT VERIFIED.",
-    "Write-capable credential unavailable; no push/merge/PR comment/release/deploy attempted.",
-    "Subagent final summaries did not return to coordinator; no subagent findings cited as independent human verification.",
-    "CI log tail full-count line not directly readable; local exact-SHA reproduction gives 831/831 and focused counts.",
-    "Historical per-step logs for #33/#34/#35 not all re-fetched; metadata/local full suites used.",
+    "Write-capable credential unavailable for the GitHub MCP; no PR merge/close/PR comment/release/deploy attempted. The audit branch push used the local git remote and did not alter PR #36 or protected refs.",
+    "Four subagents returned; their final summaries are same-model procedural role findings, not human or independent-agent consensus. The coordinator verified the key claims with exact-SHA commands/tests; subagent findings are corroboration, not a substitute.",
+    "CI log tails for #33 #557/#556 were not directly readable by the coordinator; the synthetic merge SHA 0408f51f and exact-head #556 SHA come from the subagent's job-log fetch and are corroborated by run/job metadata.",
+    "CI log tail full-count line for #36 831 was not directly readable; local exact-SHA reproduction gives 831/831 and focused counts.",
     "PR #34 artifact ID/SHA-256 not downloaded/re-hashed; NOT VERIFIED.",
     "SHA-256 is integrity only; no trusted anchor/signature/authenticity claim.",
-    "Only four audit artifacts created; no commit/CI yet at the time of matrix generation."
-  ]
+    "Only the four required audit artifacts plus repro scripts were created; the audit commit 7d6b37f/CI #620 predates this update and will be superseded by the new commit/CI."
+  ],
+  "subagent_corroboration": {
+    "delegation_id": "deleg_679a7893",
+    "tasks": 4,
+    "status": "all 4 completed",
+    "note": "Same-model (upstage/solar-mini-4-5:free) procedural role findings; not human/independent-agent consensus. Key new evidence: PR #33 29/41 V0.8, #557 synthetic merge 0408f51f, V0.6 recursion acceptance, V0.7 1500-chain RecursionError; PR #34 M2 same-delta acceptance and M5 cross-source forgery; PR #35 guard not wired, 1000-case v0.6 campaign, graph TypeError leaks; PR #36 reviewer suite 22/26 at tip."
+  }
 }
