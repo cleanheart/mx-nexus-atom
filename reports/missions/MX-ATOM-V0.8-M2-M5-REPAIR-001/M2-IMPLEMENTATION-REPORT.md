@@ -1,31 +1,37 @@
 # M2 Implementation Report
 
 **Repository:** `cleanheart/mx-nexus-atom`  
-**Repair branch:** `mission/m2-m5-repair-20261211`  
-**Implementation base:** PR #34 HEAD `83a01674781d8df09560dec6094857f7541df646`  
-**Current source revision:** `474b7d76e0931b1b4e492548a403b48b341c4c4b`
+**Branch:** `mission/m2-m5-repair-20261211`  
+**Initial audited PR #34 HEAD:** `83a01674781d8df09560dec6094857f7541df646`  
+**Tested implementation SHA:** `93e924d851c1bffe9a402b602d61f4dfff8c87d4`
 
-## Changes
+## Implemented
 
-- Replaced the old value/delta/reference-offset minimizer API with immutable `FailureEvidence`.
-- Original source, expected result, actual result, failure signature, seed and generator version are retained.
-- Candidate acceptance requires exact equality with the original normalized failure signature.
-- Candidates that are empty, not smaller, compile-rejected or do not reproduce the same mismatch are not accepted.
-- Candidates are evaluated in deterministic size/source order.
-- The selected final candidate is executed again before it is returned.
-- Campaign JSONL records preserve original and minimized evidence side by side.
-- Unexpected evaluator/runtime errors are not silently swallowed; only declared `SemanticIdentityError` candidate rejection is treated as non-reproduction.
+- Replaced the value/delta/reference-offset minimizer with immutable `FailureEvidence`.
+- Preserves original source, expected result, actual result, failure signature, seed and generator version.
+- Candidate reduction predicate accepts only an exact match to the original normalized failure signature.
+- Rejects empty, equal-or-larger, compile-rejected, different-mismatch and no-mismatch candidates.
+- Deterministic ordering uses candidate source length then source text.
+- Re-executes the selected minimized candidate before recording it.
+- Campaign evidence stores original and minimized failures side by side.
+- Unexpected evaluator/runtime exceptions are not silently converted into reductions.
 
-## Added regression coverage
+## Regression tests
 
-- Same +1 Int mismatch preserved.
-- Different -1 mismatch rejected.
-- No-failure candidate rejected.
-- Deterministic candidate selection.
-- Empty candidate rejected.
-- Frozen original evidence cannot be reassigned.
-- Final candidate is replayed and counted twice by the controlled evaluator test.
+The focused M2 tests include a test-only injected +1 VM defect while candidates are compiled and executed through the actual V0.8 compiler/VM path. The test verifies that the smallest candidate preserves the original +1 mismatch and that final replay executes it again.
 
-## Verification
+Also covered: different failure rejected, no-failure rejected, deterministic reduction, empty candidate handling and frozen original evidence.
 
-Remote CI evidence is pending. No PASS is claimed until the exact tested SHA, event, run, job and step results are inspected.
+## CI evidence
+
+- Workflow: ATOM compiler and full regression
+- Run #552; Run ID `48743702440`
+- Event: `push`
+- Job ID: `149841969453`
+- Exact tested SHA: `93e924d851c1bffe9a402b602d61f4dfff8c87d4`
+- Result: SUCCESS; focused M2 step: 4 tests, 0 failures, exit code 0.
+- Full repository suite: 767 tests, 0 failures, exit code 0.
+
+[GitHub Actions run](https://github.com/cleanheart/mx-nexus-atom/actions/runs/48743702440)
+
+**Independent QA:** still pending; coordinator review is not represented as an independent agent review.
