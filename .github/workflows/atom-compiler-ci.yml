@@ -53,6 +53,11 @@ jobs:
         run: python -m unittest tests.test_provenance_chain_v08 -v
       - name: Run M5 identity digest binding adversarial tests
         run: python -m unittest tests.test_m5_identity_digest_binding -v
+      - name: Run reviewer adversarial regression suite
+        run: >-
+          python -m unittest discover
+          -s reports/missions/MX-ATOM-V0.8-M2-M5-CORRECTIVE-001/evidence
+          -p test_adversarial_review.py -v
       - name: Run M2/M5 adversarial regression tests
         run: python -m unittest tests.test_m2_m5_corrective_adversarial -v
       - name: Upload deterministic V0.8 property evidence
