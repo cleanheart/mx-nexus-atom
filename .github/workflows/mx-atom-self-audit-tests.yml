@@ -8,19 +8,13 @@ on:
       - "mx/auto_review_gate.py"
       - "tests/test_auto_review_gate.py"
       - ".github/workflows/mx-atom-self-audit-tests.yml"
-  pull_request:
-    branches:
-      - mission/auto-independent-review-001
-    paths:
-      - "mx/auto_review_gate.py"
-      - "tests/test_auto_review_gate.py"
-      - ".github/workflows/mx-atom-self-audit-tests.yml"
+      - "reports/missions/MX-ATOM-AUTO-REVIEW-SELF-AUDIT-001/**"
 
 permissions:
   contents: read
 
 concurrency:
-  group: mx-atom-self-audit-${{ github.event.pull_request.number }}
+  group: mx-atom-self-audit-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -28,7 +22,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
-      - name: Checkout exact pull request head
+      - name: Checkout exact event target SHA
         uses: actions/checkout@v4
         with:
           ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
@@ -39,7 +33,7 @@ jobs:
           python-version: "3.11"
       - name: Record immutable test target
         run: |
-          echo "PR_HEAD_SHA=${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}" >> "$GITHUB_ENV"
+          echo "TARGET_SHA=${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}" >> "$GITHUB_ENV"
           test "$(git rev-parse HEAD)" = "${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}"
       - name: Run adversarial review-gate tests
         run: |
@@ -55,7 +49,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: mx-atom-self-audit-${{ github.run_id }}-${{ github.sha }}
+          name: mx-atom-self-audit-${{ github.run_id }}-${{ github.event.after || github.sha }}
           path: output/self_audit_gate_tests.log
           if-no-files-found: error
           retention-days: 14
