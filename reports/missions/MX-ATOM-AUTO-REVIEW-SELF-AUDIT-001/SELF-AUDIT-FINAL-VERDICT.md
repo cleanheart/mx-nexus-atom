@@ -5,9 +5,11 @@
 ## SHA and repository state
 
 - Starting SHA: `fe72c6166a2cd364ac109122b83f561909ee2626`
-- Final tested implementation SHA: `f151bbea7c3ba84dc5ecbaf0e6fd7ae863fdc7aa`
-- The mission branch continued with report-only documentation after that test run; final repository HEAD is recorded in the parent report/Controller audit after the documentation commits.
-- Main baseline remained `7f2d7894e438123684e755031c279aa95191b69a` during the audit.
+- Final branch HEAD: `a7a27e8e82596847411fa8f3017f4681289b76bd`
+- Final exact-HEAD CI run: `48865147713`, job `150266395017`, SUCCESS.
+- Main remained `7f2d7894e438123684e755031c279aa95191b69a`.
+- Contract blob remained `c01268d49cda864254cd70cc012f9d88e3df7fac`.
+- No branch named `production` appeared in the repository's current branch listing; no production/deployment action was run.
 - PR #36 remained open, Draft and unmerged.
 - PR #37 was a disposable test PR, closed unmerged.
 - Production and Contract were not modified.
@@ -25,10 +27,11 @@
 - Full repository suite: 287/287 PASS
 - OpenAI/Anthropic adapter regressions: 11/11 PASS
 - OpenRouter adapter regressions: 13/13 PASS
-- Exact tested SHA: `f151bbea7c3ba84dc5ecbaf0e6fd7ae863fdc7aa`
-- CI run: `48864598378`
-- Job: `150264338409`
-- Artifact: `16565286254`, SHA-256 `3d7273df4e9c33733f3ab8e403ae59742f962a5ca7c41fb43c0eeb2160b9bf81`
+- Exact tested SHA: `a7a27e8e82596847411fa8f3017f4681289b76bd`
+- CI run: `48865147713`
+- Job: `150266395017`
+- Artifact ID: `16565410506`
+- Artifact SHA-256: `136cae10d9395fedbccfa5547ef42a896a89d3219855ef1092522a87b4b873d9`
 
 ## Implemented versus not implemented
 
@@ -42,4 +45,4 @@ The evaluator's PASS means only “eligible for Main Controller audit.” It nev
 
 `SELF-AUDIT PARTIAL`
 
-The implementation has materially improved and passed its exact tested SHA CI. The unresolved end-to-end orchestration gap prevents a full self-audit PASS.
+The implementation has materially improved and passed exact final-HEAD CI. The unresolved end-to-end orchestration gap prevents a full self-audit PASS.
