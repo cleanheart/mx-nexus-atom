@@ -302,6 +302,22 @@ def _verify_identity_binding(build, core) -> None:
     if record.get("identity_domains") != [{"domain": domain, "identity": identity_value}
                                          for domain, identity_value in identity.identities]:
         raise SemanticIdentityError("build identity domain list is inconsistent with its canonical record")
+    # The canonical record must be exactly the record whose digest is bound;
+    # accepting extra or omitted fields would leave part of the serialized
+    # identity outside the semantic-digest comparison.
+    if record != semantic_record:
+        raise SemanticIdentityError(
+            "build identity canonical semantic record does not match the verified core"
+        )
+    # Bind the stored identity digests to the independently reconstructed
+    # semantic and source-provenance records.  Recomputing the outer chain
+    # digest cannot make a forged identity digest valid.
+    if (type(identity.semantic_digest) is not str
+            or not hmac.compare_digest(identity.semantic_digest, expected_semantic_digest)):
+        raise SemanticIdentityError("build identity semantic digest mismatch")
+    if (type(identity.provenance_digest) is not str
+            or not hmac.compare_digest(identity.provenance_digest, expected_provenance_digest)):
+        raise SemanticIdentityError("build identity provenance digest mismatch")
     # These are required security bindings, not optional metadata.  An
     # analyze_identity_v08 result is pre-emission and cannot authorize a build.
     artifact_digest = identity.artifact_digest
