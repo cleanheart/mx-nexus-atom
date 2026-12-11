@@ -217,6 +217,53 @@ def _model_int_literal(core):
 # ---------------------------------------------------------------------------
 
 class M2MinimizerRejectionTests(unittest.TestCase):
+    def test_original_replay_cannot_be_disabled_by_legacy_flag(self):
+        original = make_failure_evidence(ADD_SOURCE, ADD_EXPECTED, 49, 120)
+        with _add_right_bug():
+            result = minimize_counterexample(
+                original, self._unused_candidates() if hasattr(self, "_unused_candidates") else (),
+                verify_original=False,
+            )
+        self.assertEqual(result["status"], "NO_REDUCTION")
+        self.assertFalse(result["reproducible"])
+
+    def test_forged_original_expected_is_rejected_by_independent_oracle(self):
+        original = make_failure_evidence(ADD_SOURCE, ADD_EXPECTED, 49, 121)
+        forged = replace(original, expected_result=999,
+                         failure_signature=("INT_RESULT_MISMATCH", -950))
+        with _add_right_bug():
+            with self.assertRaisesRegex(ValueError, "independent oracle"):
+                minimize_counterexample(forged, ())
+
+    def test_forged_original_actual_is_rejected_by_evaluator_replay(self):
+        original = make_failure_evidence(ADD_SOURCE, ADD_EXPECTED, 49, 122)
+        forged = replace(original, actual_result=50,
+                         failure_signature=("INT_RESULT_MISMATCH", 2))
+        with _add_right_bug():
+            with self.assertRaisesRegex(ValueError, "not reproducible"):
+                minimize_counterexample(forged, ())
+
+    def test_forged_original_construct_identity_is_rejected(self):
+        original = make_failure_evidence(ADD_SOURCE, ADD_EXPECTED, 49, 1230)
+        forged = replace(original, construct_identity=(("SUB",),))
+        with _add_right_bug():
+            with self.assertRaisesRegex(ValueError, "recomputed from source"):
+                minimize_counterexample(forged, ())
+
+    def test_original_replay_exception_is_reported_and_rejected(self):
+        original = make_failure_evidence(ADD_SOURCE, ADD_EXPECTED, 49, 1231)
+        def broken_evaluator(source):
+            raise RuntimeError("replay fixture failure")
+        with self.assertRaisesRegex(ValueError, "original source replay failed"):
+            minimize_counterexample(original, (), evaluator=broken_evaluator)
+
+    def test_original_source_without_failure_is_rejected(self):
+        original = make_failure_evidence(ADD_SOURCE, ADD_EXPECTED, 49, 1232)
+        with self.assertRaisesRegex(ValueError, "actual result is not reproducible"):
+            minimize_counterexample(
+                original, (), evaluator=lambda source: 48,
+                oracle=lambda source: 48,
+            )
     def test_c1_forged_original_failure_signature_is_rejected(self):
         # The evidence really failed with +1 (48 vs 49) but forges a +2
         # signature.  A candidate with a genuine +2 mismatch (41+6 under a
@@ -513,7 +560,8 @@ class ErrorAndCliContractTests(unittest.TestCase):
 
         no_reduction = minimize_counterexample(
             original, (("fn main() -> Int { return 7 }", 7),),
-            evaluator=lambda source: 7, oracle=lambda source: 7,
+            evaluator=lambda source: 49 if source == ADD_SOURCE else 7,
+            oracle=lambda source: 48 if source == ADD_SOURCE else 7,
         )
         self.assertEqual(no_reduction["status"], "NO_REDUCTION")
         self.assertIsNone(no_reduction["minimized_failure"])
