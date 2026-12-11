@@ -513,7 +513,7 @@ _CONTROLLED_CANDIDATE_ERRORS = (
 
 
 def minimize_counterexample(original_failure, candidates, evaluator=None, oracle=None,
-                            verify_original=False):
+                            verify_original=True):
     """Accept only smaller candidates that reproduce the original failure.
 
     ``candidates`` is an iterable of ``(source, candidate_supplied_expected)``
@@ -553,20 +553,60 @@ def minimize_counterexample(original_failure, candidates, evaluator=None, oracle
     if not original_failure.failure_signature:
         raise ValueError("original failure signature must not be empty")
 
-    original_signature = _failure_signature(
-        original_failure.expected_result, original_failure.actual_result)
-    original_identity = original_failure.construct_identity
-    if original_identity is None:
-        original_identity = _arithmetic_construct_identity(original_failure.input_program)
-    original_identity = tuple(original_identity)
+    # The source is authoritative: replay it before considering candidates.
+    # A caller-supplied identity and stored expected/actual values are evidence
+    # claims, not proof.
+    try:
+        original_identity = _arithmetic_construct_identity(
+            original_failure.input_program
+        )
+    except Exception as exc:
+        raise ValueError(
+            "original source cannot be compiled to recompute construct identity"
+        ) from exc
+
+    supplied_identity = original_failure.construct_identity
+    if supplied_identity is not None:
+        try:
+            supplied_identity = tuple(tuple(item) for item in supplied_identity)
+        except (TypeError, ValueError) as exc:
+            raise ValueError("original construct identity is malformed") from exc
+        if supplied_identity != original_identity:
+            raise ValueError(
+                "original construct identity does not match identity recomputed from source"
+            )
+
+    try:
+        original_expected = oracle(original_failure.input_program)
+        original_actual = evaluator(original_failure.input_program)
+    except Exception as exc:
+        raise ValueError(
+            "original source replay failed through the independent oracle/evaluator"
+        ) from exc
+
+    if (type(original_expected) is not type(original_failure.expected_result)
+            or original_expected != original_failure.expected_result):
+        raise ValueError(
+            "original failure expected result does not match independent oracle: "
+            f"{original_expected!r} != {original_failure.expected_result!r}"
+        )
+    if (type(original_actual) is not type(original_failure.actual_result)
+            or original_actual != original_failure.actual_result):
+        raise ValueError(
+            "original failure actual result is not reproducible through evaluator: "
+            f"{original_actual!r} != {original_failure.actual_result!r}"
+        )
+
+    original_signature = _failure_signature(original_expected, original_actual)
     original_record = _failure_record(
-        original_failure.input_program, original_failure.expected_result,
-        original_failure.actual_result, original_signature,
-        construct_identity=original_identity,
+        original_failure.input_program, original_expected, original_actual,
+        original_signature, construct_identity=original_identity,
     )
     original_record["seed"] = original_failure.seed
     original_record["generator_version"] = original_failure.generator_version
 
+    if original_signature is None:
+        raise ValueError("original source replay does not reproduce a failure")
     if original_failure.failure_signature != original_signature:
         return {
             "status": "NO_REDUCTION",
@@ -575,19 +615,6 @@ def minimize_counterexample(original_failure, candidates, evaluator=None, oracle
             "reproducible": False,
             "candidate_rejections": [("original", "forged_signature")],
         }
-
-    if verify_original:
-        try:
-            original_actual = evaluator(original_failure.input_program)
-        except _CONTROLLED_CANDIDATE_ERRORS as exc:
-            raise ValueError(
-                "original failure is not reproducible through the evaluator"
-            ) from exc
-        if original_actual != original_failure.actual_result:
-            raise ValueError(
-                "original failure is not reproducible: evaluator returned "
-                f"{original_actual!r}, expected {original_failure.actual_result!r}"
-            )
 
     rejections = []
     reproducing = []
