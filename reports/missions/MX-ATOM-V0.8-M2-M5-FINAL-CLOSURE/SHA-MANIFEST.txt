@@ -1,0 +1,112 @@
+MX-ATOM V0.8 — M2/M5 FINAL CLOSURE SHA MANIFEST
+Repository: cleanheart/mx-nexus-atom
+PR: #36
+Branch: mission/m2-m5-corrective-20261211
+Base branch: mission/atom-v0-7-core-001
+
+EVIDENCE CHRONOLOGY — KEEP REVISIONS DISTINCT
+
+Historical implementation/test SHA:
+d8f3942ccc905e68a7b9a194c8e637a17bc105ba
+PUSH run #600 / ID 48795310296 / job 150018776486 / SUCCESS
+PULL_REQUEST run #601 / ID 48795319341 / job 150018806374 / SUCCESS
+
+Historical pre-reconciliation branch HEAD (not current):
+18bb9602ac62e713b17d1f5ef6f1ac13d337156c
+Base SHA:
+0f8480e309cf039101b019483f678a9455980a23
+
+Exact-head CI for 18bb9602ac62e713b17d1f5ef6f1ac13d337156c:
+PUSH run #610 / ID 48796374126 / job 150022496683 / SUCCESS
+PULL_REQUEST run #611 / ID 48796383110 / job 150022527182 / SUCCESS
+
+PR EVENT PROVENANCE — RUN #611
+Event: pull_request
+GITHUB_SHA / synthetic merge SHA:
+ff9beccd285346a883471b374ab70133bb6ca1b7
+pull_request_head_sha:
+18bb9602ac62e713b17d1f5ef6f1ac13d337156c
+head_sha:
+18bb9602ac62e713b17d1f5ef6f1ac13d
+Run ID: 48796383110
+Run number: 611
+Conclusion: SUCCESS
+All workflow steps completed successfully. The PR head SHA exactly matched the pre-reconciliation branch HEAD. The synthetic merge SHA is recorded separately and is not called the PR branch HEAD.
+
+TEST RESULTS AT PRE-RECONCILIATION HEAD
+Full repository: 831/831 PASS
+M2 focused: 52/52 PASS
+M5 provenance: 26/26 PASS
+Combined M2/M5 adversarial: 41/41 PASS
+CFG/IR: 31/31 PASS
+V0.1 compatibility + bytecode: 14/14 PASS
+Frozen MXBC v2: 4/4 PASS
+P0-010 counted For loop: 29/29 PASS
+Language v0.2: 17/17 PASS
+Integrated compiler/runtime: 11/11 PASS
+Compiler vertical slice: 13/13 PASS
+Focused suites overlap with full suite; do not add these counts.
+
+IMPLEMENTATION COMMITS
+469ca35aa0ca8ab9618b56e8a7177eb5424b0827  M2 AST Call import and nonlocal loop counter repair
+b3823b5222deafb254d6cd9ed5bbe12764bdea54  Direct independent Oracle function/loop tests
+482ca3480b41969f6c9e271fc778ddee8a1f99eb  Nested function-call expected result correction
+ffb6c258e5e74f454093d90a80200480da91c534  CI focused job includes direct Oracle class
+d8f3942ccc905e68a7b9a194c8e637a17bc105ba  For-loop bound/condition and argument-type adversarial tests
+
+REPORT RECONCILIATION COMMITS
+146b741703d550502606bd71b36df62d41af403b  Reconciled FINAL-VERDICT.md against live GitHub evidence.
+The SHA-MANIFEST.md update is being committed as a separate report-only change; its commit SHA is recorded in PR #36's description after the update.
+
+REPORT SNAPSHOT HEAD AND CI
+Report snapshot HEAD: 5a4753f2e8309f6721f7c69f3cbd476d8ea747a5
+PUSH run #614 / ID 48798729369 / job 150031085156 / SUCCESS
+Event: push; head_sha: 5a4753f2e8309f6721f7c69f3cbd476d8ea747a5
+
+PULL_REQUEST run #615 / ID 48798740321 / job 150031191299 / SUCCESS
+Event: pull_request
+Actual PR head / pull_request.head.sha: 5a4753f2e8309f6721f7c69f3cbd476d8ea747a5
+Synthetic merge SHA / GITHUB_SHA: 12bf746202fedfc71c0b1e79552ea46c285f4386
+The actual PR head matches the report snapshot exactly. The synthetic merge SHA is distinct and is not the branch HEAD.
+
+ADDITIONAL PUSH #616 — SEPARATE BRANCH
+Run ID 48798918482 / job 150031362237 / SUCCESS
+Event: push
+Branch: mission/atom-v08-source-to-mxbc-provenance-20261212
+Tested commit SHA: 5a4753f2e8309f6721f7c69f3cbd476d8ea747a5
+This run is an additional push validation of the same commit on the separately prepared next-mission branch. It is not a PR #36 event. No next-mission implementation was started and its prepared specification branch was not changed by this correction.
+
+The above three runs validate the report snapshot SHA only. They do not validate the subsequent report-correction commit. That commit's exact SHA and its own Push/PR run and job IDs are recorded in the PR #36 description after those runs complete; a commit cannot embed its own resulting SHA and post-commit CI IDs without changing itself and triggering another run.
+
+PROTECTED STATE AUDIT
+Main ref resolved live to:
+7f2d7894e438123684e755031c279aa95191b69a
+This matches the previously audited Main SHA. No Main write was performed by this mission.
+Base branch head:
+0f8480e309cf039101b019483f678a9455980a23
+No base branch write was performed.
+No Contract-named path appears in PR #36's changed-file list; no Contract write was performed.
+No production branch was returned by branch search; no Production write or deployment was performed.
+PR #36 at live audit: OPEN / DRAFT / UNMERGED; mergeable=true.
+No merge, auto-merge, merge queue, force push, rebase, release or deployment was performed.
+
+Review endpoints returned no issue comments, submitted reviews or inline review threads at audit.
+Branch protection/ruleset enforcement: NOT VERIFIED.
+External deployment/production controls: NOT VERIFIED.
+
+REVIEW LIMITATION
+Four role-separated review findings were performed by one ChatGPT coordinator. Four genuinely independent concurrent reviewers were unavailable; no such independence is claimed.
+
+AUTHENTICITY LIMITATION
+SHA-256 proves integrity/internal consistency, not trusted authorship.
+No external trusted build anchor or cryptographic signature is implemented.
+
+NEXT ROADMAP GAP
+The roadmap identifies the complete Source Span -> AST Node -> Semantic Entity -> Typed IR -> CFG -> MXBC adversarial identity chain as incomplete. Self-hosted compiler, native String runtime/ABI and graph-wide CFG verification in ATOM also remain incomplete.
+
+FINAL STATUS
+M2/M5 implementation and historical regression evidence: PASS.
+Pre-reconciliation exact-head CI and PR-head provenance: PASS.
+Report snapshot exact-head Push #614 and PR #615 CI: PASS; additional same-SHA Push #616 on the separate next-mission branch: PASS.
+Merge readiness: NOT READY — BLOCKED because required-check/ruleset enforcement and external deployment/production controls remain NOT VERIFIED.
+No merge authorization is granted.

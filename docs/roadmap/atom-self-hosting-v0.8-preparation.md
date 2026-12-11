@@ -16,7 +16,7 @@ Status legend used in this document:
 | Domain-separated digests for Program, Function, ASTNode, Binding, Scope, Type, CallEdge | `mx/semantic_identity_v08.py` | `tests/test_semantic_identity_v08.py` | Implemented |
 | Iterative SCC and v0.8 recursion policy at the compiler entry | `mx/graph_hardening_v08.py`, `mx/semantic_identity_v08.py` | `tests/test_v08_production_path_v08.py`, `tests/test_graph_hardening_contract_v08.py` | Implemented |
 | Graph hardening error contract (GraphValidationError for every malformed input) | `mx/graph_hardening_v08.py` | `tests/test_graph_hardening_contract_v08.py` | Implemented |
-| Instruction and source-map provenance guard | `mx/graph_hardening_v08.py` | `tests/test_semantic_identity_v08.py` | Partially Implemented |
+| Instruction and source-map provenance guard | `mx/graph_hardening_v08.py` | `tests/test_semantic_identity_v08.py`, `tests/test_provenance_chain_v08.py` | Implemented |
 | Deterministic property campaign with digests and determinism verdicts | `mx/v08_property_campaign.py` | `tests/test_semantic_identity_v08.py` | Partially Implemented |
 | Generated CFG campaign | `tests/test_semantic_identity_v08.py` | `tests/test_semantic_identity_v08.py` | Partially Implemented |
 | Call-edge parity between semantic model, verified CFG and decoded MXBC | `mx/semantic_identity_v08.py` | `tests/test_semantic_identity_v08.py` | Implemented |
@@ -147,9 +147,13 @@ no ruleset was created or changed by this revision.
 ## 8. Integration status
 
 PR #35 was merged into `mission/atom-v0-8-prep-001` on 2026-12-10 and stays
-merged. PR #34 remains open and unmerged; it targets
-`mission/atom-v0-7-core-001`. The V0.8 components are part of the preparation
-branch; do not state that they are still separate from or absent from it.
+merged. PR #34 was merged into `mission/atom-v0-7-core-001` on
+2026-12-11 at `0f8480e309cf039101b019483f678a9455980a23` and is a historical
+merged fact. The V0.8 components are part of the preparation branch; do not
+state that they are still separate from or absent from it. The corrective
+M2/M5 branch is local-only at `744a201d5cb45f5a9827bd88c5a705d9e1d97e74`; its
+push/PR/CI is blocked by HTTP 403 write access until a write-capable credential
+is provided.
 
 ## 9. Scope boundary
 
@@ -175,3 +179,22 @@ Every component requires source, exact compile entry, deterministic VM output,
 positive and negative cases and exact-head CI log evidence. The CI run
 identifiers for the current branch revision are recorded in
 `reports/missions/MX-ATOM-V0.8-SEMANTIC-HARDENING-001/EXECUTION-REPORT.md`.
+
+## 11. Corrective status 2026-12-11
+
+The M2/M5 corrective implementation is committed locally at
+`744a201d5cb45f5a9827bd88c5a705d9e1d97e74` with M2 25/25, M5 26/26,
+adversarial 16/16, full suite 806/806 and reviewer suite 26/26. Push, the
+corrective PR and new Actions runs are blocked by HTTP 403 write access; no
+corrective PR or CI run exists. The corrected reducer uses an independent
+oracle, recomputed original signature, opcode/construct identity, and minimized
+source/expected/actual assertions; the corrected provenance verifier adds stale
+alternate MXBC rejection, `build.identity`/source binding, CFG/source-map
+reconstruction, forged self-consistent core rejection, and explicit
+post-emission defense-in-depth documentation. The self-hosted compiler, native
+String runtime, runtime recursion, graph-wide ATOM CFG verification and the
+complete Source Span-to-MXBC chain remain not implemented/planned; the property
+campaign remains a bounded Int-arithmetic test, not a formal proof. The CFG
+block validator remains a local single-block ATOM component, not a graph-wide
+verifier; the Python verifier remains authoritative. No merge, release or
+deploy has been performed; Project Owner approval is required before any merge.

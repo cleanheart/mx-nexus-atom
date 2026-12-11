@@ -44,13 +44,22 @@ jobs:
       - name: Run M2 property minimizer focused tests
         run: >-
           python -m unittest
-          tests.test_semantic_identity_v08.SemanticIdentityV08Tests.test_property_campaign_is_reproducible_and_can_minimize_a_failure
-          tests.test_semantic_identity_v08.SemanticIdentityV08Tests.test_minimizer_rejects_different_failure_and_no_failure
-          tests.test_semantic_identity_v08.SemanticIdentityV08Tests.test_minimizer_is_deterministic_and_handles_empty_candidates
-          tests.test_semantic_identity_v08.SemanticIdentityV08Tests.test_original_failure_evidence_is_immutable
+          tests.test_semantic_identity_v08
+          tests.test_m2_m5_corrective_adversarial.M2MinimizerRejectionTests
+          tests.test_m2_m5_corrective_adversarial.M2CampaignFailureBranchTests
+          tests.test_m2_m5_corrective_adversarial.IndependentOracleFunctionAndLoopTests
           -v
       - name: Run V0.8 provenance-chain adversarial tests
         run: python -m unittest tests.test_provenance_chain_v08 -v
+      - name: Run M5 identity digest binding adversarial tests
+        run: python -m unittest tests.test_m5_identity_digest_binding -v
+      - name: Run reviewer adversarial regression suite
+        run: >-
+          python -m unittest discover
+          -s reports/missions/MX-ATOM-V0.8-M2-M5-CORRECTIVE-001/evidence
+          -p test_adversarial_review.py -v
+      - name: Run M2/M5 adversarial regression tests
+        run: python -m unittest tests.test_m2_m5_corrective_adversarial -v
       - name: Upload deterministic V0.8 property evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -78,8 +87,17 @@ jobs:
         run: |
           python - <<'PY'
           import json, os, platform
+          event_payload = {}
+          event_path = os.environ.get("GITHUB_EVENT_PATH")
+          if event_path and os.path.isfile(event_path):
+              with open(event_path, encoding="utf-8") as handle:
+                  event_payload = json.load(handle)
+          pull_request = event_payload.get("pull_request") or {}
+          pull_request_head = (pull_request.get("head") or {}).get("sha")
           report = {
               "commit": os.environ.get("GITHUB_SHA"),
+              "head_sha": pull_request_head or os.environ.get("GITHUB_SHA"),
+              "pull_request_head_sha": pull_request_head,
               "event": os.environ.get("GITHUB_EVENT_NAME"),
               "ref": os.environ.get("GITHUB_REF"),
               "run_id": os.environ.get("GITHUB_RUN_ID"),
