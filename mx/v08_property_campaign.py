@@ -229,7 +229,8 @@ def run_campaign(count=DEFAULT_COUNT, seed=CAMPAIGN_SEED, write_artifact=True,
                 "bytecode_stable": bytecode_stable,
                 "vm_output_stable": actual == second_actual,
             },
-            "minimized_counterexample": counterexample,\n            "failure_evidence": failure_evidence,
+            "minimized_counterexample": counterexample,
+            "failure_evidence": failure_evidence,
         })
     if write_artifact:
         write_artifact_file(records, artifact_path)
