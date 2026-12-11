@@ -235,6 +235,9 @@ class SemanticBuildV08:
     # Exact UTF-8 source is retained so verification can independently rebuild
     # the semantic model, CFG, branch/jump edges, source map and emitted bytes.
     source: str = ""
+    # Source-level entry selector; decoded CFG function IDs are normalized
+    # internal names and must not be passed back as source identifiers.
+    entry: str | None = None
 
 
 def _model_identity_entities(model: dict) -> tuple[tuple[str, str], ...]:
@@ -396,8 +399,10 @@ def compile_source_v08(source: str, language: str = "en", entry: str | None = No
             artifact_digest=build.artifact_digest,
             source_map_digest=build.source_map_digest,
         )
-        result = SemanticBuildV08(core_build=build, identity=bound_identity,
-                                  graph_components=tuple(components), source=source)
+        result = SemanticBuildV08(
+            core_build=build, identity=bound_identity,
+            graph_components=tuple(components), source=source, entry=entry,
+        )
         try:
             chain_digest = _compute_provenance_chain_digest_v08(result)
         except Exception:
@@ -549,7 +554,10 @@ def verify_provenance_chain_v08(build, *, require_stored_digest: bool = True) ->
         if hashlib.sha256(source.encode("utf-8")).hexdigest() != core.source_sha256:
             raise SemanticIdentityError("original source digest does not match core source")
         from .semantic_core_v06 import compile_source_v06
-        rebuilt = compile_source_v06(source, core.language, decoded.entry)
+        entry = getattr(build, "entry", None)
+        if entry is not None and type(entry) is not str:
+            raise SemanticIdentityError("malformed source-level entry selector")
+        rebuilt = compile_source_v06(source, core.language, entry)
         rebuilt_core = rebuilt
         semantic_fields = (
             "semantic_model", "typed_ir", "provenance", "verified_cfg",
