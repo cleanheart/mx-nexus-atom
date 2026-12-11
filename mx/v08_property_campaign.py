@@ -40,7 +40,7 @@ from pathlib import Path
 import random
 
 from .ast_v2 import (
-    Assign, Binary, BoolLiteral, ForStatement, IfStatement, IntLiteral, Let,
+    Assign, Binary, BoolLiteral, Call, ForStatement, IfStatement, IntLiteral, Let,
     Name, Return, Unary, WhileStatement,
 )
 from .bytecode_v2 import decode_mxbc_v2
@@ -237,6 +237,7 @@ def independent_expected(source, entry="main"):
         raise CampaignOracleError(f"unsupported expression {type(node).__name__}")
 
     def execute_block(statements, functions, locals_, depth):
+        nonlocal loops
         for statement in statements:
             if isinstance(statement, Return):
                 return _OracleReturn(evaluate(statement.value, locals_, depth))
