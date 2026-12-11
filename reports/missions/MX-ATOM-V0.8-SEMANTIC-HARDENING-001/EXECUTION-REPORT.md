@@ -158,3 +158,42 @@ Run #531 full suite: `Ran 752 tests in 13.887s`, `OK`. Focused suites in the sam
 **Engineering assessment:** V0.8 bounded semantic hardening, graph input error contract, compiler-entry SCC rejection, 1,000-case Int property campaign, three bounded ATOM-authored components, and Python graph-wide CFG verification are implemented with passing CI evidence at the listed revisions. This does not constitute completion of native String, full provenance chain, native backend, self-hosting or runtime recursion.
 
 **Final mission status: V0.8 ENGINEERING INCOMPLETE — BLOCKERS REMAIN.**
+
+
+---
+
+## 17. Engineering addendum — provenance-chain implementation and CI (2026-12-11)
+
+The earlier provenance limitation has been materially reduced by a new V0.8 verification gate:
+
+- Implementation: `mx/semantic_identity_v08.py::verify_provenance_chain_v08`.
+- Integration: `compile_source_v08` invokes the chain verifier after the unchanged v0.6 backend produces a verified MXBC v2 artifact. A mismatch raises `SemanticIdentityError`.
+- Adversarial tests: `tests/test_provenance_chain_v08.py` (6 tests).
+- README: the new "V0.8 provenance-chain verification" section documents the chain and focused command.
+- CI: `.github/workflows/atom-compiler-ci.yml` now runs the provenance suite as a separate explicit gate.
+
+The verifier checks:
+1. Semantic model digest and typed-IR digest.
+2. Typed-IR function/type entities against the semantic model.
+3. AST node uniqueness, program-root identity and complete node-to-source-span provenance.
+4. Source-provenance digest.
+5. MXBC v2 integrity decoding and graph-wide CFG verification.
+6. Equality between decoded MXBC CFG and the compiler's verified CFG.
+7. Every source-map record's function identity, block, instruction ordinal, terminator flag, global MXBC instruction index and opcode.
+8. Every mapped AST node and source span against the AST/provenance records.
+9. Source-map digest.
+10. A deterministic chain digest over source, semantic, typed-IR, provenance, source-map, artifact and MXBC hashes.
+
+Tampering tests reject a missing AST node reference, shifted source span, altered typed-IR digest/entity metadata, missing AST provenance and modified MXBC integrity bytes.
+
+**Latest exact-head CI for this implementation:** Run #543 / ID `48688255852`, event `push`, tested SHA `716a5232546712eeb81daeba06fab8cbb6ec62ca`, compiler job `149656683036`, SUCCESS. The full repository suite reported `Ran 758 tests in 10.963s`, `OK`. The dedicated provenance suite reported `Ran 6 tests in 0.025s`, `OK`. The other focused suites also passed: 29, 17, 11, 13, 31, 14 and 4 tests (overlap exists; do not sum these as unique tests).
+
+Property campaign artifact for Run #543:
+- Artifact ID: `16476305049`.
+- Size: 153,917 bytes.
+- SHA-256: `a579de4726d8c923857fd0a469d432a28f4ff9b4014ae1b7b3c772a5e6705d96`.
+- Tested branch SHA: `716a5232546712eeb81daeba06fab8cbb6ec62ca`.
+
+**Remaining boundary:** this verifier closes the current Int/Bool v0.6→MXBC v2 pipeline's identity and source-map links; it does not establish String-stage identities (String is not executable), does not make the compiler self-hosted, and does not replace Python compiler/VM code. It is not a native ATOM compiler backend.
+
+The report commit that follows this addendum is documentation-only. The CI run above proves SHA `716a523...`; it must not be represented as testing any later report-only commit. A new run on the later head is required for latest-head evidence.
