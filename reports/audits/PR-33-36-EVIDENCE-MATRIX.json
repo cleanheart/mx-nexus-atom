@@ -1,0 +1,520 @@
+{
+  "audit_id": "MX-ATOM-20261211-PR33-36-INDEPENDENT-RETROSPECTIVE",
+  "repository": "cleanheart/mx-nexus-atom",
+  "audit_date": "2026-12-11",
+  "reviewer": "This ChatGPT conversation (Engineering Coordinator)",
+  "reviewer_note": "Four virtual agents (Agent A-D) were dispatched; their final summaries did not return to the coordinator. This matrix is coordinator-consolidated from exact-SHA metadata, CI run/job data, local test worktrees, and code/test review. Subagent separation is procedural, not human independence.",
+  "mode": "read-only",
+  "status_vocabulary": [
+    "VERIFIED",
+    "PARTIALLY VERIFIED",
+    "NOT VERIFIED",
+    "FAILED",
+    "BLOCKED"
+  ],
+  "protected_state": {
+    "main": "7f2d7894e438123684e755031c279aa95191b69a",
+    "pr36_base": "0f8480e309cf039101b019483f678a9455980a23",
+    "frozen_contract_blob": "c01268d49cda864254cd70cc012f9d88e3df7fac",
+    "contract_base_to_head_diff": "empty",
+    "production_ref_found": false,
+    "check_runs_status": "403 Resource not accessible by personal access token []",
+    "ruleset_branch_protection_required_checks": "NOT VERIFIED",
+    "write_capable_credential": false,
+    "actions_taken": [
+      "no merge",
+      "no close",
+      "no force-push",
+      "no rebase",
+      "no release",
+      "no deploy",
+      "no Main/Production/Contract write",
+      "no existing PR branch alteration"
+    ]
+  },
+  "pr_summary": {
+    "pr33": {
+      "number": 33,
+      "state": "open/draft/unmerged",
+      "head": "0f8480e309cf039101b019483f678a9455980a23",
+      "base": "493866f1b975e3cd7db5a6f2fba001e25aa48354",
+      "commits": 58,
+      "files": 41,
+      "additions": 3750,
+      "deletions": 2,
+      "mergeable": "clean",
+      "local_full_suite": "767/767 OK",
+      "historical_full_suite": "719/719 OK at f48bfebcc295100fbfa635a8fcb00d5bd8e92220",
+      "ci_runs": [
+        {
+          "run_id": "48745331094",
+          "run_number": 557,
+          "event": "pull_request",
+          "head_sha": "0f8480e309cf039101b019483f678a9455980a23",
+          "job_id": "149847424936",
+          "conclusion": "success",
+          "steps_total": 17,
+          "steps_success": 17
+        },
+        {
+          "run_id": "48745327735",
+          "run_number": 556,
+          "event": "push",
+          "head_sha": "0f8480e309cf039101b019483f678a9455980a23",
+          "job_id": "149847412645",
+          "conclusion": "success",
+          "steps_total": 17,
+          "steps_success": 17
+        }
+      ],
+      "historical_ci": {
+        "run_id": "48485030123",
+        "job_id": "148941678251",
+        "head_sha": "f48bfebcc295100fbfa635a8fcb00d5bd8e92220",
+        "conclusion": "success",
+        "local_full_suite": "719/719 OK"
+      },
+      "status": "PARTIALLY VERIFIED",
+      "key_findings": [
+        "Current head 0f8480e is the PR #34 merge commit and includes V0.8 files/reports; the 41-file diff is cumulative V0.7/V0.8, not a clean V0.7-only change set.",
+        "PR body's 'Final report Exact-Head CI Run #493 ... f48bfebc ... 719/719' is historical; current head 0f8480e has 767/767 local and CI #557/#556 success.",
+        "PR #33 remains open/draft/unmerged; head includes PR #34/#35 history.",
+        "Direct/indirect recursion rejection and full suite pass are verified; exact per-fixture/multilingual/12-test claims are PARTIALLY VERIFIED."
+      ]
+    },
+    "pr34": {
+      "number": 34,
+      "state": "closed/merged",
+      "merged_at": "2026-12-11T08:29:43Z",
+      "merged_by": "cleanheart",
+      "head": "fc25c9db73db4c2b8b131c7ee1e7836226beab5b",
+      "base_at_open": "03577720d11786bdb8a5cc56ad83c23bbb2b4692",
+      "merge_commit": "0f8480e309cf039101b019483f678a9455980a23",
+      "merge_parents": [
+        "1f8a7a7f",
+        "fc25c9db73db4c2b8b131c7ee1e7836226beab5b"
+      ],
+      "commits": 39,
+      "files": 32,
+      "additions": 2886,
+      "deletions": 2,
+      "local_full_suite": "767/767 OK",
+      "ci_runs": [
+        {
+          "run_id": "48743702440",
+          "run_number": 552,
+          "event": "push",
+          "head_sha": "93e924d851c1bffe9a402b602d61f4dfff8c87d4",
+          "job_id": "149841969453",
+          "conclusion": "success",
+          "steps_total": 17,
+          "steps_success": 17
+        },
+        {
+          "run_id": "48743921092",
+          "run_number": 553,
+          "event": "push",
+          "head_sha": "fc25c9db73db4c2b8b131c7ee1e7836226beab5b",
+          "job_id": "149842697283",
+          "conclusion": "success",
+          "steps_total": 17,
+          "steps_success": 17
+        }
+      ],
+      "status": "PARTIALLY VERIFIED",
+      "key_findings": [
+        "Merge fact and ancestry VERIFIED: merge commit 0f8480e has parents 1f8a7a7f and fc25c9db; PR #35 head d0e46a08 and merge adfd12c0 are ancestors of fc25c9db/f36cade8.",
+        "At fc25c9db, mx/v08_property_campaign.py lacked AST Call import and nonlocal loops; #36 commit 469ca35 fixed them. #34 'M2 closure' is historical/superseded.",
+        "#34 M5 was later extended by #36 commits 48aab7e/a3ca482/d102ed2; semantic_identity_v08.py PR #34->#36 diff is +355/-22.",
+        "Artifact 16499907177 / SHA-256 324b7e7870ac9388bdab3f148d4310ccaa07c030deab0b9d124041bbddc5840d was not downloaded/re-hashed; NOT VERIFIED.",
+        "Merge fact/CI job/step metadata and local 767/767 are VERIFIED; closure/implementation wording is PARTIALLY VERIFIED/SUPERSEDED."
+      ]
+    },
+    "pr35": {
+      "number": 35,
+      "state": "closed/merged",
+      "merged_at": "2026-12-10T14:31:06Z",
+      "merged_by": "cleanheart",
+      "head": "d0e46a08354f6dd34253dcd169de7fa5182ef117",
+      "base_at_open": "d0e061808b79a0e02e79210cee5a8b6fd1db9378",
+      "merge_commit": "adfd12c0fc1ffa693622b7dd8344c94adfef2785",
+      "merge_parents": [
+        "91e85d0c",
+        "d0e46a08354f6dd34253dcd169de7fa5182ef117"
+      ],
+      "commits": 14,
+      "files": 13,
+      "additions": 778,
+      "deletions": 1,
+      "local_full_suite": "740/740 OK",
+      "ci_runs": [
+        {
+          "run_id": "48568543899",
+          "run_number": 519,
+          "event": "pull_request",
+          "head_sha": "d0e46a08354f6dd34253dcd169de7fa5182ef117",
+          "job_id": "149229928916",
+          "conclusion": "success",
+          "steps_total": 14,
+          "steps_success": 14
+        },
+        {
+          "run_id": "48568530262",
+          "run_number": 518,
+          "event": "push",
+          "head_sha": "d0e46a08354f6dd34253dcd169de7fa5182ef117",
+          "job_id": "149229881603",
+          "conclusion": "success",
+          "steps_total": 14,
+          "steps_success": 14
+        },
+        {
+          "run_id": "48567923466",
+          "run_number": 515,
+          "event": "push",
+          "head_sha": "bfe53c0e8ef450c1c580669777630c8219057807",
+          "job_id": "149229928916",
+          "conclusion": "success",
+          "note": "report revision commit, not PR head"
+        }
+      ],
+      "status": "PARTIALLY VERIFIED",
+      "key_findings": [
+        "Merge fact/ancestry VERIFIED: d0e46a08 and merge adfd12c0 are ancestors of fc25c9db/f36cade8; 03577720 is ancestor of fc25c9db.",
+        "CI #519/#518 job/step success and local 740/740 are VERIFIED.",
+        "PR #35 body candidly documents remaining gaps: full Source-to-MXBC chain, single-block CFG, graph-wide Python-only CFG, native String/runtime, self-hosting.",
+        "10k/500/1000 graph counts and per-claim mapping are PARTIALLY VERIFIED; full suite 740 passes.",
+        "No major overstatement found; 'hardening' should be read with explicit limitations."
+      ]
+    },
+    "pr36": {
+      "number": 36,
+      "state": "open/draft/unmerged",
+      "head": "f36cade8e078010df7430e39f9adb374a6dc00f0",
+      "base": "0f8480e309cf039101b019483f678a9455980a23",
+      "commits": 34,
+      "files": 22,
+      "additions": 4646,
+      "deletions": 156,
+      "mergeable": "clean",
+      "local_full_suite": "831/831 OK",
+      "local_focused": {
+        "m2": "52/52 OK",
+        "m5_provenance": "26/26 OK",
+        "adversarial": "41/41 OK",
+        "p0010": "29/29 OK",
+        "language_v02": "17/17 OK",
+        "integrated": "11/11 OK",
+        "vertical_slice": "13/13 OK",
+        "cfg_ir": "31/31 OK",
+        "v01_bytecode": "14/14 OK",
+        "frozen_mxbc_v2": "4/4 OK",
+        "rest": "105/105 OK"
+      },
+      "ci_runs": [
+        {
+          "run_id": "48805021015",
+          "run_number": 619,
+          "event": "pull_request",
+          "pr_number": 36,
+          "head_sha": "f36cade8e078010df7430e39f9adb374a6dc00f0",
+          "pull_request_head_sha": "f36cade8e078010df7430e39f9adb374a6dc00f0",
+          "github_sha": "211e58733596298a0437f0431eb7adfad2c305ab",
+          "job_id": "150052914195",
+          "conclusion": "success",
+          "steps_total": 17,
+          "steps_success": 17,
+          "started_at": "2026-12-11T14:41:10Z",
+          "completed_at": "2026-12-11T14:42:14Z"
+        },
+        {
+          "run_id": "48805008071",
+          "run_number": 618,
+          "event": "push",
+          "head_sha": "f36cade8e078010df7430e39f9adb374a6dc00f0",
+          "job_id": "150052870151",
+          "conclusion": "success",
+          "steps_total": 17,
+          "steps_success": 17,
+          "started_at": "2026-12-11T14:41:06Z",
+          "completed_at": "2026-12-11T14:42:08Z"
+        }
+      ],
+      "historical_runs": [
+        {
+          "run_id": "48798729369",
+          "run_number": 614,
+          "event": "push",
+          "head_sha": "5a4753f2e8309f6721f7c69f3cbd476d8ea747a5",
+          "job_id": "150031085156",
+          "conclusion": "success"
+        },
+        {
+          "run_id": "48798740321",
+          "run_number": 615,
+          "event": "pull_request",
+          "head_sha": "5a4753f2e8309f6721f7c69f3cbd476d8ea747a5",
+          "github_sha": "12bf746202fedfc71c0b1e79552ea46c285f4386",
+          "job_id": "150031191299",
+          "conclusion": "success"
+        },
+        {
+          "run_id": "48798918482",
+          "run_number": 616,
+          "event": "push",
+          "head_sha": "5a4753f2e8309f6721f7c69f3cbd476d8ea747a5",
+          "job_id": "150031362237",
+          "conclusion": "success",
+          "branch": "mission/atom-v08-source-to-mxbc-provenance-20261212"
+        }
+      ],
+      "status": "PARTIALLY VERIFIED",
+      "key_findings": [
+        "Current CI #618/#619 job/step success at exact head f36cade8 is VERIFIED; PR #619 log records pull_request.head.sha=f36cade8 and GITHUB_SHA=211e5873 synthetic merge.",
+        "Local full 831/831 and focused suites (M2 52/52, M5 26/26, adversarial 41/41, plus subsets) are VERIFIED at exact SHA; CI log tail full-count line is NOT directly readable, so counts are local-reproduction verified.",
+        "M5 identity-digest field gap FAILED: _verify_identity_binding computes expected_semantic_digest/expected_provenance_digest but does not compare them to identity.semantic_digest/provenance_digest; a forged build with same canonical model/entities and recomputed chain is ACCEPTED.",
+        "M2 adversarial rejection behaviors (forged signature/expected/no-failure/same-delta/construct, original replay, deterministic reduction) are VERIFIED for tested cases; suite uses a documented test-only decoded-program mutation, not production mocking.",
+        "PR body 'M5 source-bound implementation was not unnecessarily modified' is imprecise: semantic_identity_v08.py +355/-22; commits 48aab7e/a3ca482/d102ed2.",
+        "Check-runs/combined status 403; required checks/ruleset/branch protection/external controls NOT VERIFIED; mergeable: clean is not merge-readiness.",
+        "QA report root is stale (744a201/806/16); FINAL-VERDICT/SHA-MANIFEST are report-snapshot 5a4753f and do not include #618/#619; PR body is current external index.",
+        "Next-mission spec is prepared but not authorized: final line 'Implementation authorization: *** GRANTED' contradicts 'NOT AUTHORIZED'; branch base is 5a4753f, not f36cade8; spec blob e521131f; branch head b13b0bec."
+      ]
+    }
+  },
+  "defects": [
+    {
+      "id": "A-01",
+      "severity": "Medium",
+      "pr": 33,
+      "finding": "PR body cites historical exact-head run #493/f48bfebc/719, not current head 0f8480e/767/#557/#556.",
+      "file": "PR #33 body",
+      "sha": "0f8480e309cf039101b019483f678a9455980a23",
+      "command": "actions get run 48485030123 / 48745331094 / 48745327735; local unittest at f48bfebc and 0f8480e",
+      "observed": "Historical 719/719; current 767/767; both CI jobs success",
+      "status": "PARTIALLY VERIFIED"
+    },
+    {
+      "id": "A-02",
+      "severity": "Low/Medium",
+      "pr": 33,
+      "finding": "41-file diff includes V0.8 files/reports; 'V0.7-only' scope description is misleading.",
+      "file": "PR #33 diff / docs / mx",
+      "sha": "0f8480e309cf039101b019483f678a9455980a23",
+      "command": "git diff --name-only 493866f..0f8480e; git log 493866f..0f8480e",
+      "observed": "41 files incl. V0.8 semantic identity/property campaign/CFG validator/reports",
+      "status": "VERIFIED"
+    },
+    {
+      "id": "B-01",
+      "severity": "High (historical)",
+      "pr": 34,
+      "finding": "fc25c9db M2 implementation lacked AST Call import and nonlocal loops; fixed by #36 469ca35.",
+      "file": "mx/v08_property_campaign.py",
+      "sha": "fc25c9db73db4c2b8b131c7ee1e7836226beab5b",
+      "command": "git show fc25c9db:mx/v08_property_campaign.py | grep Call/nonlocal; git show 469ca35 -- mx/v08_property_campaign.py",
+      "observed": "Missing import/declaration at fc25c9db; fixed in 469ca35",
+      "status": "VERIFIED"
+    },
+    {
+      "id": "B-02",
+      "severity": "Medium",
+      "pr": 34,
+      "finding": "#34 M5 was later extended by #36; closure/implementation wording superseded.",
+      "file": "mx/semantic_identity_v08.py",
+      "sha": "f36cade8e078010df7430e39f9adb374a6dc00f0",
+      "command": "git diff fc25c9db..f36cade8 -- mx/semantic_identity_v08.py",
+      "observed": "+355/-22; commits 48aab7e/a3ca482/d102ed2",
+      "status": "PARTIALLY VERIFIED"
+    },
+    {
+      "id": "B-03",
+      "severity": "Low",
+      "pr": 34,
+      "finding": "Artifact 16499907177 / SHA-256 324b7e7870ac9388bdab3f148d4310ccaa07c030deab0b9d124041bbddc5840d not downloaded/re-hashed.",
+      "file": "GitHub artifact / PR #34 body",
+      "sha": "fc25c9db73db4c2b8b131c7ee1e7836226beab5b",
+      "command": "actions artifact download/hash not performed",
+      "observed": "Metadata/body claim only",
+      "status": "NOT VERIFIED"
+    },
+    {
+      "id": "C-01",
+      "severity": "Low/Medium",
+      "pr": 35,
+      "finding": "Full Source-to-MXBC chain, graph-wide/join-heavy CFG, native String/runtime/self-hosting remain open; documented in PR #35 body.",
+      "file": "PR #35 body / roadmap / next spec",
+      "sha": "d0e46a08354f6dd34253dcd169de7fa5182ef117",
+      "command": "PR body; roadmap; git show b13b0bec:MISSION-SPEC.md",
+      "observed": "Gaps explicitly admitted; full suite 740 passes for tested components",
+      "status": "VERIFIED"
+    },
+    {
+      "id": "C-02",
+      "severity": "Low",
+      "pr": 35,
+      "finding": "10k/500/1000 graph counts and per-claim mapping not independently traced.",
+      "file": "PR #35 body",
+      "sha": "d0e46a08354f6dd34253dcd169de7fa5182ef117",
+      "command": "PR body; full suite 740",
+      "observed": "Counts/claims not independently traced; full suite pass",
+      "status": "PARTIALLY VERIFIED"
+    },
+    {
+      "id": "D-01",
+      "severity": "Medium",
+      "pr": 36,
+      "finding": "_verify_identity_binding computes expected semantic/provenance digests but does not compare them to identity.semantic_digest/provenance_digest; forged build with same canonical model/entities and recomputed chain is ACCEPTED.",
+      "file": "mx/semantic_identity_v08.py",
+      "sha": "f36cade8e078010df7430e39f9adb374a6dc00f0",
+      "command": "Python reproduction in worktree at f36cade8; inspect _verify_identity_binding lines ~270-300",
+      "observed": "ACCEPTED_FORGED_IDENTITY_DIGESTS; 41/41 adversarial suite still passes because it does not include this exact case",
+      "status": "FAILED"
+    },
+    {
+      "id": "D-02",
+      "severity": "Medium",
+      "pr": 36,
+      "finding": "'M5 source-bound implementation was not unnecessarily modified' is imprecise; file +355/-22 and commits 48aab7e/a3ca482/d102ed2.",
+      "file": "mx/semantic_identity_v08.py / PR #36 body",
+      "sha": "f36cade8e078010df7430e39f9adb374a6dc00f0",
+      "command": "git diff fc25c9db..f36cade8 -- mx/semantic_identity_v08.py; git show 48aab7e/a3ca482/d102ed2",
+      "observed": "+355/-22; material extension",
+      "status": "PARTIALLY VERIFIED"
+    },
+    {
+      "id": "D-03",
+      "severity": "Info",
+      "pr": 36,
+      "finding": "Check-runs/combined status 403; required checks/ruleset/branch protection/external controls NOT VERIFIED.",
+      "file": "GitHub API / repo controls",
+      "sha": "f36cade8e078010df7430e39f9adb374a6dc00f0",
+      "command": "GET commits/f36cade8.../check-runs and /status; 403",
+      "observed": "Resource not accessible by personal access token []",
+      "status": "BLOCKED"
+    },
+    {
+      "id": "D-04",
+      "severity": "Info",
+      "pr": 36,
+      "finding": "merge_group not covered; no native backend/self-hosting/runtime recursion; Python bootstrap authoritative; post-emission gate/no trusted anchor.",
+      "file": "mx/semantic_identity_v08.py; workflow; roadmap",
+      "sha": "f36cade8e078010df7430e39f9adb374a6dc00f0",
+      "command": "workflow read; code docstring; PR body/roadmap",
+      "observed": "Documented limitations; no merge_group/native/self-hosting coverage",
+      "status": "PARTIALLY VERIFIED"
+    },
+    {
+      "id": "D-05",
+      "severity": "Info",
+      "pr": 36,
+      "finding": "Root QA report stale (744a201/806/16); FINAL-VERDICT/SHA-MANIFEST report-snapshot 5a4753f; they do not include #618/#619.",
+      "file": "reports/missions/.../FINAL-VERDICT.md; SHA-MANIFEST.txt; root QA report",
+      "sha": "5a4753f2e8309f6721f7c69f3cbd476d8ea747a5",
+      "command": "git show 5a4753f:...; PR #36 body",
+      "observed": "Historical/report-snapshot; current body is external index",
+      "status": "PARTIALLY VERIFIED"
+    },
+    {
+      "id": "D-06",
+      "severity": "High",
+      "pr": "next-mission",
+      "finding": "Next-mission spec final line says 'Implementation authorization: *** GRANTED' while status says 'PREPARED - NOT AUTHORIZED'; branch base is 5a4753f, not f36cade8.",
+      "file": "reports/missions/MX-ATOM-V0.8-SOURCE-TO-MXBC-PROVENANCE-001/MISSION-SPEC.md",
+      "sha": "b13b0bec224f7400009fdb116e5cb98194dcafec",
+      "command": "git show b13b0bec:.../MISSION-SPEC.md; git merge-base b13b0bec f36cade8",
+      "observed": "GRANTED contradiction; parent 5a4753f; f36cade8 not ancestor",
+      "status": "FAILED"
+    }
+  ],
+  "overstated_or_superseded_claims": [
+    {
+      "claim": "PR #33 'Final report Exact-Head CI Run #493 ... f48bfebc ... 719/719'",
+      "status": "PARTIALLY VERIFIED",
+      "reason": "Current head 0f8480e has local 767/767 and CI #557/#556 success; #493 is historical."
+    },
+    {
+      "claim": "PR #33 is a V0.7-only/41-file scope",
+      "status": "PARTIALLY VERIFIED",
+      "reason": "The 41-file diff includes V0.8 files/reports; head is the PR #34 merge commit plus later V0.8 commits."
+    },
+    {
+      "claim": "PR #34 'M2/M5 closure / final implementation'",
+      "status": "PARTIALLY VERIFIED",
+      "reason": "#36 fixed missing Call/nonlocal loops and extended M5; fc25c9db is historical baseline."
+    },
+    {
+      "claim": "PR #34 'Independent Oracle'",
+      "status": "PARTIALLY VERIFIED",
+      "reason": "#34 implementation was replay-based; #36 commit 11712c1 changed it."
+    },
+    {
+      "claim": "PR #36 'M5 source-bound implementation was not unnecessarily modified'",
+      "status": "PARTIALLY VERIFIED",
+      "reason": "semantic_identity_v08.py +355/-22; commits 48aab7e/a3ca482/d102ed2."
+    },
+    {
+      "claim": "PR #36 'M5 fail-closed against forged/tampered identity digests'",
+      "status": "FAILED",
+      "reason": "_verify_identity_binding does not compare identity digest fields; forged digest build accepted."
+    },
+    {
+      "claim": "Next-mission spec 'based on PR #36's current head'",
+      "status": "PARTIALLY VERIFIED",
+      "reason": "Branch base is 5a4753f; f36cade8 is not an ancestor; b13b0bec parent is 5a4753f."
+    },
+    {
+      "claim": "Next-mission spec 'Implementation authorization: GRANTED'",
+      "status": "FAILED",
+      "reason": "Contradicts 'PREPARED - NOT AUTHORIZED' and the Owner approval gate; no Owner approval exists in evidence."
+    }
+  ],
+  "next_mission": {
+    "mission_id": "MX-ATOM-V0.8-SOURCE-TO-MXBC-PROVENANCE-001",
+    "branch": "mission/atom-v08-source-to-mxbc-provenance-20261212",
+    "branch_head": "b13b0bec224f7400009fdb116e5cb98194dcafec",
+    "branch_base": "5a4753f2e8309f6721f7c69f3cbd476d8ea747a5",
+    "pr36_head": "f36cade8e078010df7430e39f9adb374a6dc00f0",
+    "spec_blob": "e521131f291cc284978f2a73c1b70df4aad8d474",
+    "can_start_implementation": false,
+    "can_prepare_baseline": true,
+    "reasons": [
+      "PR #36 is open/draft/unmerged; no Owner approval or merge.",
+      "M5 identity-digest gap D-01 is FAILED and requires corrective commit/CI.",
+      "Check-runs/ruleset/branch protection/external controls 403/NOT VERIFIED.",
+      "Spec contains unauthorized 'GRANTED' contradiction.",
+      "Next branch base 5a4753f, not current PR #36 head f36cade8; f36cade8 is not an ancestor.",
+      "No write-capable credential; no implementation push attempted."
+    ],
+    "safe_sequence": [
+      "1. Fix M5 identity-digest comparison and add regression test on a corrective commit.",
+      "2. Push corrective commit; rerun Push/PR CI; record exact new SHA/job/run.",
+      "3. Owner review/merge decision; do not merge without Owner approval.",
+      "4. Rebase next-mission spec to f36cade8 or Owner-selected baseline; remove/replace GRANTED; correct 'based on current head'.",
+      "5. Perform evidence-backed baseline call-path/stage map and identify real bindings vs parallel/reconstructed/inferred/absent stages.",
+      "6. Explicit Owner approval of mission sequence and scope.",
+      "7. Only then isolated implementation; enumerate dependencies; no Main/Production/Contract changes; no release/deploy."
+    ]
+  },
+  "audit_artifacts": {
+    "files": [
+      "reports/audits/PR-33-36-INDEPENDENT-RETROSPECTIVE.md",
+      "reports/audits/PR-33-36-EVIDENCE-MATRIX.json",
+      "reports/audits/PR-36-M2-M5-ADVERSARIAL-RESULTS.md",
+      "reports/audits/SOURCE-TO-MXBC-REMAINING-GAPS.md"
+    ],
+    "audit_commit_sha": null,
+    "audit_commit_note": "Branch head commit SHA and CI run/job IDs are recorded in the final response after push/CI. A commit cannot embed its own SHA without changing itself; self-embedding is intentionally avoided.",
+    "audit_branch": "created at audit time; isolated mission branch; no PR merge/close or protected-ref write"
+  },
+  "limitations": [
+    "Check-runs/combined status 403; required checks/ruleset/branch protection/merge-readiness NOT VERIFIED.",
+    "production ref/tag not found; production deployment/external controls NOT VERIFIED.",
+    "Write-capable credential unavailable; no push/merge/PR comment/release/deploy attempted.",
+    "Subagent final summaries did not return to coordinator; no subagent findings cited as independent human verification.",
+    "CI log tail full-count line not directly readable; local exact-SHA reproduction gives 831/831 and focused counts.",
+    "Historical per-step logs for #33/#34/#35 not all re-fetched; metadata/local full suites used.",
+    "PR #34 artifact ID/SHA-256 not downloaded/re-hashed; NOT VERIFIED.",
+    "SHA-256 is integrity only; no trusted anchor/signature/authenticity claim.",
+    "Only four audit artifacts created; no commit/CI yet at the time of matrix generation."
+  ]
+}
