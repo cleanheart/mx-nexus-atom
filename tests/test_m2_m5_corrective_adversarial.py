@@ -790,6 +790,14 @@ class IndependentOracleFunctionAndLoopTests(unittest.TestCase):
         with self.assertRaisesRegex(CampaignOracleError, "call depth limit"):
             independent_expected(source)
 
+    def test_function_call_wrong_argument_type_is_rejected(self):
+        source = (
+            "fn add(x: Int) -> Int { return x + 1 } "
+            "fn main() -> Int { return add(true) }"
+        )
+        with self.assertRaisesRegex(CampaignOracleError, "argument 'x' requires Int"):
+            independent_expected(source)
+
     def test_while_loop_returns_correct_result(self):
         source = (
             "fn main() -> Int { let i: Int = 0; "
@@ -820,9 +828,26 @@ class IndependentOracleFunctionAndLoopTests(unittest.TestCase):
             with self.assertRaisesRegex(CampaignOracleError, "loop limit exceeded"):
                 independent_expected(source)
 
+    def test_for_loop_limit_exceeded_is_rejected(self):
+        source = (
+            "fn main() -> Int { "
+            "for (let i: Int = 0; i < 5; i = i + 1) { } return 0; }"
+        )
+        with patch_oracle_loop_limit(1):
+            with self.assertRaisesRegex(CampaignOracleError, "loop limit exceeded"):
+                independent_expected(source)
+
     def test_invalid_loop_condition_is_rejected(self):
         source = "fn main() -> Int { while (1) { return 1; } return 0; }"
         with self.assertRaisesRegex(CampaignOracleError, "while condition requires Bool"):
+            independent_expected(source)
+
+    def test_invalid_for_loop_condition_is_rejected(self):
+        source = (
+            "fn main() -> Int { "
+            "for (let i: Int = 0; 1; i = i + 1) { return 1; } return 0; }"
+        )
+        with self.assertRaisesRegex(CampaignOracleError, "for condition requires Bool"):
             independent_expected(source)
 
     def test_malformed_source_is_rejected(self):
