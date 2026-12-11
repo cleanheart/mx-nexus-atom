@@ -103,7 +103,7 @@
 | Current PR #33 head CI — #556 push | run `48745327735`, job `149847412645`, head `0f8480e...` | job success, 17 steps; log records exact head `0f8480e...`; local 767/767 OK | VERIFIED (exact-head) |
 | Current PR #33 head CI — #557 PR event | run `48745331094`, job `149847424936`, synthetic merge `0408f51fcf25063f211dd6a41ec2bc74d92fc3b3` | job success, 17 steps; log records synthetic PR merge commit, not head SHA | VERIFIED (PR-merge result, not head) |
 | CHANGELOG “Run #552 passed: 767 full-suite tests” | run `48743702440`, job `149841969453`, SHA `93e924d851c1bffe9a402b602d61f4dfff8c87d4`, branch `mission/m2-m5-repair-20261211` | job success, 17 steps; 767 count; but #552 is an ancestor of the PR head, not the PR head branch | VERIFIED (historical/different branch), NOT current-head evidence |
-| PR body citation #493 719/719 | `f48bfebc...`, run `48485030123`, job `148941678251` | job success; local 719/719 OK; historical snapshot before later commits | VERIFIED (historical); SUPERSEDED for current head |
+| PR body citation #493 719/719 | `f48bfebc...`, run `48485030123`, job `148941678251` | job success; local 719/719 OK; historical snapshot before later commits; current-head attribution is partial | VERIFIED |
 | Current PR #33 head local suite | `0f8480e...` | **767/767 OK** (`python -m unittest discover -s tests`) | VERIFIED (local reproduction) |
 
 **Key point:** PR #33 body says “Final report Exact-Head CI Run #493 ... tested SHA f48bfebc ... 719/719.” That is exact for the report snapshot, but **not** the current PR head `0f8480e...`. The current head has #556 (push, exact head `0f8480e...`) and #557 (PR event, synthetic merge `0408f51f...`) success, plus local 767/767. The CHANGELOG’s #552 is a different branch/commit (`93e924d...`, ancestor of the head). The body/CHANGELOG should cite #556/767 for the current head and explicitly label #493/#552 historical; as written they mislead an Owner into treating stale SHAs as current.
@@ -182,7 +182,7 @@ PR #34 body claims M2/M5 original implementation and closure. Later #36 commits 
 - `48aab7e`/`a3ca482`/`d102ed2`: M5 identity digest/CFG rebuild/source-map digest fixes; #34’s M5 implementation was later extended/changed; `mx/semantic_identity_v08.py` PR #34→#36 diff +355/−22.
 - `93e924d`/other commits: earlier M2 fixes; #34 is a baseline, not final.
 
-**Conclusion:** PR #34’s merge fact is VERIFIED, but its “M2/M5 closure / final implementation” claims are **FAILED as closure** and SUPERSEDED by #36. The merged #34 code had real call/loop defects, a cause-blind M2 minimizer, and a non-source-bound M5 verifier; #36 fixed/extended them. Do not use #34 as final M2/M5 closure evidence.
+**Conclusion:** PR #34’s merge fact is VERIFIED, but its “M2/M5 closure / final implementation” claims are **FAILED** as closure; #36 supersedes this historical baseline. The merged #34 code had real call/loop defects, a cause-blind M2 minimizer, and a non-source-bound M5 verifier; #36 fixed/extended them. Do not use #34 as final M2/M5 closure evidence.
 
 ### 2.4b Material M2/M5 corrections verified in this audit
 
@@ -386,17 +386,17 @@ Test inventory/current cases:
 
 | Body claim | Evidence | Status |
 |---|---|---|
-| M2/M5 implementation and regression evidence PASS | 831/831; 52/52; 26/26; 41/41; M5 gap 4.6 | PARTIALLY VERIFIED / OVERSTATED for M5 identity-digest |
+| M2/M5 implementation and regression evidence PASS | 831/831; 52/52; 26/26; 41/41; M5 gap 4.6 | PARTIALLY VERIFIED |
 | Current report-correction exact-head Push/PR CI PASS | #618/#619 jobs/steps success; logs head f36cade8 | VERIFIED |
 | 15 new direct Oracle tests | `IndependentOracleFunctionAndLoopTests` 15; M2 focused 52/52 | VERIFIED |
-| Full suite 831/831; M2 52/52; M5 26/26; adversarial 41/41; CFG/IR 31/31; V0.1 14/14; frozen 4/4; P0-010 29/29; v0.2 17/17; integrated 11/11; vertical 13/13 | local exact-head runs match | VERIFIED (local); CI log tail NOT VERIFIED |
-| M5 source-bound implementation “not unnecessarily modified” | `semantic_identity_v08.py` +355/−22; commits 48aab7e/a3ca482/d102ed2 | PARTIALLY VERIFIED / imprecise |
+| Full suite 831/831; M2 52/52; M5 26/26; adversarial 41/41; CFG/IR 31/31; V0.1 14/14; frozen 4/4; P0-010 29/29; v0.2 17/17; integrated 11/11; vertical 13/13 | local exact-head runs match; CI log tail not directly readable | PARTIALLY VERIFIED |
+| M5 source-bound implementation “not unnecessarily modified” | `semantic_identity_v08.py` +355/−22; commits 48aab7e/a3ca482/d102ed2 | PARTIALLY VERIFIED |
 | “M5 fail-closed against forged/tampered identity digests” | identity-digest gap 4.6; reproduction accepts | FAILED |
 | Included reviewer suite `test_adversarial_review.py` 26/26 OK | 22/26 at f36cade8 (3 errors + 1 failure); QA 26/26 historical 744a201 | FAILED |
-| “M5-FINAL-GAP-REPAIR: no new M5 implementation change required” | PR diff includes four M5 commits (48aab7e/a3ca482/a732668/d102ed2) before the tested SHA | PARTIALLY VERIFIED / ambiguous |
-| “PR #36 remains NOT READY — BLOCKED because required-check/ruleset and external controls NOT VERIFIED” | check-runs 403; no production ref; external controls unavailable | VERIFIED (honest) |
-| Next-mission spec prepared, branch at 5a4753f, spec commit b13b0bec | branch head b13b0bec; parent 5a4753f; spec blob e521131f | VERIFIED (branch/base); “based on current head” mismatch FAILED |
-| Next-mission spec “Implementation authorization: *** GRANTED” | final line; spec header “PREPARED — NOT AUTHORIZED”; no Owner approval | FAILED / authorization blocked |
+| “M5-FINAL-GAP-REPAIR: no new M5 implementation change required” | PR diff includes four M5 commits (48aab7e/a3ca482/a732668/d102ed2) before the tested SHA | PARTIALLY VERIFIED |
+| “PR #36 remains NOT READY — BLOCKED because required-check/ruleset and external controls NOT VERIFIED” | check-runs 403; no production ref; external controls unavailable | VERIFIED |
+| Next-mission spec prepared, branch at 5a4753f, spec commit b13b0bec | branch head b13b0bec; parent 5a4753f; spec blob e521131f; “based on current head” mismatch | PARTIALLY VERIFIED |
+| Next-mission spec “Implementation authorization: *** GRANTED” | final line; spec header “PREPARED — NOT AUTHORIZED”; no Owner approval | FAILED |
 
 ### 4.9 Stale/historical artifacts
 
@@ -406,7 +406,7 @@ Test inventory/current cases:
 
 ### 4.10 Readiness
 
-**Technically ready for Owner review?** Code/tests/current CI exact head: **PARTIALLY VERIFIED / technically reviewable with known gap**. The M2 side is strong; the M5 side is strong except the identity-digest field gap; current CI #618/#619 green; check-runs/ruleset/external controls NOT VERIFIED. The included reviewer suite is **FAILED** (22/26) at the tip, and QA 26/26 is historical, so the evidence bundle must be updated/labeled before Owner review. **Not merge-ready.** Recommend: fix M5 identity-digest comparison + reviewer-suite failures, commit/push, rerun CI (new SHA), then Owner review/merge. Do not call it merge-ready.
+**Technically ready for Owner review?** Code/tests/current CI exact head: **PARTIALLY VERIFIED**. The M2 side is strong; the M5 side is strong except the identity-digest field gap; current CI #618/#619 green; check-runs/ruleset/external controls NOT VERIFIED. The included reviewer suite is **FAILED** (22/26) at the tip, and QA 26/26 is historical, so the evidence bundle must be updated/labeled before Owner review. **Not merge-ready.** Recommend: fix M5 identity-digest comparison + reviewer-suite failures, commit/push, rerun CI (new SHA), then Owner review/merge. Do not call it merge-ready.
 
 **Next mission start?** **NO** as prepared for implementation. The spec has an unauthorized “GRANTED” contradiction; the branch is based on 5a4753f, not f36cade8; PR #36 is unmerged; M5 gap/reviewer-suite red/403/controls remain. A safe sequence: (1) corrective M5 commit + reviewer-suite fix + CI; (2) Owner review/merge decision; (3) rebase next-mission spec to f36cade8 (or Owner-selected baseline) and remove “GRANTED”; (4) baseline map/depth; (5) explicit Owner approval; (6) only then isolated implementation. **Spec-only preparation/read-only baseline map** can proceed, but not implementation now.
 
@@ -444,10 +444,10 @@ Test inventory/current cases:
 | D-01 | High | #36 | M5 identity-digest fields not compared; forged digest build accepted | FAILED |
 | D-02 | Low/Medium | #36 | “M5 not unnecessarily modified” imprecise; +355/−22 | PARTIALLY VERIFIED |
 | D-03 | Info | #36 | Check-runs/ruleset/branch protection/external controls 403/NOT VERIFIED | BLOCKED |
-| D-04 | Info | #36 | `merge_group` not covered; no native backend/self-hosting/runtime recursion | DOCUMENTED GAP |
+| D-04 | Info | #36 | `merge_group` not covered; no native backend/self-hosting/runtime recursion | PARTIALLY VERIFIED |
 | D-05 | Medium | #36 | Included reviewer suite 22/26 (3 errors + 1 failure); QA 26/26 historical 744a201 | FAILED |
 | D-06 | Low/Medium | #36 | “M5-FINAL-GAP-REPAIR: no new M5 implementation change” ambiguous vs four M5 commits | PARTIALLY VERIFIED |
-| D-07 | High | Next mission | Spec “GRANTED” contradicts “NOT AUTHORIZED”; branch base 5a4753f not f36cade8 | FAILED / authorization blocked |
+| D-07 | High | Next mission | Spec “GRANTED” contradicts “NOT AUTHORIZED”; branch base 5a4753f not f36cade8 | FAILED |
 
 ---
 
@@ -456,13 +456,13 @@ Test inventory/current cases:
 1. #33 “Final report Exact-Head CI Run #493 ... 719/719” → historical snapshot; current 0f8480e/767/#556 exact head/#557 synthetic merge 0408f51f; CHANGELOG #552 different branch. **FAILED for current-head attribution; #493 VERIFIED historical.**
 2. #33 “V0.7-only/41-file scope” → 29/41 files V0.8/M2/M5; **FAILED for “V0.7-only” scope; 29/9/3 classification VERIFIED.**
 3. #34 “M2/M5 closure / final implementation” → historical baseline; M2 cause-blind minimization and M5 cross-source forgery accepted; #36 repairs. **FAILED as closure for #34; merge fact VERIFIED.**
-4. #34 “Independent Oracle” → replay-based at that time; #36 changed. **PARTIALLY VERIFIED (superseded by #36).**
-5. #36 “M5 source-bound implementation was not unnecessarily modified” → +355/−22 and specific commits; **PARTIALLY VERIFIED / imprecise.**
+4. #34 “Independent Oracle” → replay-based at that time; #36 changed. **PARTIALLY VERIFIED.**
+5. #36 “M5 source-bound implementation was not unnecessarily modified” → +355/−22 and specific commits; **PARTIALLY VERIFIED.**
 6. #36 “M5 fail-closed against forged/tampered identity digests” → digest fields not compared; **FAILED for that specific claim.**
 7. #36 included reviewer suite 26/26 OK / QA 26/26 → 22/26 at f36cade8 (3 errors + 1 failure); QA 26/26 historical 744a201. **FAILED for current-tip evidence bundle.**
-8. #36 “M5-FINAL-GAP-REPAIR: no new M5 implementation change” → four M5 commits before the tested SHA; **PARTIALLY VERIFIED / ambiguous.**
-9. Next-mission spec “based on PR #36’s current head” → branch base 5a4753f; **FAILED for “current head” claim; branch/base existence VERIFIED.**
-10. Next-mission spec “Implementation authorization: ***” → contradicts “NOT AUTHORIZED”; **FAILED / authorization blocked.**
+8. #36 “M5-FINAL-GAP-REPAIR: no new M5 implementation change” → four M5 commits before the tested SHA; **PARTIALLY VERIFIED.**
+9. Next-mission spec “based on PR #36’s current head” → branch base 5a4753f; current-head claim **FAILED** (branch/base existence VERIFIED).
+10. Next-mission spec “Implementation authorization: ***” → contradicts “NOT AUTHORIZED”; **FAILED.**
 
 **Claims that remain valid:** merge facts for #34/#35; #33/#35/#34 CI job/step success and local full suite counts at their exact heads; #36 current CI #618/#619 job/step success; #36 local full/focused counts; #36 M2 adversarial rejection behaviors; #36 documented limitations/next-mission preparation branch existence.
 
@@ -482,7 +482,7 @@ Test inventory/current cases:
 
 ## 9. #36 Owner-review readiness
 
-- **Code/tests/current CI exact head:** PARTIALLY VERIFIED / strong. #618/#619 job/step success; local 831/831; M2 52/52; M5 26/26; adversarial 41/41; M5 gap 4.6. But the included reviewer suite is **FAILED 22/26** at the tip, and QA 26/26 is historical 744a201.
+- **Code/tests/current CI exact head:** PARTIALLY VERIFIED. #618/#619 job/step success; local 831/831; M2 52/52; M5 26/26; adversarial 41/41; M5 gap 4.6. But the included reviewer suite is **FAILED 22/26** at the tip, and QA 26/26 is historical 744a201.
 - **Merge readiness:** NOT READY — BLOCKED. Required checks/ruleset/branch protection/external controls NOT VERIFIED; M5 gap failed; reviewer-suite/QA evidence red; #36 open/draft/unmerged; no Owner approval.
 - **Owner review:** Yes, with known gap. Owner can review code/tests/CI and the M5 gap, but the evidence bundle must be updated/labeled for the reviewer-suite failures before a final sign-off; merge should wait for corrective commit/CI and required-check evidence.
 - **Do not** state “merge-ready,” “CI-success” from `mergeable: clean`, “26/26 OK” from a historical report, or “mission complete.”
