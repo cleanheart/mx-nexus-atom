@@ -1,90 +1,160 @@
-# MX-ATOM-V0.8-SEMANTIC-HARDENING-001 — Execution Report
+# MX-ATOM V0.8 — Engineering Execution Report
 
-**Status:** Implementation and exact-head CI verified; bounded acceptance gaps remain.  
-**Branch:** `mission/atom-v0-8-semantic-hardening-001`  
-**Preparation base at branch creation:** `d0e061808b79a0e02e79210cee5a8b6fd1db9378`  
-**Current implementation revision covered by this report:** `3f28ad06a8386c0f17ed708fcf4867c3fc4c310d`
+**Report status:** Engineering work remains incomplete; no merge operation performed.
+**Branch:** `mission/atom-v0-8-prep-001`
+**PR #34:** Open and unmerged; base `mission/atom-v0-7-core-001`.
+**PR #35:** Merged and preserved; merge commit `adfd12c0fc1ffa693622b7dd8344c94adfef2785`.
+**Report baseline:** PR #34 head `317fd3d255c15700460a8cc365cf3f1e49ac6d8d`.
+**Latest CI workflow repair commit:** `2537acdfd3504d81f2af4e0fbc82083819d5d151`.
 
-## 1. Implemented capability
+## 1. Repository and PR metadata
 
-### Semantic identity and canonical serialization
-- `mx/semantic_identity_v08.py` defines versioned canonical serialization and domain-separated SHA-256 identities for Program, Function, ASTNode, Binding, Scope, Type and CallEdge.
-- Semantic identity and source-provenance digest are separate.
-- Canonical serialization rejects invalid/noncanonical values and is tested across alpha-renaming, whitespace/comment changes, multilingual fixtures and multiple PYTHONHASHSEED settings.
+- PR #34 current head at this audit: `317fd3d255c15700460a8cc365cf3f1e49ac6d8d`.
+- PR #34 base branch: `mission/atom-v0-7-core-001`; recorded base SHA: `03577720d11786bdb8a5cc56ad83c23bbb2b4692`.
+- PR #34 remains open/unmerged. No merge, rebase, force-push, release or deployment was performed.
+- PR #35 remains merged at `adfd12c0fc1ffa693622b7dd8344c94adfef2785`.
+- PR #34 includes repair commits for graph error validation, hardened v0.8 compiler entry integration, deterministic property campaign evidence, roadmap status and component documentation. See PR #34 commit history and changed-file list.
 
-### Recursion and call-graph safety
-- `mx/graph_hardening_v08.py` implements iterative strongly connected components (SCC) analysis with vertex/edge limits.
-- Direct and indirect recursion are rejected before backend artifact generation through `analyze_identity_v08` and `compile_source_v08`.
-- Tests exercise direct/indirect cycles, a 10,000-node acyclic graph and oversized-graph rejection.
-- Semantic call edges are compared with verified CFG CALL edges and decoded MXBC CALL edges.
-- Runtime recursion remains unsupported.
+## 2. R-1 — PR metadata
 
-### Generated and metamorphic testing
-- 1,000 deterministic bounded Int arithmetic programs; campaign seed `20261210`, generator `ATOM-PROP-V08-1`.
-- VM output is compared against a direct arithmetic reference evaluator.
-- The campaign is limited to the Int arithmetic expression subset; it is not arbitrary AST or full-language property testing.
-- 500 deterministic single-block CFGProgram cases are checked, each paired with an invalid missing-target mutation.
-- These are not 500 generated multi-block or join-heavy CFGs.
+PR #34 description was updated to identify current head `317fd3d255c15700460a8cc365cf3f1e49ac6d8d`, correct branch/base metadata, current exact-head CI references and bounded limitations. Its description also distinguishes PR #35's historical merge SHA from the current prep-branch head.
 
-### Provenance integrity
-- The V0.8 guard checks one-to-one ordered instruction/source-map records, opcode consistency, source-span bounds and nonempty AST node identity.
-- Synthetic missing, reordered, shifted and tampered records are rejected.
-- Semantic/CFG/decoded-MXBC call-edge parity is tested.
-- **Remaining gap:** a complete adversarial end-to-end identity chain across every Source Span → AST Node → Semantic Entity → Typed IR → CFG → MXBC stage is not yet proven. Existing V0.6 provenance construction remains authoritative.
+**Status:** Updated in PR metadata; current metadata should be rechecked after subsequent commits.
 
-### ATOM-authored executable components
-1. Existing V0.7 operator/function contract helpers remain preserved.
-2. V0.8 binding contract validator is in the preparation branch and has its own exact-head CI evidence.
-3. Typed-expression validator is compiled and executed using the existing compiler/VM.
-4. CFG Block/Terminator Validator is implemented in `examples/self_hosting_v08/cfg_block_validator.atom`, compiled through `compile_source_v08`, and executed in the existing MXBC v2 VM. Its test checks deterministic bytecode and 11 positive/negative cases.
+## 3. R-2 — Graph error contract
 
-The CFG Block/Terminator Validator is a **local single-block contract validator**, not a graph-wide CFG verifier. The Python verifier remains authoritative.
+`mx/graph_hardening_v08.py` centralizes graph input validation and declares `GraphValidationError`. Malformed edge collections, malformed pairs, invalid endpoint types/ranges and invalid vertex counts are rejected through the declared error type. `tests/test_graph_hardening_contract_v08.py` covers malformed inputs and error-type stability.
 
-### Native String boundary
-- Six String boundary tests exercise the Python reference model: invalid UTF-8 classes, NFC concatenation, embedded NUL, byte/scalar length distinction, borrowed-owner retention and immutable builder snapshots.
-- No native String runtime, String type ID, opcode, ABI or MXBC v2 section was implemented.
+**Status:** Implemented and covered by the exact-head regression cited below.
 
-## 2. CI evidence — each run proves only its tested SHA
+## 4. R-3 — SCC production integration
 
-| Run | Tested SHA | Result |
-|---|---|---:|
-| #504 | `6541ef7a3563a5b575080b24c2d95da958112e85` | 731/731 |
-| #505 | `29c78d3ab053820a62c18092bd5eff30f7144fdd` | 737/737 |
-| #506 | `044a673d59bfe67501eab0f022acaea74d644510` | 737/737 |
-| #507 | `323764198f15faecccfb8aac23cc0074049d16c2` | 739/739 |
-| #508 | `60298f71fe89648f5df483680925e5f87d0d2bcf` | 739/739 |
-| #511 | `e94233a5754a357fc8c85cfa1a2e843df619d3d6` | 740/740 |
-| #512 | `37451f2543b2e035fbdfdde305317f367e45811a` | 740/740 |
-| #513 | `3f28ad06a8386c0f17ed708fcf4867c3fc4c310d` | 740/740 |
+`compile_source_v08` applies iterative SCC validation through `analyze_identity_v08` before calling the unchanged v0.6 artifact backend. Direct and indirect recursion are rejected before artifact emission. Acyclic compilation, a 10,000-node DAG, graph limits and semantic/CFG/decoded-MXBC call-edge parity are tested.
 
-All listed runs completed SUCCESS. Run #513 is the exact-head evidence for the implementation/documentation revision identified at the top of this report. Its compiler job ID is `148979359238`; the job log records the full repository test suite and the CFG Block/Terminator Validator test as passing.
+**Boundary:** The legacy v0.7 entry still uses its original recursive DFS; it was not modified. Runtime recursion is not implemented and remains compile-time rejected.
 
-Run #504 generated the deterministic property evidence artifact:
-- Artifact ID: `16374452677`
-- Size: 22,569 bytes
-- SHA-256: `8dd78d1a4550d6f7dd7ce45048ab2849c9c26bb39fa788b85dbf699f7e7de838`
-- Retention through 2027-01-09
+**Status:** V0.8 entry implemented and tested; v0.7 legacy path and runtime recursion remain limitations.
 
-The artifact records 1,000 generated cases. All passing cases have a null minimized-counterexample field; an actual failing-case minimization workflow has not been demonstrated.
+## 5. R-4 — Deterministic property campaign
 
-## 3. Corrected integration and report status
+- Generator: `ATOM-PROP-V08-2`.
+- Seed: `20261210`.
+- Cases: 1,000 bounded Int arithmetic programs.
+- Each case is compiled twice and records input, expected/actual result, canonical semantic digest, canonical bytes SHA-256/length, provenance digest, MXBC SHA-256, determinism verdict and minimized counterexample field.
+- The campaign is limited to the Int arithmetic expression subset; it is not arbitrary-AST or whole-language semantic-preservation proof.
 
-An earlier implementation tested SCC independently but did not enforce it through the V0.8 semantic-analysis entry point. This integration gap was corrected in `323764198f15faecccfb8aac23cc0074049d16c2`. Run #507 tested that exact SHA and passed 739 tests. The V0.8 compiler entry now rejects recursive source call graphs before the V0.6 backend emits an artifact.
+Latest retained artifact for workflow Run #531:
+- Artifact ID: `16475510853`.
+- Name: `atom-v08-property-campaign-2537acdfd3504d81f2af4e0fbc82083819d5d151`.
+- Size: 153,917 bytes.
+- SHA-256: `b159fb48f7dcfb661a7b762afed0aa86be19cbefb14fee1bf37abe05c60e46bc`.
+- Retention expiry: 2027-01-10.
 
-The CFG Block/Terminator Validator was subsequently added and tested. Runs #511–#513 establish the code/test, report-revision and final README-revision evidence respectively. The report no longer describes the CFG validator as design-only or SCC as standalone-only.
+**Status:** Implemented for the bounded Int subset; broader generated-language coverage remains open.
 
-## 4. Acceptance gaps and limitations
+## 6. R-5 — Roadmap
 
-- Full adversarial Source Span → AST Node → Semantic Entity → Typed IR → CFG → MXBC identity-chain verification remains outstanding.
-- Generated CFG campaign is single-block; multi-block, join-heavy generated CFG coverage remains outstanding.
-- The local ATOM CFG Block/Terminator Validator does not replace graph-wide Python CFG verification.
-- Native String runtime and ABI do not exist; only Python reference-model boundaries are tested.
-- Python remains the authoritative compiler bootstrap; this is not full self-hosting.
-- Runtime recursion, break/continue, floats, I/O and host capabilities remain outside the current supported scope.
-- The 1,000-case arithmetic campaign does not prove arbitrary-language semantic preservation.
+The V0.8 roadmap now uses explicit Implemented / Partially Implemented / Planned / Not Implemented states. It does not label native String runtime, full self-hosting, graph-wide ATOM CFG validation or complete end-to-end provenance identity as complete.
 
-## 5. Compatibility and promotion boundary
+**Status:** Updated at the report baseline; see `docs/roadmap/atom-v0.8-semantic-core-hardening.md` and `docs/roadmap/atom-self-hosting-v0.8-preparation.md`.
 
-No change was made to the V0.1 compiler/VM or frozen MXBC v2 binary contract. No Main/Production change, release, deployment or production promotion is included. PR #35 targets only `mission/atom-v0-8-prep-001`. Any future String runtime or binary-format change requires a separate compatibility proposal and explicit Owner approval.
+## 7. R-6 — Execution report
 
-**Final assessment:** V0.8 semantic identity, bounded arithmetic property testing, compiler-entry SCC recursion rejection, call-edge parity checks and the fifth bounded ATOM-authored CFG Block/Terminator component are implemented and covered by the exact-head CI evidence listed above. The full provenance chain, multi-block CFG generation and native String runtime remain open work; therefore this is not a claim that all V0.8 acceptance criteria or full self-hosting are complete.
+This report supersedes the earlier stale implementation pointer `3f28ad06a8386c0f17ed708fcf4867c3fc4c310d` and historical run list as the current engineering summary. Run references below are tied to their own tested revisions; no run is presented as proving a later commit.
+
+## 8. R-7 — CI workflow
+
+Workflow: `.github/workflows/atom-compiler-ci.yml`.
+
+The workflow now declares:
+- `push` for `mirror/**` and `mission/**`;
+- `pull_request` for `main`, `mirror/**` and `mission/**`;
+- `merge_group` with `checks_requested` for `main`, `mirror/**` and `mission/**`;
+- `workflow_dispatch`.
+
+The tested-revision report now emits commit SHA, event, ref, run ID and run number.
+
+**Limitation:** A real `merge_group` event cannot be generated/verified in this repository until an owner-configured merge queue/ruleset is available. The YAML declaration is present; no ruleset or repository setting was changed.
+
+## 9. R-8 and R-9 — ATOM-authored components and documentation
+
+The following three ATOM components are compiled through `compile_source_v08` and executed by the unchanged MXBC v2 VM:
+1. Binding contract validator — four positive and seven negative cases.
+2. Typed-expression validator — positive and negative operator/type cases.
+3. CFG Block/Terminator Validator — 11 positive and negative cases.
+
+They are bounded helpers, not a self-hosted compiler or replacement for the authoritative Python semantic/CFG pipeline. `README.md` and `examples/self_hosting_v08/README.md` document source paths, entry functions, contracts, compile/run commands and tests.
+
+**Status:** Implemented and documented for these bounded components.
+
+## 10. Native String runtime and ABI
+
+No native String runtime, semantic String type, String opcode, runtime value representation or String ABI is implemented. Existing String tests exercise only `mx/string_model_v07.py`, a Python reference model. The lexer/parser can recognize literals, but the semantic core rejects String execution and MXBC v2 has a fixed Int/Bool contract.
+
+Implementing String in the existing MXBC v2 or production runtime would violate the frozen-contract and compatibility boundary. A genuine runtime requires a separately versioned artifact/ABI proposal and explicit owner authorization. This report does not mislabel the Python reference model as native.
+
+**Status:** Blocked by the explicit frozen MXBC v2 and production compatibility constraints; no native runtime claimed.
+
+## 11. Full CFG verification
+
+The existing `mx/control_flow_v2.py::verify_cfg` is already a graph-wide Python verifier. It validates unique block IDs and entry, terminators, branch/jump targets, predecessor consistency, reachability, reachable return, stack-state agreement at joins, definite local initialization and loop/back-edge fixed points. Existing multi-block branch, join, malformed-target, unreachable-block and loop tests are in `tests/test_control_flow_v2.py`.
+
+The ATOM-authored `cfg_block_validator.atom` is only a local block contract helper; it is not the graph-wide verifier. Generated CFG campaign coverage is still limited to 500 single-block CFGs, not generated multi-block/join-heavy graphs.
+
+**Status:** Graph-wide Python verification exists and is covered by repository tests; generated multi-block campaign and ATOM-authored graph-wide verifier remain incomplete.
+
+## 12. Provenance chain
+
+The v0.6 build pipeline already produces source SHA, AST/node provenance, semantic model, typed IR digest, verified CFG, decoded MXBC, artifact digest and an instruction source map. It aligns source CFG and decoded artifact CFG and builds instruction mappings from AST node IDs/spans.
+
+The V0.8 guard additionally checks one-to-one ordered instruction/source-map records, opcode consistency, span bounds and nonempty node IDs. However, a complete adversarial identity-link proof across Source → AST → Semantic Entity → Typed IR → CFG → MXBC, including every cross-stage identity and tamper mutation, is not yet implemented or demonstrated.
+
+**Status:** Partially implemented; full cross-stage adversarial verification remains open.
+
+## 13. Bootstrap, self-hosting and runtime recursion
+
+- Python remains authoritative for lexer, parser, semantic analysis, typed IR, CFG, bytecode and VM.
+- Existing ATOM-authored validators execute in the current VM but do not compile ATOM itself.
+- No native ATOM compiler backend or full self-hosting bootstrap exists.
+- Runtime recursion remains rejected at compile time. Stack/call-frame semantics, bounded recursion execution and overflow protection have not been implemented.
+
+**Status:** Partially implemented self-hosting preparation; native backend, full self-hosting and runtime recursion are not implemented.
+
+## 14. CI evidence
+
+All evidence below is specific to the SHA actually tested.
+
+| Run | Event | Tested SHA | Compiler Job | Full suite | Conclusion |
+|---|---|---|---:|---:|---|
+| #529 / `48597072135` | push | `317fd3d255c15700460a8cc365cf3f1e49ac6d8d` | `149332559341` | 752 tests, OK | SUCCESS |
+| #530 / `48597088050` | pull_request | `840ecbdc2e776b73c1a195a2501feebd6d34d327` (synthetic merge SHA) | `149332620012` | 752 tests, OK | SUCCESS |
+| #531 / `48687625427` | push | `2537acdfd3504d81f2af4e0fbc82083819d5d151` | `149654435035` | 752 tests, OK | SUCCESS |
+
+Run #530 is a PR validation of GitHub's synthetic merge commit, not the PR head SHA. Run #529 is the exact-head push evidence for `317fd3d...`. Run #531 validates the R-7 workflow repair commit `2537acdf...`.
+
+Run #531 full suite: `Ran 752 tests in 13.887s`, `OK`. Focused suites in the same job also reported OK: 29, 17, 11, 13, 31, 14 and 4 tests (some suites overlap; do not sum them as unique tests).
+
+## 15. Compatibility and safety
+
+- PR #35 remains merged.
+- PR #34 remains open and unmerged.
+- Main and Production were not changed by this mission.
+- V0.1 compiler/VM and frozen MXBC v2 contract were not changed.
+- No release, deployment, force-push or history rewrite was performed.
+- No repository ruleset was changed.
+
+## 16. Remaining gaps
+
+1. Native String runtime/type/ABI — blocked by frozen v2/production contract; needs a separately versioned design and owner approval.
+2. Full Source → AST → Semantic Entity → Typed IR → CFG → MXBC adversarial identity-chain verifier and tests.
+3. Generated multi-block/join-heavy CFG campaign.
+4. ATOM-authored graph-wide CFG verifier.
+5. Native compiler backend and measurable bootstrap dependency reduction.
+6. Full self-hosting.
+7. Runtime recursion design and implementation.
+8. Actual `merge_group` CI execution — requires owner-enabled merge queue/ruleset.
+9. Re-audit all evidence at the final current branch head after subsequent documentation/implementation commits.
+
+**Engineering assessment:** V0.8 bounded semantic hardening, graph input error contract, compiler-entry SCC rejection, 1,000-case Int property campaign, three bounded ATOM-authored components, and Python graph-wide CFG verification are implemented with passing CI evidence at the listed revisions. This does not constitute completion of native String, full provenance chain, native backend, self-hosting or runtime recursion.
+
+**Final mission status: V0.8 ENGINEERING INCOMPLETE — BLOCKERS REMAIN.**
