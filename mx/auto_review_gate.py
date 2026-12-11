@@ -122,7 +122,7 @@ def evaluate_gate(bundle: dict) -> dict:
     base_sha = bundle.get("base_sha")
     if not _is_sha(head_sha) or not _is_sha(base_sha):
         errors.append("pr_sha_invalid")
-    if bundle.get("head_unchanged") is not True:
+    if bundle.get("head_unchanged") is not True or bundle.get("current_pr_head_sha") != head_sha:
         errors.append("head_not_confirmed_unchanged")
 
     diff_hash = bundle.get("diff_sha256")
@@ -132,6 +132,8 @@ def evaluate_gate(bundle: dict) -> dict:
     receipts = bundle.get("reviewers")
     accepted: list[dict] = []
     identities: set[str] = set()
+    model_fingerprints: set[str] = set()
+    reviewer_ids: set[str] = set()
     roles: set[str] = set()
     all_findings: list[tuple[str, dict]] = []
 
@@ -152,15 +154,32 @@ def evaluate_gate(bundle: dict) -> dict:
             errors.append(prefix + "_not_responded")
             continue
         provider, model = receipt.get("provider"), receipt.get("returned_model")
+        requested_model = receipt.get("requested_model")
+        reviewer_id = receipt.get("reviewer_id")
+        fingerprint = receipt.get("model_fingerprint")
         role = receipt.get("role")
-        identity = f"{str(provider).strip().lower()}:{str(model).strip().lower()}"
-        if not isinstance(provider, str) or not isinstance(model, str) or not _nonempty(provider) or not _nonempty(model):
+        if (not isinstance(provider, str) or not isinstance(model, str) or
+                not isinstance(requested_model, str) or not isinstance(reviewer_id, str) or
+                not isinstance(fingerprint, str) or not all(_nonempty(x) for x in
+                (provider, model, requested_model, reviewer_id, fingerprint)):
             errors.append(prefix + "_identity_missing")
             continue
         if identity in identities:
             errors.append(prefix + "_duplicate_model_identity")
             continue
+        identity = f"{provider.strip().lower()}:{model.strip().lower()}"
+        if identity in identities:
+            errors.append(prefix + "_duplicate_model_identity")
+            continue
         identities.add(identity)
+        if fingerprint in model_fingerprints:
+            errors.append(prefix + "_duplicate_model_fingerprint")
+            continue
+        model_fingerprints.add(fingerprint)
+        if reviewer_id in reviewer_ids:
+            errors.append(prefix + "_duplicate_reviewer_id")
+            continue
+        reviewer_ids.add(reviewer_id)
         if not isinstance(role, str) or role not in REQUIRED_ROLES or role in roles:
             errors.append(prefix + "_role_missing_or_duplicate")
             continue
@@ -169,7 +188,11 @@ def evaluate_gate(bundle: dict) -> dict:
             errors.append(prefix + "_sha_mismatch")
         if receipt.get("base_sha") != base_sha:
             errors.append(prefix + "_base_sha_mismatch")
-        if receipt.get("diff_sha256") != diff_hash or not _is_hash(receipt.get("prompt_sha256")):
+        prompt = receipt.get("prompt")
+        if (receipt.get("diff_sha256") != diff_hash or not isinstance(prompt, str) or
+                head_sha not in prompt or base_sha not in prompt or diff_hash not in prompt or
+                not _is_hash(receipt.get("prompt_sha256")) or
+                hashlib.sha256(prompt.encode("utf-8")).hexdigest() != receipt.get("prompt_sha256")):
             errors.append(prefix + "_prompt_or_diff_binding_invalid")
         if not _utc_timestamp(receipt.get("timestamp_utc")):
             errors.append(prefix + "_timestamp_invalid")
@@ -234,7 +257,7 @@ def evaluate_gate(bundle: dict) -> dict:
     else:
         if ci.get("head_sha") != head_sha:
             errors.append("ci_sha_mismatch")
-        if not _nonempty(ci.get("event")) or type(ci.get("run_id")) is not int or type(ci.get("job_id")) is not int:
+        if ci.get("event") != "pull_request" or type(ci.get("run_id")) is not int or type(ci.get("job_id")) is not int:
             errors.append("ci_identity_incomplete")
         steps = ci.get("steps")
         if not isinstance(steps, list) or not steps:
@@ -249,15 +272,35 @@ def evaluate_gate(bundle: dict) -> dict:
     else:
         if not _nonempty(artifact.get("name")) or type(artifact.get("id")) is not int:
             errors.append("artifact_identity_incomplete")
-        if not _is_hash(artifact.get("sha256")):
-            errors.append("artifact_hash_invalid")
+        if (not _is_hash(artifact.get("sha256")) or
+                artifact.get("github_digest") != "sha256:" + str(artifact.get("sha256")) or
+                artifact.get("verified_download_sha256") != artifact.get("sha256")):
+            errors.append("artifact_hash_invalid_or_unverified")
 
     if unresolved_high:
         errors.append("unresolved_critical_or_high_findings")
-    if bundle.get("reproductions_verified") is not True:
-        errors.append("finding_reproductions_not_verified")
-    if bundle.get("repairs_verified") is not True:
-        errors.append("finding_repairs_not_verified")
+    verification_rows = bundle.get("finding_verifications", [])
+    if not isinstance(verification_rows, list):
+        verification_rows = []
+        errors.append("finding_verification_records_invalid")
+    verified_ids = set()
+    for verification in verification_rows:
+        if not isinstance(verification, dict):
+            errors.append("finding_verification_record_invalid")
+            continue
+        fid = verification.get("finding_id")
+        if (not _nonempty(fid) or verification.get("reviewed_sha") != head_sha or
+                verification.get("verification_sha") != head_sha or
+                verification.get("reproduction_status") != "verified" or
+                verification.get("repair_status") != "verified" or
+                not _nonempty(verification.get("test_name")) or
+                not isinstance(ci, dict) or verification.get("ci_run_id") != ci.get("run_id")):
+            errors.append("finding_verification_record_unverified")
+            continue
+        verified_ids.add(fid)
+    required_finding_ids = {finding["finding_id"] for _, finding in all_findings}
+    if not required_finding_ids.issubset(verified_ids):
+        errors.append("finding_reproductions_or_repairs_not_verified")
 
     errors = sorted(set(errors))
     status = "PASS" if not errors else "BLOCKED"
