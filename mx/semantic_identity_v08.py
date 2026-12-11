@@ -304,15 +304,24 @@ def _verify_identity_binding(build, core) -> None:
         raise SemanticIdentityError("build identity domain list is inconsistent with its canonical record")
     # These are required security bindings, not optional metadata.  An
     # analyze_identity_v08 result is pre-emission and cannot authorize a build.
-    for field_name, digest in (
-        ("artifact_digest", identity.artifact_digest),
-        ("source_map_digest", identity.source_map_digest),
-    ):
-        if (type(digest) is not str or len(digest) != 64
-                or any(character not in "0123456789abcdef" for character in digest)):
-            raise SemanticIdentityError(
-                f"build identity is missing or has malformed required {field_name}"
-            )
+    artifact_digest = identity.artifact_digest
+    if (type(artifact_digest) is not str or len(artifact_digest) != 64
+            or any(character not in "0123456789abcdef" for character in artifact_digest)):
+        raise SemanticIdentityError(
+            "build identity is missing or has malformed required artifact_digest"
+        )
+    source_map_digest = identity.source_map_digest
+    source_map_prefix = "ATOM.CFG.SOURCE.MAP.V06:"
+    source_map_hex = (
+        source_map_digest[len(source_map_prefix):]
+        if type(source_map_digest) is str
+        and source_map_digest.startswith(source_map_prefix) else ""
+    )
+    if (len(source_map_hex) != 64
+            or any(character not in "0123456789abcdef" for character in source_map_hex)):
+        raise SemanticIdentityError(
+            "build identity is missing or has malformed required source_map_digest"
+        )
     if identity.artifact_digest != core.artifact_digest:
         raise SemanticIdentityError("build identity artifact digest does not match core MXBC")
     if identity.source_map_digest != core.source_map_digest:
