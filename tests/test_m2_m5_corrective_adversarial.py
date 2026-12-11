@@ -43,9 +43,11 @@ from dataclasses import replace
 from pathlib import Path
 
 import mx.runtime_mxbc_v2 as runtime_mxbc_v2
-from mx.bytecode_v2 import decode_mxbc_v2
+from mx.control_flow_v2 import verify_cfg
+from mx.bytecode_v2 import decode_mxbc_v2, encode_mxbc_v2
 from mx.semantic_identity_v08 import (
     SemanticIdentityError,
+    _compute_provenance_chain_digest_v08,
     compile_source_v08,
     verify_provenance_chain_v08,
 )
@@ -399,6 +401,37 @@ class M2CampaignFailureBranchTests(unittest.TestCase):
 # C3: M5 provenance/digest adversarial cases
 # ---------------------------------------------------------------------------
 
+def _rebind_forged_cfg_build(build, forged_cfg):
+    """Rebind all unkeyed digests around a structurally valid forged CFG."""
+    if not verify_cfg(forged_cfg):
+        raise AssertionError("forged CFG must remain structurally valid")
+    decoded, debug = decode_mxbc_v2(build.core_build.mxbc)
+    artifact = encode_mxbc_v2(forged_cfg, debug_records=debug)
+    core = replace(
+        build.core_build,
+        mxbc=artifact,
+        verified_cfg=forged_cfg,
+        artifact_digest=hashlib.sha256(artifact).hexdigest(),
+    )
+    core = replace(
+        core,
+        source_map_digest=_source_map_digest(
+            core.source_sha256, core.artifact_digest, core.source_map
+        ),
+    )
+    identity = replace(
+        build.identity,
+        artifact_digest=core.artifact_digest,
+        source_map_digest=core.source_map_digest,
+    )
+    forged = replace(build, core_build=core, identity=identity)
+    forged = replace(
+        forged,
+        provenance_chain_digest=_compute_provenance_chain_digest_v08(forged),
+    )
+    return forged
+
+
 class M5ProvenanceAdversarialTests(unittest.TestCase):
     def setUp(self):
         self.original = compile_source_v08(ADD_SOURCE, "en")
@@ -428,6 +461,105 @@ class M5ProvenanceAdversarialTests(unittest.TestCase):
         with self.assertRaisesRegex(SemanticIdentityError,
                                     "MXBC artifact digest mismatch"):
             verify_provenance_chain_v08(replace(alternate, core_build=stale_core))
+
+    def test_required_identity_digests_reject_empty_missing_and_malformed_values(self):
+        for field in ("artifact_digest", "source_map_digest"):
+            for invalid in ("", None, "z" * 64):
+                with self.subTest(field=field, invalid=repr(invalid)):
+                    identity = replace(self.original.identity, **{field: invalid})
+                    forged = replace(self.original, identity=identity)
+                    with self.assertRaisesRegex(
+                        SemanticIdentityError, "missing or malformed required"
+                    ):
+                        verify_provenance_chain_v08(forged)
+
+    def test_changed_source_map_with_recomputed_digest_is_rejected(self):
+        core = self.original.core_build
+        entries = [dict(item) for item in core.source_map]
+        entries[0]["node_id"] = next(
+            item["node_id"] for item in core.semantic_model["nodes"]
+            if item["node_id"] != entries[0]["node_id"]
+        )
+        forged_core = replace(core, source_map=tuple(entries))
+        forged_core = replace(
+            forged_core,
+            source_map_digest=_source_map_digest(
+                forged_core.source_sha256,
+                forged_core.artifact_digest,
+                forged_core.source_map,
+            ),
+        )
+        forged_identity = replace(
+            self.original.identity,
+            source_map_digest=forged_core.source_map_digest,
+        )
+        forged = replace(self.original, core_build=forged_core,
+                         identity=forged_identity)
+        forged = replace(
+            forged,
+            provenance_chain_digest=_compute_provenance_chain_digest_v08(forged),
+        )
+        with self.assertRaises(SemanticIdentityError):
+            verify_provenance_chain_v08(forged)
+
+    def test_structurally_valid_forged_branch_target_is_rejected_by_source_rebuild(self):
+        source = (
+            "fn main(flag: Bool) -> Int { "
+            "if (flag) { return 1 } else { return 2 } }"
+        )
+        build = compile_source_v08(source, "en")
+        decoded, _ = decode_mxbc_v2(build.core_build.mxbc)
+        functions = []
+        changed = False
+        for function in decoded.functions:
+            blocks = []
+            for block in function.blocks:
+                if block.terminator.opcode == "BRANCH" and not changed:
+                    left, right = block.terminator.operand
+                    block = replace(
+                        block,
+                        terminator=replace(block.terminator, operand=(right, left)),
+                    )
+                    changed = True
+                blocks.append(block)
+            functions.append(replace(function, blocks=tuple(blocks)))
+        self.assertTrue(changed)
+        forged_cfg = replace(decoded, functions=tuple(functions))
+        self.assertTrue(verify_cfg(forged_cfg))
+        forged = _rebind_forged_cfg_build(build, forged_cfg)
+        with self.assertRaisesRegex(SemanticIdentityError, "source semantic rebuild mismatch"):
+            verify_provenance_chain_v08(forged)
+
+    def test_structurally_valid_forged_jump_target_is_rejected_by_source_rebuild(self):
+        source = (
+            "fn main() -> Int { let x: Int = 0; "
+            "while (x < 2) { x = x + 1; } return x; }"
+        )
+        build = compile_source_v08(source, "en")
+        decoded, _ = decode_mxbc_v2(build.core_build.mxbc)
+        functions = []
+        changed = False
+        for function in decoded.functions:
+            blocks = []
+            for block in function.blocks:
+                if (block.terminator.opcode == "JUMP" and block.block_id > 0
+                        and not changed):
+                    old_target = block.terminator.operand
+                    new_target = max(item.block_id for item in function.blocks)
+                    if new_target != old_target:
+                        block = replace(
+                            block,
+                            terminator=replace(block.terminator, operand=new_target),
+                        )
+                        changed = True
+                blocks.append(block)
+            functions.append(replace(function, blocks=tuple(blocks)))
+        self.assertTrue(changed)
+        forged_cfg = replace(decoded, functions=tuple(functions))
+        self.assertTrue(verify_cfg(forged_cfg))
+        forged = _rebind_forged_cfg_build(build, forged_cfg)
+        with self.assertRaisesRegex(SemanticIdentityError, "source semantic rebuild mismatch"):
+            verify_provenance_chain_v08(forged)
 
     def test_c3_stale_build_identity_core_artifact_pair_rejected(self):
         older = compile_source_v08("fn main() -> Int { return 1 + (1) }", "en")
