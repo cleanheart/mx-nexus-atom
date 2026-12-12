@@ -1,0 +1,76 @@
+name: MX ATOM CleanHeart — Five OpenRouter Model Sessions
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_free_quota_available:
+        description: "Confirm the provider dashboard shows remaining free quota. Paid routes are prohibited."
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mx-cleanheart-independent-review-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  five-model-review:
+    if: github.ref == 'refs/heads/research/atom-semantic-prototype-001' && inputs.confirm_free_quota_available == true && vars.MX_CLEANHEART_AGENT_RUN_ENABLED == 'true' && vars.MX_CLEANHEART_RUN_SPECIALISTS == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: cleanheart-independent-review
+    steps:
+      - name: Checkout exact commit without write credentials
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@42375524e23c412d93fb67b49958b491fce71c38
+        with:
+          python-version: '3.11'
+      - name: Install pinned JSON Schema validator
+        run: python -m pip install --disable-pip-version-check 'jsonschema==4.23.0'
+      - name: Run five specialist sessions using configured free OpenRouter models
+        env:
+          MX_CLEANHEART_EXECUTION_MODE: openrouter-free-model-pool-v1
+          MX_CLEANHEART_AGENT_RUN_ENABLED: ${{ vars.MX_CLEANHEART_AGENT_RUN_ENABLED }}
+          MX_CLEANHEART_RUN_SPECIALISTS: ${{ vars.MX_CLEANHEART_RUN_SPECIALISTS }}
+          MX_CLEANHEART_FREE_QUOTA_AVAILABLE: ${{ inputs.confirm_free_quota_available }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          OPENROUTER_MODEL_ARABIC: ${{ vars.OPENROUTER_MODEL_ARABIC || 'google/gemma-4-31b-it:free' }}
+          OPENROUTER_MODEL_COMPILER: ${{ vars.OPENROUTER_MODEL_COMPILER || 'recursive/flint-v1.1:free' }}
+          OPENROUTER_MODEL_MATH: ${{ vars.OPENROUTER_MODEL_MATH || 'nvidia/nemotron-3-ultra-550b-a55b:free' }}
+          OPENROUTER_MODEL_SECURITY: ${{ vars.OPENROUTER_MODEL_SECURITY || 'particle-ai/particle-1:free' }}
+          OPENROUTER_MODEL_SKEPTIC: ${{ vars.OPENROUTER_MODEL_SKEPTIC || 'meta/muse-ember-1.1:free' }}
+          OPENROUTER_MODEL_ARABIC_FALLBACKS: ${{ vars.OPENROUTER_MODEL_ARABIC_FALLBACKS || 'liquid/lfm-3-1.7b:free' }}
+          OPENROUTER_MODEL_COMPILER_FALLBACKS: ${{ vars.OPENROUTER_MODEL_COMPILER_FALLBACKS || 'nvidia/nemotron-3.5-lightning:free' }}
+          OPENROUTER_MODEL_MATH_FALLBACKS: ${{ vars.OPENROUTER_MODEL_MATH_FALLBACKS || 'google/gemma-4-26b-a4b-it:free' }}
+          OPENROUTER_MODEL_SECURITY_FALLBACKS: ${{ vars.OPENROUTER_MODEL_SECURITY_FALLBACKS || 'nvidia/nemotron-3.5-super-vl:free' }}
+          OPENROUTER_MODEL_SKEPTIC_FALLBACKS: ${{ vars.OPENROUTER_MODEL_SKEPTIC_FALLBACKS || 'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free' }}
+          GITHUB_RUN_ID: ${{ github.run_id }}
+        run: |
+          python -m mx.independent_agents \
+            --mission-id MX-ATOM-CLEANHEART-004 \
+            --base-sha "${GITHUB_SHA}" \
+            --task-file research/cleanheart/MX-ATOM-CLEANHEART-004-REVIEW-BRIEF.md \
+            --output artifacts/independent-agent-receipts.MX-ATOM-CLEANHEART-004.json \
+            --require-all
+      - name: Validate model-session receipts against strict schema
+        if: always()
+        run: |
+          if [ -f artifacts/independent-agent-receipts.MX-ATOM-CLEANHEART-004.json ]; then
+            python -m jsonschema -i artifacts/independent-agent-receipts.MX-ATOM-CLEANHEART-004.json research/cleanheart/independent-agent-run.schema.v0.4.json
+          fi
+      - name: Upload model-session receipts
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: mx-cleanheart-five-model-sessions-${{ github.run_id }}
+          path: artifacts/independent-agent-receipts.MX-ATOM-CLEANHEART-004.json
+          if-no-files-found: warn
+          retention-days: 30
