@@ -278,8 +278,10 @@ class ControllerFakeTests(unittest.TestCase):
         opener=RedirectOpener()
         transport=UrllibTransport("dummy-token",opener=opener)
         self.assertEqual(transport.artifact_zip(92,"cleanheart/mx-nexus-atom"),b"archive")
-        self.assertIn("Authorization",opener.calls[0].header_items()[0][0].title())
-        self.assertNotIn("Authorization",dict((k.title(),v) for k,v in opener.calls[1].header_items()))
+        first_headers=dict((k.title(),v) for k,v in opener.calls[0].header_items())
+        second_headers=dict((k.title(),v) for k,v in opener.calls[1].header_items())
+        self.assertIn("Authorization",first_headers)
+        self.assertNotIn("Authorization",second_headers)
 
     def test_head_and_merge_must_differ(self):
         with self.assertRaises(EvidenceBlocked):
