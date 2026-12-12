@@ -1,5 +1,8 @@
 import hashlib
+import json
 import unittest
+import zipfile
+from io import BytesIO
 from mx.github_controller import GitHubController, EvidenceBlocked
 
 
@@ -18,7 +21,7 @@ def fixtures():
         "base":{"sha":B,"repo":{"full_name":"cleanheart/mx-nexus-atom"}},
         "merge_commit_sha":M}
     run={"id":90,"repository":{"full_name":"cleanheart/mx-nexus-atom"},
-         "event":"pull_request","head_sha":H,"conclusion":"success",
+         "event":"pull_request","head_sha":H,"status":"completed","conclusion":"success",
          "pull_requests":[{"number":7,"head":{"sha":H},"base":{"sha":B}}]}
     commit_h={"sha":H}; commit_m={"sha":M}
     job={"id":91,"run_id":90,"name":"tests","status":"completed","conclusion":"success",
@@ -63,6 +66,30 @@ class ControllerFakeTests(unittest.TestCase):
         result=self.controller().verify_pr_run(pr_number=7,run_id=90,
              expected_head_sha=H,expected_base_sha=B,expected_merge_sha=M)
         self.assertEqual(result.run_head_sha,H)
+
+    def test_failed_run_blocks(self):
+        self.transport.mapping["/repos/cleanheart/mx-nexus-atom/actions/runs/90"]["conclusion"]="failure"
+        with self.assertRaises(EvidenceBlocked):
+            self.controller().verify_pr_run(pr_number=7,run_id=90,
+             expected_head_sha=H,expected_base_sha=B,expected_merge_sha=M)
+
+    def test_event_manifest_binding(self):
+        buf=BytesIO()
+        manifest={"schema_version":"MX-ATOM-CONTROLLER-CI-EVIDENCE-1",
+          "tested_implementation_sha":H,"event":"pull_request",
+          "pr_number":7,"pr_head_sha":H,"pr_base_sha":B,
+          "synthetic_merge_sha":M}
+        with zipfile.ZipFile(buf,"w") as zf:
+            zf.writestr("evidence-manifest.json",json.dumps(manifest))
+        raw=buf.getvalue()
+        digest=hashlib.sha256(raw).hexdigest()
+        self.transport.artifact=raw
+        self.transport.mapping["/repos/cleanheart/mx-nexus-atom/actions/runs/90/artifacts?per_page=100"]["artifacts"][0]["digest"]="sha256:"+digest
+        result=self.controller().verify_artifact(run_id=90,artifact_id=92,
+          expected_sha256=digest,expected_manifest_sha=H,
+          expected_event_binding={"event":"pull_request","pr_number":7,
+            "pr_head_sha":H,"pr_base_sha":B,"synthetic_merge_sha":M})
+        self.assertEqual(result.downloaded_sha256,digest)
 
     def test_steps_required_and_successful(self):
         jobs=self.controller().verify_jobs_and_steps(90,{"checkout"})
