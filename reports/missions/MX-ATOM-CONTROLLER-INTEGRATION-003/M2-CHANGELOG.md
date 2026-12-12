@@ -16,6 +16,8 @@ Base: `e57f74a5c3bdfc3cefd33c3400000012c85ab220`
 | `a799cbc01c574381885079006d809ccd2e11624c` | Bind PR run head to PR head; synthetic merge stays in event manifest |
 | `cbbe4af59638f6472a7985930b05b42f869e5f62` | Add fake test for GitHub pull_request run SHA semantics |
 | `8d5f8bf7203e525dc4ba1c7c7096527fa45e5630` | Correct fake assertion for PR head SHA |
+| `9ad7d22f9c21f1e0e0322b61237801496ef9616c` | Require completed successful run and schema-bound event manifest |
+| `d78de59e47970a375a6366bf750e5eebb00d0fb2` | Add fake tests for failed runs and event-manifest binding |
 | `ca95a69ea79d414384b2f35df80f728432195b59` | Workflow-only PR head: nonzero fake-test guard and evidence manifest |
 | `d3890b16d6cbe7034ce3e8b4585f14dc41b145ce` | Document actual GitHub PR run SHA semantics |
 | `f6178d3b03ccf56630fea2bdd28d1220993660de` | Record workflow run's zero targeted-test discovery |
