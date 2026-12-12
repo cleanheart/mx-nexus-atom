@@ -2,7 +2,7 @@
 
 Mission: MX-ATOM-V09-AUTONOMOUS-IDENTITY-ARCHITECTURE-001
 Repository: cleanheart/mx-nexus-atom
-Implementation tested SHA: 94226dfd2e3891eb436a6adb4b34842d8f91c131
+Implementation tested SHA: 21a94aa9afb062e63438b0d75ddac8f490bf9da9
 Review PR: #40 (draft; unmerged)
 Status: PACKAGE PREPARED — INDEPENDENT REVIEW NOT VERIFIED
 
@@ -12,24 +12,24 @@ Independently determine whether v0.9 preserves stable source Function Identity t
 
 ## 2. Exact implementation and CI evidence
 
-Implementation code SHA: 94226dfd2e3891eb436a6adb4b34842d8f91c131.
-Mission Push CI: run 48946536421; job 150543599554; event push; success.
-Standard full regression: run 48946536446; job 150543596091; event push; success.
+Implementation code SHA: 21a94aa9afb062e63438b0d75ddac8f490bf9da9.
+Mission Push CI: run 48946675992; job 150544115214; event push; success.
+Standard full regression: run 48946675987; job 150544126773; event push; success.
 Focused: 57/57 PASS. Full repository: 824/824 PASS. Skip=0; failures=0.
 VM output=31; instructions=59; AST calls=8; decoded CALLs=8; unique edges=8.
 MXBC SHA-256: 93ae950f66fa4a0990daa3392743401a369324a873e1485600793f2b28dff916.
 Manifest file SHA-256: 4bb72beb0565f37a07ae8046f6a9db5749c23e322c477c504a15d5bec4d68334.
 Manifest internal digest: 261d4f5b46e97f98ddc160c9f7a73a89a60e3d037f918baa900f6cf08b100944.
-Push artifact ID 16605076309; ZIP SHA-256 b7520f3c48c4e495212e2082ef13acfeb77bb1f609ecc49c94ad96d843f32a59.
-Artifact: https://github.com/cleanheart/mx-nexus-atom/actions/runs/48946536421/artifacts/16605076309
+Push artifact ID 16605620925; ZIP SHA-256 ab3e8ba0ee261860c96bc0908e0a60274bed5b3359f913bee8d9331c1fc5cadb.
+Artifact: https://github.com/cleanheart/mx-nexus-atom/actions/runs/48946675992/artifacts/16605620925
 
 PR #40 CI was separately run:
-- PR head SHA: 94226dfd2e3891eb436a6adb4b34842d8f91c131
+- PR head SHA: 21a94aa9afb062e63438b0d75ddac8f490bf9da9
 - Base SHA: 3814d5ad8ba09a09c1d7814316f5dce37f2cb52e
-- Synthetic merge SHA: ef89141bc5eb7742435604b60d7885e2b77b280d
-- Mission PR run 48946538014; job 150543652547; event pull_request; success.
-- Standard PR run 48946538013; job 150543625887; success.
-- PR artifact ID 16604796176; ZIP digest 84a2af482ab4112429d02f8bf95f3e7fdb3ba7ce2edcc938e8f160634e268d68.
+- Synthetic merge SHA: 3508c3948d287abcabe4d5138b38652d8088813c
+- Mission PR run 48946677735; job 150544037252; event pull_request; success.
+- Standard PR run 48946677726; job 150544037430; success.
+- PR artifact ID 16604991691; ZIP digest be509934c500df94bb49ee2381b5b260ac941d6af1b5e75ecf9c2ed30f147ec0.
 
 ## 3. Relevant source files
 
