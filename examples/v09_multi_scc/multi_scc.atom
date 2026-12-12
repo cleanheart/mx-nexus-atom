@@ -1,0 +1,51 @@
+fn alpha(n: Int) -> Int {
+  if (n == 0) {
+    return 10
+  } else {
+    return beta(n - 1)
+  }
+}
+
+fn beta(n: Int) -> Int {
+  if (n == 0) {
+    return cycle_x(3)
+  } else {
+    return alpha(n - 1)
+  }
+}
+
+fn cycle_x(n: Int) -> Int {
+  if (n == 0) {
+    return 30
+  } else {
+    return cycle_y(n - 1)
+  }
+}
+
+fn cycle_y(n: Int) -> Int {
+  if (n == 0) {
+    return 31
+  } else {
+    return cycle_z(n - 1)
+  }
+}
+
+fn cycle_z(n: Int) -> Int {
+  if (n == 0) {
+    return 32
+  } else {
+    return cycle_x(n - 1)
+  }
+}
+
+fn helper(n: Int) -> Int {
+  return n + 1
+}
+
+fn isolated() -> Int {
+  return 99
+}
+
+fn main() -> Int {
+  return alpha(1) + helper(0)
+}
