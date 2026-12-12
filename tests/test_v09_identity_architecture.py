@@ -228,6 +228,29 @@ fn main() -> Int { return spin(3) }
         self.assertTrue(proof["verified"])
         self.assertEqual(proof["source_function_count"], 4)
 
+    def test_entry_point_substitution_is_rejected_against_trusted_build_context(self):
+        source = """
+fn helper() -> Int { return 5 }
+fn main() -> Int { return 101 }
+"""
+        build = compile_source_v09(source, entry="main")
+        decoded, debug = decode_mxbc_v2(build.core_build.mxbc)
+        helper_id = next(
+            item["stable_function_id"] for item in build.identity_manifest["functions"]
+            if item["source_qualified_name"] == "helper"
+        )
+        helper_symbol = next(
+            item["backend_symbol"] for item in build.identity_manifest["functions"]
+            if item["source_qualified_name"] == "helper"
+        )
+        forged = encode_mxbc_v2(replace(decoded, entry=helper_symbol), debug_records=debug)
+        manifest = copy.deepcopy(build.identity_manifest)
+        manifest["entry_function_id"] = helper_id
+        manifest["mxbc_sha256"] = hashlib.sha256(forged).hexdigest()
+        rehash_manifest(manifest)
+        with self.assertRaisesRegex(SemanticIdentityError, "trusted build context"):
+            verify_identity_binding_v09(source, forged, manifest, entry="main")
+
     def test_duplicate_identity_injection_is_rejected(self):
         build = compile_source_v09(ORDER_SOURCE_A)
         manifest = copy.deepcopy(build.identity_manifest)
