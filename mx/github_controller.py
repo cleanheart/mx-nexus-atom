@@ -244,18 +244,18 @@ class GitHubController:
         pr = self.get_pr(pr_number)
         head = pr.get("head", {}).get("sha")
         base = pr.get("base", {}).get("sha")
-        merge = pr.get("merge_commit_sha")
         if pr.get("state") != "open":
             raise EvidenceBlocked("pr_not_open")
         if head != expected_head_sha or base != expected_base_sha:
             raise EvidenceBlocked("pr_head_or_base_sha_mismatch")
-        if merge != expected_merge_sha:
-            raise EvidenceBlocked("pr_synthetic_merge_sha_mismatch")
+        # GitHub Actions run.head_sha for pull_request is the PR head SHA.
+        # GITHUB_SHA (synthetic merge SHA) is a distinct event-context value and
+        # must be bound through the uploaded, digest-verified event manifest.
         run = self.get_run(run_id)
         if run.get("event") != "pull_request":
             raise EvidenceBlocked("run_event_mismatch")
-        if run.get("head_sha") != expected_merge_sha:
-            raise EvidenceBlocked("run_synthetic_merge_sha_mismatch")
+        if run.get("head_sha") != expected_head_sha:
+            raise EvidenceBlocked("run_pr_head_sha_mismatch")
         associations = run.get("pull_requests")
         if not isinstance(associations, list) or len(associations) != 1:
             raise EvidenceBlocked("run_pr_association_missing_or_ambiguous")
@@ -267,7 +267,6 @@ class GitHubController:
         if association.get("base", {}).get("sha") != expected_base_sha:
             raise EvidenceBlocked("run_pr_base_sha_mismatch")
         self.get_commit(expected_head_sha)
-        self.get_commit(expected_merge_sha)
         return PRRunEvidence(
             repository=self.repository, pr_number=pr_number, pr_state=pr["state"],
             pr_head_sha=head, pr_base_sha=base, expected_merge_sha=merge,
@@ -308,7 +307,8 @@ class GitHubController:
 
     def verify_artifact(self, *, run_id: int, artifact_id: int,
                         expected_sha256: str, expected_name: str | None = None,
-                        expected_manifest_sha: str | None = None) -> ArtifactEvidence:
+                        expected_manifest_sha: str | None = None,
+                        expected_event_binding: dict | None = None) -> ArtifactEvidence:
         if not HEX64.fullmatch(expected_sha256):
             raise EvidenceBlocked("expected_artifact_sha256_invalid")
         if expected_manifest_sha is not None:
@@ -341,6 +341,12 @@ class GitHubController:
                 raise EvidenceBlocked("artifact_manifest_invalid") from None
             if manifest.get("tested_implementation_sha") != expected_manifest_sha:
                 raise EvidenceBlocked("artifact_tested_sha_mismatch")
+            if expected_event_binding is not None:
+                if not isinstance(expected_event_binding, dict):
+                    raise EvidenceBlocked("expected_event_binding_invalid")
+                for key, value in expected_event_binding.items():
+                    if manifest.get(key) != value:
+                        raise EvidenceBlocked("artifact_event_binding_mismatch")
         return ArtifactEvidence(
             artifact_id=artifact_id, run_id=run_id, name=artifact["name"],
             expired=False, github_digest=digest, downloaded_sha256=actual,
