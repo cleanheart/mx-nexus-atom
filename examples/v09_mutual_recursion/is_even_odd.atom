@@ -1,0 +1,19 @@
+fn is_even(n: Int) -> Int {
+  if (n == 0) {
+    return 1
+  } else {
+    return is_odd(n - 1)
+  }
+}
+
+fn is_odd(n: Int) -> Int {
+  if (n == 0) {
+    return 0
+  } else {
+    return is_even(n - 1)
+  }
+}
+
+fn main() -> Int {
+  return is_even(10)
+}
