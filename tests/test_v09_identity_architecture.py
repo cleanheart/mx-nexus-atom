@@ -292,7 +292,7 @@ fn main() -> Int { return spin(3) }
         source_name_by_id = {identity: name for name, identity in oracle_ids.items()}
         backend_symbol_to_id = {}
         for function in decoded.functions:
-            match = re.fullmatch(r"\\$atom\\$fn\\$v1\\$([0-9a-f]{64})", function.name)
+            match = re.fullmatch(r"\$atom\$fn\$v1\$([0-9a-f]{64})", function.name)
             self.assertIsNotNone(match, function.name)
             backend_symbol_to_id[function.name] = "ATOM.FN.V1:" + match.group(1)
         oracle_edges = set()
