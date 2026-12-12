@@ -1,0 +1,19 @@
+fn alpha(n: Int) -> Int {
+  if (n == 0) {
+    return 10
+  } else {
+    return beta(n - 1)
+  }
+}
+
+fn beta(n: Int) -> Int {
+  if (n == 0) {
+    return 20
+  } else {
+    return alpha(n - 1)
+  }
+}
+
+fn main() -> Int {
+  return alpha(3)
+}
