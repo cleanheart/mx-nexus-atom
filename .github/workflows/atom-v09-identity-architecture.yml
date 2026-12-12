@@ -134,7 +134,7 @@ jobs:
               assert result["differential"]["identity_equal"]
               output_path = Path(f"output/oracle-{name}.json")
               output_path.write_text(
-                  json.dumps(result, ensure_ascii=False, sort_keys=True, indent=2) + "\\n",
+                  json.dumps(result, ensure_ascii=False, sort_keys=True, indent=2) + "\n",
                   encoding="utf-8",
               )
               saved = json.loads(output_path.read_text(encoding="utf-8"))
