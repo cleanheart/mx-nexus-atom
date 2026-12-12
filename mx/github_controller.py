@@ -271,7 +271,7 @@ class GitHubController:
         self.get_commit(expected_head_sha)
         return PRRunEvidence(
             repository=self.repository, pr_number=pr_number, pr_state=pr["state"],
-            pr_head_sha=head, pr_base_sha=base, expected_merge_sha=merge,
+            pr_head_sha=head, pr_base_sha=base, expected_merge_sha=expected_merge_sha,
             run_id=run_id, run_event=run["event"], run_head_sha=run["head_sha"],
             run_conclusion=str(run.get("conclusion") or "pending"),
             associated_pr_numbers=(pr_number,),
