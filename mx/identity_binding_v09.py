@@ -415,6 +415,11 @@ def verify_identity_binding_v09(source: str, mxbc: bytes, manifest, *, language:
         raise IdentityBindingError("MXBC artifact digest mismatch")
     try:
         decoded, _debug = decode_mxbc_v2(mxbc)
+        canonical_reencoding = encode_mxbc_v2(decoded, debug_records=_debug)
+        if canonical_reencoding != mxbc:
+            raise IdentityBindingError("MXBC artifact is not its canonical re-encoding")
+    except IdentityBindingError:
+        raise
     except Exception as exc:
         raise IdentityBindingError(f"MXBC decode/verification failed: {exc}") from exc
 
