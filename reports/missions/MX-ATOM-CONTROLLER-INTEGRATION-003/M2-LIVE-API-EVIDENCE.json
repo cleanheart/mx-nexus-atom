@@ -14,7 +14,7 @@
     "pr_base_sha": null,
     "synthetic_merge_sha": null,
     "workflow_event": null,
-    "reason": "No real controller API verification was executed against a PR run. The workflow-only CI run validated only the workflow and full repository suite; its controller-specific test targets discovered zero tests."
+    "reason": "Opt-in end-to-end live verification was authored but not dispatched. PR #38 workflow-only CI correctly skipped live verification; its controller source/test files were NOT_PRESENT."
   },
   "fake_tests": {
     "status": "NOT_RUN",
@@ -57,7 +57,7 @@
     "base_sha": "7f2d7894e438123684e755031c279aa95191b69a",
     "workflow_path": ".github/workflows/mx-atom-controller-ci.yml",
     "status": "OPEN_DRAFT_UNMERGED",
-    "current_head_sha": "ccb7ce2644d783902db3cdc6dcb1c516b332e7f4"
+    "current_head_sha": "14852c805059af487552e21724447520a5897551"
   },
   "workflow_only_ci_observation": {
     "status": "SUCCESS_BUT_NOT_M2_TEST_PASS",
@@ -78,7 +78,13 @@
       "passed": 260,
       "failed": 0
     },
-    "note": "Workflow-only PR did not contain M2 source/tests. Run is not evidence that the adapter tests passed."
+    "note": "Workflow-only PR did not contain M2 source/tests. Run is not evidence that the adapter tests passed.",
+    "current_exact_head_run": 48926469262,
+    "current_exact_head_conclusion": "success",
+    "current_exact_head_controller_test_status": "NOT_PRESENT",
+    "current_exact_head_artifact_id": 16595553559,
+    "current_exact_head_artifact_digest_match": true,
+    "current_exact_head_artifact_sha256": "2c718f72d07b1964d19aa116eb44a6e1c8ddf610ec8ce02a872debdaf9ef548a"
   },
   "workflow_only_artifact": {
     "artifact_id": 16595707017,
@@ -133,10 +139,49 @@
     "workflow": {
       "branch": "mission/m2-controller-ci-workflow",
       "pr_number": 38,
-      "latest_head_sha": "ccb7ce2644d783902db3cdc6dcb1c516b332e7f4",
+      "head_sha": "14852c805059af487552e21724447520a5897551",
       "state": "OPEN_DRAFT_UNMERGED",
-      "workflow_commit_with_latest_scan_fix": "ccb7ce2644d783902db3cdc6dcb1c516b332e7f4",
-      "latest_head_run": "NOT_VISIBLE_AT_LAST_API_CHECK"
+      "exact_head_ci": {
+        "run_id": 48926469262,
+        "event": "pull_request",
+        "run_head_sha": "14852c805059af487552e21724447520a5897551",
+        "pr_number": 38,
+        "pr_base_sha": "7f2d7894e438123684e755031c279aa95191b69a",
+        "synthetic_merge_sha": "ab3c973bbb9f2276a9e18dde1d2bb695c95153c9",
+        "job_id": 150478072588,
+        "job_status": "completed",
+        "job_conclusion": "success",
+        "static_validation": "success",
+        "exact_checkout": "success",
+        "controller_source_test_status": "NOT_PRESENT",
+        "fake_test_step": "skipped",
+        "live_api_test_step": "skipped",
+        "full_suite_step": "skipped",
+        "evidence_manifest_step": "success",
+        "artifact_upload_step": "success"
+      },
+      "artifact": {
+        "id": 16595553559,
+        "name": "mx-atom-controller-48926469262-14852c805059af487552e2174168a225441b29a1",
+        "github_digest": "sha256:2c718f72d07b1964d19aa116eb44a6e1c8ddf610ec8ce02a872debdaf9ef548a",
+        "downloaded_sha256": "2c718f72d07b1964d19aa116eb44a6e1c8ddf610ec8ce02a872debdaf9ef548a",
+        "digest_match": true,
+        "files": [
+          "controller-test-status.txt",
+          "evidence-manifest.json",
+          "workflow-static-validation.txt"
+        ],
+        "manifest": {
+          "event": "pull_request",
+          "pr_number": 38,
+          "pr_head_sha": "14852c805059af487552e21724447520a5897551",
+          "pr_base_sha": "7f2d7894e438123684e755031c279aa95191b69a",
+          "synthetic_merge_sha": "ab3c973bbb9f2276a9e18dde1d2bb695c95153c9",
+          "checked_out_sha": "14852c805059af487552e21724447520a5897551",
+          "run_id": 48926469262,
+          "controller_test_status": "NOT_PRESENT"
+        }
+      }
     },
     "exact_head_ci_failures": [
       {
@@ -178,5 +223,11 @@
       "count_authored": 27,
       "zero_discovery_guard": "WORKFLOW_SOURCE_PRESENT"
     }
+  },
+  "final_verdicts": {
+    "controller_code": "PARTIAL",
+    "fake_tests": "BLOCKED",
+    "live_api_integration": "BLOCKED",
+    "pr38_exact_head_ci": "PASS_WORKFLOW_ONLY_NOT_PRESENT"
   }
 }
