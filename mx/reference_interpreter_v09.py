@@ -343,7 +343,10 @@ class ReferenceInterpreterV09:
             else:
                 raise ReferenceTrap("Argument type mismatch")
         caller = getattr(self, "_current_fn", None)
-        self.call_trace.append((self.identities[name], tuple(args)))
+        self.call_trace.append((
+            self.identities[caller] if caller is not None else None,
+            self.identities[name], tuple(args),
+        ))
         previous = self._current_fn if hasattr(self, "_current_fn") else None
         self._current_fn = name
         try:
