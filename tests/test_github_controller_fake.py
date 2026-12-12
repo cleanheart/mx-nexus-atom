@@ -60,6 +60,12 @@ class ControllerFakeTests(unittest.TestCase):
             self.controller().verify_pr_run(pr_number=7,run_id=90,
              expected_head_sha=H,expected_base_sha=B,expected_merge_sha="4"*40)
 
+    def test_missing_pr_merge_sha_blocks(self):
+        self.transport.mapping["/repos/cleanheart/mx-nexus-atom/pulls/7"]["merge_commit_sha"]=None
+        with self.assertRaises(EvidenceBlocked):
+            self.controller().verify_pr_run(pr_number=7,run_id=90,
+             expected_head_sha=H,expected_base_sha=B,expected_merge_sha=M)
+
     def test_missing_expected_sha_blocks(self):
         with self.assertRaises(EvidenceBlocked):
             self.controller().verify_pr_run(pr_number=7,run_id=90,
@@ -104,7 +110,6 @@ class ControllerFakeTests(unittest.TestCase):
             self.controller().verify_pr_run(pr_number=7,run_id=90,
              expected_head_sha="4"*40,expected_base_sha=B,expected_merge_sha=M)
     def test_run_sha_is_pr_head_not_synthetic_merge(self):
-        self.transport.mapping["/repos/cleanheart/mx-nexus-atom/pulls/7"]["merge_commit_sha"]=None
         result=self.controller().verify_pr_run(pr_number=7,run_id=90,
              expected_head_sha=H,expected_base_sha=B,expected_merge_sha=M)
         self.assertEqual(result.run_head_sha,H)
