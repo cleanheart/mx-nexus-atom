@@ -1,0 +1,53 @@
+{
+  "schema_version": "MX-ATOM-M2-EVIDENCE-1",
+  "repository": "cleanheart/mx-nexus-atom",
+  "mission_id": "MX-ATOM-CONTROLLER-INTEGRATION-003-M2-AUTONOMOUS-REPAIR-001",
+  "tested_commit_sha": "aae76c94da369229435b5b3a4bff670cbfbd46bc",
+  "runner": {
+    "workflow_path": ".github/workflows/m2-controller-independent-runner.yml",
+    "workflow_sha": "aae76c94da369229435b5b3a4bff670cbfbd46bc",
+    "event": "push",
+    "run_id": 48927906044,
+    "job_id": 150482781695,
+    "conclusion": "success",
+    "artifact_id": 16596487316,
+    "artifact_sha256": "77a0acd2220691bd51455417a7702c7b290ce85af7a261901b4673363d94df5a"
+  },
+  "source_sha256": {
+    "mx/github_controller.py": "bca53b47e1f23299334e8e3680e965c9a7fa07ec663a007d52acfd4625228f54",
+    "tests/test_github_controller_fake.py": "8fcbcdb1f6c977c6ce83e0773475a87858bd1f7d58baa7ed66e76d5142a78979",
+    "tests/test_github_controller_live.py": "ede8b69114f5b547a2a85d33894679ae6a493f6480d29eef350a2a3aaf919e2c"
+  },
+  "tests": {
+    "fake": {"executed": 36, "passed": 36, "failed": 0, "errors": 0, "skipped": 0},
+    "live_api": {"executed": 1, "passed": 1, "failed": 0, "errors": 0, "skipped": 0},
+    "default_live_discovery": {"executed": 1, "passed": 0, "failed": 0, "errors": 0, "skipped": 1},
+    "full_repository": {"executed": 359, "passed": 358, "failed": 0, "errors": 0, "skipped": 1}
+  },
+  "pr38_evidence": {
+    "run_id": 48926469262,
+    "job_id": 150478072588,
+    "artifact_id": 16595553559,
+    "pr_number": 38,
+    "event": "pull_request",
+    "head_sha": "14852c805059af487552e21724447520a5897551",
+    "base_sha": "7f2d7894e438123684e755031c279aa95191b69a",
+    "synthetic_merge_sha": "ab3c973bbb9f2276a9e18dde1d2bb695c95153c9",
+    "artifact_sha256": "2c718f72d07b1964d19aa116eb44a6e1c8ddf610ec8ce02a872debdaf9ef548a",
+    "controller_test_status": "NOT_PRESENT"
+  },
+  "protected_baseline": {
+    "main_sha": "7f2d7894e438123684e755031c279aa95191b69a",
+    "contract_path": "docs/architecture/mxbc-v2-binary-contract-v1.0.md",
+    "contract_blob_sha": "c01268d49cda864254cd70cc012f9d88e3df7fac",
+    "pr36": {"state": "open", "draft": true, "merged": false, "head_sha": "34a1c82804b51f501aa38c30cb566a2f52a2fd5d"},
+    "pr38": {"state": "open", "draft": true, "merged": false, "head_sha": "14852c805059af487552e21724447520a5897551"}
+  },
+  "trust_limitations": [
+    "The controller test runner workflow is on the Controller mission branch and its workflow_sha equals the tested commit.",
+    "PR #38 workflow is not present on Main and is not an independently trusted workflow source.",
+    "No signed build attestation or Main-anchored trusted workflow definition was established."
+  ],
+  "secrets_accessed": false,
+  "merge_release_deployment_performed": false
+}
