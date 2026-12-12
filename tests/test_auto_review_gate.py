@@ -8,6 +8,7 @@ HEAD = "a" * 40
 BASE = "b" * 40
 DIFF = "c" * 64
 PROMPT = "d" * 64
+ARTIFACT_BYTES = b"artifact"
 ROLES = [
     "semantic_integrity", "compiler_architecture",
     "security_adversarial", "independent_qa",
@@ -70,11 +71,34 @@ def make_bundle():
             "steps": [{"name": "tests", "status": "completed", "conclusion": "success"}],
         },
         "artifact": {"uploaded": True, "name": "review-evidence", "id": 789,
-                     "sha256": "e" * 64, "github_digest": "sha256:" + "e" * 64,
-                     "verified_download_sha256": "e" * 64},
+                     "sha256": hashlib.sha256(ARTIFACT_BYTES).hexdigest(),
+                     "github_digest": "sha256:" + hashlib.sha256(ARTIFACT_BYTES).hexdigest(),
+                     "verified_download_sha256": hashlib.sha256(ARTIFACT_BYTES).hexdigest()},
         "finding_verifications": [],
     }
 
+
+
+class FakeGitHubEvidenceController:
+    def __init__(self, bundle):
+        self.bundle = bundle
+
+    def get_run(self, run_id):
+        ci = self.bundle["ci"]
+        return {"id": ci["run_id"], "event": ci["event"],
+                "head_sha": ci["head_sha"], "conclusion": ci["conclusion"]}
+
+    def get_job(self, job_id):
+        ci = self.bundle["ci"]
+        return {"id": ci["job_id"], "run_id": ci["run_id"],
+                "conclusion": "success",
+                "steps": [{"conclusion": step["conclusion"]} for step in ci["steps"]]}
+
+    def get_artifact_metadata(self, artifact_id):
+        return {"expired": False}
+
+    def download_artifact_bytes(self, artifact_id):
+        return ARTIFACT_BYTES
 
 
 def evaluate_gate(bundle, duplicate_lineage=False):
@@ -91,7 +115,8 @@ def evaluate_gate(bundle, duplicate_lineage=False):
     return _evaluate_gate(bundle, trusted_registry_bytes=raw,
         trusted_registry_source_sha=BASE,
         trusted_registry_digest=hashlib.sha256(raw).hexdigest(),
-        owner_approved_registry_version="test-owner-approved-v1")
+        owner_approved_registry_version="test-owner-approved-v1",
+        github_evidence_controller=FakeGitHubEvidenceController(bundle))
 
 
 class GateAdversarialTests(unittest.TestCase):

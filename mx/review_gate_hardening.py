@@ -264,7 +264,7 @@ def verify_artifact_bytes(artifact_id: int, expected_sha256: str,
                           controller: GitHubEvidenceController) -> list[str]:
     try:
         meta = controller.get_artifact_metadata(artifact_id)
-        if meta.get("expired") is True or meta.get("expired_at") is not None:
+        if meta.get("expired") is True:
             return ["artifact_expired"]
         raw = controller.download_artifact_bytes(artifact_id)
         if not isinstance(raw, bytes) or sha256_bytes(raw) != expected_sha256:

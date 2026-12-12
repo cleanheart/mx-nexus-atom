@@ -12,6 +12,12 @@ from collections import defaultdict
 from datetime import datetime
 from typing import Any
 
+from mx.review_gate_hardening import (
+    EvidenceError, strict_json_loads, canonical_finding_hash,
+    verify_trusted_registry, verify_returned_model, GitHubEvidenceController,
+    verify_ci_evidence, verify_artifact_bytes,
+)
+
 SHA_RE = re.compile(r"^[0-9a-f]{40}$")
 HASH_RE = re.compile(r"^[0-9a-f]{64}$")
 REQUIRED_ROLES = {
@@ -110,7 +116,8 @@ def _parse_response(response: Any, head_sha: str) -> tuple[list[dict], str | Non
 def evaluate_gate(bundle: dict, *, trusted_registry_bytes: bytes | None = None,
                    trusted_registry_source_sha: str | None = None,
                    trusted_registry_digest: str | None = None,
-                   owner_approved_registry_version: str | None = None) -> dict:
+                   owner_approved_registry_version: str | None = None,
+                   github_evidence_controller: GitHubEvidenceController | None = None) -> dict:
     """Return PASS only when all automated preconditions and repair evidence hold.
 
     PASS means eligible for Main Controller audit, never merge approval.
@@ -328,6 +335,19 @@ def evaluate_gate(bundle: dict, *, trusted_registry_bytes: bytes | None = None,
                 artifact.get("github_digest") != "sha256:" + str(artifact.get("sha256")) or
                 artifact.get("verified_download_sha256") != artifact.get("sha256")):
             errors.append("artifact_hash_invalid_or_unverified")
+
+    if github_evidence_controller is None:
+        errors.append("github_evidence_controller_missing")
+    else:
+        errors.extend(verify_ci_evidence(
+            bundle, github_evidence_controller,
+            expected_event="pull_request", expected_head_sha=head_sha))
+        if isinstance(artifact, dict) and type(artifact.get("id")) is int:
+            errors.extend(verify_artifact_bytes(
+                artifact["id"], artifact.get("sha256", ""),
+                github_evidence_controller))
+        else:
+            errors.append("artifact_controller_binding_missing")
 
     if unresolved_high:
         errors.append("unresolved_critical_or_high_findings")
