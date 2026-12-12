@@ -1,0 +1,54 @@
+name: ATOM compiler and full regression
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches:
+      - 'mirror/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: atom-compiler-ci-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  compiler:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Record host architecture
+        run: |
+          python - <<'PY'
+          import platform
+          print("system:", platform.system())
+          print("machine:", platform.machine())
+          print("processor:", platform.processor())
+          PY
+      - name: Run full repository test suite
+        run: python -m unittest discover -s tests -v
+      - name: Run language v0.2 tests
+        run: python -m unittest tests.test_language_v2 -v
+      - name: Run integrated v0.2 compiler and runtime tests
+        run: python -m unittest tests.test_execution_v2 -v
+      - name: Run compiler vertical-slice tests
+        run: python -m unittest tests.test_bytecode -v
+      - name: Record tested revision
+        if: always()
+        run: |
+          python - <<'PY'
+          import json, os, platform
+          report = {
+              "commit": os.environ.get("GITHUB_SHA"),
+              "event": os.environ.get("GITHUB_EVENT_NAME"),
+              "python": platform.python_version(),
+              "runner": os.environ.get("RUNNER_OS"),
+              "machine": platform.machine(),
+              "processor": platform.processor(),
+              "scope": "full repository suite, ATOM language v0.2, v0.2 IR/runtime, and MXBC v1"
+          }
+          print(json.dumps(report, indent=2))
+          PY
