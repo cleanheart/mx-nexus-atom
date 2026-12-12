@@ -4,6 +4,7 @@ import hashlib
 import itertools
 import json
 import re
+import struct
 import unittest
 from collections import deque
 from dataclasses import replace
@@ -227,6 +228,44 @@ fn main() -> Int { return spin(3) }
         )
         self.assertTrue(proof["verified"])
         self.assertEqual(proof["source_function_count"], 4)
+
+    def test_unused_constant_pool_injection_is_rejected_as_noncanonical(self):
+        source = """
+fn worker() -> Int { return 101 }
+fn main() -> Int { return worker() }
+"""
+        build = compile_source_v09(source, entry="main")
+        raw = build.core_build.mxbc
+        magic, major, minor, hsize, flags, nsections, reserved, _total = struct.unpack_from(
+            "<4sBBH I H H Q", raw, 0
+        )
+        pos = hsize
+        sections = []
+        for _ in range(nsections):
+            sid, sflags, length = struct.unpack_from("<HHI", raw, pos)
+            pos += 8
+            payload = raw[pos:pos + length]
+            pos += length
+            if sid == 6:
+                continue
+            if sid == 1:
+                count = struct.unpack_from("<I", payload, 0)[0]
+                payload = struct.pack("<I", count + 1) + payload[4:] + struct.pack("<B7xq", 1, 999)
+            sections.append((sid, sflags, payload))
+        new_total = hsize + sum(8 + len(payload) for _, _, payload in sections) + 8 + 36
+        header = struct.pack("<4sBBH I H H Q", magic, major, minor, hsize,
+                             flags, nsections, reserved, new_total)
+        prefix = header + b"".join(
+            struct.pack("<HHI", sid, sflags, len(payload)) + payload
+            for sid, sflags, payload in sections
+        )
+        integrity = struct.pack("<HH32s", 1, 32, hashlib.sha256(prefix).digest())
+        forged = prefix + struct.pack("<HHI", 6, 0, len(integrity)) + integrity
+        manifest = copy.deepcopy(build.identity_manifest)
+        manifest["mxbc_sha256"] = hashlib.sha256(forged).hexdigest()
+        rehash_manifest(manifest)
+        with self.assertRaisesRegex(SemanticIdentityError, "canonical re-encoding"):
+            verify_identity_binding_v09(source, forged, manifest, entry="main")
 
     def test_entry_point_substitution_is_rejected_against_trusted_build_context(self):
         source = """
