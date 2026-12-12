@@ -54,7 +54,7 @@ def _walk_calls(node, found):
 def independent_semantic_model(source, language="en", entry=None):
     program = parse_multilingual(source, language)
     interpreter = ReferenceInterpreterV09(program, entry=entry)
-    names = tuple(sorted(interpreter.functions))
+    stable_ids = tuple(sorted(interpreter.identities.values()))
     edges = set()
     occurrences = []
     for fn in program.functions:
@@ -69,7 +69,7 @@ def independent_semantic_model(source, language="en", entry=None):
                 "target": interpreter.identities[target],
                 "ordinal": ordinal,
             })
-    graph = {name: set() for name in names}
+    graph = {identity: set() for identity in stable_ids}
     for caller, target in edges:
         graph[caller].add(target)
 
@@ -85,7 +85,7 @@ def independent_semantic_model(source, language="en", entry=None):
                 pending.extend(graph[item] - seen)
         return False
 
-    remaining = set(names)
+    remaining = set(stable_ids)
     components = []
     while remaining:
         seed = min(remaining)
