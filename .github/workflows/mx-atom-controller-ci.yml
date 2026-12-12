@@ -16,9 +16,39 @@ on:
         required: true
         type: boolean
         default: false
+      pr_number:
+        description: "Target PR number for Live API verification"
+        required: false
+        type: string
+      run_id:
+        description: "Exact pull_request workflow run ID"
+        required: false
+        type: string
+      artifact_id:
+        description: "Artifact ID belonging to the exact run"
+        required: false
+        type: string
+      expected_head_sha:
+        description: "Exact PR head SHA"
+        required: false
+        type: string
+      expected_base_sha:
+        description: "Exact PR base SHA"
+        required: false
+        type: string
+      expected_merge_sha:
+        description: "Synthetic merge SHA from the run event manifest"
+        required: false
+        type: string
+      expected_artifact_sha256:
+        description: "Expected downloaded ZIP SHA-256"
+        required: false
+        type: string
 
 permissions:
   contents: read
+  pull-requests: read
+  actions: read
 
 concurrency:
   group: mx-atom-controller-${{ github.event.pull_request.head.sha || github.sha }}
@@ -134,11 +164,24 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
           MX_GITHUB_TOKEN: ${{ github.token }}
-          MX_LIVE_GITHUB_TESTS: "1"
+          MX_GITHUB_LIVE_TEST: "1"
           MX_GITHUB_REPOSITORY: ${{ github.repository }}
-          MX_GITHUB_PR_NUMBER: "0"
-          MX_GITHUB_EXPECTED_HEAD_SHA: ${{ github.sha }}
+          MX_GITHUB_PR_NUMBER: ${{ inputs.pr_number }}
+          MX_GITHUB_RUN_ID: ${{ inputs.run_id }}
+          MX_GITHUB_ARTIFACT_ID: ${{ inputs.artifact_id }}
+          MX_GITHUB_EXPECTED_HEAD_SHA: ${{ inputs.expected_head_sha }}
+          MX_GITHUB_EXPECTED_BASE_SHA: ${{ inputs.expected_base_sha }}
+          MX_GITHUB_EXPECTED_MERGE_SHA: ${{ inputs.expected_merge_sha }}
+          MX_GITHUB_EXPECTED_ARTIFACT_SHA256: ${{ inputs.expected_artifact_sha256 }}
         run: |
+          set -euo pipefail
+          test -n "$MX_GITHUB_PR_NUMBER"
+          test -n "$MX_GITHUB_RUN_ID"
+          test -n "$MX_GITHUB_ARTIFACT_ID"
+          test -n "$MX_GITHUB_EXPECTED_HEAD_SHA"
+          test -n "$MX_GITHUB_EXPECTED_BASE_SHA"
+          test -n "$MX_GITHUB_EXPECTED_MERGE_SHA"
+          test -n "$MX_GITHUB_EXPECTED_ARTIFACT_SHA256"
           python -m unittest discover -s tests -p 'test_github_controller_live.py' -v 2>&1 | tee output/controller-live-tests.log
           grep -Eq '^Ran [1-9][0-9]* tests?' output/controller-live-tests.log
 
