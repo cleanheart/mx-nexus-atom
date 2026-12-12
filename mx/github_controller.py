@@ -23,6 +23,10 @@ SHA40 = re.compile(r"^[0-9a-f]{40}$")
 HEX64 = re.compile(r"^[0-9a-f]{64}$")
 MAX_JSON = 8 * 1024 * 1024
 MAX_ARTIFACT = 100 * 1024 * 1024
+MAX_ZIP_MEMBERS = 128
+MAX_ZIP_UNCOMPRESSED = 100 * 1024 * 1024
+MAX_ZIP_COMPRESSION_RATIO = 100.0
+MAX_MANIFEST_BYTES = 64 * 1024
 
 
 class ControllerError(RuntimeError):
@@ -123,8 +127,12 @@ class UrllibTransport:
         if result.status != 200:
             raise ControllerError("github_http_" + str(result.status))
         try:
-            value = json.loads(result.body.decode("utf-8", errors="strict"))
-        except (UnicodeDecodeError, json.JSONDecodeError):
+            value = json.loads(
+                result.body.decode("utf-8", errors="strict"),
+                object_pairs_hook=_unique_json_object,
+                parse_constant=_reject_json_constant,
+            )
+        except (UnicodeDecodeError, ValueError):
             raise ControllerError("github_json_invalid") from None
         if not isinstance(value, dict):
             raise ControllerError("github_json_not_object")
@@ -193,6 +201,11 @@ def _unique_json_object(pairs):
             raise ValueError("duplicate_json_key")
         result[key] = value
     return result
+
+
+def _reject_json_constant(value: str):
+    # Python's JSON decoder otherwise accepts non-standard NaN/Infinity tokens.
+    raise ValueError("non_finite_json_number")
 
 
 class GitHubController:
@@ -394,16 +407,42 @@ class GitHubController:
         if expected_manifest_sha is not None:
             try:
                 with zipfile.ZipFile(BytesIO(raw)) as zf:
-                    candidates = [n for n in zf.namelist() if n.endswith("evidence-manifest.json")]
+                    infos = zf.infolist()
+                    if len(infos) > MAX_ZIP_MEMBERS:
+                        raise EvidenceBlocked("artifact_zip_member_count_limit")
+                    names = [info.filename for info in infos]
+                    if len(set(names)) != len(names):
+                        raise EvidenceBlocked("artifact_zip_duplicate_member")
+                    total_uncompressed = 0
+                    for info in infos:
+                        if info.file_size < 0 or info.compress_size < 0:
+                            raise EvidenceBlocked("artifact_zip_invalid_size")
+                        total_uncompressed += info.file_size
+                        if total_uncompressed > MAX_ZIP_UNCOMPRESSED:
+                            raise EvidenceBlocked("artifact_zip_uncompressed_size_limit")
+                        if info.file_size:
+                            if info.compress_size == 0:
+                                raise EvidenceBlocked("artifact_zip_invalid_compression_ratio")
+                            ratio = info.file_size / info.compress_size
+                            if ratio > MAX_ZIP_COMPRESSION_RATIO:
+                                raise EvidenceBlocked("artifact_zip_compression_ratio_limit")
+                    candidates = [info for info in infos
+                                  if info.filename.endswith("evidence-manifest.json")]
                     if len(candidates) != 1:
                         raise EvidenceBlocked("artifact_manifest_missing_or_ambiguous")
+                    manifest_info = candidates[0]
+                    if manifest_info.file_size > MAX_MANIFEST_BYTES:
+                        raise EvidenceBlocked("artifact_manifest_size_limit")
                     manifest = json.loads(
-                        zf.read(candidates[0]).decode("utf-8"),
+                        zf.read(manifest_info).decode("utf-8", errors="strict"),
                         object_pairs_hook=_unique_json_object,
+                        parse_constant=_reject_json_constant,
                     )
                     if not isinstance(manifest, dict) or manifest.get("schema_version") != "MX-ATOM-CONTROLLER-CI-EVIDENCE-1":
                         raise EvidenceBlocked("artifact_manifest_schema_invalid")
-            except (zipfile.BadZipFile, UnicodeDecodeError, json.JSONDecodeError, ValueError):
+            except EvidenceBlocked:
+                raise
+            except (zipfile.BadZipFile, UnicodeDecodeError, ValueError, OSError, RuntimeError):
                 raise EvidenceBlocked("artifact_manifest_invalid") from None
             if manifest.get("tested_implementation_sha") != expected_manifest_sha:
                 raise EvidenceBlocked("artifact_tested_sha_mismatch")
@@ -421,7 +460,27 @@ class GitHubController:
 
     def build_evidence_manifest(self, *, pr_run: PRRunEvidence,
                                 jobs: list[dict],
-                                artifact: ArtifactEvidence | None) -> dict:
+                                artifact: ArtifactEvidence | None,
+                                test_execution: Mapping[str, Any] | None = None) -> dict:
+        controller_pass = bool(
+            artifact and jobs and pr_run.run_conclusion == "success"
+        )
+        execution_pass = False
+        if isinstance(test_execution, Mapping):
+            executed = test_execution.get("executed")
+            passed = test_execution.get("passed")
+            failed = test_execution.get("failed")
+            errors = test_execution.get("errors")
+            skipped = test_execution.get("skipped")
+            tested_sha = test_execution.get("tested_sha")
+            execution_pass = (
+                type(executed) is int and executed > 0 and
+                type(passed) is int and passed == executed and
+                type(failed) is int and failed == 0 and
+                type(errors) is int and errors == 0 and
+                type(skipped) is int and skipped == 0 and
+                tested_sha == pr_run.pr_head_sha
+            )
         return {
             "schema_version": "MX-ATOM-LIVE-GITHUB-EVIDENCE-1",
             "repository": pr_run.repository,
@@ -437,8 +496,9 @@ class GitHubController:
             },
             "jobs": jobs,
             "artifact": asdict(artifact) if artifact else None,
-            "controller_verdict": "PASS" if artifact and jobs and
-                pr_run.run_conclusion == "success" else "BLOCKED",
+            "controller_verdict": "PASS" if controller_pass else "BLOCKED",
+            "test_execution_verdict": "PASS" if execution_pass else "NOT_VERIFIED",
+            "test_execution": dict(test_execution) if isinstance(test_execution, Mapping) else None,
             "secrets_accessed": False,
             "automatic_merge": False,
         }
