@@ -42,6 +42,12 @@ jobs:
           set -euo pipefail
           python tools/atomc_v09.py examples/v09_mutual_recursion/is_even_odd.atom --run --json 2>&1 | tee output/mutual-recursion-actual.json
           grep -F '"vm_output": 1' output/mutual-recursion-actual.json
+          grep -F '"ast_call_nodes"' output/mutual-recursion-actual.json
+          grep -F '"bytecode_call_instructions"' output/mutual-recursion-actual.json
+          grep -F '"caller": "is_even"' output/mutual-recursion-actual.json
+          grep -F '"target": "is_odd"' output/mutual-recursion-actual.json
+          grep -F '"caller": "is_odd"' output/mutual-recursion-actual.json
+          grep -F '"target": "is_even"' output/mutual-recursion-actual.json
 
       - name: Run complete repository regression
         run: |
