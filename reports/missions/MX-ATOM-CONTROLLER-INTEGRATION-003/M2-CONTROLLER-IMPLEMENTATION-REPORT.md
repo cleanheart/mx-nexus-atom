@@ -33,6 +33,14 @@ GitHub Actions Run `48925268872` / Job `150474120699` ran on the original PR #38
 - Run `48926230310` tested the immediately previous PR head `501fe487b3f4d87219e5bac6c2eb9816b18c86f3`, Event `pull_request`, Job `150477279252`, and failed at Static Validation because the validator matched its own forbidden-trigger string. Fake and Live tests were skipped because this is workflow-only and source/tests are `NOT_PRESENT`.
 - The validator self-match was corrected in commit `019d0007a282bc0154ad86b64745deb1963c21ef`. Exact-head CI for this latest head has not yet appeared in the Actions API.
 
+## Current exact-head Workflow-only CI
+- PR #38 head: `14852c805059af487552e21724447520a5897551`.
+- Run `48926469262`, Event `pull_request`, Job `150478072588`, conclusion **success**.
+- Static workflow validation and exact checkout: PASS.
+- Controller source/test detection: `NOT_PRESENT`; Fake, Live and full-suite steps correctly skipped.
+- Artifact `16595553559`; GitHub digest and downloaded ZIP SHA-256 match: `2c718f72d07b1964d19aa116eb44a6e1c8ddf610ec8ce02a872debdaf9ef548a`.
+- This is workflow-only validation, not controller test execution.
+
 ## Execution evidence
 - Fake tests: **NOT RUN against M2 source** (27 test methods authored; current workflow-only PR detects `NOT_PRESENT`, so fake tests must be skipped rather than counted as PASS).
 - Live API tests: **NOT RUN**; module now performs end-to-end verification but remains explicit opt-in.
