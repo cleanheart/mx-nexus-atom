@@ -11,7 +11,7 @@
 - Fake and opt-in live tests are separate. Live tests are not enabled by default.
 
 ## Security gaps not yet closed
-- Artifact redirect behavior has not been executed or adversarially verified. Before production use, enforce no-redirect-on-authenticated-request and perform a second unauthenticated request only to a strict allowlisted HTTPS host.
+- Source now disables automatic redirects for authenticated requests and follows artifact redirects using a separate unauthenticated request after HTTPS and host allowlist checks. This correction is not yet covered by an executed adversarial transport test.
 - The API client needs a dedicated adversarial transport test proving credentials are never forwarded across redirects.
 - API pagination is currently fail-closed when total_count differs from first-page result count; multi-page collection is not implemented yet. Large runs therefore block rather than pass.
 - Rate-limit reset, retry/backoff and secondary rate-limit handling need explicit tests.
