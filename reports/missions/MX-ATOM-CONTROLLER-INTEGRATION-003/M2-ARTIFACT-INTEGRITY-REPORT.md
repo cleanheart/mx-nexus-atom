@@ -28,3 +28,16 @@
 No artifact integrity PASS is claimed. The adapter contains the intended verification path, but the implementation has not yet been executed against a real artifact.
 
 **Verdict: workflow-only artifact integrity PASS for the exact ZIP above; M2 controller artifact integrity NOT VERIFIED / BLOCKED.**
+
+
+## Repair-001 exact-head workflow artifact
+
+- PR #38 exact head: `14852c805059af487552e21724447520a5897551`.
+- Run `48926469262`; Job `150478072588`; Event `pull_request`; conclusion success.
+- Artifact ID `16595553559`; name `mx-atom-controller-48926469262-14852c805059af487552e21724447520a5897551`.
+- GitHub digest: `sha256:2c718f72d07b1964d19aa116eb44a6e1c8ddf610ec8ce02a872debdaf9ef548a`.
+- Downloaded ZIP SHA-256: `2c718f72d07b1964d19aa116eb44a6e1c8ddf610ec8ce02a872debdaf9ef548a`.
+- Digest comparison: MATCH.
+- Contents: `controller-test-status.txt`, `evidence-manifest.json`, `workflow-static-validation.txt`.
+- Manifest binds event, PR number, head SHA, base SHA, synthetic merge SHA, checked-out SHA and run ID. It records controller test status `NOT_PRESENT`.
+- Artifact integrity PASS applies only to the workflow-only artifact. No controller test artifact exists.
