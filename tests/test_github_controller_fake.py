@@ -2,6 +2,7 @@ import hashlib
 import json
 import unittest
 import zipfile
+import os
 import urllib.error
 from email.message import Message
 from io import BytesIO
@@ -287,8 +288,10 @@ class ControllerFakeTests(unittest.TestCase):
     def _install_zip_artifact(self, entries):
         buf=BytesIO()
         with zipfile.ZipFile(buf,"w",compression=zipfile.ZIP_DEFLATED) as zf:
-            for name, payload in entries:
-                zf.writestr(name,payload)
+            for entry in entries:
+                name,payload=entry[:2]
+                compression=entry[2] if len(entry)>2 else zipfile.ZIP_DEFLATED
+                zf.writestr(name,payload,compress_type=compression)
         raw=buf.getvalue()
         digest=hashlib.sha256(raw).hexdigest()
         self.transport.artifact=raw
@@ -359,7 +362,7 @@ class ControllerFakeTests(unittest.TestCase):
                 "schema_version":"MX-ATOM-CONTROLLER-CI-EVIDENCE-1",
                 "tested_implementation_sha":H,
                 "padding":"x"*70_000
-            }))
+            }),zipfile.ZIP_STORED)
         ])
         with self.assertRaisesRegex(EvidenceBlocked,"artifact_manifest_size_limit"):
             self.controller().verify_artifact(run_id=90,artifact_id=92,
@@ -371,7 +374,7 @@ class ControllerFakeTests(unittest.TestCase):
                 "schema_version":"MX-ATOM-CONTROLLER-CI-EVIDENCE-1",
                 "tested_implementation_sha":H
             })),
-            ("payload.bin",bytes(100*1024*1024+1)),
+            ("payload.bin",os.urandom(32*1024*1024+1),zipfile.ZIP_STORED),
         ])
         with self.assertRaisesRegex(EvidenceBlocked,"artifact_zip_uncompressed_size_limit"):
             self.controller().verify_artifact(run_id=90,artifact_id=92,
