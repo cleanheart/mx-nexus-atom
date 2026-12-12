@@ -27,3 +27,13 @@ A separate workflow-only Draft PR #38 exists at https://github.com/cleanheart/mx
 Main, Production, Contract, original Mission branch and PR #36 remain unchanged. PR #36 is Open/Draft/Unmerged. No force push, merge, release, deployment, workflow dispatch, secret access or AI reviewer identity claim occurred. No four independent reviewers were connected.
 
 **Owner decision remains required for any future merge/release/deployment.**
+
+
+## Repair-001 separate verdicts
+
+- **CONTROLLER CODE: PARTIAL** — undefined `merge` variable fixed in `e05637e847d1c87afea18f0f308ec690e404bb1d`; exact base commit check added in `feb0c6861e2ec177addacba5799d39e43b6fd905`. No runtime execution evidence yet.
+- **FAKE TESTS: BLOCKED** — 27 test methods authored; 0 executed against the M2 source. The current PR #38 workflow-only checkout correctly records `NOT_PRESENT` and skips the fake test step.
+- **LIVE API INTEGRATION: BLOCKED** — full opt-in PR/run/job/step/artifact/digest/manifest test authored in `166f0b64acbb8e7b75c517c05cdd3172f36d875a`; it was not dispatched. No controller live API PASS.
+- **PR #38 EXACT-HEAD CI: PASS (WORKFLOW-ONLY SCOPE)** — exact PR head `14852c805059af487552e21724447520a5897551`, Run `48926469262`, Job `150478072588`, Event `pull_request`, conclusion `success`. Static validation and checkout passed; controller test status is `NOT_PRESENT`; Fake/Live/full-suite steps were skipped. Artifact `16595553559` was downloaded and SHA-256 matched GitHub digest `2c718f72d07b1964d19aa116eb44a6e1c8ddf610ec8ce02a872debdaf9ef548a`.
+
+The PR #38 result validates only its workflow and exact-head evidence path. It does not validate Controller Code, Fake Tests or Live API Integration. PR #38 remains Open / Draft / Unmerged.
