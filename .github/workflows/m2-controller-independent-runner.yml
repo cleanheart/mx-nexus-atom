@@ -7,6 +7,8 @@ on:
 
 permissions:
   contents: read
+  pull-requests: read
+  actions: read
 
 concurrency:
   group: m2-controller-runner-${{ github.sha }}
@@ -47,6 +49,24 @@ jobs:
           set -e
           test "$code" -eq 0
           grep -Eq '^Ran [1-9][0-9]* tests?' output/fake-tests.log
+
+      - name: Execute read-only Live GitHub API verification against PR 38 evidence
+        env:
+          MX_GITHUB_TOKEN: ${{ github.token }}
+          MX_GITHUB_LIVE_TEST: "1"
+          MX_GITHUB_REPOSITORY: cleanheart/mx-nexus-atom
+          MX_GITHUB_PR_NUMBER: "38"
+          MX_GITHUB_RUN_ID: "48926469262"
+          MX_GITHUB_ARTIFACT_ID: "16595553559"
+          MX_GITHUB_EXPECTED_HEAD_SHA: "14852c805059af487552e21724447520a5897551"
+          MX_GITHUB_EXPECTED_BASE_SHA: "7f2d7894e438123684e755031c279aa95191b69a"
+          MX_GITHUB_EXPECTED_MERGE_SHA: "ab3c973bbb9f2276a9e18dde1d2bb695c95153c9"
+          MX_GITHUB_EXPECTED_ARTIFACT_SHA256: "2c718f72d07b1964d19aa116eb44a6e1c8ddf610ec8ce02a872debdaf9ef548a"
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m unittest discover -s tests -p 'test_github_controller_live.py' -v 2>&1 | tee output/live-api-verification.log
+          grep -Eq '^Ran [1-9][0-9]* tests?' output/live-api-verification.log
 
       - name: Execute Controller Live Test discovery (must remain opt-in)
         shell: bash
