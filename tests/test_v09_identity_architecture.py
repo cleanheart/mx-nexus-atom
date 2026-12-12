@@ -351,7 +351,7 @@ fn main() -> Int { return left(3) }
         manifest = copy.deepcopy(build.identity_manifest)
         manifest["mxbc_sha256"] = hashlib.sha256(changed_bytes).hexdigest()
         rehash_manifest(manifest)
-        with self.assertRaisesRegex(SemanticIdentityError, "occurrence multiset"):
+        with self.assertRaisesRegex(SemanticIdentityError, "Decoded executable semantics differ from Source"):
             verify_identity_binding_v09(source, changed_bytes, manifest)
 
     def test_manifest_unknown_version_and_truncation_fail_closed(self):
