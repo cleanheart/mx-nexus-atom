@@ -17,8 +17,8 @@
     "reason": "No real controller API verification was executed against a PR run. The workflow-only CI run validated only the workflow and full repository suite; its controller-specific test targets discovered zero tests."
   },
   "fake_tests": {
-    "status": "NOT_RUN_AGAINST_M2_SOURCE",
-    "authored_test_methods": 13,
+    "status": "NOT_RUN",
+    "authored_test_methods": 27,
     "passed": null,
     "failed": null,
     "run_id": null,
@@ -56,8 +56,8 @@
     "base": "main",
     "base_sha": "7f2d7894e438123684e755031c279aa95191b69a",
     "workflow_path": ".github/workflows/mx-atom-controller-ci.yml",
-    "status": "OPEN_DRAFT_UNMERGED_AWAITING_OWNER_REVIEW",
-    "current_head_sha": "ca95a69ea79d414384b2f35df80f728432195b59"
+    "status": "OPEN_DRAFT_UNMERGED",
+    "current_head_sha": "ccb7ce2644d783902db3cdc6dcb1c516b332e7f4"
   },
   "workflow_only_ci_observation": {
     "status": "SUCCESS_BUT_NOT_M2_TEST_PASS",
@@ -102,5 +102,81 @@
   "latest_controller_source_commit": "9ad7d22f9c21f1e0e0322b61237801496ef9616c",
   "latest_fake_test_commit": "d78de59e47970a375a6366bf750e5eebb00d0fb2",
   "branch_head_at_capture": "7700bcbb03ba5289b2147d684d50198149ef45b5",
-  "note": "The branch_head_at_capture field records the branch tip at the time this evidence snapshot was authored, not the eventual final report commit."
+  "note": "No Live Controller API verification or M2 fake test execution has occurred. Workflow-only CI does not include M2 source/test files and records them as NOT_PRESENT.",
+  "repair_001": {
+    "runtime_bug": {
+      "status": "SOURCE_FIXED_NOT_EXECUTED",
+      "commit": "e05637e847d1c87afea18f0f308ec690e404bb1d",
+      "fix": "PRRunEvidence.expected_merge_sha now receives expected_merge_sha instead of undefined merge",
+      "base_commit_verification_commit": "feb0c6861e2ec177addacba5799d39e43b6fd905"
+    },
+    "fake_tests": {
+      "authored_method_count": 27,
+      "latest_test_commit": "70eafcd0e3432bca23d9e956328e6e66b8d14e43",
+      "fixture_commit": "21a2e642f60f874250d5870a3eaaac10a793a4fb",
+      "execution_status": "NOT_RUN"
+    },
+    "live_test": {
+      "status": "EXPANDED_NOT_RUN",
+      "commit": "166f0b64acbb8e7b75c517c05cdd3172f36d875a",
+      "scope": [
+        "PR metadata",
+        "exact head/base commit",
+        "pull_request run and PR association",
+        "jobs and steps",
+        "artifact metadata and download",
+        "GitHub digest vs downloaded SHA-256",
+        "exact event manifest binding"
+      ],
+      "opt_in_env": "MX_GITHUB_LIVE_TEST=1"
+    },
+    "workflow": {
+      "branch": "mission/m2-controller-ci-workflow",
+      "pr_number": 38,
+      "latest_head_sha": "ccb7ce2644d783902db3cdc6dcb1c516b332e7f4",
+      "state": "OPEN_DRAFT_UNMERGED",
+      "workflow_commit_with_latest_scan_fix": "ccb7ce2644d783902db3cdc6dcb1c516b332e7f4",
+      "latest_head_run": "NOT_VISIBLE_AT_LAST_API_CHECK"
+    },
+    "exact_head_ci_failures": [
+      {
+        "run_id": 48926230310,
+        "head_sha": "501fe487b3f4d87219e5bac6c2eb9816b18c86f3",
+        "job_id": 150477279252,
+        "conclusion": "failure",
+        "reason": "Static validation scanned for forbidden trigger string but matched its own assertion text",
+        "artifact_id": 16596201385,
+        "github_digest": "sha256:830edd6a2621b2bc88f43a57f6d72267b65a92e945927b7f140d0f8788343817",
+        "downloaded_sha256": "830edd6a2621b2bc88f43a57f6d72267b65a92e945927b7f140d0f8788343817",
+        "artifact_digest_match": true
+      },
+      {
+        "run_id": 48926290923,
+        "head_sha": "019d0007a282bc0154ad86b64745deb1963c21ef",
+        "job_id": 150477486947,
+        "conclusion": "failure",
+        "reason": "Same self-match remained because assertion diagnostic text still contained forbidden trigger name",
+        "artifact_id": 16595502501,
+        "github_digest": "sha256:1e93e3d2b7b39bf408f5b017d796cf038a20d92717e888e699a09c9fe70fdb4a",
+        "downloaded_sha256": "1e93e3d2b7b39bf408f5b017d796cf038a20d92717e888e699a09c9fe70fdb4a",
+        "artifact_digest_match": true
+      }
+    ],
+    "workflow_only_success_run": {
+      "run_id": 48926173807,
+      "head_sha": "6d648a36bcdb3957b20f4c19accf31a3cdb0d18c",
+      "job_id": 150477094130,
+      "conclusion": "success",
+      "static_validation": "PASS",
+      "controller_tests": "NOT_PRESENT",
+      "fake_test_step": "SKIPPED",
+      "live_test_step": "SKIPPED",
+      "full_suite_step": "SKIPPED"
+    },
+    "controller_source_tests": {
+      "status": "NOT_EXECUTED",
+      "count_authored": 27,
+      "zero_discovery_guard": "WORKFLOW_SOURCE_PRESENT"
+    }
+  }
 }
