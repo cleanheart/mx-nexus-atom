@@ -17,8 +17,8 @@
     "reason": "No real controller API verification was executed against a PR run. The workflow-only CI run validated only the workflow and full repository suite; its controller-specific test targets discovered zero tests."
   },
   "fake_tests": {
-    "status": "NOT_RUN",
-    "authored_test_methods": 10,
+    "status": "NOT_RUN_AGAINST_M2_SOURCE",
+    "authored_test_methods": 13,
     "passed": null,
     "failed": null,
     "run_id": null,
@@ -56,7 +56,8 @@
     "base": "main",
     "base_sha": "7f2d7894e438123684e755031c279aa95191b69a",
     "workflow_path": ".github/workflows/mx-atom-controller-ci.yml",
-    "status": "AWAITING_INDEPENDENT_REVIEW_AND_OWNER_DECISION"
+    "status": "OPEN_DRAFT_UNMERGED_AWAITING_OWNER_REVIEW",
+    "current_head_sha": "ca95a69ea79d414384b2f35df80f728432195b59"
   },
   "workflow_only_ci_observation": {
     "status": "SUCCESS_BUT_NOT_M2_TEST_PASS",
@@ -97,5 +98,8 @@
       "synthetic_merge_sha": "a53d6e55aafb705ee0b6d901c5cebd14906259c3",
       "checked_out_sha": "71f9c6820cdcb811bf7821f4168a225441b29a1a"
     }
-  }
+  },
+  "working_branch_head_sha": "7700bcbb03ba5289b2147d684d50198149ef45b5",
+  "latest_controller_source_commit": "9ad7d22f9c21f1e0e0322b61237801496ef9616c",
+  "latest_fake_test_commit": "d78de59e47970a375a6366bf750e5eebb00d0fb2"
 }
