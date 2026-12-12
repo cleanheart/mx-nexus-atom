@@ -1,0 +1,69 @@
+name: ATOM V0.9 bounded recursion exact-head verification
+
+on:
+  push:
+    branches:
+      - mission/atom-v0-9-bounded-recursion-001
+  pull_request:
+    branches:
+      - mission/atom-v0-7-core-001
+
+permissions:
+  contents: read
+
+concurrency:
+  group: atom-v09-bounded-recursion-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  bounded-recursion:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout exact tested revision
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Verify exact checkout
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "${GITHUB_SHA}"
+          python --version
+          mkdir -p output
+          printf 'tested_sha=%s\nevent=%s\nrun_id=%s\n' "${GITHUB_SHA}" "${GITHUB_EVENT_NAME}" "${GITHUB_RUN_ID}" | tee output/identity.txt
+
+      - name: Run V0.9 positive and negative acceptance tests
+        run: |
+          set -euo pipefail
+          python -m unittest tests.test_v09_bounded_recursion -v 2>&1 | tee output/v09-focused.log
+
+      - name: Execute factorial through the ATOM V0.9 CLI and MXBC VM
+        run: |
+          set -euo pipefail
+          python tools/atomc_v09.py examples/v09_bounded_recursion/factorial.atom --run --json 2>&1 | tee output/factorial-actual.json
+
+      - name: Verify runtime recursion depth rejection
+        run: |
+          set -euo pipefail
+          if python tools/atomc_v09.py examples/v09_bounded_recursion/unbounded_recursion.atom --run --max-call-depth 4 > output/negative-runtime.log 2>&1; then
+            echo "unbounded recursion unexpectedly succeeded"
+            exit 1
+          fi
+          grep -F "Maximum call depth exceeded" output/negative-runtime.log
+
+      - name: Run complete repository regression
+        run: |
+          set -euo pipefail
+          python -m unittest discover -s tests -v 2>&1 | tee output/full-suite.log
+
+      - name: Upload execution evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: atom-v09-bounded-recursion-${{ github.run_id }}-${{ github.sha }}
+          path: output/
+          if-no-files-found: error
+          retention-days: 14
