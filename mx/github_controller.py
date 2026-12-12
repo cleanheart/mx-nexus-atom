@@ -248,6 +248,11 @@ class GitHubController:
             raise EvidenceBlocked("pr_not_open")
         if head != expected_head_sha or base != expected_base_sha:
             raise EvidenceBlocked("pr_head_or_base_sha_mismatch")
+        # The GitHub PR API independently exposes the current test-merge SHA
+        # for an open PR. Bind the caller's expected value to that API field;
+        # the artifact manifest must not be its sole source.
+        if pr.get("merge_commit_sha") != expected_merge_sha:
+            raise EvidenceBlocked("pr_synthetic_merge_sha_mismatch")
         # GitHub Actions run.head_sha for pull_request is the PR head SHA.
         # GITHUB_SHA (synthetic merge SHA) is a distinct event-context value and
         # must be bound through the uploaded, digest-verified event manifest.
