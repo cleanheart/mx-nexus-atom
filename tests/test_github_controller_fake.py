@@ -259,6 +259,28 @@ class ControllerFakeTests(unittest.TestCase):
         with self.assertRaisesRegex(ControllerError,"artifact_redirect_host_not_allowed"):
             transport.artifact_zip(92,"cleanheart/mx-nexus-atom")
 
+    def test_allowed_artifact_redirect_does_not_forward_authorization(self):
+        class Response:
+            status=200
+            headers=Message()
+            def __enter__(self): return self
+            def __exit__(self,*args): return False
+            def read(self,limit): return b"archive"
+            def geturl(self): return "https://assets.blob.core.windows.net/archive"
+        class RedirectOpener:
+            def __init__(self): self.calls=[]
+            def open(self,request,timeout):
+                self.calls.append(request)
+                if len(self.calls)==1:
+                    headers=Message(); headers["Location"]="https://assets.blob.core.windows.net/archive"
+                    raise urllib.error.HTTPError(request.full_url,302,"redirect",headers,None)
+                return Response()
+        opener=RedirectOpener()
+        transport=UrllibTransport("dummy-token",opener=opener)
+        self.assertEqual(transport.artifact_zip(92,"cleanheart/mx-nexus-atom"),b"archive")
+        self.assertIn("Authorization",opener.calls[0].header_items()[0][0].title())
+        self.assertNotIn("Authorization",dict((k.title(),v) for k,v in opener.calls[1].header_items()))
+
     def test_head_and_merge_must_differ(self):
         with self.assertRaises(EvidenceBlocked):
             self.controller().verify_pr_run(pr_number=7,run_id=90,
