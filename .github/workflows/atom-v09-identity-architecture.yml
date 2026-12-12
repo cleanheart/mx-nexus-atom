@@ -20,10 +20,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
-      - name: Checkout exact tested revision
+      - name: Checkout exact PR head or pushed revision
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: ${{ github.sha }}
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           fetch-depth: 1
           persist-credentials: false
 
@@ -47,7 +47,7 @@ jobs:
           fi
           python --version
 
-      - name: Reproduce F-002 executable semantic forgeries before repair
+      - name: Reject F-002 rehashed executable semantic forgeries
         run: |
           set -euo pipefail
           python -m unittest tests.test_v09_f002_forgery_reproduction -v 2>&1 | tee output/f002-forgery-reproduction.log
