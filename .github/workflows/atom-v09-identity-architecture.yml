@@ -30,18 +30,18 @@ jobs:
       - name: Verify exact checkout and record event
         run: |
           set -euo pipefail
-          EXPECTED_CHECKOUT_SHA="${{ github.event.pull_request.head.sha || github.sha }}"
+          EXPECTED_CHECKOUT_SHA="\${{ github.event.pull_request.head.sha || github.sha }}"
           ACTUAL_CHECKOUT_SHA="$(git rev-parse HEAD)"
           test "$ACTUAL_CHECKOUT_SHA" = "$EXPECTED_CHECKOUT_SHA"
           mkdir -p output
-          echo "tested_sha=$ACTUAL_CHECKOUT_SHA" >> output/ci-identity.txt
-          echo "event_sha=$GITHUB_SHA" >> output/ci-identity.txt
-          printf 'tested_sha=%s\nevent=%s\nrun_id=%s\nrun_attempt=%s\n' \
-            "${GITHUB_SHA}" "${GITHUB_EVENT_NAME}" "${GITHUB_RUN_ID}" "${GITHUB_RUN_ATTEMPT}" \
-            | tee output/ci-identity.txt
-          printf "event_sha=%s\\n" "${GITHUB_SHA}" >> output/ci-identity.txt
-          printf "checkout_sha=%s\\n" "$ACTUAL_CHECKOUT_SHA" >> output/ci-identity.txt
-          if [ "${GITHUB_EVENT_NAME}" = "pull_request" ]; then
+          {
+            echo "tested_sha=$ACTUAL_CHECKOUT_SHA"
+            echo "event_sha=$GITHUB_SHA"
+            echo "event=$GITHUB_EVENT_NAME"
+            echo "run_id=$GITHUB_RUN_ID"
+            echo "run_attempt=$GITHUB_RUN_ATTEMPT"
+          } | tee output/ci-identity.txt
+          if [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then
             python - <<'PY' >> output/ci-identity.txt
           import json, os
           event = json.load(open(os.environ["GITHUB_EVENT_PATH"], encoding="utf-8"))
