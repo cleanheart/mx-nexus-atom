@@ -30,7 +30,7 @@ jobs:
       - name: Verify exact checkout and record event
         run: |
           set -euo pipefail
-          EXPECTED_CHECKOUT_SHA="\${{ github.event.pull_request.head.sha || github.sha }}"
+          EXPECTED_CHECKOUT_SHA="${{ github.event.pull_request.head.sha || github.sha }}"
           ACTUAL_CHECKOUT_SHA="$(git rev-parse HEAD)"
           test "$ACTUAL_CHECKOUT_SHA" = "$EXPECTED_CHECKOUT_SHA"
           mkdir -p output
