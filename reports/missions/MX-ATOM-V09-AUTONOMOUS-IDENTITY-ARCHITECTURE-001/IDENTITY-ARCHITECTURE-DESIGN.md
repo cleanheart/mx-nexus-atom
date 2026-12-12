@@ -57,7 +57,7 @@ Function body, source offset, declaration ordinal and local variable names are e
 
 Within each function, AST node identity is derived from (stable_function_id, node_kind, function_local_structural_path). The path may use statement/argument positions within the function but must not contain program-level declaration ordinal.
 
-A Call occurrence contains occurrence_id, caller_function_id, target_function_id, AST structural path and source span.
+A Function AST declaration receives a stable ast_function_node_id derived from its stable Function Identity. A Call occurrence contains occurrence_id, caller_function_id, target_function_id, AST structural path and source span.
 
 Keep separate:
 - AST Call Node count.
@@ -84,6 +84,8 @@ Sidecar schema: ATOM.MXBC.IDENTITY-BINDING, version 1.
 
 Required top-level fields:
 - schema, version
+- entry_function_id
+- language
 - source_sha256
 - mxbc_sha256
 - semantic_identity_schema
@@ -95,6 +97,7 @@ Required top-level fields:
 
 Each function record:
 - stable_function_id
+- ast_function_node_id
 - source_qualified_name
 - backend_symbol
 - backend_function_id (artifact-local locator only)
@@ -105,12 +108,12 @@ Each function record:
 Manifest function records are sorted by stable_function_id. backend_function_id is not identity; it is validated as a unique in-range reference to a decoded record whose backend_symbol and ABI signature match exactly. The manifest digest is over canonical JSON with manifest_sha256 omitted.
 
 The verifier must:
-1. Parse strict JSON (reject duplicate keys, unknown schema/version, wrong field types, non-NFC names, duplicate IDs/symbols/backend IDs, missing/unknown records).
+1. Parse strict canonical JSON (reject duplicate keys, unknown schema/version, wrong field types, non-NFC names, duplicate IDs/symbols/backend IDs, missing/unknown records).
 2. Verify source_sha256 against exact source bytes.
 3. Verify mxbc_sha256 against exact MXBC bytes.
 4. Reparse source and independently recompute canonical function identities, signatures, call occurrences and unique edges.
 5. Decode and verify MXBC v2.0 independently.
-6. Check every decoded Function Record is bound exactly once to a source identity; compare backend symbol and ABI signature.
+6. Check every decoded Function Record is bound exactly once to a source identity; compare backend symbol and ABI signature. Also require each backend_function_id to match the source declaration ordinal mandated by frozen MXBC v2.0, without using that ordinal to generate or recover the stable identity.
 7. For each decoded CALL, resolve numeric ID to decoded Function Record, then to stable identity through the verified binding.
 8. Compare decoded call occurrence multiset and unique identity-edge set with source-derived expectations.
 9. Reject missing, duplicate, unknown, forged, swapped or ambiguous mappings.
