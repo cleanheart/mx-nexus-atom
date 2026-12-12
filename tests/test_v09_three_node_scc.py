@@ -5,7 +5,6 @@ from mx.semantic_identity_v09 import (
     SemanticIdentityError, compile_source_v09, execute_source_v09,
 )
 from mx.runtime_mxbc_v2 import MXBCV2RuntimeError
-from mx.bytecode_v2 import decode_mxbc_v2
 
 SOURCE = """fn cycle_a(n: Int) -> Int {
   if (n == 0) {
@@ -44,25 +43,23 @@ class ThreeNodeSCCV09Tests(unittest.TestCase):
 
     def test_semantic_call_graph_and_scc_are_exact(self):
         build = compile_source_v09(SOURCE)
-        self.assertEqual(build.identity.call_edges, ((0, 1), (1, 2), (2, 0), (3, 0)))
-        self.assertEqual(build.recursive_components, ((0, 1, 2),))
-        self.assertEqual(build.graph_components, ((0, 1, 2), (3,)))
+        names = {item["stable_function_id"]: item["source_qualified_name"] for item in build.identity_manifest["functions"]}
+        self.assertEqual({(names[a], names[b]) for a, b in build.identity.call_edges},
+                         {("cycle_a", "cycle_b"), ("cycle_b", "cycle_c"),
+                          ("cycle_c", "cycle_a"), ("main", "cycle_a")})
+        self.assertEqual({frozenset(names[x] for x in part) for part in build.recursive_components},
+                         {frozenset(("cycle_a", "cycle_b", "cycle_c"))})
+        self.assertEqual({frozenset(names[x] for x in part) for part in build.graph_components},
+                         {frozenset(("cycle_a", "cycle_b", "cycle_c")), frozenset(("main",))})
 
     def test_decoded_mxbc_call_targets_match_semantic_graph(self):
+        from mx.identity_binding_v09 import verify_identity_binding_v09
         build = compile_source_v09(SOURCE)
-        decoded, _debug = decode_mxbc_v2(build.core_build.mxbc)
-        names = tuple(fn.name for fn in decoded.functions)
-        self.assertEqual(names, ("$fn0", "$fn1", "$fn2", "$fn3"))
-        emitted = set()
-        for caller_index, fn in enumerate(decoded.functions):
-            for block in fn.blocks:
-                for ins in (*block.instructions, block.terminator):
-                    if ins.opcode == "CALL":
-                        target, argc = ins.operand
-                        emitted.add((caller_index, names.index(target)))
-                        self.assertEqual(argc, 1)
-        self.assertEqual(tuple(sorted(emitted)), build.identity.call_edges)
-        self.assertEqual(emitted, {(0, 1), (1, 2), (2, 0), (3, 0)})
+        proof = verify_identity_binding_v09(SOURCE, build.core_build.mxbc,
+                                            build.identity_manifest_bytes)
+        self.assertTrue(proof["verified"])
+        self.assertEqual(proof["decoded_call_occurrence_count"], 4)
+        self.assertEqual(proof["unique_graph_edge_count"], 4)
 
     def test_ast_contains_four_resolved_call_nodes(self):
         build = compile_source_v09(SOURCE)
@@ -93,13 +90,17 @@ class ThreeNodeSCCV09Tests(unittest.TestCase):
         direct = "fn down(n: Int) -> Int { if (n == 0) { return 0 } else { return down(n - 1) } } fn main() -> Int { return down(5) }"
         build, result = execute_source_v09(direct)
         self.assertEqual(result["value"], 0)
-        self.assertEqual(build.recursive_components, ((0,),))
+        names = {item["stable_function_id"]: item["source_qualified_name"] for item in build.identity_manifest["functions"]}
+        self.assertEqual({frozenset(names[x] for x in part) for part in build.recursive_components},
+                         {frozenset(("down",))})
 
     def test_two_function_mutual_recursion_regression(self):
         mutual = "fn left(n: Int) -> Int { if (n == 0) { return 1 } else { return right(n - 1) } } fn right(n: Int) -> Int { if (n == 0) { return 2 } else { return left(n - 1) } } fn main() -> Int { return left(4) }"
         build, result = execute_source_v09(mutual)
         self.assertEqual(result["value"], 1)
-        self.assertEqual(build.recursive_components, ((0, 1),))
+        names = {item["stable_function_id"]: item["source_qualified_name"] for item in build.identity_manifest["functions"]}
+        self.assertEqual({frozenset(names[x] for x in part) for part in build.recursive_components},
+                         {frozenset(("left", "right"))})
 
     def test_non_recursive_function_regression(self):
         plain = "fn add_one(x: Int) -> Int { return x + 1 } fn main() -> Int { return add_one(41) }"
