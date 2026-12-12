@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>MX NEXUS · 3D Agent Command</title>
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<main class="shell">
+<header><div><p class="eyebrow">MX NEXUS · AUTONOMOUS RESEARCH</p><h1>Agent Command Orbit</h1><p class="sub">১০টি Model Slot · ৫টি Engineering / Review Role</p></div><div class="connection" id="connection"><i></i><span>API সংযোগ পরীক্ষা হচ্ছে</span></div></header>
+<section class="summary" aria-label="Agent status">
+<div><b id="total">15</b><span>মোট আসন</span></div><div><b id="active">0</b><span>সক্রিয় প্রমাণিত</span></div><div><b id="busy">0</b><span>কাজে নিয়োজিত</span></div><div><b id="unknown">5</b><span>Execution প্রমাণ অপেক্ষমাণ</span></div>
+</section>
+<div class="zoom-tools"><label for="zoom">জুম</label><input id="zoom" type="range" min="0.65" max="2.4" step="0.05" value="1"><output id="zoomValue">100%</output><button id="resetView" type="button">Reset View</button><span>চাকা ঘোরান = Zoom · টেনে ধরুন = Pan</span></div>
+<section class="stage" id="stage" aria-label="Interactive 3D agent model">
+<div class="scene" id="scene"><div class="orbit orbit-a"></div><div class="orbit orbit-b"></div><div class="core"><span>MX</span><b>NEXUS</b><small>CONTROL CORE</small></div><div class="nodes" id="nodes"></div></div>
+</section>
+<section class="detail" aria-live="polite"><div><p class="eyebrow">SELECTED AGENT</p><h2 id="agentName">কোনো Agent নির্বাচন করা হয়নি</h2><p id="agentMeta">একটি Node নির্বাচন করুন।</p></div><div class="detail-status" id="agentStatus">NOT CONNECTED</div><p id="agentEvidence" class="evidence">সক্রিয়তার কোনো লাইভ প্রমাণ পাওয়া যায়নি।</p>
+<div class="history-access"><label for="ownerToken">Owner Token (শুধু এই সেশনে থাকবে)</label><input id="ownerToken" type="password" autocomplete="off" placeholder="Backend Owner Token"><button id="loadResearch" type="button">গবেষণার ইতিহাস দেখুন</button></div>
+<div class="research-history"><h3>এই এজেন্টের Research History</h3><div id="researchHistory">এজেন্ট নির্বাচন করে Owner Token দিয়ে ইতিহাস খুলুন।</div></div></section>
+<section class="roster"><div class="roster-head"><h2>Agent Registry</h2><button id="refresh">Refresh Status</button></div><div id="list" class="list"></div></section>
+<footer>অ্যানিমেশন শুধু 3D ভিজ্যুয়াল। API heartbeat বা verified receipt ছাড়া কোনো Agent-কে সক্রিয় দেখানো হয় না। <a href="../">Research Lab</a></footer>
+</main>
+<script type="module" src="./app.js"></script>
+</body></html>
