@@ -30,6 +30,10 @@ def _sha(data):
 
 
 def _walk_calls(node, found):
+    if isinstance(node, (tuple, list)):
+        for child in node:
+            _walk_calls(child, found)
+        return
     if isinstance(node, Call):
         found.append(node.function)
         for arg in node.arguments:
