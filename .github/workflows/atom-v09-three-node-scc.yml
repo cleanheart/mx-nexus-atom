@@ -41,18 +41,31 @@ jobs:
         run: |
           set -euo pipefail
           python tools/atomc_v09.py examples/v09_three_node_scc/cycle_abc.atom --run --json 2>&1 | tee output/three-node-scc-actual.json
-          grep -F '"vm_output": 7' output/three-node-scc-actual.json
-          grep -F '"recursive_components": [' output/three-node-scc-actual.json
-          grep -F '[0, 1, 2]' output/three-node-scc-actual.json
-          grep -F '"caller": "cycle_a"' output/three-node-scc-actual.json
-          grep -F '"target": "cycle_b"' output/three-node-scc-actual.json
-          grep -F '"caller": "cycle_b"' output/three-node-scc-actual.json
-          grep -F '"target": "cycle_c"' output/three-node-scc-actual.json
-          grep -F '"caller": "cycle_c"' output/three-node-scc-actual.json
-          grep -F '"target": "cycle_a"' output/three-node-scc-actual.json
-          grep -F '"caller": "main"' output/three-node-scc-actual.json
-          grep -F '"target": "cycle_a"' output/three-node-scc-actual.json
-          grep -F '"instructions_executed":' output/three-node-scc-actual.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("output/three-node-scc-actual.json").read_text())
+          assert report["vm_output"] == 7, report["vm_output"]
+          assert report["recursive_components"] == [[0, 1, 2]], report["recursive_components"]
+          assert report["instructions_executed"] > 0, report["instructions_executed"]
+          expected = {
+              ("cycle_a", "cycle_b"),
+              ("cycle_b", "cycle_c"),
+              ("cycle_c", "cycle_a"),
+              ("main", "cycle_a"),
+          }
+          actual = {
+              (item["caller"], item["target"])
+              for item in report["bytecode_call_instructions"]
+          }
+          assert actual == expected, actual
+          assert len(report["ast_call_nodes"]) == 4
+          print("VM_OUTPUT=7")
+          print("RECURSIVE_SCC=[[0, 1, 2]]")
+          print(f"INSTRUCTIONS_EXECUTED={report['instructions_executed']}")
+          print(f"AST_CALL_NODES={len(report['ast_call_nodes'])}")
+          print(f"DECODED_CALL_EDGES={sorted(actual)}")
+          PY
 
       - name: Run complete repository regression
         run: |
