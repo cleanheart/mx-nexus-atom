@@ -1,0 +1,7 @@
+fn descend(n: Int) -> Int {
+  return descend(n + 1)
+}
+
+fn main() -> Int {
+  return descend(0)
+}
