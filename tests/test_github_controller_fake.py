@@ -283,6 +283,133 @@ class ControllerFakeTests(unittest.TestCase):
         self.assertIn("Authorization",first_headers)
         self.assertNotIn("Authorization",second_headers)
 
+
+    def _install_zip_artifact(self, entries):
+        buf=BytesIO()
+        with zipfile.ZipFile(buf,"w",compression=zipfile.ZIP_DEFLATED) as zf:
+            for name, payload in entries:
+                zf.writestr(name,payload)
+        raw=buf.getvalue()
+        digest=hashlib.sha256(raw).hexdigest()
+        self.transport.artifact=raw
+        self.transport.mapping["/repos/cleanheart/mx-nexus-atom/actions/runs/90/artifacts?per_page=100"]["artifacts"][0]["digest"]="sha256:"+digest
+        return digest
+
+    def test_api_json_duplicate_keys_rejected(self):
+        class Response:
+            status=200
+            headers=Message()
+            def __init__(self,body): self.body=body
+            def __enter__(self): return self
+            def __exit__(self,*args): return False
+            def read(self,limit): return self.body
+            def geturl(self): return "https://api.github.com/repos/cleanheart/mx-nexus-atom"
+        class Opener:
+            def __init__(self,body): self.body=body
+            def open(self,request,timeout): return Response(self.body)
+        transport=UrllibTransport("dummy-token",opener=Opener(b'{"ok":true,"ok":false}'))
+        with self.assertRaisesRegex(ControllerError,"github_json_invalid"):
+            transport.json("/repos/cleanheart/mx-nexus-atom")
+
+    def test_api_json_non_finite_numbers_rejected(self):
+        class Response:
+            status=200
+            headers=Message()
+            def __init__(self,body): self.body=body
+            def __enter__(self): return self
+            def __exit__(self,*args): return False
+            def read(self,limit): return self.body
+            def geturl(self): return "https://api.github.com/repos/cleanheart/mx-nexus-atom"
+        class Opener:
+            def __init__(self,body): self.body=body
+            def open(self,request,timeout): return Response(self.body)
+        for token in (b'{"value":NaN}',b'{"value":Infinity}',b'{"value":-Infinity}'):
+            with self.subTest(token=token):
+                transport=UrllibTransport("dummy-token",opener=Opener(token))
+                with self.assertRaisesRegex(ControllerError,"github_json_invalid"):
+                    transport.json("/repos/cleanheart/mx-nexus-atom")
+
+    def test_zip_member_count_limit_blocks(self):
+        digest=self._install_zip_artifact(
+            [(f"member-{i}.txt","x") for i in range(129)] +
+            [("evidence-manifest.json",json.dumps({
+                "schema_version":"MX-ATOM-CONTROLLER-CI-EVIDENCE-1",
+                "tested_implementation_sha":H
+            }))]
+        )
+        with self.assertRaisesRegex(EvidenceBlocked,"artifact_zip_member_count_limit"):
+            self.controller().verify_artifact(run_id=90,artifact_id=92,
+                expected_sha256=digest,expected_manifest_sha=H)
+
+    def test_zip_compression_ratio_limit_blocks(self):
+        digest=self._install_zip_artifact([
+            ("evidence-manifest.json",json.dumps({
+                "schema_version":"MX-ATOM-CONTROLLER-CI-EVIDENCE-1",
+                "tested_implementation_sha":H
+            })),
+            ("high-ratio.txt","A"*200_000),
+        ])
+        with self.assertRaisesRegex(EvidenceBlocked,"artifact_zip_compression_ratio_limit"):
+            self.controller().verify_artifact(run_id=90,artifact_id=92,
+                expected_sha256=digest,expected_manifest_sha=H)
+
+    def test_manifest_size_limit_blocks(self):
+        digest=self._install_zip_artifact([
+            ("evidence-manifest.json",json.dumps({
+                "schema_version":"MX-ATOM-CONTROLLER-CI-EVIDENCE-1",
+                "tested_implementation_sha":H,
+                "padding":"x"*70_000
+            }))
+        ])
+        with self.assertRaisesRegex(EvidenceBlocked,"artifact_manifest_size_limit"):
+            self.controller().verify_artifact(run_id=90,artifact_id=92,
+                expected_sha256=digest,expected_manifest_sha=H)
+
+    def test_zip_uncompressed_size_limit_blocks(self):
+        digest=self._install_zip_artifact([
+            ("evidence-manifest.json",json.dumps({
+                "schema_version":"MX-ATOM-CONTROLLER-CI-EVIDENCE-1",
+                "tested_implementation_sha":H
+            })),
+            ("payload.bin",bytes(100*1024*1024+1)),
+        ])
+        with self.assertRaisesRegex(EvidenceBlocked,"artifact_zip_uncompressed_size_limit"):
+            self.controller().verify_artifact(run_id=90,artifact_id=92,
+                expected_sha256=digest,expected_manifest_sha=H)
+
+    def test_controller_evidence_pass_does_not_imply_test_execution_pass(self):
+        raw=b"verified artifact"
+        digest=hashlib.sha256(raw).hexdigest()
+        self.transport.artifact=raw
+        self.transport.mapping["/repos/cleanheart/mx-nexus-atom/actions/runs/90/artifacts?per_page=100"]["artifacts"][0]["digest"]="sha256:"+digest
+        pr_run=self.controller().verify_pr_run(pr_number=7,run_id=90,
+            expected_head_sha=H,expected_base_sha=B,expected_merge_sha=M)
+        jobs=self.controller().verify_jobs_and_steps(90,{"checkout"})
+        artifact=self.controller().verify_artifact(run_id=90,artifact_id=92,expected_sha256=digest)
+        manifest=self.controller().build_evidence_manifest(
+            pr_run=pr_run,jobs=jobs,artifact=artifact)
+        self.assertEqual(manifest["controller_verdict"],"PASS")
+        self.assertEqual(manifest["test_execution_verdict"],"NOT_VERIFIED")
+
+    def test_test_execution_pass_requires_exact_sha_and_zero_skips(self):
+        raw=b"verified artifact"
+        digest=hashlib.sha256(raw).hexdigest()
+        self.transport.artifact=raw
+        self.transport.mapping["/repos/cleanheart/mx-nexus-atom/actions/runs/90/artifacts?per_page=100"]["artifacts"][0]["digest"]="sha256:"+digest
+        pr_run=self.controller().verify_pr_run(pr_number=7,run_id=90,
+            expected_head_sha=H,expected_base_sha=B,expected_merge_sha=M)
+        jobs=self.controller().verify_jobs_and_steps(90,{"checkout"})
+        artifact=self.controller().verify_artifact(run_id=90,artifact_id=92,expected_sha256=digest)
+        evidence={"tested_sha":H,"executed":12,"passed":12,"failed":0,"errors":0,"skipped":0}
+        manifest=self.controller().build_evidence_manifest(
+            pr_run=pr_run,jobs=jobs,artifact=artifact,test_execution=evidence)
+        self.assertEqual(manifest["controller_verdict"],"PASS")
+        self.assertEqual(manifest["test_execution_verdict"],"PASS")
+        evidence["tested_sha"]=B
+        mismatch=self.controller().build_evidence_manifest(
+            pr_run=pr_run,jobs=jobs,artifact=artifact,test_execution=evidence)
+        self.assertEqual(mismatch["test_execution_verdict"],"NOT_VERIFIED")
+
     def test_head_and_merge_must_differ(self):
         with self.assertRaises(EvidenceBlocked):
             self.controller().verify_pr_run(pr_number=7,run_id=90,
