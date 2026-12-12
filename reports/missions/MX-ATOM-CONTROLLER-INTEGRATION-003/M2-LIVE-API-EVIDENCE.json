@@ -99,7 +99,8 @@
       "checked_out_sha": "71f9c6820cdcb811bf7821f4168a225441b29a1a"
     }
   },
-  "working_branch_head_sha": "7700bcbb03ba5289b2147d684d50198149ef45b5",
   "latest_controller_source_commit": "9ad7d22f9c21f1e0e0322b61237801496ef9616c",
-  "latest_fake_test_commit": "d78de59e47970a375a6366bf750e5eebb00d0fb2"
+  "latest_fake_test_commit": "d78de59e47970a375a6366bf750e5eebb00d0fb2",
+  "branch_head_at_capture": "7700bcbb03ba5289b2147d684d50198149ef45b5",
+  "note": "The branch_head_at_capture field records the branch tip at the time this evidence snapshot was authored, not the eventual final report commit."
 }
