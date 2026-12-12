@@ -119,7 +119,7 @@ jobs:
           assert permissions.get("pull-requests") == "read", "pull_requests_permission_not_read"
           assert permissions.get("actions") == "read", "actions_permission_not_read"
           assert ("pull_request" + "_target") not in path.read_text(), "unsafe_pr_target_trigger"
-          assert "secrets." not in path.read_text(), "workflow_secret_reference_forbidden"
+          assert ("secret" + "s.") not in path.read_text(), "secret_ref_forbidden"
           assert "grep -Eq '^Ran [1-9][0-9]* tests?'" in path.read_text(), "zero_test_discovery_guard_missing"
           for job in data.get("jobs", {}).values():
               for step in job.get("steps", []):
