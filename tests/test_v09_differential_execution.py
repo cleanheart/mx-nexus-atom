@@ -1,4 +1,6 @@
 import unittest
+import random
+from pathlib import Path
 
 from mx.semantic_oracle_v09 import differential_execute_v09
 
@@ -55,6 +57,25 @@ class DifferentialExecutionV09Tests(unittest.TestCase):
 
     def test_mutual_recursion_real_mxbc_vm(self):
         self._check(MUTUAL, 20)
+
+    def test_committed_atom_examples_execute_differentially(self):
+        root = Path(__file__).resolve().parents[1] / "examples" / "v09_semantic_oracle"
+        expected = {
+            "arithmetic_bool_branch.atom": 44,
+            "loop_sum.atom": 21,
+            "mutual_recursion.atom": 20,
+        }
+        for filename, value in expected.items():
+            with self.subTest(filename=filename):
+                self._check((root / filename).read_text(encoding="utf-8"), value)
+
+    def test_deterministic_seeded_arithmetic_campaign(self):
+        rng = random.Random(20261212)
+        for _ in range(12):
+            left, right = rng.randint(-500, 500), rng.randint(-500, 500)
+            source = f"fn main() -> Int {{ return ({left}) + ({right}) }}\\n"
+            with self.subTest(left=left, right=right):
+                self._check(source, left + right)
 
 
 if __name__ == "__main__":
