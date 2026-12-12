@@ -233,6 +233,20 @@ def evaluate_gate(bundle: dict) -> dict:
     if len(accepted) != 4 or len(identities) != 4:
         errors.append("four_distinct_responding_reviewers_required")
 
+    finding_ids: dict[str, str] = {}
+    finding_hashes: set[str] = set()
+    for _, finding in all_findings:
+        fid = finding["finding_id"]
+        content_hash = canonical_finding_hash(finding)
+        if fid in finding_ids:
+            errors.append("duplicate_finding_id")
+            if finding_ids[fid] != content_hash:
+                errors.append("duplicate_finding_id_content_conflict")
+        finding_ids[fid] = content_hash
+        if content_hash in finding_hashes:
+            errors.append("duplicate_finding_content")
+        finding_hashes.add(content_hash)
+
     grouped: dict[str, list[tuple[str, dict]]] = defaultdict(list)
     for identity, finding in all_findings:
         grouped[_finding_signature(finding)].append((identity, finding))
@@ -297,13 +311,22 @@ def evaluate_gate(bundle: dict) -> dict:
     if not isinstance(verification_rows, list):
         verification_rows = []
         errors.append("finding_verification_records_invalid")
-    verified_ids = set()
+    verified_bindings = set()
+    seen_verification_bindings = set()
     for verification in verification_rows:
         if not isinstance(verification, dict):
             errors.append("finding_verification_record_invalid")
             continue
         fid = verification.get("finding_id")
-        if (not _nonempty(fid) or verification.get("reviewed_sha") != head_sha or
+        content_hash = verification.get("content_sha256")
+        reviewer_identity = verification.get("reviewer_identity")
+        reviewed_sha = verification.get("reviewed_sha")
+        binding = (fid, content_hash, reviewer_identity, reviewed_sha)
+        if binding in seen_verification_bindings:
+            errors.append("duplicate_finding_verification_record")
+        seen_verification_bindings.add(binding)
+        if (not _nonempty(fid) or not _is_hash(content_hash) or
+                not _nonempty(reviewer_identity) or reviewed_sha != head_sha or
                 verification.get("verification_sha") != head_sha or
                 verification.get("reproduction_status") != "verified" or
                 verification.get("repair_status") != "verified" or
@@ -311,9 +334,12 @@ def evaluate_gate(bundle: dict) -> dict:
                 not isinstance(ci, dict) or verification.get("ci_run_id") != ci.get("run_id")):
             errors.append("finding_verification_record_unverified")
             continue
-        verified_ids.add(fid)
-    required_finding_ids = {finding["finding_id"] for _, finding in all_findings}
-    if not required_finding_ids.issubset(verified_ids):
+        verified_bindings.add(binding)
+    required_bindings = {
+        (finding["finding_id"], canonical_finding_hash(finding), identity, head_sha)
+        for identity, finding in all_findings
+    }
+    if not required_bindings.issubset(verified_bindings):
         errors.append("finding_reproductions_or_repairs_not_verified")
 
     errors = sorted(set(errors))

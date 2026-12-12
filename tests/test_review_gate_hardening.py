@@ -1,0 +1,169 @@
+import hashlib
+import json
+import unittest
+
+from mx.review_gate_hardening import (
+    EvidenceError, canonical_finding_hash, canonical_json_bytes,
+    canonical_registry_from_legacy, strict_json_loads, verify_artifact_bytes,
+    verify_evidence_manifest, verify_returned_model, verify_trusted_registry,
+    validate_finding_set, validate_workflow_security, sha256_bytes,
+)
+
+BASE = "b" * 40
+HEAD = "a" * 40
+
+def legacy_registry():
+    return {
+        "schema_version": "MX-ATOM-AI-REVIEWER-REGISTRY-1",
+        "roles": [
+            {"role": "semantic_integrity", "required": True,
+             "preferred_provider": "openai", "model_source": "vars.MODEL"},
+            {"role": "compiler_architecture", "required": True,
+             "preferred_provider": "anthropic", "model_source": "vars.MODEL"},
+        ],
+    }
+
+def finding(fid="R-1", severity="medium", actual="observed"):
+    return {
+        "finding_id": fid, "severity": severity, "file": "mx/a.py",
+        "line_start": 2, "line_end": 3, "reviewed_sha": HEAD,
+        "reproduction_steps": ["reproduce"], "expected": "expected",
+        "actual": actual, "root_cause": "root", "proposed_correction": "fix",
+        "regression_test": "test_fix",
+    }
+
+class FakeController:
+    def __init__(self, raw=b"artifact", expired=False):
+        self.raw, self.expired = raw, expired
+    def get_artifact_metadata(self, artifact_id):
+        return {"expired": self.expired}
+    def download_artifact_bytes(self, artifact_id):
+        return self.raw
+
+class StrictGateHardeningTests(unittest.TestCase):
+    def test_registry_real_list_schema_converts_but_is_unverified(self):
+        reg = canonical_registry_from_legacy(
+            legacy_registry(), source_sha=BASE, owner_approved_version="owner-v1")
+        self.assertEqual(reg["roles"]["semantic_integrity"]["identity_status"],
+                         "IDENTITY_UNVERIFIED")
+        self.assertEqual(set(reg["roles"]), {"semantic_integrity", "compiler_architecture"})
+
+    def test_bundle_registry_tampering_is_rejected(self):
+        reg = canonical_registry_from_legacy(
+            legacy_registry(), source_sha=BASE, owner_approved_version="owner-v1")
+        raw = canonical_json_bytes(reg)
+        with self.assertRaises(EvidenceError):
+            verify_trusted_registry(base_sha=BASE, trusted_source_sha=BASE,
+                trusted_registry_bytes=raw, expected_digest=sha256_bytes(raw),
+                bundle_registry={**reg, "version": "attacker"},
+                owner_approved_version="owner-v1")
+
+    def test_base_sha_mismatch_is_rejected(self):
+        reg = canonical_registry_from_legacy(
+            legacy_registry(), source_sha=BASE, owner_approved_version="owner-v1")
+        raw = canonical_json_bytes(reg)
+        with self.assertRaisesRegex(EvidenceError, "base_sha"):
+            verify_trusted_registry(base_sha="c"*40, trusted_source_sha=BASE,
+                trusted_registry_bytes=raw, expected_digest=sha256_bytes(raw),
+                owner_approved_version="owner-v1")
+
+    def test_registry_digest_mismatch_is_rejected(self):
+        reg = canonical_registry_from_legacy(
+            legacy_registry(), source_sha=BASE, owner_approved_version="owner-v1")
+        raw = canonical_json_bytes(reg)
+        with self.assertRaisesRegex(EvidenceError, "digest"):
+            verify_trusted_registry(base_sha=BASE, trusted_source_sha=BASE,
+                trusted_registry_bytes=raw, expected_digest="0"*64,
+                owner_approved_version="owner-v1")
+
+    def test_returned_model_id_mismatch_is_rejected(self):
+        reg = canonical_registry_from_legacy(
+            legacy_registry(), source_sha=BASE, owner_approved_version="owner-v1")
+        with self.assertRaisesRegex(EvidenceError, "unverified"):
+            verify_returned_model(role="semantic_integrity", provider="openai",
+                requested_model="alias-a", returned_model="alias-b", registry=reg)
+
+    def test_unknown_lineage_is_identity_unverified(self):
+        reg = canonical_registry_from_legacy(
+            legacy_registry(), source_sha=BASE, owner_approved_version="owner-v1")
+        self.assertEqual(verify_returned_model(role="semantic_integrity",
+            provider="openai", requested_model="x", returned_model="x",
+            registry=reg), "IDENTITY_UNVERIFIED")
+
+    def test_duplicate_json_key_rejected(self):
+        with self.assertRaisesRegex(EvidenceError, "duplicate_json_key"):
+            strict_json_loads('{"findings":[],"findings":[]}')
+
+    def test_nan_and_infinity_rejected(self):
+        for raw in ('{"x":NaN}', '{"x":Infinity}', '{"x":-Infinity}'):
+            with self.subTest(raw=raw), self.assertRaises(EvidenceError):
+                strict_json_loads(raw)
+
+    def test_response_size_limit(self):
+        with self.assertRaisesRegex(EvidenceError, "too_large"):
+            strict_json_loads(b'"' + b"x"*20 + b'"', max_bytes=10)
+
+    def test_json_nesting_limit(self):
+        raw = "["*34 + "0" + "]"*34
+        with self.assertRaises(EvidenceError):
+            strict_json_loads(raw)
+
+    def test_invalid_utf8_rejected(self):
+        with self.assertRaisesRegex(EvidenceError, "utf8"):
+            strict_json_loads(b'{"x":"\xff"}')
+
+    def test_duplicate_finding_id_rejected(self):
+        rows = [finding("same", actual="one"), finding("same", actual="two")]
+        errors = validate_finding_set(rows, [], "provider:model", HEAD)
+        self.assertIn("duplicate_finding_id", errors)
+
+    def test_same_finding_content_duplicate_rejected(self):
+        rows = [finding("one"), finding("two")]
+        errors = validate_finding_set(rows, [], "provider:model", HEAD)
+        self.assertIn("duplicate_finding_content", errors)
+
+    def test_forged_verification_rejected(self):
+        row = finding()
+        errors = validate_finding_set([row], [{
+            "finding_id": "R-1", "content_sha256": "0"*64,
+            "reviewer_identity": "provider:model", "reviewed_sha": HEAD,
+        }], "provider:model", HEAD)
+        self.assertIn("finding_verification_forged_or_unbound", errors)
+
+    def test_valid_verification_is_content_and_reviewer_bound(self):
+        row = finding()
+        errors = validate_finding_set([row], [{
+            "finding_id": "R-1", "content_sha256": canonical_finding_hash(row),
+            "reviewer_identity": "provider:model", "reviewed_sha": HEAD,
+        }], "provider:model", HEAD)
+        self.assertEqual(errors, [])
+
+    def test_artifact_download_bytes_are_hashed(self):
+        raw = b"downloaded zip bytes"
+        self.assertEqual(verify_artifact_bytes(5, sha256_bytes(raw),
+            FakeController(raw)), [])
+        self.assertEqual(verify_artifact_bytes(5, "0"*64,
+            FakeController(raw)), ["artifact_download_hash_mismatch"])
+
+    def test_expired_artifact_blocks(self):
+        self.assertEqual(verify_artifact_bytes(5, "0"*64,
+            FakeController(expired=True)), ["artifact_expired"])
+
+    def test_stale_verdict_evidence_blocks(self):
+        manifest = {"tested_implementation_sha": "b"*40,
+            "report_only_sha": "c"*40, "test_run_head_sha": "b"*40,
+            "verdict_sha": "c"*40}
+        self.assertIn("stale_tested_implementation_sha",
+            verify_evidence_manifest(manifest, current_head_sha=HEAD))
+
+    def test_workflow_permission_escalation_blocks(self):
+        self.assertIn("workflow_permissions_escalated",
+            validate_workflow_security({"permissions": {"contents": "write"}}))
+
+    def test_pull_request_target_is_rejected(self):
+        self.assertIn("unsafe_pull_request_target",
+            validate_workflow_security({"permissions": {"contents": "read"},
+                                        "trigger": "pull_request_target"}))
+
+if __name__ == "__main__":
+    unittest.main()

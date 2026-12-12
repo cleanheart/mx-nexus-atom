@@ -2,6 +2,7 @@ import hashlib
 import json
 import unittest
 from mx.auto_review_gate import evaluate_gate
+from mx.review_gate_hardening import canonical_finding_hash
 
 HEAD = "a" * 40
 BASE = "b" * 40
@@ -245,9 +246,11 @@ class GateAdversarialTests(unittest.TestCase):
         b["reviewers"][0]["response"] = raw
         b["reviewers"][0]["response_sha256"] = hashlib.sha256(raw.encode()).hexdigest()
         b["finding_verifications"] = [{
-            "finding_id": "R-1", "reviewed_sha": HEAD, "verification_sha": HEAD,
-            "reproduction_status": "verified", "repair_status": "verified",
-            "test_name": "test_malformed_input", "ci_run_id": 123,
+            "finding_id": "R-1", "content_sha256": canonical_finding_hash(finding("medium")),
+            "reviewer_identity": "openai:model-0", "reviewed_sha": HEAD,
+            "verification_sha": HEAD, "reproduction_status": "verified",
+            "repair_status": "verified", "test_name": "test_malformed_input",
+            "ci_run_id": 123,
         }]
         self.assertEqual(evaluate_gate(b)["status"], "PASS")
 

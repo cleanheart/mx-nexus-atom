@@ -1,0 +1,84 @@
+name: MX-ATOM Review Gate Hardening Tests
+
+on:
+  push:
+    branches:
+      - mission/auto-independent-review-001
+    paths:
+      - "mx/auto_review_gate.py"
+      - "mx/review_gate_hardening.py"
+      - "tests/test_auto_review_gate.py"
+      - "tests/test_review_gate_hardening.py"
+      - ".github/workflows/mx-atom-self-audit-tests.yml"
+      - ".github/workflows/mx-atom-gate-hardening.yml"
+      - "reports/missions/MX-ATOM-AUTO-REVIEW-GATE-HARDENING-002/**"
+  pull_request:
+    branches:
+      - mission/auto-independent-review-001
+    paths:
+      - "mx/auto_review_gate.py"
+      - "mx/review_gate_hardening.py"
+      - "tests/test_auto_review_gate.py"
+      - "tests/test_review_gate_hardening.py"
+      - ".github/workflows/mx-atom-self-audit-tests.yml"
+      - ".github/workflows/mx-atom-gate-hardening.yml"
+      - "reports/missions/MX-ATOM-AUTO-REVIEW-GATE-HARDENING-002/**"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mx-atom-gate-hardening-${{ github.event.pull_request.head.sha || github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  gate-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Resolve immutable event SHAs
+        id: target
+        shell: bash
+        run: |
+          if [[ "${{ github.event_name }}" == "pull_request" ]]; then
+            echo "head_sha=${{ github.event.pull_request.head.sha }}" >> "$GITHUB_OUTPUT"
+            echo "merge_sha=${{ github.sha }}" >> "$GITHUB_OUTPUT"
+            echo "push_sha=" >> "$GITHUB_OUTPUT"
+          else
+            echo "head_sha=${{ github.sha }}" >> "$GITHUB_OUTPUT"
+            echo "merge_sha=" >> "$GITHUB_OUTPUT"
+            echo "push_sha=${{ github.sha }}" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Checkout exact PR head or push commit
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ steps.target.outputs.head_sha }}
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: "3.11"
+      - name: Assert exact checked-out SHA
+        shell: bash
+        run: |
+          test "$(git rev-parse HEAD)" = "${{ steps.target.outputs.head_sha }}"
+          {
+            echo "EVENT=${{ github.event_name }}"
+            echo "TESTED_HEAD_SHA=${{ steps.target.outputs.head_sha }}"
+            echo "SYNTHETIC_MERGE_SHA=${{ steps.target.outputs.merge_sha }}"
+            echo "PUSH_SHA=${{ steps.target.outputs.push_sha }}"
+          } > output-event-evidence.txt
+      - name: Run focused hardening tests
+        run: |
+          python -m unittest discover -s tests -p 'test_review_gate_hardening.py' -v
+          python -m unittest discover -s tests -p 'test_auto_review_gate.py' -v
+      - name: Run full repository test suite
+        run: python -m unittest discover -s tests -v
+      - name: Upload test evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: mx-atom-gate-hardening-${{ github.run_id }}-${{ steps.target.outputs.head_sha }}
+          path: output-event-evidence.txt
+          if-no-files-found: warn
+          retention-days: 14
