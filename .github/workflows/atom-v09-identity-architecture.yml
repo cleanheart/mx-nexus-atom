@@ -6,7 +6,7 @@ on:
       - mission/atom-v0-9-adversarial-graph-invariants-001
   pull_request:
     branches:
-      - main
+      - mission/atom-v0-9-identity-review-base-001
 
 permissions:
   contents: read
@@ -35,6 +35,16 @@ jobs:
           printf 'tested_sha=%s\nevent=%s\nrun_id=%s\nrun_attempt=%s\n' \
             "${GITHUB_SHA}" "${GITHUB_EVENT_NAME}" "${GITHUB_RUN_ID}" "${GITHUB_RUN_ATTEMPT}" \
             | tee output/ci-identity.txt
+          if [ "${GITHUB_EVENT_NAME}" = "pull_request" ]; then
+            python - <<'PY' >> output/ci-identity.txt
+          import json, os
+          event = json.load(open(os.environ["GITHUB_EVENT_PATH"], encoding="utf-8"))
+          pr = event["pull_request"]
+          print("pull_request_head_sha=" + pr["head"]["sha"])
+          print("pull_request_base_sha=" + pr["base"]["sha"])
+          print("pull_request_number=" + str(pr["number"]))
+          PY
+          fi
           python --version
 
       - name: Run focused stable identity and adversarial graph tests
