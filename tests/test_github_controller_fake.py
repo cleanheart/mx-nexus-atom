@@ -18,7 +18,7 @@ def fixtures():
         "base":{"sha":B,"repo":{"full_name":"cleanheart/mx-nexus-atom"}},
         "merge_commit_sha":M}
     run={"id":90,"repository":{"full_name":"cleanheart/mx-nexus-atom"},
-         "event":"pull_request","head_sha":M,"conclusion":"success",
+         "event":"pull_request","head_sha":H,"conclusion":"success",
          "pull_requests":[{"number":7,"head":{"sha":H},"base":{"sha":B}}]}
     commit_h={"sha":H}; commit_m={"sha":M}
     job={"id":91,"run_id":90,"name":"tests","status":"completed","conclusion":"success",
@@ -58,6 +58,12 @@ class ControllerFakeTests(unittest.TestCase):
         with self.assertRaises(EvidenceBlocked):
             self.controller().verify_pr_run(pr_number=7,run_id=90,
              expected_head_sha="4"*40,expected_base_sha=B,expected_merge_sha=M)
+    def test_run_sha_is_pr_head_not_synthetic_merge(self):
+        self.transport.mapping["/repos/cleanheart/mx-nexus-atom/pulls/7"]["merge_commit_sha"]=None
+        result=self.controller().verify_pr_run(pr_number=7,run_id=90,
+             expected_head_sha=H,expected_base_sha=B,expected_merge_sha=M)
+        self.assertEqual(result.run_head_sha,H)
+
     def test_steps_required_and_successful(self):
         jobs=self.controller().verify_jobs_and_steps(90,{"checkout"})
         self.assertEqual(jobs[0]["conclusion"],"success")
