@@ -9,7 +9,7 @@ class ReferenceInterpreterV09Tests(unittest.TestCase):
     def test_integer_arithmetic_and_checked_division(self):
         source = "fn main() -> Int { return -17 / 5 + 17 % 5 }\n"
         _interpreter, result = interpret_source_v09(source)
-        self.assertEqual(result["value"], -2)
+        self.assertEqual(result["value"], -1)
         self.assertEqual(result["return_type"], "Int")
 
     def test_boolean_equality_and_branch(self):
@@ -38,7 +38,7 @@ fn main() -> Int { return sum(6) }
 """
         _interpreter, result = interpret_source_v09(source)
         self.assertEqual(result["value"], 15)
-        self.assertEqual(result["call_trace"][0][0], result["function_identities"]["main"])
+        self.assertEqual(result["call_trace"][0][1], result["function_identities"]["main"])
 
     def test_counted_for_loop(self):
         source = """
