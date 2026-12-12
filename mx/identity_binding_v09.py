@@ -131,6 +131,7 @@ def analyze_source_identity(source: str, language: str = "en"):
         seen_ids.add(function_id)
         function_records.append({
             "stable_function_id": function_id,
+            "ast_function_node_id": "ATOM.AST.FN.V1:" + _sha(_canonical([function_id, "FunctionDeclaration"])),
             "source_qualified_name": fn.name,
             "backend_symbol": _backend_symbol(function_id),
             "parameter_type_ids": [TYPE_IDS[p.type_name.name] for p in fn.parameters],
@@ -348,6 +349,8 @@ def verify_identity_binding_v09(source: str, mxbc: bytes, manifest):
     manifest_functions = manifest["functions"]
     if type(manifest_functions) is not list or len(manifest_functions) != len(expected_by_id):
         raise IdentityBindingError("Function binding cardinality mismatch")
+    if any(type(item) is not dict for item in manifest_functions):
+        raise IdentityBindingError("Malformed function binding record")
     if manifest_functions != sorted(manifest_functions, key=lambda item: item.get("stable_function_id", "")):
         raise IdentityBindingError("Function binding records are not canonically sorted")
     ids, symbols, backend_ids = set(), set(), set()
@@ -359,8 +362,8 @@ def verify_identity_binding_v09(source: str, mxbc: bytes, manifest):
         if type(item) is not dict:
             raise IdentityBindingError("Malformed function binding record")
         if set(item) != {
-            "stable_function_id", "source_qualified_name", "backend_symbol",
-            "parameter_type_ids", "return_type_id", "source_span",
+            "stable_function_id", "ast_function_node_id", "source_qualified_name",
+            "backend_symbol", "parameter_type_ids", "return_type_id", "source_span",
             "backend_function_id",
         }:
             raise IdentityBindingError("Unknown or missing function binding fields")
@@ -369,8 +372,8 @@ def verify_identity_binding_v09(source: str, mxbc: bytes, manifest):
             raise IdentityBindingError("Duplicate or unknown stable function identity")
         ids.add(identity)
         expected = expected_by_id[identity]
-        for key in ("source_qualified_name", "backend_symbol", "parameter_type_ids",
-                    "return_type_id", "source_span"):
+        for key in ("ast_function_node_id", "source_qualified_name", "backend_symbol",
+                    "parameter_type_ids", "return_type_id", "source_span"):
             if item.get(key) != expected[key]:
                 raise IdentityBindingError(f"Function provenance mismatch: {key}")
         if item["backend_symbol"] != _backend_symbol(identity):
