@@ -9,6 +9,15 @@
 6. Require byte digest equality.
 7. If an evidence manifest is present, require exactly one manifest and bind `tested_implementation_sha` to the expected implementation SHA.
 
+## Verified workflow-only CI artifact (not the controller implementation artifact)
+- Run: `48925268872`; Job: `150474120699`; PR #38 prior head: `71f9c6820cdcb811bf7821f4168a225441b29a1a`.
+- Artifact ID: `16595707017`.
+- GitHub digest: `sha256:135f03b981a62cfc368e1127859225d48a5c589bd24a9c21ca61425b836c94cf`.
+- Downloaded ZIP SHA-256: `135f03b981a62cfc368e1127859225d48a5c589bd24a9c21ca61425b836c94cf`.
+- Digest comparison: **MATCH**.
+- Archive contains event evidence text and the fake-test log; no JSON evidence manifest in this earlier run. The event evidence recorded PR head `71f9c6820cdcb811bf7821f4168a225441b29a1a`, base `7f2d7894e438123684e755031c279aa95191b69a`, synthetic merge `a53d6e55aafb705ee0b6d901c5cebd14906259c3`, and checkout SHA equal to PR head.
+- This artifact proves integrity of the workflow-only PR artifact, not an M2 controller source test artifact.
+
 ## Current evidence
 - Artifact ID: NOT AVAILABLE
 - GitHub digest: NOT AVAILABLE
@@ -18,4 +27,4 @@
 
 No artifact integrity PASS is claimed. The adapter contains the intended verification path, but the implementation has not yet been executed against a real artifact.
 
-**Verdict: NOT VERIFIED / BLOCKED.**
+**Verdict: workflow-only artifact integrity PASS for the exact ZIP above; M2 controller artifact integrity NOT VERIFIED / BLOCKED.**
