@@ -438,14 +438,13 @@ class GitHubController:
                     manifest_info = candidates[0]
                     if manifest_info.file_size > MAX_MANIFEST_BYTES:
                         raise EvidenceBlocked("artifact_manifest_size_limit")
-                    if expected_manifest_sha is not None:
-                        manifest = json.loads(
-                            zf.read(manifest_info).decode("utf-8", errors="strict"),
-                            object_pairs_hook=_unique_json_object,
-                            parse_constant=_reject_json_constant,
-                        )
-                        if not isinstance(manifest, dict) or manifest.get("schema_version") != "MX-ATOM-CONTROLLER-CI-EVIDENCE-1":
-                            raise EvidenceBlocked("artifact_manifest_schema_invalid")
+                    manifest = json.loads(
+                        zf.read(manifest_info).decode("utf-8", errors="strict"),
+                        object_pairs_hook=_unique_json_object,
+                        parse_constant=_reject_json_constant,
+                    )
+                    if not isinstance(manifest, dict) or manifest.get("schema_version") != "MX-ATOM-CONTROLLER-CI-EVIDENCE-1":
+                        raise EvidenceBlocked("artifact_manifest_schema_invalid")
         except EvidenceBlocked:
             raise
         except (zipfile.BadZipFile, UnicodeDecodeError, ValueError, OSError, RuntimeError):
