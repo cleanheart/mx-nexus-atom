@@ -46,6 +46,40 @@ class ControllerFakeTests(unittest.TestCase):
              expected_head_sha=H,expected_base_sha=B,expected_merge_sha=M)
         self.assertEqual(result.run_head_sha,H)
         self.assertEqual(result.pr_head_sha,H)
+    def test_expected_merge_sha_is_preserved(self):
+        result=self.controller().verify_pr_run(pr_number=7,run_id=90,
+             expected_head_sha=H,expected_base_sha=B,expected_merge_sha=M)
+        self.assertEqual(result.expected_merge_sha,M)
+        self.assertNotEqual(result.pr_head_sha,result.expected_merge_sha)
+
+    def test_missing_expected_sha_blocks(self):
+        with self.assertRaises(EvidenceBlocked):
+            self.controller().verify_pr_run(pr_number=7,run_id=90,
+             expected_head_sha=None,expected_base_sha=B,expected_merge_sha=M)
+
+    def test_wrong_base_sha_blocks(self):
+        with self.assertRaises(EvidenceBlocked):
+            self.controller().verify_pr_run(pr_number=7,run_id=90,
+             expected_head_sha=H,expected_base_sha="4"*40,expected_merge_sha=M)
+
+    def test_missing_pr_association_blocks(self):
+        self.transport.mapping["/repos/cleanheart/mx-nexus-atom/actions/runs/90"]["pull_requests"]=[]
+        with self.assertRaises(EvidenceBlocked):
+            self.controller().verify_pr_run(pr_number=7,run_id=90,
+             expected_head_sha=H,expected_base_sha=B,expected_merge_sha=M)
+
+    def test_wrong_pr_association_blocks(self):
+        self.transport.mapping["/repos/cleanheart/mx-nexus-atom/actions/runs/90"]["pull_requests"][0]["number"]=8
+        with self.assertRaises(EvidenceBlocked):
+            self.controller().verify_pr_run(pr_number=7,run_id=90,
+             expected_head_sha=H,expected_base_sha=B,expected_merge_sha=M)
+
+    def test_stale_run_head_blocks(self):
+        self.transport.mapping["/repos/cleanheart/mx-nexus-atom/actions/runs/90"]["head_sha"]="4"*40
+        with self.assertRaises(EvidenceBlocked):
+            self.controller().verify_pr_run(pr_number=7,run_id=90,
+             expected_head_sha=H,expected_base_sha=B,expected_merge_sha=M)
+
     def test_wrong_event_blocks(self):
         self.transport.mapping["/repos/cleanheart/mx-nexus-atom/actions/runs/90"]["event"]="push"
         with self.assertRaises(EvidenceBlocked):
