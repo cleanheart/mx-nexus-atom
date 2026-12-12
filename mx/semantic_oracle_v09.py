@@ -11,10 +11,11 @@ import subprocess
 
 from .ast_v2 import Call
 from .reference_interpreter_v09 import (
-    ReferenceInterpreterV09, ReferenceSemanticError, interpret_source_v09,
+    ReferenceInterpreterV09, ReferenceSemanticError, ReferenceTrap,
+    interpret_source_v09,
 )
 from .frontends_v03 import parse_multilingual
-from .runtime_mxbc_v2 import run_mxbc_v2
+from .runtime_mxbc_v2 import run_mxbc_v2, MXBCV2RuntimeError
 from .bytecode_v2 import decode_mxbc_v2
 from .semantic_identity_v09 import compile_source_v09
 from .identity_binding_v09 import verify_identity_binding_v09
@@ -232,4 +233,70 @@ def differential_execute_v09(source, language="en", entry=None, args=(), *,
             "vm_instructions": actual["instructions_executed"],
             "status": "PASS",
         },
+    }
+
+
+def _trap_category(message):
+    lowered = message.lower()
+    if "call depth" in lowered:
+        return "CALL_DEPTH"
+    if "instruction budget" in lowered or "budget exceeded" in lowered:
+        return "INSTRUCTION_BUDGET"
+    if "division by zero" in lowered:
+        return "DIVISION_BY_ZERO"
+    if "overflow" in lowered:
+        return "INTEGER_OVERFLOW"
+    return "OTHER"
+
+
+def differential_trap_v09(source, language="en", entry=None, args=(), *,
+                           max_steps=1_000_000, max_call_depth=64):
+    """Execute both engines under identical limits and compare runtime trap class."""
+    reference = ReferenceInterpreterV09.from_source(
+        source, language, entry=entry, max_steps=max_steps,
+        max_call_depth=max_call_depth,
+    )
+    try:
+        reference_result = reference.run(args)
+        reference_error = None
+    except ReferenceTrap as exc:
+        reference_result = None
+        reference_error = {
+            "type": type(exc).__name__,
+            "message": str(exc),
+            "category": _trap_category(str(exc)),
+            "steps": reference.steps,
+            "call_trace": reference.call_trace,
+            "branch_trace": reference.branch_trace,
+        }
+
+    build = compile_source_v09(source, language, entry)
+    try:
+        vm_result = run_mxbc_v2(
+            build.core_build.mxbc, args=args,
+            max_steps=max_steps, max_call_depth=max_call_depth,
+        )
+        vm_error = None
+    except MXBCV2RuntimeError as exc:
+        vm_result = None
+        vm_error = {
+            "type": type(exc).__name__,
+            "message": str(exc),
+            "category": _trap_category(str(exc)),
+        }
+
+    if reference_error is None or vm_error is None:
+        raise AssertionError(
+            f"Expected both engines to trap; reference={reference_error!r}, VM={vm_error!r}")
+    if reference_error["category"] != vm_error["category"]:
+        raise AssertionError(
+            f"Runtime trap mismatch: reference={reference_error!r}, VM={vm_error!r}")
+    return {
+        "source_sha256": _sha(source.encode("utf-8")),
+        "compiler_revision": subprocess.check_output(
+            ["git", "rev-parse", "HEAD"], text=True, stderr=subprocess.DEVNULL
+        ).strip(),
+        "reference": reference_error,
+        "vm": vm_error,
+        "differential": {"trap_category_equal": True, "status": "PASS"},
     }
