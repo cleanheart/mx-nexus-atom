@@ -1,0 +1,37 @@
+{
+  "schema_version": "MX-ATOM-M2-LIVE-API-EVIDENCE-1",
+  "mission_id": "MX-ATOM-CONTROLLER-INTEGRATION-003",
+  "repository": "cleanheart/mx-nexus-atom",
+  "working_branch": "mission/controller-integration-003-m1-m2",
+  "source_commit_sha": "3f9769ad2dcb3d89f2db4037ba66a93e42d01556",
+  "live_api_test": {
+    "status": "NOT_RUN",
+    "run_id": null,
+    "job_id": null,
+    "step_evidence": [],
+    "pr_number": null,
+    "pr_head_sha": null,
+    "pr_base_sha": null,
+    "synthetic_merge_sha": null,
+    "workflow_event": null,
+    "reason": "No test execution environment or Actions run evidence was available in this session."
+  },
+  "fake_tests": {
+    "status": "NOT_RUN",
+    "authored_test_methods": 10,
+    "passed": null,
+    "failed": null,
+    "run_id": null,
+    "job_id": null
+  },
+  "artifact": {
+    "artifact_id": null,
+    "github_digest": null,
+    "downloaded_sha256": null,
+    "digest_match": null,
+    "status": "NOT_RUN"
+  },
+  "secrets_accessed": false,
+  "rulesets": "NOT_VERIFIED",
+  "live_integration_verdict": "BLOCKED"
+}
