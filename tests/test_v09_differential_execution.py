@@ -73,7 +73,7 @@ class DifferentialExecutionV09Tests(unittest.TestCase):
         rng = random.Random(20261212)
         for _ in range(12):
             left, right = rng.randint(-500, 500), rng.randint(-500, 500)
-            source = f"fn main() -> Int {{ return ({left}) + ({right}) }}\\n"
+            source = f"fn main() -> Int {{ return ({left}) + ({right}) }}\n"
             with self.subTest(left=left, right=right):
                 self._check(source, left + right)
 
