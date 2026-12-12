@@ -1,0 +1,95 @@
+name: ATOM V0.9 multi-SCC disconnected and cross-component verification
+
+on:
+  push:
+    branches:
+      - mission/atom-v0-9-multi-scc-disconnected-cross-component-001
+
+permissions:
+  contents: read
+
+concurrency:
+  group: atom-v09-multi-scc-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  multi-scc:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout exact tested revision
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Verify exact checkout and record identity
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "${GITHUB_SHA}"
+          mkdir -p output
+          printf 'tested_sha=%s\nevent=%s\nrun_id=%s\n' "${GITHUB_SHA}" "${GITHUB_EVENT_NAME}" "${GITHUB_RUN_ID}" | tee output/identity.txt
+          python --version
+
+      - name: Run focused multi-SCC and recursion regression tests
+        run: |
+          set -euo pipefail
+          python -m unittest tests.test_v09_multi_scc tests.test_v09_three_node_scc tests.test_v09_mutual_recursion tests.test_v09_bounded_recursion -v 2>&1 | tee output/focused-tests.log
+
+      - name: Execute ATOM source and verify graph, SCC and decoded CALL parity
+        run: |
+          set -euo pipefail
+          python tools/atomc_v09.py examples/v09_multi_scc/multi_scc.atom --run --json 2>&1 | tee output/multi-scc-actual.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          r = json.loads(Path("output/multi-scc-actual.json").read_text())
+          assert r["vm_output"] == 31, r["vm_output"]
+          assert r["instructions_executed"] > 0
+          assert len(r["ast_call_nodes"]) == 8
+          names = ["alpha", "beta", "cycle_x", "cycle_y", "cycle_z", "helper", "isolated", "main"]
+          edges = {tuple(names[i] for i in edge) for edge in r["call_edges"]}
+          expected_edges = {
+              ("alpha", "beta"), ("beta", "alpha"), ("beta", "cycle_x"),
+              ("cycle_x", "cycle_y"), ("cycle_y", "cycle_z"), ("cycle_z", "cycle_x"),
+              ("main", "alpha"), ("main", "helper"),
+          }
+          assert edges == expected_edges, edges
+          recursive = {
+              frozenset(names[i] for i in component)
+              for component in r["recursive_components"]
+          }
+          assert recursive == {
+              frozenset(("alpha", "beta")),
+              frozenset(("cycle_x", "cycle_y", "cycle_z")),
+          }, recursive
+          assert ("cycle_x", "alpha") not in edges
+          assert ("cycle_y", "beta") not in edges
+          emitted = {
+              (item["caller"], item["target"])
+              for item in r["bytecode_call_instructions"]
+          }
+          assert emitted == expected_edges, emitted
+          assert len(r["graph_components"]) >= 4
+          print("VM_OUTPUT=31")
+          print("RECURSIVE_SCC_NAMES=[['alpha','beta'],['cycle_x','cycle_y','cycle_z']]")
+          print(f"CALL_EDGES={sorted(edges)}")
+          print(f"AST_CALL_NODES={len(r['ast_call_nodes'])}")
+          print(f"INSTRUCTIONS_EXECUTED={r['instructions_executed']}")
+          print(f"DECODED_CALL_EDGES={sorted(emitted)}")
+          PY
+
+      - name: Run complete repository regression
+        run: |
+          set -euo pipefail
+          python -m unittest discover -s tests -v 2>&1 | tee output/full-suite.log
+
+      - name: Upload execution JSON and test evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: atom-v09-multi-scc-${{ github.run_id }}-${{ github.sha }}
+          path: output/
+          if-no-files-found: error
+          retention-days: 14
