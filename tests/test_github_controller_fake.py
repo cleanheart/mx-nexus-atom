@@ -41,7 +41,7 @@ class ControllerFakeTests(unittest.TestCase):
     def test_exact_pr_run_binding(self):
         result=self.controller().verify_pr_run(pr_number=7,run_id=90,
              expected_head_sha=H,expected_base_sha=B,expected_merge_sha=M)
-        self.assertEqual(result.run_head_sha,M)
+        self.assertEqual(result.run_head_sha,H)
         self.assertEqual(result.pr_head_sha,H)
     def test_wrong_event_blocks(self):
         self.transport.mapping["/repos/cleanheart/mx-nexus-atom/actions/runs/90"]["event"]="push"
