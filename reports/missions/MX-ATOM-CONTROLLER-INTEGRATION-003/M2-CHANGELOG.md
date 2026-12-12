@@ -71,3 +71,29 @@ Latest workflow-only PR head: `ccb7ce2644d783902db3cdc6dcb1c516b332e7f4` (Open /
 - Scanner diagnostic corrected in workflow commit `ccb7ce2644d783902db3cdc6dcb1c516b332e7f4`. At report time, a run for this latest head was not yet returned by GitHub Actions API.
 
 No Fake Test or Live API Test has passed. PR #38 remains unmerged. Main, Contract and PR #36 remain unchanged.
+
+
+## Latest exact-head Workflow CI — PASS (workflow-only)
+
+- Workflow PR #38 head: `14852c805059af487552e21724447520a5897551`.
+- Workflow commits: `009320a4b316eb4e331838e8b942ce853dd4a9df` (conditional tests + manifest), `6d648a36bcdb3957b20f4c19accf31a3cdb0d18c` (opt-in Live API inputs and read scopes), `501fe487b3f4d87219e5bac6c2eb9816b18c86f3` (static policy assertions), `019d0007a282bc0154ad86b64745deb1963c21ef` (trigger scan correction), `ccb7ce2644d783902db3cdc6dcb1c516b332e7f4` (diagnostic self-match correction), `14852c805059af487552e21724447520a5897551` (secret scan self-match correction).
+- Exact-head Run `48926469262`, Job `150478072588`, Event `pull_request`, success.
+- Static validation PASS; exact checkout PASS; controller test status `NOT_PRESENT`; Fake/Live/full-suite correctly skipped.
+- Artifact ID `16595553559`; GitHub digest and downloaded ZIP SHA-256 match: `2c718f72d07b1964d19aa116eb44a6e1c8ddf610ec8ce02a872debdaf9ef548a`.
+- Artifact manifest binds PR #38, head `14852c805059af487552e21724447520a5897551`, base `7f2d7894e438123684e755031c279aa95191b69a`, synthetic merge `ab3c973bbb9f2276a9e18dde1d2bb695c95153c9`, checkout SHA, and run ID `48926469262`.
+- This PASS is strictly for Workflow-only CI. It is not Fake Test or Live Controller evidence.
+
+## Repair-001 report commits
+
+- Implementation report: `9bc59ce4bf1824c305be3c6a77e7e2b40b8c5636`, `84055dec55b43935c208db3054c9b3bb10fafc81`
+- Adversarial report: `78143682c9721d73f96c89fad589fbcc4a5fd782`, `221d08a2dd9c7f5bd1c69a90cb9650ee3da6f6ad`
+- Live API evidence JSON: `69a39ac91726312966b3e48211c5aa703dd4f3c9`, `843a30cf3cefe64e1725b417fb43ec1fe99ef296`
+- Final verdict: `a1b06a32a3a60709a20044f41478eda05f637314`, `594c721254ab34d7003767320c95e6762c1dfa2c`
+
+## Current disposition
+
+- Controller Code: PARTIAL.
+- Fake Tests: BLOCKED (27 authored, 0 executed).
+- Live API Integration: BLOCKED (opt-in test authored, not dispatched).
+- PR #38 Exact-Head CI: PASS for workflow-only static validation; Controller source/tests remain NOT_PRESENT.
+- PR #38 remains Open / Draft / Unmerged. Main, Contract and PR #36 remain unchanged.
