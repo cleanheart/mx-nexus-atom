@@ -24,7 +24,7 @@
 5. `tests/test_auto_review_gate.py`
 6. `tests/test_review_gate_hardening.py`
 
-Ten required mission reports and an evidence manifest are stored beside this file.
+Ten required mission reports and an evidence manifest are stored beside this file. Report-only content commit: `edf25e7e82e995adaccdf70f2361f5321fc7ed21`. The final manifest bookkeeping commit is separate from the tested implementation SHA.
 
 ## Unresolved findings / limitations
 

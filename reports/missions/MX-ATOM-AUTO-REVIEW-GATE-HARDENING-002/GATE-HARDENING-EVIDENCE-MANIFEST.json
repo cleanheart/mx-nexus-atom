@@ -38,8 +38,8 @@
     "job_id": null,
     "reason": "Workflow is not present on unchanged default branch; Main modification was outside mission authority."
   },
-  "report_only_content_commit_sha": null,
-  "report_only_commit_status": "To be recorded in a follow-up manifest-only commit; not a tested implementation SHA.",
+  "report_only_content_commit_sha": "edf25e7e82e995adaccdf70f2361f5321fc7ed21",
+  "report_only_commit_status": "Recorded; this documentation commit is distinct from the tested implementation SHA.",
   "live_github_controller_adapter": "NOT_IMPLEMENTED",
   "live_ai_provider_reviews": "NOT_RUN",
   "merge_authorization": "NOT_GRANTED"
