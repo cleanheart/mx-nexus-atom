@@ -33,9 +33,9 @@ jobs:
           EXPECTED_CHECKOUT_SHA="${{ github.event.pull_request.head.sha || github.sha }}"
           ACTUAL_CHECKOUT_SHA="$(git rev-parse HEAD)"
           test "$ACTUAL_CHECKOUT_SHA" = "$EXPECTED_CHECKOUT_SHA"
+          mkdir -p output
           echo "tested_sha=$ACTUAL_CHECKOUT_SHA" >> output/ci-identity.txt
           echo "event_sha=$GITHUB_SHA" >> output/ci-identity.txt
-          mkdir -p output
           printf 'tested_sha=%s\nevent=%s\nrun_id=%s\nrun_attempt=%s\n' \
             "${GITHUB_SHA}" "${GITHUB_EVENT_NAME}" "${GITHUB_RUN_ID}" "${GITHUB_RUN_ATTEMPT}" \
             | tee output/ci-identity.txt
