@@ -1,0 +1,10 @@
+# Education server local secrets and state
+**/education.sqlite
+**/education.sqlite-shm
+**/education.sqlite-wal
+**/education-*.sqlite
+**/.env
+**/.env.*
+!**/.env.example
+node_modules/
+web/react-lab/dist/

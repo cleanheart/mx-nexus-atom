@@ -1,0 +1,52 @@
+name: Education API checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+    paths:
+      - 'web/react-lab/**'
+      - 'deploy/**'
+      - 'web/react-lab/education.html'
+      - 'web/react-lab/src/Institution.jsx'
+      - '.github/workflows/education-erp.yml'
+  workflow_dispatch:
+jobs:
+  education:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate education API
+        working-directory: web/react-lab
+        run: node --check education-api.mjs
+      - name: Run role isolation integration tests
+        working-directory: web/react-lab
+        run: node --test education-api.test.mjs
+      - name: Build React and education page
+        working-directory: web/react-lab
+        run: |
+          npm install --no-audit --no-fund
+          npm run build
+      - name: Install free Chromium browser
+        working-directory: web/react-lab
+        run: npx playwright install --with-deps chromium
+      - name: Browser role smoke test
+        working-directory: web/react-lab
+        run: node --test education-ui.test.mjs
+      - name: Production server smoke test
+        working-directory: web/react-lab
+        run: |
+          MX_EDU_DB=:memory: PORT=8080 node deploy-server.mjs &
+          pid=$!
+          trap 'kill "$pid"' EXIT
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8080/api/education/health; then break; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:8080/ | grep -q '<html'
+          curl -fsS http://127.0.0.1:8080/education.html | grep -q '<html'
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/api/education/students)" = 401
+      - name: Build self-hosted container
+        run: docker build -t mx-nexus:test web/react-lab
