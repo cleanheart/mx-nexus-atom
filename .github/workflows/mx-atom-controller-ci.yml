@@ -8,7 +8,6 @@ on:
       - "mx/github_controller.py"
       - "tests/test_github_controller_fake.py"
       - "tests/test_github_controller_live.py"
-      - ".github/workflows/mx-atom-controller-ci.yml"
 
 permissions:
   contents: read
@@ -56,6 +55,20 @@ jobs:
             echo "SYNTHETIC_MERGE_SHA=${{ steps.identity.outputs.SYNTHETIC_MERGE_SHA }}"
             echo "CHECKED_OUT_SHA=$(git rev-parse HEAD)"
           } > output/controller-event-evidence.txt
+          cat > output/evidence-manifest.json <<EOF
+          {
+            "schema_version": "MX-ATOM-CONTROLLER-CI-EVIDENCE-1",
+            "repository": "${{ github.repository }}",
+            "event": "${{ steps.identity.outputs.EVENT }}",
+            "pr_number": ${{ steps.identity.outputs.PR_NUMBER }},
+            "pr_head_sha": "${{ steps.identity.outputs.PR_HEAD_SHA }}",
+            "pr_base_sha": "${{ steps.identity.outputs.PR_BASE_SHA }}",
+            "synthetic_merge_sha": "${{ steps.identity.outputs.SYNTHETIC_MERGE_SHA }}",
+            "checked_out_sha": "$(git rev-parse HEAD)",
+            "run_id": ${{ github.run_id }},
+            "tested_implementation_sha": "${{ steps.identity.outputs.PR_HEAD_SHA }}"
+          }
+          EOF
 
       - name: Run fake controller adversarial tests
         id: fake-tests
@@ -63,6 +76,7 @@ jobs:
         run: |
           set -o pipefail
           python -m unittest discover -s tests -p 'test_github_controller_fake.py' -v 2>&1 | tee output/controller-fake-tests.log
+          grep -Eq '^Ran [1-9][0-9]* tests?' output/controller-fake-tests.log
 
       - name: Run opt-in live test module in default skipped mode
         id: live-skip-check
