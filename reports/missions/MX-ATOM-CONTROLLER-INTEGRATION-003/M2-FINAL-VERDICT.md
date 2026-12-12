@@ -18,7 +18,7 @@ A separate workflow-only Draft PR #38 exists at https://github.com/cleanheart/mx
 1. Get workflow-only PR #38 independently reviewed and Owner-approved for merge; then open/validate the controller code PR so the workflow can discover and execute the M2 tests (nonzero guard is now present).
 2. Execute adversarial transport tests for the implemented redirect hardening, ensuring the API token is never forwarded to a redirect host.
 3. Implement complete pagination or retain fail-closed behavior with explicit limits.
-4. Run opt-in live verification against a real PR pull_request run; bind PR head, base, synthetic merge, run event, job, steps and repository.
+4. Run opt-in live verification against a real PR pull_request run; bind PR head, base, synthetic merge, run event, job, steps and repository. The controller's API run head is bound to the PR head; synthetic merge is bound separately through the SHA-256-verified event manifest.
 5. Download the controller code PR artifact, compare GitHub digest to downloaded SHA-256 and bind the embedded event manifest to the tested SHA/head/base/synthetic merge/run.
 6. Verify API failure, timeout, missing evidence, changed head, changed merge SHA, failed job/step, expired artifact, digest mismatch and ambiguous PR association.
 7. Rulesets remain NOT VERIFIED.
