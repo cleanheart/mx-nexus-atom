@@ -32,7 +32,7 @@ class BoundedRecursionV09Tests(unittest.TestCase):
             for instruction in (*block.instructions, block.terminator)
             if instruction.opcode == "CALL"
         }
-        self.assertIn("factorial", call_targets)
+        self.assertIn("$fn0", call_targets)
         self.assertEqual(build.identity.call_edges, ((0, 0), (1, 0)))
 
     def test_runtime_call_depth_limit_blocks_unbounded_recursion(self):
