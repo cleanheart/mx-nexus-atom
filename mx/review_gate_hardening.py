@@ -319,6 +319,8 @@ def validate_workflow_security(workflow: dict) -> list[str]:
     text = json.dumps(workflow, sort_keys=True)
     if "pull_request_target" in text:
         errors.append("unsafe_pull_request_target")
+    if workflow.get("pull_request") is True and "secrets." in text:
+        errors.append("fork_pr_secret_reference")
     permissions = workflow.get("permissions", {})
     if not isinstance(permissions, dict) or any(
         value not in {"read", "none"} for value in permissions.values()

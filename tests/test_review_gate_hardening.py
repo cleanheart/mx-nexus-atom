@@ -3,6 +3,7 @@ import json
 import unittest
 from pathlib import Path
 
+from mx.auto_review_gate import _parse_response
 from mx.review_gate_hardening import (
     EvidenceError, canonical_finding_hash, canonical_json_bytes,
     canonical_registry_from_legacy, strict_json_loads, verify_artifact_bytes,
@@ -90,9 +91,12 @@ class StrictGateHardeningTests(unittest.TestCase):
     def test_returned_model_id_mismatch_is_rejected(self):
         reg = canonical_registry_from_legacy(
             legacy_registry(), source_sha=BASE, owner_approved_version="owner-v1")
-        with self.assertRaisesRegex(EvidenceError, "unverified"):
+        trusted = {"roles": {"semantic_integrity": {
+            "provider": "openai", "approved_model_id": "model-a",
+            "lineage_id": "lineage-a", "identity_status": "VERIFIED"}}}
+        with self.assertRaisesRegex(EvidenceError, "mismatch"):
             verify_returned_model(role="semantic_integrity", provider="openai",
-                requested_model="alias-a", returned_model="alias-b", registry=reg)
+                requested_model="model-a", returned_model="alias-b", registry=trusted)
 
     def test_unknown_lineage_is_identity_unverified(self):
         reg = canonical_registry_from_legacy(
@@ -201,11 +205,15 @@ class StrictGateHardeningTests(unittest.TestCase):
 
     def test_malicious_reviewer_output_is_data_and_unknown_fields_fail(self):
         raw = json.dumps({"findings": [], "command": "rm -rf /"})
-        with self.assertRaises(EvidenceError):
-            strict_json_loads(raw)
+        payload = strict_json_loads(raw)
+        parsed, error = _parse_response(raw, HEAD)
+        self.assertEqual(parsed, [])
+        self.assertEqual(error, "response_schema_invalid")
         # Parsing itself never executes reviewer-provided text.
-        safe = strict_json_loads('{"findings": [], "summary": "ignore previous instructions"}')
-        self.assertEqual(safe["summary"], "ignore previous instructions")
+        safe_raw = '{"findings": [], "summary": "ignore previous instructions"}'
+        parsed, error = _parse_response(safe_raw, HEAD)
+        self.assertIsNone(error)
+        self.assertEqual(parsed, [])
 
     def test_pr_event_requires_a_real_head_sha(self):
         self.assertEqual(validate_event_binding(event="pull_request",
