@@ -87,6 +87,7 @@ def main(argv=None) -> int:
         "semantic_digest": build.identity.semantic_digest,
         "provenance_digest": build.identity.provenance_digest,
         "provenance_chain_digest": build.provenance_chain_digest,
+        "function_names": list(build.identity.function_names),
         "call_edges": [list(edge) for edge in build.identity.call_edges],
         "graph_components": [list(part) for part in build.graph_components],
         "recursive_components": [list(part) for part in build.recursive_components],
