@@ -3,7 +3,7 @@
 ## Execution status
 **NOT RUN.** The test cases below describe authored deterministic fake tests and required adversarial cases. No test count is reported as passed. No CI run, job, step or artifact was produced during this session.
 
-## Authored fake tests (11 methods)
+## Authored fake tests (13 methods)
 | Test | Expected outcome | Execution |
 |---|---|---|
 | Exact PR/head/base/merge/run binding | Accept only exact association | NOT RUN |
@@ -16,6 +16,8 @@
 | Artifact digest mismatch | BLOCKED | NOT RUN |
 | Missing artifact | BLOCKED | NOT RUN |
 | Head SHA equals merge SHA | BLOCKED | NOT RUN |
+| Failed workflow run conclusion | BLOCKED | NOT RUN |
+| Event manifest PR/head/base/synthetic-merge binding | Accept only exact manifest binding | NOT RUN |
 
 ## Real CI evidence from separate workflow-only PR #38
 - Run: `48925268872`; Job: `150474120699`; Event: `pull_request`; tested PR head: `71f9c6820cdcb811bf7821f4168a225441b29a1a`.
