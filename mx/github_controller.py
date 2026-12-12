@@ -143,23 +143,29 @@ class UrllibTransport:
                 "User-Agent": "MX-ATOM-Live-GitHub-Controller/1.0",
             }, method="GET")
         try:
-            response = self.opener.open(req, timeout=self.timeout)
-            with response:
-                final_url = response.geturl()
-                if urllib.parse.urlparse(final_url).hostname == "api.github.com":
+            try:
+                response = self.opener.open(req, timeout=self.timeout)
+                with response:
                     data = response.read(max_bytes + 1)
-                else:
-                    host = urllib.parse.urlparse(final_url).hostname or ""
-                    if not (host.endswith(".blob.core.windows.net") or
-                            host.endswith(".githubusercontent.com") or
-                            host == "github.com"):
-                        raise ControllerError("artifact_redirect_host_not_allowed")
-                    clean_req = urllib.request.Request(final_url, headers={
-                        "User-Agent": "MX-ATOM-Live-GitHub-Controller/1.0"
-                    }, method="GET")
-                    clean_response = self.opener.open(clean_req, timeout=self.timeout)
-                    with clean_response:
-                        data = clean_response.read(max_bytes + 1)
+            except urllib.error.HTTPError as redirect:
+                if redirect.code not in (301, 302, 303, 307, 308):
+                    raise ControllerError("artifact_download_http_" + str(redirect.code)) from None
+                location = redirect.headers.get("Location")
+                if not location:
+                    raise ControllerError("artifact_redirect_location_missing") from None
+                target = urllib.parse.urlparse(location)
+                host = target.hostname or ""
+                if target.scheme != "https" or not (
+                    host.endswith(".blob.core.windows.net") or
+                    host.endswith(".githubusercontent.com") or host == "github.com"
+                ):
+                    raise ControllerError("artifact_redirect_host_not_allowed") from None
+                clean_req = urllib.request.Request(location, headers={
+                    "User-Agent": "MX-ATOM-Live-GitHub-Controller/1.0"
+                }, method="GET")
+                clean_response = self.opener.open(clean_req, timeout=self.timeout)
+                with clean_response:
+                    data = clean_response.read(max_bytes + 1)
             if len(data) > max_bytes:
                 raise ControllerError("artifact_size_limit")
             return data
