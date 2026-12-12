@@ -5,7 +5,7 @@
 
 ## Files committed
 - `mx/github_controller.py`: read-only REST adapter; PR/commit/run/job/step/artifact reads; PR head/base/event association; synthetic-merge SHA is treated as separate event-manifest evidence; artifact digest verification; bounded requests; fail-closed errors.
-- `tests/test_github_controller_fake.py`: 11 deterministic fake-transport test cases covering exact binding, wrong event/head, ambiguous PR association, job steps, artifact digest, missing artifact and head/merge distinction.
+- `tests/test_github_controller_fake.py`: 13 deterministic fake-transport test cases covering exact binding, wrong event/head, ambiguous PR association, job steps, artifact digest, missing artifact and head/merge distinction.
 - `tests/test_github_controller_live.py`: opt-in read-only API connectivity probe, skipped unless `MX_GITHUB_LIVE_TEST=1`.
 - `M2-LIVE-CONTROLLER-ARCHITECTURE.md`: trust boundary and verification design.
 
