@@ -45,3 +45,29 @@ Base: `e57f74a5c3bdfc3cefd33c3400000012c85ab220`
 Run `48925268872`, Job `150474120699`, Event `pull_request`, prior PR #38 head `71f9c6820cdcb811bf7821f4168a225441b29a1a`. Job success; focused fake target discovered 0 tests; live target discovered 0 tests; full repository suite ran 260/260 successfully. Artifact ID `16595707017`; GitHub digest and downloaded ZIP SHA-256 both `135f03b981a62cfc368e1127859225d48a5c589bd24a9c21ca61425b836c94cf`. This is workflow-only evidence, not controller integration evidence.
 
 No M2 source fake tests have been executed. No real controller API verification has been executed. No controller artifact has been verified. No workflow has been merged. No Main, Contract, original Mission branch or PR #36 changes. No force push, release, deployment, secret read or reviewer orchestration.
+
+
+## Repair-001 — runtime, tests and live verifier
+
+| Commit SHA | Change |
+|---|---|
+| `e05637e847d1c87afea18f0f308ec690e404bb1d` | Fix undefined `merge` runtime variable; preserve `expected_merge_sha` |
+| `ce9ea441388b2fb0ba0c6d44198d1316f5b5e302` | Add expected merge, missing SHA, wrong base, missing/wrong association and stale-run regression tests |
+| `feb0c6861e2ec177addacba5799d39e43b6fd905` | Verify exact PR base commit object |
+| `21a2e642f60f874250d5870a3eaaac10a793a4fb` | Add base commit fixture |
+| `166f0b64acbb8e7b75c517c05cdd3172f36d875a` | Expand opt-in live test to PR/run/job/step/artifact/digest/manifest verification |
+| `70eafcd0e3432bca23d9e956328e6e66b8d14e43` | Add missing job, failed step, expired artifact, manifest tamper, token, 403/404, timeout and redirect tests |
+
+Fake test inventory: **27 methods authored; 0 executed**.
+
+## Repair-001 — Workflow-only PR #38
+
+Latest workflow-only PR head: `ccb7ce2644d783902db3cdc6dcb1c516b332e7f4` (Open / Draft / Unmerged). It includes the workflow's own path in `pull_request.paths`, static YAML/permission/action-pin validation, explicit `NOT_PRESENT` status when controller source/tests are absent, conditional Fake Tests when present, nonzero test-discovery guard, read-only permissions (`contents: read`, `pull-requests: read`, `actions: read`), and opt-in Live API inputs. No secret references or `pull_request_target` trigger.
+
+### CI evidence
+- Successful workflow-only static validation at earlier head `6d648a36bcdb3957b20f4c19accf31a3cdb0d18c`: Run `48926173807`, Job `150477094130`; static validation PASS; controller tests `NOT_PRESENT`; Fake/Live/full-suite steps skipped. This is not controller-code test evidence.
+- Run `48926230310`, exact head `501fe487b3f4d87219e5bac6c2eb9816b18c86f3`, Job `150477279252`: FAIL at static validation due to self-match in forbidden-trigger scanner. Artifact `16596201385`; GitHub digest and downloaded ZIP SHA-256 both `830edd6a2621b2bc88f43a57f6d72267b65a92e945927b7f140d0f8788343817`.
+- Run `48926290923`, exact head `019d0007a282bc0154ad86b64745deb1963c21ef`, Job `150477486947`: FAIL at the same scanner self-match because diagnostic text retained the searched token. Artifact `16595502501`; GitHub digest and downloaded ZIP SHA-256 both `1e93e3d2b7b39bf408f5b017d796cf038a20d92717e888e699a09c9fe70fdb4a`.
+- Scanner diagnostic corrected in workflow commit `ccb7ce2644d783902db3cdc6dcb1c516b332e7f4`. At report time, a run for this latest head was not yet returned by GitHub Actions API.
+
+No Fake Test or Live API Test has passed. PR #38 remains unmerged. Main, Contract and PR #36 remain unchanged.
