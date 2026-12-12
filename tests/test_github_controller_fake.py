@@ -55,6 +55,11 @@ class ControllerFakeTests(unittest.TestCase):
         self.assertEqual(result.expected_merge_sha,M)
         self.assertNotEqual(result.pr_head_sha,result.expected_merge_sha)
 
+    def test_wrong_synthetic_merge_sha_blocks(self):
+        with self.assertRaises(EvidenceBlocked):
+            self.controller().verify_pr_run(pr_number=7,run_id=90,
+             expected_head_sha=H,expected_base_sha=B,expected_merge_sha="4"*40)
+
     def test_missing_expected_sha_blocks(self):
         with self.assertRaises(EvidenceBlocked):
             self.controller().verify_pr_run(pr_number=7,run_id=90,
