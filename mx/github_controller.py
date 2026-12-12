@@ -175,6 +175,21 @@ class UrllibTransport:
             raise ControllerError("artifact_download_failure_or_timeout") from None
 
 
+def _require_mapping(value: Any, error: str) -> dict:
+    if not isinstance(value, dict):
+        raise EvidenceBlocked(error)
+    return value
+
+
+def _unique_json_object(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("duplicate_json_key")
+        result[key] = value
+    return result
+
+
 class GitHubController:
     """Read-only GitHub REST controller. Inject transport for offline tests."""
 
@@ -191,14 +206,21 @@ class GitHubController:
     def get_pr(self, number: int) -> dict:
         if type(number) is not int or number < 1:
             raise ValueError("pr_number_invalid")
-        data = self.transport.json(f"/repos/{self.repository}/pulls/{number}")
-        if data.get("number") != number or data.get("base", {}).get("repo", {}).get("full_name") != self.repository:
+        data = _require_mapping(self.transport.json(f"/repos/{self.repository}/pulls/{number}"),
+                                "pr_response_not_object")
+        base = _require_mapping(data.get("base"), "pr_base_schema_invalid")
+        head = _require_mapping(data.get("head"), "pr_head_schema_invalid")
+        base_repo = _require_mapping(base.get("repo"), "pr_base_repository_schema_invalid")
+        if data.get("number") != number or base_repo.get("full_name") != self.repository:
             raise EvidenceBlocked("pr_repository_or_number_mismatch")
+        if not isinstance(head.get("sha"), str) or not isinstance(base.get("sha"), str):
+            raise EvidenceBlocked("pr_head_or_base_sha_missing")
         return data
 
     def get_commit(self, sha: str) -> dict:
         self._require_sha(sha, "commit_sha_invalid")
-        data = self.transport.json(f"/repos/{self.repository}/commits/{sha}")
+        data = _require_mapping(self.transport.json(f"/repos/{self.repository}/commits/{sha}"),
+                                "commit_response_not_object")
         if data.get("sha") != sha:
             raise EvidenceBlocked("commit_sha_mismatch")
         return data
@@ -206,13 +228,16 @@ class GitHubController:
     def get_run(self, run_id: int) -> dict:
         if type(run_id) is not int or run_id < 1:
             raise ValueError("run_id_invalid")
-        data = self.transport.json(f"/repos/{self.repository}/actions/runs/{run_id}")
-        if data.get("id") != run_id or data.get("repository", {}).get("full_name") != self.repository:
+        data = _require_mapping(self.transport.json(f"/repos/{self.repository}/actions/runs/{run_id}"),
+                                "run_response_not_object")
+        repository = _require_mapping(data.get("repository"), "run_repository_schema_invalid")
+        if data.get("id") != run_id or repository.get("full_name") != self.repository:
             raise EvidenceBlocked("run_repository_or_id_mismatch")
         return data
 
     def get_jobs(self, run_id: int) -> list[dict]:
-        data = self.transport.json(f"/repos/{self.repository}/actions/runs/{run_id}/jobs?per_page=100")
+        data = _require_mapping(self.transport.json(f"/repos/{self.repository}/actions/runs/{run_id}/jobs?per_page=100"),
+                                "jobs_response_not_object")
         jobs = data.get("jobs")
         if not isinstance(jobs, list):
             raise EvidenceBlocked("jobs_missing")
@@ -221,7 +246,8 @@ class GitHubController:
         return jobs
 
     def get_artifacts(self, run_id: int) -> list[dict]:
-        data = self.transport.json(f"/repos/{self.repository}/actions/runs/{run_id}/artifacts?per_page=100")
+        data = _require_mapping(self.transport.json(f"/repos/{self.repository}/actions/runs/{run_id}/artifacts?per_page=100"),
+                                "artifacts_response_not_object")
         rows = data.get("artifacts")
         if not isinstance(rows, list):
             raise EvidenceBlocked("artifacts_missing")
@@ -289,12 +315,17 @@ class GitHubController:
             raise EvidenceBlocked("run_has_no_jobs")
         successful = []
         for job in jobs:
+            if not isinstance(job, dict):
+                raise EvidenceBlocked("job_schema_invalid")
             if job.get("run_id") != run_id:
                 raise EvidenceBlocked("job_run_binding_mismatch")
             steps = job.get("steps")
             if not isinstance(steps, list) or not steps:
                 raise EvidenceBlocked("job_steps_missing")
-            by_name = {s.get("name"): s for s in steps if isinstance(s, dict)}
+            if any(not isinstance(s, dict) or not isinstance(s.get("name"), str) or not s.get("name")
+                   for s in steps):
+                raise EvidenceBlocked("job_step_schema_invalid")
+            by_name = {s.get("name"): s for s in steps}
             if len(by_name) != len(steps):
                 raise EvidenceBlocked("job_step_schema_or_name_ambiguous")
             if required_steps and not required_steps.issubset(by_name):
@@ -329,7 +360,10 @@ class GitHubController:
             self._require_sha(expected_manifest_sha, "expected_manifest_sha_invalid")
         if expected_event_binding is not None and expected_manifest_sha is None:
             raise EvidenceBlocked("manifest_sha_required_for_event_binding")
-        matches = [a for a in self.get_artifacts(run_id) if a.get("id") == artifact_id]
+        if type(artifact_id) is not int or artifact_id < 1:
+            raise EvidenceBlocked("artifact_id_invalid")
+        matches = [a for a in self.get_artifacts(run_id)
+                   if isinstance(a, dict) and a.get("id") == artifact_id]
         if len(matches) != 1:
             raise EvidenceBlocked("artifact_missing_or_ambiguous")
         artifact = matches[0]
@@ -337,7 +371,9 @@ class GitHubController:
             raise EvidenceBlocked("artifact_expired_or_expiry_unknown")
         if expected_name is not None and artifact.get("name") != expected_name:
             raise EvidenceBlocked("artifact_name_mismatch")
-        if artifact.get("workflow_run", {}).get("id") != run_id:
+        workflow_run = _require_mapping(artifact.get("workflow_run"),
+                                        "artifact_workflow_run_schema_invalid")
+        if workflow_run.get("id") != run_id:
             raise EvidenceBlocked("artifact_run_binding_mismatch")
         digest = artifact.get("digest")
         if digest != "sha256:" + expected_sha256:
@@ -352,10 +388,13 @@ class GitHubController:
                     candidates = [n for n in zf.namelist() if n.endswith("evidence-manifest.json")]
                     if len(candidates) != 1:
                         raise EvidenceBlocked("artifact_manifest_missing_or_ambiguous")
-                    manifest = json.loads(zf.read(candidates[0]).decode("utf-8"))
+                    manifest = json.loads(
+                        zf.read(candidates[0]).decode("utf-8"),
+                        object_pairs_hook=_unique_json_object,
+                    )
                     if not isinstance(manifest, dict) or manifest.get("schema_version") != "MX-ATOM-CONTROLLER-CI-EVIDENCE-1":
                         raise EvidenceBlocked("artifact_manifest_schema_invalid")
-            except (zipfile.BadZipFile, UnicodeDecodeError, json.JSONDecodeError):
+            except (zipfile.BadZipFile, UnicodeDecodeError, json.JSONDecodeError, ValueError):
                 raise EvidenceBlocked("artifact_manifest_invalid") from None
             if manifest.get("tested_implementation_sha") != expected_manifest_sha:
                 raise EvidenceBlocked("artifact_tested_sha_mismatch")
