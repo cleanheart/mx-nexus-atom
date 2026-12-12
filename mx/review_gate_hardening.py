@@ -207,10 +207,13 @@ def validate_finding_set(findings: list[dict], verifications: list[dict],
         if digest in hashes:
             errors.append("duplicate_finding_content")
         hashes.add(digest)
-        previous = severity_by_hash.get(digest)
+        semantic_payload = {key: finding.get(key) for key in FINDING_CONTENT_FIELDS
+                            if key != "severity"}
+        semantic_hash = sha256_bytes(canonical_json_bytes(semantic_payload))
+        previous = severity_by_hash.get(semantic_hash)
         if previous is not None and previous != finding.get("severity"):
             errors.append("finding_severity_disagreement")
-        severity_by_hash[digest] = finding.get("severity")
+        severity_by_hash[semantic_hash] = finding.get("severity")
         key = (fid, digest, reviewer_identity, reviewed_sha)
         if key not in valid_verifications:
             errors.append("finding_verification_forged_or_unbound")

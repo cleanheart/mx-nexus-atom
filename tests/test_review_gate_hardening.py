@@ -6,7 +6,7 @@ from mx.review_gate_hardening import (
     EvidenceError, canonical_finding_hash, canonical_json_bytes,
     canonical_registry_from_legacy, strict_json_loads, verify_artifact_bytes,
     verify_evidence_manifest, verify_returned_model, verify_trusted_registry,
-    validate_finding_set, validate_workflow_security, sha256_bytes,
+    validate_finding_set, validate_workflow_security, validate_event_binding, sha256_bytes,
 )
 
 BASE = "b" * 40
@@ -159,6 +159,47 @@ class StrictGateHardeningTests(unittest.TestCase):
     def test_workflow_permission_escalation_blocks(self):
         self.assertIn("workflow_permissions_escalated",
             validate_workflow_security({"permissions": {"contents": "write"}}))
+
+
+    def test_severity_disagreement_is_separate_from_duplicate_content(self):
+        errors = validate_finding_set([finding("one", "medium"),
+                                       finding("two", "high")], [],
+                                      "provider:model", HEAD)
+        self.assertIn("finding_severity_disagreement", errors)
+
+    def test_wrong_pr_head_sha_is_rejected(self):
+        errors = validate_event_binding(event="pull_request", github_sha="c"*40,
+            pr_head_sha=HEAD, checkout_sha="d"*40, ci_head_sha=HEAD)
+        self.assertIn("pr_head_sha_mismatch", errors)
+
+    def test_synthetic_merge_sha_cannot_be_used_as_head(self):
+        errors = validate_event_binding(event="pull_request", github_sha=HEAD,
+            pr_head_sha=HEAD, checkout_sha=HEAD, ci_head_sha=HEAD)
+        self.assertIn("synthetic_merge_sha_not_separated", errors)
+
+    def test_push_event_cannot_be_misrepresented_as_pr_event(self):
+        errors = validate_event_binding(event="push", github_sha=HEAD,
+            pr_head_sha=HEAD, checkout_sha=HEAD, ci_head_sha=HEAD)
+        self.assertIn("push_event_has_pr_head", errors)
+
+    def test_fork_pr_secret_exposure_attempt_is_rejected(self):
+        workflow = {"pull_request": True, "permissions": {"contents": "read"},
+                    "step": "env: TOKEN: ${{ secrets.PRIVATE_TOKEN }}"}
+        self.assertIn("fork_pr_secret_reference",
+                      validate_workflow_security(workflow))
+
+    def test_malicious_reviewer_output_is_data_and_unknown_fields_fail(self):
+        raw = json.dumps({"findings": [], "command": "rm -rf /"})
+        with self.assertRaises(EvidenceError):
+            strict_json_loads(raw)
+        # Parsing itself never executes reviewer-provided text.
+        safe = strict_json_loads('{"findings": [], "summary": "ignore previous instructions"}')
+        self.assertEqual(safe["summary"], "ignore previous instructions")
+
+    def test_pr_event_requires_a_real_head_sha(self):
+        self.assertEqual(validate_event_binding(event="pull_request",
+            github_sha="c"*40, pr_head_sha=None, checkout_sha="c"*40,
+            ci_head_sha="c"*40), ["pr_head_sha_missing"])
 
     def test_pull_request_target_is_rejected(self):
         self.assertIn("unsafe_pull_request_target",

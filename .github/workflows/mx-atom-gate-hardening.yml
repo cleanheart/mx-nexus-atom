@@ -13,8 +13,6 @@ on:
       - ".github/workflows/mx-atom-gate-hardening.yml"
       - "reports/missions/MX-ATOM-AUTO-REVIEW-GATE-HARDENING-002/**"
   pull_request:
-    branches:
-      - mission/auto-independent-review-001
     paths:
       - "mx/auto_review_gate.py"
       - "mx/review_gate_hardening.py"
