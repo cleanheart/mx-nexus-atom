@@ -35,11 +35,11 @@ def finding(fid="R-1", severity="medium", actual="observed"):
     }
 
 class FakeController:
-    def __init__(self, raw=b"artifact", expired=False):
-        self.raw, self.expired = raw, expired
+    def __init__(self, raw=b"artifact", expired=False, digest_override=None):
+        self.raw, self.expired, self.digest_override = raw, expired, digest_override
     def get_artifact_metadata(self, artifact_id):
         return {"id": artifact_id, "expired": self.expired,
-                "digest": "sha256:" + sha256_bytes(self.raw)}
+                "digest": "sha256:" + (self.digest_override or sha256_bytes(self.raw))}
     def download_artifact_bytes(self, artifact_id):
         return self.raw
 
@@ -159,7 +159,7 @@ class StrictGateHardeningTests(unittest.TestCase):
         self.assertEqual(verify_artifact_bytes(5, sha256_bytes(raw),
             FakeController(raw)), [])
         self.assertEqual(verify_artifact_bytes(5, "0"*64,
-            FakeController(raw)), ["artifact_download_hash_mismatch"])
+            FakeController(raw, digest_override="0"*64)), ["artifact_download_hash_mismatch"])
 
     def test_expired_artifact_blocks(self):
         self.assertEqual(verify_artifact_bytes(5, "0"*64,
