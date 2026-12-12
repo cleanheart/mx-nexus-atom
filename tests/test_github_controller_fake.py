@@ -424,10 +424,7 @@ class ControllerFakeTests(unittest.TestCase):
                 expected_sha256=digest,expected_manifest_sha=H)
 
     def test_controller_evidence_pass_does_not_imply_test_execution_pass(self):
-        raw=b"verified artifact"
-        digest=hashlib.sha256(raw).hexdigest()
-        self.transport.artifact=raw
-        self.transport.mapping["/repos/cleanheart/mx-nexus-atom/actions/runs/90/artifacts?per_page=100"]["artifacts"][0]["digest"]="sha256:"+digest
+        digest=self._install_zip_artifact([("runner.log","verified")])
         pr_run=self.controller().verify_pr_run(pr_number=7,run_id=90,
             expected_head_sha=H,expected_base_sha=B,expected_merge_sha=M)
         jobs=self.controller().verify_jobs_and_steps(90,{"checkout"})
@@ -438,10 +435,7 @@ class ControllerFakeTests(unittest.TestCase):
         self.assertEqual(manifest["test_execution_verdict"],"NOT_VERIFIED")
 
     def test_test_execution_pass_requires_exact_sha_and_zero_skips(self):
-        raw=b"verified artifact"
-        digest=hashlib.sha256(raw).hexdigest()
-        self.transport.artifact=raw
-        self.transport.mapping["/repos/cleanheart/mx-nexus-atom/actions/runs/90/artifacts?per_page=100"]["artifacts"][0]["digest"]="sha256:"+digest
+        digest=self._install_zip_artifact([("runner.log","verified")])
         pr_run=self.controller().verify_pr_run(pr_number=7,run_id=90,
             expected_head_sha=H,expected_base_sha=B,expected_merge_sha=M)
         jobs=self.controller().verify_jobs_and_steps(90,{"checkout"})
