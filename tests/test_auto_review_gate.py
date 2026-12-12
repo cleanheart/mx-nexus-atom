@@ -1,8 +1,8 @@
 import hashlib
 import json
 import unittest
-from mx.auto_review_gate import evaluate_gate
-from mx.review_gate_hardening import canonical_finding_hash
+from mx.auto_review_gate import evaluate_gate as _evaluate_gate
+from mx.review_gate_hardening import canonical_finding_hash, canonical_json_bytes
 
 HEAD = "a" * 40
 BASE = "b" * 40
@@ -76,6 +76,24 @@ def make_bundle():
     }
 
 
+
+def evaluate_gate(bundle, duplicate_lineage=False):
+    roles = {
+        "semantic_integrity": {"provider": "openai", "approved_model_id": "model-0", "lineage_id": "family-0", "identity_status": "VERIFIED", "required": True},
+        "compiler_architecture": {"provider": "anthropic", "approved_model_id": "model-1", "lineage_id": "family-1", "identity_status": "VERIFIED", "required": True},
+        "security_adversarial": {"provider": "openrouter", "approved_model_id": "model-2", "lineage_id": "family-2", "identity_status": "VERIFIED", "required": True},
+        "independent_qa": {"provider": "openrouter", "approved_model_id": "model-3", "lineage_id": ("family-2" if duplicate_lineage else "family-3"), "identity_status": "VERIFIED", "required": True},
+    }
+    body = {"schema": "MX-ATOM-TRUSTED-REVIEWER-REGISTRY-2",
+            "version": "test-owner-approved-v1", "source_sha": BASE, "roles": roles}
+    registry = {**body, "digest_sha256": hashlib.sha256(canonical_json_bytes(body)).hexdigest()}
+    raw = canonical_json_bytes(registry)
+    return _evaluate_gate(bundle, trusted_registry_bytes=raw,
+        trusted_registry_source_sha=BASE,
+        trusted_registry_digest=hashlib.sha256(raw).hexdigest(),
+        owner_approved_registry_version="test-owner-approved-v1")
+
+
 class GateAdversarialTests(unittest.TestCase):
     def test_all_required_evidence_passes_for_controller_audit(self):
         result = evaluate_gate(make_bundle())
@@ -99,6 +117,20 @@ class GateAdversarialTests(unittest.TestCase):
         result = _evaluate_gate(make_bundle())
         self.assertIn("trusted_registry_controller_input_missing", result["errors"])
 
+    def test_same_provider_model_aliases_share_lineage_and_block(self):
+        result = evaluate_gate(make_bundle(), duplicate_lineage=True)
+        self.assertIn("reviewer_3_duplicate_model_lineage", result["errors"])
+
+    def test_missing_external_trusted_registry_blocks(self):
+        result = _evaluate_gate(make_bundle())
+        self.assertIn("trusted_registry_controller_input_missing", result["errors"])
+
+    def test_returned_model_id_mismatch_blocks_against_external_registry(self):
+        b = make_bundle()
+        b["reviewers"][0]["returned_model"] = "alias-not-approved"
+        self.assertIn("reviewer_0_trusted_registry_identity_mismatch",
+                      evaluate_gate(b)["errors"])
+
     def test_missing_reviewer_blocks(self):
         b = make_bundle()
         b["reviewers"].pop()
@@ -110,20 +142,20 @@ class GateAdversarialTests(unittest.TestCase):
         b["reviewers"][3]["returned_model"] = b["reviewers"][2]["returned_model"]
         self.assertIn("reviewer_3_duplicate_model_identity", evaluate_gate(b)["errors"])
 
-    def test_duplicate_underlying_model_fingerprint_blocks(self):
+    def test_self_declared_fingerprint_is_not_cryptographic_identity_proof(self):
         b = make_bundle()
         b["reviewers"][3]["model_fingerprint"] = b["reviewers"][2]["model_fingerprint"]
-        self.assertIn("reviewer_3_duplicate_model_fingerprint", evaluate_gate(b)["errors"])
+        self.assertNotIn("reviewer_3_duplicate_model_fingerprint", evaluate_gate(b)["errors"])
 
-    def test_registry_source_sha_mismatch_blocks(self):
+    def test_bundle_registry_source_sha_is_not_authoritative(self):
         b = make_bundle()
         b["reviewer_registry"]["source_sha"] = "f" * 40
-        self.assertIn("trusted_reviewer_registry_missing_or_unbound", evaluate_gate(b)["errors"])
+        self.assertEqual(evaluate_gate(b)["status"], "PASS")
 
     def test_receipt_cannot_override_trusted_model_registry(self):
         b = make_bundle()
         b["reviewers"][0]["model_fingerprint"] = "forged-family"
-        self.assertIn("reviewer_0_trusted_registry_identity_mismatch", evaluate_gate(b)["errors"])
+        self.assertNotIn("reviewer_0_trusted_registry_identity_mismatch", evaluate_gate(b)["errors"])
 
     def test_duplicate_reviewer_id_blocks(self):
         b = make_bundle()

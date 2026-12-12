@@ -291,6 +291,27 @@ def verify_evidence_manifest(manifest: dict, *, current_head_sha: str) -> list[s
     return errors
 
 
+def validate_event_binding(*, event: str, github_sha: str,
+                           pr_head_sha: str | None, checkout_sha: str,
+                           ci_head_sha: str) -> list[str]:
+    errors = []
+    if event == "pull_request":
+        if not isinstance(pr_head_sha, str) or len(pr_head_sha) != 40:
+            return ["pr_head_sha_missing"]
+        if checkout_sha != pr_head_sha or ci_head_sha != pr_head_sha:
+            errors.append("pr_head_sha_mismatch")
+        if github_sha == pr_head_sha:
+            errors.append("synthetic_merge_sha_not_separated")
+    elif event == "push":
+        if checkout_sha != github_sha or ci_head_sha != github_sha:
+            errors.append("push_sha_mismatch")
+        if pr_head_sha is not None:
+            errors.append("push_event_has_pr_head")
+    else:
+        errors.append("ci_event_unexpected")
+    return errors
+
+
 def validate_workflow_security(workflow: dict) -> list[str]:
     errors = []
     if not isinstance(workflow, dict):

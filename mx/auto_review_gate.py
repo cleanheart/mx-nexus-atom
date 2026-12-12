@@ -157,7 +157,8 @@ def evaluate_gate(bundle: dict, *, trusted_registry_bytes: bytes | None = None,
     receipts = bundle.get("reviewers")
     accepted: list[dict] = []
     identities: set[str] = set()
-    model_fingerprints: set[str] = set()\n    model_lineages: set[str] = set()
+    model_fingerprints: set[str] = set()
+    model_lineages: set[str] = set()
     reviewer_ids: set[str] = set()
     roles: set[str] = set()
     all_findings: list[tuple[str, dict]] = []
