@@ -3,7 +3,7 @@
 ## Execution status
 **NOT RUN.** The test cases below describe authored deterministic fake tests and required adversarial cases. No test count is reported as passed. No CI run, job, step or artifact was produced during this session.
 
-## Authored fake tests (13 methods)
+## Authored fake tests (27 methods)
 | Test | Expected outcome | Execution |
 |---|---|---|
 | Exact PR/head/base/merge/run binding | Accept only exact association | NOT RUN |
@@ -18,6 +18,25 @@
 | Head SHA equals merge SHA | BLOCKED | NOT RUN |
 | Failed workflow run conclusion | BLOCKED | NOT RUN |
 | Event manifest PR/head/base/synthetic-merge binding | Accept only exact manifest binding | NOT RUN |
+| Expected synthetic merge SHA is preserved (regression) | Exact argument retained in evidence | NOT RUN |
+| Missing/undefined SHA | BLOCKED | NOT RUN |
+| Wrong base SHA | BLOCKED | NOT RUN |
+| Missing PR association | BLOCKED | NOT RUN |
+| Wrong PR association number | BLOCKED | NOT RUN |
+| Stale run head | BLOCKED | NOT RUN |
+| Missing job | BLOCKED | NOT RUN |
+| Failed step | BLOCKED | NOT RUN |
+| Expired artifact | BLOCKED | NOT RUN |
+| Manifest tampering | BLOCKED | NOT RUN |
+| Missing token | BLOCKED | NOT RUN |
+| API 403/404 | Sanitized BLOCKED | NOT RUN |
+| API timeout | Sanitized BLOCKED | NOT RUN |
+| Artifact redirect host violation | BLOCKED without credential forwarding | NOT RUN |
+
+## Repair-001 exact-head CI evidence
+- Run `48926230310`, PR #38 Event `pull_request`, run head `501fe487b3f4d87219e5bac6c2eb9816b18c86f3`, Job `150477279252`.
+- Result: **FAIL** at workflow static validation; the static check matched the literal forbidden-trigger name in its own source. Fake and Live tests were skipped because source/tests are `NOT_PRESENT` in the workflow-only PR.
+- Correction committed to Workflow PR head `019d0007a282bc0154ad86b64745deb1963c21ef`. A new run for that exact head is not yet visible.
 
 ## Real CI evidence from separate workflow-only PR #38
 - Run: `48925268872`; Job: `150474120699`; Event: `pull_request`; tested PR head: `71f9c6820cdcb811bf7821f4168a225441b29a1a`.
@@ -50,4 +69,4 @@ The adapter was amended to disable automatic redirects on authenticated requests
 This is a source-level correction only. It has not been executed or proven by an adversarial transport test.
 
 ## Verdict
-**ADVERSARIAL TESTS: NOT VERIFIED.** The workflow-only run did not contain the M2 tests; zero targeted tests were discovered. Full-suite 260/260 PASS is unrelated to M2 adapter tests. This report must not be interpreted as a PASS.
+**ADVERSARIAL TESTS: NOT VERIFIED.** 27 fake test methods are authored; none have been executed against the M2 source. The workflow-only run did not contain the M2 tests; zero targeted tests were discovered. Full-suite 260/260 PASS is unrelated to M2 adapter tests. This report must not be interpreted as a PASS.
