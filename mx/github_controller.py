@@ -269,6 +269,7 @@ class GitHubController:
         if association.get("base", {}).get("sha") != expected_base_sha:
             raise EvidenceBlocked("run_pr_base_sha_mismatch")
         self.get_commit(expected_head_sha)
+        self.get_commit(expected_base_sha)
         return PRRunEvidence(
             repository=self.repository, pr_number=pr_number, pr_state=pr["state"],
             pr_head_sha=head, pr_base_sha=base, expected_merge_sha=expected_merge_sha,
