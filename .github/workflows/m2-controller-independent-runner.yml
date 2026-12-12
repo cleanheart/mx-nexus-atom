@@ -1,0 +1,107 @@
+name: M2 Controller Independent Test Runner
+
+on:
+  push:
+    branches:
+      - mission/controller-integration-003-m1-m2
+
+permissions:
+  contents: read
+
+concurrency:
+  group: m2-controller-runner-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  controller-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout exact pushed commit
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Verify checkout and source hashes
+        id: identity
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "${GITHUB_SHA}"
+          sha256sum mx/github_controller.py tests/test_github_controller_fake.py tests/test_github_controller_live.py | tee source-hashes.txt
+          python --version
+          echo "CHECKED_OUT_SHA=$(git rev-parse HEAD)" | tee identity.txt
+          echo "EVENT=${GITHUB_EVENT_NAME}" | tee -a identity.txt
+          echo "RUN_ID=${GITHUB_RUN_ID}" | tee -a identity.txt
+
+      - name: Execute focused Fake Tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p output
+          set +e
+          python -m unittest discover -s tests -p 'test_github_controller_fake.py' -v 2>&1 | tee output/fake-tests.log
+          code=${PIPESTATUS[0]}
+          set -e
+          test "$code" -eq 0
+          grep -Eq '^Ran [1-9][0-9]* tests?' output/fake-tests.log
+
+      - name: Execute Controller Live Test discovery (must remain opt-in)
+        shell: bash
+        run: |
+          set -euo pipefail
+          set +e
+          python -m unittest discover -s tests -p 'test_github_controller_live.py' -v 2>&1 | tee output/live-tests.log
+          code=${PIPESTATUS[0]}
+          set -e
+          test "$code" -eq 0
+          grep -Eq '^Ran [1-9][0-9]* tests?' output/live-tests.log
+          grep -Eq '^OK \(skipped=[1-9][0-9]*\)' output/live-tests.log
+
+      - name: Execute full repository regression suite
+        shell: bash
+        run: |
+          set -euo pipefail
+          set +e
+          python -m unittest discover -s tests -v 2>&1 | tee output/full-suite.log
+          code=${PIPESTATUS[0]}
+          set -e
+          test "$code" -eq 0
+          grep -Eq '^Ran [1-9][0-9]* tests?' output/full-suite.log
+
+      - name: Build runner execution manifest
+        if: always()
+        shell: bash
+        run: |
+          python - <<'PY'
+          import hashlib, json, os, subprocess
+          paths = ["mx/github_controller.py", "tests/test_github_controller_fake.py", "tests/test_github_controller_live.py"]
+          data = {
+            "schema_version": "MX-ATOM-M2-RUNNER-1",
+            "repository": os.environ["GITHUB_REPOSITORY"],
+            "event": os.environ["GITHUB_EVENT_NAME"],
+            "run_id": int(os.environ["GITHUB_RUN_ID"]),
+            "tested_commit_sha": os.environ["GITHUB_SHA"],
+            "checked_out_sha": subprocess.check_output(["git","rev-parse","HEAD"], text=True).strip(),
+            "source_sha256": {p: hashlib.sha256(open(p,"rb").read()).hexdigest() for p in paths},
+            "workflow_ref": os.environ.get("GITHUB_WORKFLOW_REF"),
+            "workflow_sha": os.environ.get("GITHUB_WORKFLOW_SHA"),
+          }
+          with open("output/m2-runner-manifest.json","w") as f:
+            json.dump(data,f,sort_keys=True,indent=2)
+            f.write("\n")
+          PY
+
+      - name: Upload raw logs and manifest
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: m2-controller-runner-${{ github.run_id }}-${{ github.sha }}
+          path: |
+            output/
+            source-hashes.txt
+            identity.txt
+          if-no-files-found: error
+          retention-days: 14
