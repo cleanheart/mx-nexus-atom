@@ -112,23 +112,22 @@ jobs:
         run: |
           set +e
           mkdir -p evidence
-          {
-            echo "EXPECTED_SHA=$EXPECTED_SHA"
-            echo "CHECKOUT_ACTION_OUTCOME=$CHECKOUT_OUTCOME"
-            if git rev-parse HEAD; then
-              ACTUAL_SHA="$(git rev-parse HEAD)"
-              echo "ACTUAL_SHA=$ACTUAL_SHA"
-              if [ "$ACTUAL_SHA" = "$EXPECTED_SHA" ]; then MATCH=true; else MATCH=false; fi
-            else
-              ACTUAL_SHA=""
-              MATCH=false
-              echo "git rev-parse failed; repository may not have been checked out."
-            fi
-            git status --short > evidence/git-status-short.txt 2> evidence/git-status-error.log
-            echo "GIT_STATUS_EXIT=$?"
-            git status --short
-            echo "GIT_STATUS_OUTPUT_EXIT=$?"
-          } 2>&1 | tee evidence/shell-output.log
+          exec > >(tee evidence/shell-output.log) 2>&1
+          echo "EXPECTED_SHA=$EXPECTED_SHA"
+          echo "CHECKOUT_ACTION_OUTCOME=$CHECKOUT_OUTCOME"
+          if git rev-parse HEAD; then
+            ACTUAL_SHA="$(git rev-parse HEAD)"
+            echo "ACTUAL_SHA=$ACTUAL_SHA"
+            if [ "$ACTUAL_SHA" = "$EXPECTED_SHA" ]; then MATCH=true; else MATCH=false; fi
+          else
+            ACTUAL_SHA=""
+            MATCH=false
+            echo "git rev-parse failed; repository may not have been checked out."
+          fi
+          git status --short > evidence/git-status-short.txt 2> evidence/git-status-error.log
+          echo "GIT_STATUS_EXIT=$?"
+          git status --short
+          echo "GIT_STATUS_OUTPUT_EXIT=$?"
           printf '{"expected_sha":"%s","actual_sha":"%s","sha_match":%s,"checkout_action_outcome":"%s","event_sha":"%s","event_name":"%s"}\n' \
             "$EXPECTED_SHA" "$ACTUAL_SHA" "$MATCH" "$CHECKOUT_OUTCOME" "$GITHUB_SHA" "$GITHUB_EVENT_NAME" > evidence/checkout-result.json
           printf 'EXPECTED_SHA=%s\nACTUAL_SHA=%s\nSHA_MATCH=%s\nCHECKOUT_ACTION=%s\n' \
