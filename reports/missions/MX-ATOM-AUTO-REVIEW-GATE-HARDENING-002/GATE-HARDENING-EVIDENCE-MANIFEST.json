@@ -1,0 +1,46 @@
+{
+  "schema_version": "MX-ATOM-GATE-EVIDENCE-MANIFEST-1",
+  "mission_id": "MX-ATOM-AUTO-REVIEW-GATE-HARDENING-002",
+  "repository": "cleanheart/mx-nexus-atom",
+  "starting_sha": "3bb396b6b7b5ab8df007e69c56968754baf9a232",
+  "tested_implementation_sha": "a4a84121dd34773eb73a9b1206183751c0f73e84",
+  "test_run": {
+    "run_id": 48912561194,
+    "event": "push",
+    "head_sha": "a4a84121dd34773eb73a9b1206183751c0f73e84",
+    "job_id": 150431377981,
+    "conclusion": "success",
+    "steps": {
+      "resolve_event_shas": "success",
+      "checkout_exact_head": "success",
+      "assert_exact_checked_out_sha": "success",
+      "focused_hardening_tests": "success",
+      "full_repository_tests": "success",
+      "upload_artifact": "success"
+    }
+  },
+  "test_counts": {
+    "focused_hardening": {"passed": 31, "failed": 0},
+    "existing_gate": {"passed": 31, "failed": 0},
+    "full_repository": {"passed": 322, "failed": 0}
+  },
+  "artifact": {
+    "artifact_id": 16588874820,
+    "name": "mx-atom-gate-hardening-48912561194-a4a84121dd34773eb73a9b1206183751c0f73e84",
+    "expired_at_check": false,
+    "github_digest": "sha256:30be74cd07cf1187cd32c6919810253515d8fc48ba349245faa9a25f478b1b31",
+    "downloaded_bytes_sha256": "30be74cd07cf1187cd32c6919810253515d8fc48ba349245faa9a25f478b1b31",
+    "digest_match": true
+  },
+  "pr_ci": {
+    "status": "NOT_VERIFIED",
+    "run_id": null,
+    "job_id": null,
+    "reason": "Workflow is not present on unchanged default branch; Main modification was outside mission authority."
+  },
+  "report_only_content_commit_sha": null,
+  "report_only_commit_status": "To be recorded in a follow-up manifest-only commit; not a tested implementation SHA.",
+  "live_github_controller_adapter": "NOT_IMPLEMENTED",
+  "live_ai_provider_reviews": "NOT_RUN",
+  "merge_authorization": "NOT_GRANTED"
+}
