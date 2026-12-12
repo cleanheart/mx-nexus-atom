@@ -130,16 +130,22 @@ def analyze_identity_v09(source: str, language: str = "en") -> SemanticIdentityV
 
 def _verify_call_graph_parity(identity: SemanticIdentityV09, core_build) -> None:
     decoded, _debug = decode_mxbc_v2(core_build.mxbc)
-    ordinal = {name: index for index, name in enumerate(identity.function_names)}
+    # The v0.5 backend deliberately alpha-renames source functions to $fnN
+    # before MXBC emission. Bind that canonical order back to source ordinals.
+    expected_backend_names = tuple(f"$fn{index}" for index in range(len(identity.function_names)))
+    decoded_names = tuple(function.name for function in decoded.functions)
+    if decoded_names != expected_backend_names:
+        raise SemanticIdentityError("MXBC function order/name differs from canonical source function order")
+    backend_ordinal = {name: index for index, name in enumerate(decoded_names)}
     emitted = set()
     for caller_index, function in enumerate(decoded.functions):
         for block in function.blocks:
             for instruction in (*block.instructions, block.terminator):
                 if instruction.opcode == "CALL":
                     target, _argc = instruction.operand
-                    if target not in ordinal:
-                        raise SemanticIdentityError(f"MXBC CALL target missing from semantic graph: target={target!r}; functions={identity.function_names!r}")
-                    emitted.add((caller_index, ordinal[target]))
+                    if target not in backend_ordinal:
+                        raise SemanticIdentityError(f"MXBC CALL target is not a declared function: {target!r}")
+                    emitted.add((caller_index, backend_ordinal[target]))
     if tuple(sorted(emitted)) != identity.call_edges:
         raise SemanticIdentityError("semantic call graph differs from emitted MXBC CALL graph")
 
