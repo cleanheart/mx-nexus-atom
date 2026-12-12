@@ -27,3 +27,8 @@
 - No claim of four independent reviewers; M2 does not orchestrate AI reviewers.
 
 **Security verdict: PARTIAL / NOT PRODUCTION-READY** pending redirect, pagination, rate-limit and live API adversarial verification.
+
+
+## Repair-001 Workflow permissions
+
+The exact-head PR #38 Run `48926469262` reported GITHUB_TOKEN permissions limited to Actions: read, Contents: read, PullRequests: read (plus GitHub Metadata: read). The workflow declares only `contents: read`, `pull-requests: read`, and `actions: read`. It contains no secret references and does not use `pull_request_target`. No secret value was read or logged. This is workflow-run evidence, not an independent repository-level settings audit.
