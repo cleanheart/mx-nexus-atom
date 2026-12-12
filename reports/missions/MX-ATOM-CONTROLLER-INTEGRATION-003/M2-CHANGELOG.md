@@ -11,6 +11,9 @@ Base: `e57f74a5c3bdfc3cefd33c3400000012c85ab220`
 | `256caea9de1fae093090e2cf384d06b9ddebbdc9` | Initial read-only GitHub controller adapter |
 | `e0410c1fdd1e5bff76e859c38bd859f3fc10688f` | Fake controller tests (10 authored cases) |
 | `3f9769ad2dcb3d89f2db4037ba66a93e42d01556` | Opt-in live API probe |
+| `01536b690aeec4fb88caad981933d37539a7175e` | Disable automatic redirects on authenticated API transport |
+| `793ce44afe90c76fcbfa55e25f6f402b53880181` | Validate artifact redirect host and strip Authorization |
+| `ebde793751745f549c45dfff3e4587f6c4678f4a` | Add adversarial test coverage and gap report |
 
 No workflow, Main, Contract, original Mission branch or PR #36 modification. No force push, release, deployment, secret read or reviewer orchestration.
 
