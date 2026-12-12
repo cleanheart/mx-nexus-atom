@@ -292,12 +292,14 @@ class GitHubController:
         associations = run.get("pull_requests")
         if not isinstance(associations, list) or len(associations) != 1:
             raise EvidenceBlocked("run_pr_association_missing_or_ambiguous")
-        association = associations[0]
+        association = _require_mapping(associations[0], "run_pr_association_schema_invalid")
+        association_head = _require_mapping(association.get("head"), "run_pr_head_schema_invalid")
+        association_base = _require_mapping(association.get("base"), "run_pr_base_schema_invalid")
         if association.get("number") != pr_number:
             raise EvidenceBlocked("run_pr_number_mismatch")
-        if association.get("head", {}).get("sha") != expected_head_sha:
+        if association_head.get("sha") != expected_head_sha:
             raise EvidenceBlocked("run_pr_head_sha_mismatch")
-        if association.get("base", {}).get("sha") != expected_base_sha:
+        if association_base.get("sha") != expected_base_sha:
             raise EvidenceBlocked("run_pr_base_sha_mismatch")
         self.get_commit(expected_head_sha)
         self.get_commit(expected_base_sha)
@@ -369,6 +371,8 @@ class GitHubController:
         artifact = matches[0]
         if artifact.get("expired") is not False:
             raise EvidenceBlocked("artifact_expired_or_expiry_unknown")
+        if not isinstance(artifact.get("name"), str) or not artifact.get("name"):
+            raise EvidenceBlocked("artifact_name_missing")
         if expected_name is not None and artifact.get("name") != expected_name:
             raise EvidenceBlocked("artifact_name_mismatch")
         workflow_run = _require_mapping(artifact.get("workflow_run"),
