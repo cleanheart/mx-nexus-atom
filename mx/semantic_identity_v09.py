@@ -138,7 +138,7 @@ def _verify_call_graph_parity(identity: SemanticIdentityV09, core_build) -> None
                 if instruction.opcode == "CALL":
                     target, _argc = instruction.operand
                     if target not in ordinal:
-                        raise SemanticIdentityError("MXBC CALL target missing from semantic graph")
+                        raise SemanticIdentityError(f"MXBC CALL target missing from semantic graph: target={target!r}; functions={identity.function_names!r}")
                     emitted.add((caller_index, ordinal[target]))
     if tuple(sorted(emitted)) != identity.call_edges:
         raise SemanticIdentityError("semantic call graph differs from emitted MXBC CALL graph")
