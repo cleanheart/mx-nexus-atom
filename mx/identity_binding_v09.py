@@ -184,8 +184,14 @@ def analyze_source_identity(source: str, language: str = "en"):
         "identity_schema": IDENTITY_SCHEMA,
         "identity_version": IDENTITY_VERSION,
         "module_id": MODULE_ID,
-        "functions": sorted(function_records, key=lambda item: item["stable_function_id"]),
-        "call_occurrences": occurrences,
+        "functions": [
+            {key: value for key, value in item.items() if key != "source_span"}
+            for item in sorted(function_records, key=lambda item: item["stable_function_id"])
+        ],
+        "call_occurrences": [
+            {key: value for key, value in item.items() if key != "source_span"}
+            for item in occurrences
+        ],
         "unique_call_edges": [list(edge) for edge in unique_edges],
         "graph_components": [list(part) for part in components],
         "recursive_components": [list(part) for part in recursive],
@@ -204,6 +210,7 @@ def analyze_source_identity(source: str, language: str = "en"):
         "canonical": canonical,
         "semantic_digest": "ATOM.SEMANTIC.V09:" + _sha(canonical),
         "source_sha256": _sha(source.encode("utf-8")),
+        "language": language,
     }
 
 
@@ -263,6 +270,7 @@ def build_identity_manifest(analysis, cfg, mxbc: bytes):
         "identity_schema": IDENTITY_SCHEMA,
         "identity_version": IDENTITY_VERSION,
         "module_id": MODULE_ID,
+        "language": analysis["language"],
         "source_sha256": analysis["source_sha256"],
         "mxbc_sha256": _sha(mxbc),
         "functions": sorted(functions, key=lambda item: item["stable_function_id"]),
@@ -302,7 +310,7 @@ def verify_identity_binding_v09(source: str, mxbc: bytes, manifest):
         raise IdentityBindingError("Missing identity manifest")
     required = {
         "schema", "version", "identity_schema", "identity_version", "module_id",
-        "source_sha256", "mxbc_sha256", "functions", "call_occurrences",
+        "language", "source_sha256", "mxbc_sha256", "functions", "call_occurrences",
         "unique_call_edges", "manifest_sha256",
     }
     if set(manifest) != required:
@@ -314,7 +322,7 @@ def verify_identity_binding_v09(source: str, mxbc: bytes, manifest):
         raise IdentityBindingError("Unknown identity manifest schema/version/module")
     if manifest["manifest_sha256"] != _manifest_digest(manifest):
         raise IdentityBindingError("Identity manifest digest mismatch")
-    analysis = analyze_source_identity(source)
+    analysis = analyze_source_identity(source, manifest["language"])
     if manifest["source_sha256"] != _sha(source.encode("utf-8")):
         raise IdentityBindingError("Source digest mismatch")
     if type(mxbc) is not bytes or manifest["mxbc_sha256"] != _sha(mxbc):
@@ -328,6 +336,8 @@ def verify_identity_binding_v09(source: str, mxbc: bytes, manifest):
     manifest_functions = manifest["functions"]
     if type(manifest_functions) is not list or len(manifest_functions) != len(expected_by_id):
         raise IdentityBindingError("Function binding cardinality mismatch")
+    if manifest_functions != sorted(manifest_functions, key=lambda item: item.get("stable_function_id", "")):
+        raise IdentityBindingError("Function binding records are not canonically sorted")
     ids, symbols, backend_ids = set(), set(), set()
     decoded_by_symbol = {fn.name: (index, fn) for index, fn in enumerate(decoded.functions)}
     if len(decoded_by_symbol) != len(decoded.functions):
@@ -336,6 +346,12 @@ def verify_identity_binding_v09(source: str, mxbc: bytes, manifest):
     for item in manifest_functions:
         if type(item) is not dict:
             raise IdentityBindingError("Malformed function binding record")
+        if set(item) != {
+            "stable_function_id", "source_qualified_name", "backend_symbol",
+            "parameter_type_ids", "return_type_id", "source_span",
+            "backend_function_id",
+        }:
+            raise IdentityBindingError("Unknown or missing function binding fields")
         identity = item.get("stable_function_id")
         if identity in ids or identity not in expected_by_id:
             raise IdentityBindingError("Duplicate or unknown stable function identity")
@@ -399,7 +415,10 @@ def verify_identity_binding_v09(source: str, mxbc: bytes, manifest):
         normalized_manifest_edges = {tuple(edge) for edge in manifest_edges}
     except TypeError as exc:
         raise IdentityBindingError("Malformed unique call edge list") from exc
-    if normalized_manifest_edges != expected_edges or len(manifest_edges) != len(expected_edges):
+    expected_edge_list = [list(edge) for edge in sorted(expected_edges)]
+    if (normalized_manifest_edges != expected_edges
+            or len(manifest_edges) != len(expected_edges)
+            or manifest_edges != expected_edge_list):
         raise IdentityBindingError("Unique graph edge set mismatch")
     if manifest["call_occurrences"] != list(analysis["call_occurrences"]):
         raise IdentityBindingError("Call occurrence provenance mismatch")
