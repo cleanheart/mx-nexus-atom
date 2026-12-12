@@ -38,7 +38,8 @@ class FakeController:
     def __init__(self, raw=b"artifact", expired=False):
         self.raw, self.expired = raw, expired
     def get_artifact_metadata(self, artifact_id):
-        return {"expired": self.expired}
+        return {"id": artifact_id, "expired": self.expired,
+                "digest": "sha256:" + sha256_bytes(self.raw)}
     def download_artifact_bytes(self, artifact_id):
         return self.raw
 

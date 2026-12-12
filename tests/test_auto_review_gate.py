@@ -95,7 +95,7 @@ class FakeGitHubEvidenceController:
                 "steps": [{"conclusion": step["conclusion"]} for step in ci["steps"]]}
 
     def get_artifact_metadata(self, artifact_id):
-        return {"expired": False}
+        return {"id": artifact_id, "expired": False, "digest": "sha256:" + self.bundle["artifact"]["sha256"]}
 
     def download_artifact_bytes(self, artifact_id):
         return ARTIFACT_BYTES

@@ -242,6 +242,8 @@ def verify_ci_evidence(bundle: dict, controller: GitHubEvidenceController,
     try:
         run = controller.get_run(ci.get("run_id"))
         job = controller.get_job(ci.get("job_id"))
+        if run.get("id") != ci.get("run_id") or job.get("id") != ci.get("job_id"):
+            errors.append("github_ci_id_mismatch")
         if run.get("event") != expected_event:
             errors.append("github_ci_event_mismatch")
         if run.get("head_sha") != expected_head_sha:
@@ -266,6 +268,10 @@ def verify_artifact_bytes(artifact_id: int, expected_sha256: str,
         meta = controller.get_artifact_metadata(artifact_id)
         if meta.get("expired") is True:
             return ["artifact_expired"]
+        if meta.get("id") != artifact_id:
+            return ["artifact_id_mismatch"]
+        if meta.get("digest") != "sha256:" + expected_sha256:
+            return ["artifact_github_digest_mismatch"]
         raw = controller.download_artifact_bytes(artifact_id)
         if not isinstance(raw, bytes) or sha256_bytes(raw) != expected_sha256:
             return ["artifact_download_hash_mismatch"]
