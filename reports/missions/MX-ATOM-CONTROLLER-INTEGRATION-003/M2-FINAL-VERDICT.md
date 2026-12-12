@@ -11,9 +11,12 @@ GitHub API confirmed the expected Main SHA, original Mission branch HEAD, Contra
 ## M2
 The read-only controller source, fake test cases and opt-in live probe were committed. No test suite was executed; no Actions run/job/step or artifact evidence exists. No real PR pull_request event was verified by this adapter. No artifact was downloaded or hashed. The Live Controller is therefore **BLOCKED** and must not be described as integrated or passed.
 
+## Workflow enablement
+A separate workflow-only Draft PR #38 exists at https://github.com/cleanheart/mx-nexus-atom/pull/38. It is Open/Draft/Unmerged and has not been merged. It contains no source, Contract or release changes. It must be independently reviewed; the workflow cannot validate itself while absent from Main.
+
 ## Outstanding blockers
 1. Execute fake tests and capture exact commit SHA, run ID, job ID, step results and test counts.
-2. Harden and adversarially test artifact redirect handling, ensuring the API token is never forwarded to a redirect host.
+2. Execute adversarial transport tests for the implemented redirect hardening, ensuring the API token is never forwarded to a redirect host.
 3. Implement complete pagination or retain fail-closed behavior with explicit limits.
 4. Run opt-in live verification against a real PR pull_request run; bind PR head, base, synthetic merge, run event, job, steps and repository.
 5. Download a real artifact, compare GitHub digest to downloaded SHA-256 and bind the embedded manifest to the tested SHA.
