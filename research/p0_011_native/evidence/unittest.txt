@@ -1,0 +1,22 @@
+test_01_for_continue_orders_update (test_acceptance.Acceptance.test_01_for_continue_orders_update) ... ok
+test_02_first_break_bypasses_update (test_acceptance.Acceptance.test_02_first_break_bypasses_update) ... ok
+test_03_while_continue_returns_to_guard (test_acceptance.Acceptance.test_03_while_continue_returns_to_guard) ... ok
+test_04_nested_inner_break (test_acceptance.Acceptance.test_04_nested_inner_break) ... ok
+test_05_nested_inner_continue (test_acceptance.Acceptance.test_05_nested_inner_continue) ... ok
+test_06_outer_scope_keeps_running_after_inner_break (test_acceptance.Acceptance.test_06_outer_scope_keeps_running_after_inner_break) ... ok
+test_07_nested_return_bypasses_update (test_acceptance.Acceptance.test_07_nested_return_bypasses_update) ... ok
+test_08_zero_trip_and_structural_false_edge (test_acceptance.Acceptance.test_08_zero_trip_and_structural_false_edge) ... ok
+test_09_mixed_initialization_rejects_shared_load_and_kill (test_acceptance.Acceptance.test_09_mixed_initialization_rejects_shared_load_and_kill) ... ok
+test_10_cleanup_on_transfer_once_and_before_join (test_acceptance.Acceptance.test_10_cleanup_on_transfer_once_and_before_join) ... ok
+test_11_valid_unreachable_subtree_not_bound (test_acceptance.Acceptance.test_11_valid_unreachable_subtree_not_bound) ... ok
+test_12_malformed_dead_suffix_is_syntax_error (test_acceptance.Acceptance.test_12_malformed_dead_suffix_is_syntax_error) ... ok
+test_13_quoted_transfers_are_string_literals (test_acceptance.Acceptance.test_13_quoted_transfers_are_string_literals) ... ok
+test_14_unicode_and_crlf_diagnostic_span (test_acceptance.Acceptance.test_14_unicode_and_crlf_diagnostic_span) ... ok
+test_15_for_initializer_lifetime_and_outer_preservation (test_acceptance.Acceptance.test_15_for_initializer_lifetime_and_outer_preservation) ... ok
+test_16_reproducible_cfg_and_function_boundary (test_acceptance.Acceptance.test_16_reproducible_cfg_and_function_boundary) ... ok
+test_17_converged_header_invalidates_optimistic_load (test_acceptance.Acceptance.test_17_converged_header_invalidates_optimistic_load) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 0.042s
+
+OK

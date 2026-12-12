@@ -1,0 +1,10 @@
+# ATOM P0-008: local reassignment uses existing typed local slots.
+fn add_seven(start: Int) -> Int {
+  let total: Int = start
+  total = total + 7
+  return total
+}
+
+fn main() -> Int {
+  return add_seven(5)
+}

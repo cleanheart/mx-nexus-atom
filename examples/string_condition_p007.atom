@@ -1,0 +1,23 @@
+fn string_true_path() -> Int {
+  if ("MX" + "ATOM" == "MXATOM") {
+    return 101
+  } else {
+    return 202
+  }
+}
+
+fn string_false_path() -> Int {
+  if ("MX" + "ATOM" != "MXATOM") {
+    return 303
+  } else {
+    return 404
+  }
+}
+
+fn string_nested_path() -> Int {
+  if (("M" + "X") + ("A" + "TOM") == "MXATOM") {
+    return 505
+  } else {
+    return 606
+  }
+}

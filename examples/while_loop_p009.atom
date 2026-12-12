@@ -1,0 +1,12 @@
+# MX-ATOM P0-009: native while loop; sum 0 + 1 + 2 + 3 + 4.
+fn main() -> Int {
+  let total: Int = 0
+  let count: Int = 0
+
+  while (count < 5) {
+    total = total + count
+    count = count + 1
+  }
+
+  return total
+}

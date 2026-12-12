@@ -1,0 +1,6 @@
+# P0-011 | AST and binding
+**Mission:** MX-ATOM-P0-011-LANGUAGE-PROTOTYPE-001 · **Base:** `373275f5153abac907ae693b6709670be1fdae8a` · **Tested prototype commit:** `d23f5eb3d23894bb1a45165dbf78ae6acb0f2d9b` · **Branch:** `research/atom-p0-011-language-prototype-001`.
+
+`frontend.py` extends the pinned statement parser without touching it. Frozen dataclasses `BreakStmt` and `ContinueStmt` are recognized only as unquoted standalone identifier tokens. Assignment/name uses remain ordinary identifiers; quoted forms remain StringLiteral. The parser fully parses source before reaching semantic diagnostics. Per-function preorder LoopIds and lexical binding slots are deterministic. The typed binder resolves transfers to the current function's nearest loop; no target is guessed in CFG lowering. A valid dead suffix diagnoses its first statement without binding the dead subtree; malformed dead syntax instead fails in parsing.
+
+Observed: dead valid suffix `SRC_UNREACHABLE`; malformed suffix syntax `Expected expression`; cross-function transfer `SRC_LOOP_CONTEXT`; LF/CRLF span [36,41)/[38,43) respectively at line 3 col 1; escaped for-init read `SRC_SCOPE`. First statement syntax/semantic evidence and exact source in [QA JSONL](../evidence/qa-evidence.jsonl).

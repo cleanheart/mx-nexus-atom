@@ -1,0 +1,12 @@
+fn main(flag: Bool) -> Int {
+  if (flag) {
+    if (true) {
+      let nested: Int = 42
+    } else {
+      let other: Int = 0
+    }
+    return nested
+  } else {
+    return 1
+  }
+}

@@ -1,0 +1,137 @@
+"""Bounded reference VM for the initial ATOM v0.2 stack-IR subset.
+
+MXBC v1 remains untouched. Integers use checked signed 64-bit arithmetic.
+"""
+from .ir_v2 import validate_ir
+
+
+class RuntimeV2Error(ValueError):
+    pass
+
+
+INT_MIN = -(2 ** 63)
+INT_MAX = (2 ** 63) - 1
+DEFAULT_MAX_STEPS = 100_000
+DEFAULT_MAX_CALL_DEPTH = 64
+
+
+def _checked_int(value):
+    if type(value) is not int or not INT_MIN <= value <= INT_MAX:
+        raise RuntimeV2Error("Integer overflow or invalid Int value")
+    return value
+
+
+def _trunc_div(a, b):
+    if b == 0:
+        raise RuntimeV2Error("Division by zero")
+    q = abs(a) // abs(b)
+    return -q if (a < 0) != (b < 0) else q
+
+
+def run_ir_v2(program, args=(), *, max_steps=DEFAULT_MAX_STEPS,
+              max_call_depth=DEFAULT_MAX_CALL_DEPTH):
+    validate_ir(program)
+    if type(args) not in (tuple, list):
+        raise RuntimeV2Error("Entry arguments must be a list or tuple")
+    if type(max_steps) is not int or not 1 <= max_steps <= 10_000_000:
+        raise RuntimeV2Error("Invalid instruction budget")
+    if type(max_call_depth) is not int or not 1 <= max_call_depth <= 256:
+        raise RuntimeV2Error("Invalid call-depth limit")
+
+    functions = {fn.name: fn for fn in program.functions}
+    steps = 0
+    trace = []
+
+    def invoke(name, call_args, depth):
+        nonlocal steps
+        if depth > max_call_depth:
+            raise RuntimeV2Error("Maximum call depth exceeded")
+        fn = functions[name]
+        if len(call_args) != len(fn.parameter_types):
+            raise RuntimeV2Error(f"Wrong argument count for {name!r}")
+        locals_ = [None] * len(fn.local_types)
+        for index, (value, expected) in enumerate(zip(call_args, fn.parameter_types)):
+            if expected == "Int":
+                locals_[index] = _checked_int(value)
+            elif expected == "Bool" and type(value) is bool:
+                locals_[index] = value
+            else:
+                raise RuntimeV2Error(f"Argument {index} of {name!r} has wrong type")
+
+        stack = []
+        for pc, ins in enumerate(fn.instructions):
+            steps += 1
+            if steps > max_steps:
+                raise RuntimeV2Error("Instruction budget exceeded")
+            op, operand = ins.opcode, ins.operand
+            trace.append({"function": name, "pc": pc, "opcode": op})
+            if op == "CONST_INT":
+                stack.append(_checked_int(operand))
+            elif op == "CONST_BOOL":
+                if type(operand) is not bool:
+                    raise RuntimeV2Error("Malformed Boolean constant")
+                stack.append(operand)
+            elif op == "LOAD_LOCAL":
+                value = locals_[operand]
+                if value is None:
+                    raise RuntimeV2Error("Read of uninitialized local")
+                stack.append(value)
+            elif op == "STORE_LOCAL":
+                if not stack:
+                    raise RuntimeV2Error("Stack underflow")
+                locals_[operand] = stack.pop()
+            elif op in ("NEG", "POS"):
+                if not stack:
+                    raise RuntimeV2Error("Stack underflow")
+                value = stack.pop()
+                if type(value) is not int:
+                    raise RuntimeV2Error("Unary arithmetic requires Int")
+                stack.append(_checked_int(-value if op == "NEG" else value))
+            elif op == "CALL":
+                target, count = operand
+                if len(stack) < count:
+                    raise RuntimeV2Error("Stack underflow at CALL")
+                call_values = stack[-count:] if count else []
+                if count:
+                    del stack[-count:]
+                stack.append(invoke(target, call_values, depth + 1))
+            elif op == "RETURN":
+                if len(stack) != 1:
+                    raise RuntimeV2Error("RETURN requires exactly one stack value")
+                value = stack.pop()
+                expected = fn.return_type
+                if expected == "Int":
+                    return _checked_int(value)
+                if expected == "Bool" and type(value) is bool:
+                    return value
+                raise RuntimeV2Error("Return value has wrong type")
+            else:
+                if len(stack) < 2:
+                    raise RuntimeV2Error("Stack underflow")
+                right, left = stack.pop(), stack.pop()
+                if op in ("EQ", "NE"):
+                    if type(left) is not type(right) or type(left) not in (int, bool):
+                        raise RuntimeV2Error("Equality requires two operands of the same type (Int or Bool)")
+                    value = (left == right) if op == "EQ" else (left != right)
+                    stack.append(value)
+                    continue
+                if type(left) is not int or type(right) is not int:
+                    raise RuntimeV2Error("Binary operation requires Int operands")
+                if op == "ADD": value = left + right
+                elif op == "SUB": value = left - right
+                elif op == "MUL": value = left * right
+                elif op == "DIV": value = _trunc_div(left, right)
+                elif op == "MOD":
+                    quotient = _trunc_div(left, right)
+                    value = left - quotient * right
+                elif op == "LT": value = left < right
+                elif op == "LE": value = left <= right
+                elif op == "GT": value = left > right
+                elif op == "GE": value = left >= right
+                else:
+                    raise RuntimeV2Error(f"Unsupported opcode {op!r}")
+                stack.append(_checked_int(value) if type(value) is int else value)
+        raise RuntimeV2Error(f"Function {name!r} did not return")
+
+    result = invoke(program.entry, tuple(args), 1)
+    return {"value": result, "instructions_executed": steps, "trace": tuple(trace)}

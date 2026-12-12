@@ -1,0 +1,12 @@
+fn main(flag: Bool) -> Int {
+  if (flag) {
+    if (true) {
+      let inner: Int = 40
+      return inner + 2
+    } else {
+      return 0
+    }
+  } else {
+    return 1
+  }
+}

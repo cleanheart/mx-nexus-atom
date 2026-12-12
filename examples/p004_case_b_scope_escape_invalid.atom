@@ -1,0 +1,8 @@
+fn main(flag: Bool) -> Int {
+  if (flag) {
+    let secret: Int = 7
+    return secret
+  } else {
+    return secret
+  }
+}

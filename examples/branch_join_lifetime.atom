@@ -1,0 +1,7 @@
+fn main(flag: Bool) -> Int {
+  if (flag) {
+    return 41 + 1
+  } else {
+    return 20 + 22
+  }
+}

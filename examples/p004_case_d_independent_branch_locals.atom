@@ -1,0 +1,9 @@
+fn main(flag: Bool) -> Int {
+  if (flag) {
+    let left: Int = 40
+    return left + 2
+  } else {
+    let right: Int = 20
+    return right + 22
+  }
+}

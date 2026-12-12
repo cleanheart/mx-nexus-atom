@@ -1,0 +1,192 @@
+name: ATOM P0-011 Experimental Prototype CI
+
+on:
+  push:
+    branches:
+      - mission/atom-p0-011-continuous-repair-001
+    paths:
+      - "research/p0_011_native/frontend.py"
+      - "research/p0_011_native/flow.py"
+      - "research/p0_011_native/tests/**"
+      - ".github/workflows/atom-p0-011-experimental.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "research/p0_011_native/frontend.py"
+      - "research/p0_011_native/flow.py"
+      - "research/p0_011_native/tests/**"
+      - ".github/workflows/atom-p0-011-experimental.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: atom-p0-011-experimental-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  acceptance-and-reproducibility:
+    if: >-
+      (github.event_name == 'push' && github.ref == 'refs/heads/mission/atom-p0-011-continuous-repair-001') ||
+      (github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'mission/atom-p0-011-continuous-repair-001')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout exact tested revision
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Record exact source identity and pre-test source manifest
+        run: |
+          python - <<'PY'
+          import hashlib, json, os, platform, sys
+          from pathlib import Path
+
+          def digest(path):
+              return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+          root = Path("research/p0_011_native")
+          paths = [root / "frontend.py", root / "flow.py"]
+          paths += sorted((root / "tests").rglob("*.py"))
+          manifest = {str(p): digest(p) for p in paths if p.is_file()}
+          report = {
+              "commit": os.environ["GITHUB_SHA"],
+              "ref": os.environ["GITHUB_REF"],
+              "event": os.environ["GITHUB_EVENT_NAME"],
+              "python": sys.version,
+              "implementation": platform.python_implementation(),
+              "platform": platform.platform(),
+              "mission": "MX-ATOM-P0-011-CONTINUOUS-REPAIR-001",
+              "prototype_source_commit": "d23f5eb3d23894bb1a45165dbf78ae6acb0f2d9b",
+              "authorized_baseline": "373275f5153abac907ae693b6709670be1fdae8a",
+              "source_manifest_before_tests": manifest
+          }
+          os.makedirs("ci-evidence", exist_ok=True)
+          Path("ci-evidence/environment.json").write_text(
+              json.dumps(report, indent=2, sort_keys=True) + "\n"
+          )
+          Path("ci-evidence/source-manifest-before.json").write_text(
+              json.dumps(manifest, indent=2, sort_keys=True) + "\n"
+          )
+          print(json.dumps({k:v for k,v in report.items() if k != "source_manifest_before_tests"}, indent=2))
+          print("pre-test source/test files:", len(manifest))
+          PY
+
+      - name: Acceptance tests with PYTHONHASHSEED=0
+        env:
+          PYTHONHASHSEED: "0"
+          PYTHONDONTWRITEBYTECODE: "1"
+          QA_EVIDENCE: "1"
+        run: |
+          set -o pipefail
+          python -m unittest research.p0_011_native.tests.test_acceptance -v 2>&1 | tee ci-evidence/hashseed-0.txt
+
+      - name: Acceptance tests with PYTHONHASHSEED=983
+        env:
+          PYTHONHASHSEED: "983"
+          PYTHONDONTWRITEBYTECODE: "1"
+          QA_EVIDENCE: "1"
+        run: |
+          set -o pipefail
+          python -m unittest research.p0_011_native.tests.test_acceptance -v 2>&1 | tee ci-evidence/hashseed-983.txt
+
+      - name: Compare CFG outputs across hashseeds and verify source/evidence hashes
+        env:
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python - <<'PY'
+          import hashlib, json, os
+          from pathlib import Path
+
+          def digest(path):
+              return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+          def source_manifest():
+              root = Path("research/p0_011_native")
+              paths = [root / "frontend.py", root / "flow.py"]
+              paths += sorted((root / "tests").rglob("*.py"))
+              return {str(p): digest(p) for p in paths if p.is_file()}
+
+          def cfg_records(path):
+              records = []
+              for line in Path(path).read_text().splitlines():
+                  if not line.startswith("{"):
+                      continue
+                  try:
+                      item = json.loads(line)
+                  except json.JSONDecodeError:
+                      continue
+                  if "symbolic_cfg" in item:
+                      records.append((item.get("case"), item["symbolic_cfg"]))
+              return sorted(records, key=lambda item: item[0] or "")
+
+          logs = {}
+          for seed in ("0", "983"):
+              path = Path(f"ci-evidence/hashseed-{seed}.txt")
+              logs[seed] = path.read_text()
+              if "Ran 17 tests" not in logs[seed] or "\nOK\n" not in logs[seed]:
+                  raise SystemExit(f"seed {seed}: expected 17 passing acceptance tests")
+              if "FAILED" in logs[seed] or "ERROR" in logs[seed]:
+                  raise SystemExit(f"seed {seed}: failure marker in test log")
+
+          cfg0, cfg983 = cfg_records("ci-evidence/hashseed-0.txt"), cfg_records("ci-evidence/hashseed-983.txt")
+          if not cfg0 or len(cfg0) != len(cfg983):
+              raise SystemExit(f"missing/mismatched CFG evidence counts: seed0={len(cfg0)} seed983={len(cfg983)}")
+          if cfg0 != cfg983:
+              raise SystemExit("symbolic CFG differs across PYTHONHASHSEED values")
+
+          before = json.loads(Path("ci-evidence/source-manifest-before.json").read_text())
+          after = source_manifest()
+          if before != after:
+              changed = sorted(set(before) | set(after))
+              changed = [p for p in changed if before.get(p) != after.get(p)]
+              raise SystemExit("prototype source/test tree changed during tests: " + ", ".join(changed))
+
+          evidence = {
+              "unittest_txt_sha256": digest("research/p0_011_native/evidence/unittest.txt"),
+              "qa_evidence_jsonl_sha256": digest("research/p0_011_native/evidence/qa-evidence.jsonl")
+          }
+          report = {
+              "tested_commit": os.environ["GITHUB_SHA"],
+              "hashseeds": ["0", "983"],
+              "acceptance_tests_per_seed": 17,
+              "result_per_seed": "PASS",
+              "cfg_record_count_compared": len(cfg0),
+              "cfg_outputs_identical_across_hashseeds": True,
+              "cfg_sha256": {
+                  "0": hashlib.sha256(json.dumps(cfg0, sort_keys=True, separators=(",", ":")).encode()).hexdigest(),
+                  "983": hashlib.sha256(json.dumps(cfg983, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+              },
+              "test_output_sha256": {
+                  "0": hashlib.sha256(logs["0"].encode()).hexdigest(),
+                  "983": hashlib.sha256(logs["983"].encode()).hexdigest()
+              },
+              "historical_evidence_sha256": evidence,
+              "prototype_source_test_manifest_sha256": after,
+              "source_test_tree_unchanged_from_before_tests": True
+          }
+          Path("ci-evidence/reproducibility.json").write_text(
+              json.dumps(report, indent=2, sort_keys=True) + "\n"
+          )
+          print(json.dumps(report, indent=2, sort_keys=True))
+          PY
+
+      - name: Upload test logs and reproducibility evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: atom-p0-011-ci-evidence-${{ github.sha }}
+          path: |
+            ci-evidence/
+            research/p0_011_native/evidence/unittest.txt
+            research/p0_011_native/evidence/qa-evidence.jsonl
+          if-no-files-found: error
+          retention-days: 30
