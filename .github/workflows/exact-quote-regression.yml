@@ -1,0 +1,53 @@
+name: MX ATOM exact quote byte regression
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: exact-quote-regression-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  exact-quote:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run thirteen scenarios and write evidence
+        run: |
+          mkdir -p output
+          python - <<'PY'
+          import json, os, sys, unittest
+          from datetime import datetime, timezone
+          suite = unittest.defaultTestLoader.discover("tests", pattern="test_exact_quote_bytes.py")
+          result = unittest.TextTestRunner(verbosity=2).run(suite)
+          report = {
+              "suite": "exact_quote_bytes",
+              "expected_scenarios": 13,
+              "tests_run": result.testsRun,
+              "failures": len(result.failures),
+              "errors": len(result.errors),
+              "passed": result.wasSuccessful() and result.testsRun == 13,
+              "timestamp_utc": datetime.now(timezone.utc).isoformat(),
+              "commit": os.getenv("GITHUB_SHA"),
+              "runner": os.getenv("RUNNER_OS"),
+          }
+          with open("output/exact-quote-report.json", "w", encoding="utf-8") as f:
+              json.dump(report, f, ensure_ascii=False, indent=2)
+          print(json.dumps(report, ensure_ascii=False, indent=2))
+          if not report["passed"]:
+              sys.exit(1)
+          PY
+      - name: Upload exact quote evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: exact-quote-evidence-${{ github.run_number }}
+          path: output/exact-quote-report.json
+          retention-days: 30
