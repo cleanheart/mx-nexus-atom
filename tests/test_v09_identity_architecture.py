@@ -265,7 +265,7 @@ fn main() -> Int { return spin(3) }
         with self.assertRaises(SemanticIdentityError):
             verify_identity_binding_v09(ORDER_SOURCE_A, build.core_build.mxbc, manifest)
 
-    def test_backend_function_record_reordering_preserves_identity_binding(self):
+    def test_backend_function_record_reordering_is_rejected_by_frozen_v2_order(self):
         build = compile_source_v09(ORDER_SOURCE_A, entry="main")
         decoded, _debug = decode_mxbc_v2(build.core_build.mxbc)
         reordered = replace(decoded, functions=tuple(reversed(decoded.functions)))
@@ -276,10 +276,45 @@ fn main() -> Int { return spin(3) }
             item["backend_function_id"] = index_by_symbol[item["backend_symbol"]]
         manifest["mxbc_sha256"] = hashlib.sha256(reordered_bytes).hexdigest()
         rehash_manifest(manifest)
-        proof = verify_identity_binding_v09(ORDER_SOURCE_A, reordered_bytes, manifest)
-        self.assertTrue(proof["verified"])
-        self.assertEqual(set(proof["decoded_function_identities"]),
-                         {item["stable_function_id"] for item in manifest["functions"]})
+        with self.assertRaisesRegex(SemanticIdentityError, "frozen source declaration order"):
+            verify_identity_binding_v09(ORDER_SOURCE_A, reordered_bytes, manifest)
+
+    def test_independent_oracle_reconstructs_decoded_calls_without_positions(self):
+        build = compile_source_v09(ORDER_SOURCE_A, entry="main")
+        decoded, _debug = decode_mxbc_v2(build.core_build.mxbc)
+        oracle_ids = independent_identity_oracle(ORDER_SOURCE_A)
+        source_name_by_id = {identity: name for name, identity in oracle_ids.items()}
+        backend_symbol_to_id = {}
+        for function in decoded.functions:
+            match = re.fullmatch(r"\\$atom\\$fn\\$v1\\$([0-9a-f]{64})", function.name)
+            self.assertIsNotNone(match, function.name)
+            backend_symbol_to_id[function.name] = "ATOM.FN.V1:" + match.group(1)
+        oracle_edges = set()
+        for function in decoded.functions:
+            caller_id = backend_symbol_to_id[function.name]
+            for block in function.blocks:
+                for instruction in (*block.instructions, block.terminator):
+                    if instruction.opcode == "CALL":
+                        target_symbol, _argc = instruction.operand
+                        target_id = backend_symbol_to_id[target_symbol]
+                        oracle_edges.add((source_name_by_id[caller_id],
+                                          source_name_by_id[target_id]))
+        self.assertEqual(oracle_edges, {
+            ("alpha", "beta"), ("beta", "alpha"),
+            ("main", "alpha"), ("main", "helper"),
+        })
+
+    def test_body_edit_preserves_declaration_identity(self):
+        changed = ORDER_SOURCE_A.replace("return 10", "return 11")
+        first = {
+            item["source_qualified_name"]: item["stable_function_id"]
+            for item in compile_source_v09(ORDER_SOURCE_A).identity_manifest["functions"]
+        }
+        second = {
+            item["source_qualified_name"]: item["stable_function_id"]
+            for item in compile_source_v09(changed).identity_manifest["functions"]
+        }
+        self.assertEqual(first, second)
 
     def test_wrong_decoded_call_target_is_rejected_after_rehash(self):
         source = """
