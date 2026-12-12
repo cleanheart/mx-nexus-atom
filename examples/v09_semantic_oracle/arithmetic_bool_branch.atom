@@ -1,0 +1,15 @@
+fn arithmetic() -> Int {
+  return 6 * 7 - 11
+}
+
+fn choose(flag: Bool) -> Int {
+  if (flag != false) {
+    return 13
+  } else {
+    return 17
+  }
+}
+
+fn main() -> Int {
+  return arithmetic() + choose(true)
+}
