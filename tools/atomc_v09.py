@@ -16,6 +16,7 @@ from mx.semantic_identity_v09 import (  # noqa: E402
     SemanticIdentityError, compile_source_v09, execute_source_v09,
 )
 from mx.runtime_mxbc_v2 import MXBCV2RuntimeError  # noqa: E402
+from mx.bytecode_v2 import decode_mxbc_v2  # noqa: E402
 
 
 def _parse_args(argv=None):
@@ -50,8 +51,38 @@ def main(argv=None) -> int:
         print(f"rejected by ATOM v0.9: {exc}", file=sys.stderr)
         return 1
 
+    mxbc_program, _debug = decode_mxbc_v2(build.core_build.mxbc)
+    backend_to_source = {
+        fn.name: build.identity.function_names[index]
+        for index, fn in enumerate(mxbc_program.functions)
+    }
+    bytecode_calls = []
+    for fn in mxbc_program.functions:
+        for block in fn.blocks:
+            for instruction in (*block.instructions, block.terminator):
+                if instruction.opcode == "CALL":
+                    target, argc = instruction.operand
+                    bytecode_calls.append({
+                        "caller": backend_to_source[fn.name],
+                        "target": backend_to_source[target],
+                        "opcode": "CALL",
+                        "argc": argc,
+                        "block_id": block.block_id,
+                    })
+    ast_call_nodes = [
+        {
+            "kind": node["kind"],
+            "node_id": node["node_id"],
+            "path": node["path"],
+            "target_function_id": node["semantic"]["target_function_id"],
+        }
+        for node in build.core_build.semantic_model["nodes"]
+        if node["kind"] == "Call"
+    ]
     decoded = {
         "source": str(path),
+        "ast_call_nodes": ast_call_nodes,
+        "bytecode_call_instructions": bytecode_calls,
         "recursion_policy": build.recursion_policy,
         "semantic_digest": build.identity.semantic_digest,
         "provenance_digest": build.identity.provenance_digest,
