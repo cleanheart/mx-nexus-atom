@@ -107,7 +107,10 @@ def _parse_response(response: Any, head_sha: str) -> tuple[list[dict], str | Non
     return findings, None
 
 
-def evaluate_gate(bundle: dict) -> dict:
+def evaluate_gate(bundle: dict, *, trusted_registry_bytes: bytes | None = None,
+                   trusted_registry_source_sha: str | None = None,
+                   trusted_registry_digest: str | None = None,
+                   owner_approved_registry_version: str | None = None) -> dict:
     """Return PASS only when all automated preconditions and repair evidence hold.
 
     PASS means eligible for Main Controller audit, never merge approval.
@@ -129,21 +132,32 @@ def evaluate_gate(bundle: dict) -> dict:
     if not _is_hash(diff_hash):
         errors.append("diff_hash_invalid")
 
-    registry = bundle.get("reviewer_registry")
     registry_roles = {}
-    if not isinstance(registry, dict) or registry.get("source_sha") != base_sha or not isinstance(registry.get("roles"), dict):
-        errors.append("trusted_reviewer_registry_missing_or_unbound")
+    trusted_registry = None
+    if (not isinstance(trusted_registry_bytes, bytes) or
+            not _is_sha(trusted_registry_source_sha) or
+            not _is_hash(trusted_registry_digest) or
+            not _nonempty(owner_approved_registry_version)):
+        errors.append("trusted_registry_controller_input_missing")
     else:
-        registry_roles = registry["roles"]
-        registry_payload = {"source_sha": registry.get("source_sha"), "roles": registry_roles}
-        registry_digest = hashlib.sha256(json.dumps(registry_payload, sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest()
-        if registry.get("sha256") != registry_digest or set(registry_roles) != REQUIRED_ROLES:
-            errors.append("trusted_reviewer_registry_hash_or_roles_invalid")
+        try:
+            trusted_registry = verify_trusted_registry(
+                base_sha=base_sha,
+                trusted_source_sha=trusted_registry_source_sha,
+                trusted_registry_bytes=trusted_registry_bytes,
+                expected_digest=trusted_registry_digest,
+                bundle_registry=None,
+                owner_approved_version=owner_approved_registry_version,
+            )
+            registry_roles = trusted_registry["roles"]
+        except EvidenceError as exc:
+            errors.append("trusted_registry_" + str(exc))
+
 
     receipts = bundle.get("reviewers")
     accepted: list[dict] = []
     identities: set[str] = set()
-    model_fingerprints: set[str] = set()
+    model_fingerprints: set[str] = set()\n    model_lineages: set[str] = set()
     reviewer_ids: set[str] = set()
     roles: set[str] = set()
     all_findings: list[tuple[str, dict]] = []
@@ -180,9 +194,7 @@ def evaluate_gate(bundle: dict) -> dict:
             errors.append(prefix + "_duplicate_model_identity")
             continue
         identities.add(identity)
-        if fingerprint in model_fingerprints:
-            errors.append(prefix + "_duplicate_model_fingerprint")
-            continue
+        # Fingerprints are self-declared labels, not cryptographic model identity.
         model_fingerprints.add(fingerprint)
         if reviewer_id in reviewer_ids:
             errors.append(prefix + "_duplicate_reviewer_id")
@@ -193,11 +205,22 @@ def evaluate_gate(bundle: dict) -> dict:
             continue
         roles.add(role)
         expected_identity = registry_roles.get(role) if isinstance(registry_roles, dict) else None
-        if (not isinstance(expected_identity, dict) or
-                expected_identity.get("provider") != provider or
-                expected_identity.get("requested_model") != requested_model or
-                expected_identity.get("model_fingerprint") != fingerprint):
+        if not isinstance(expected_identity, dict):
             errors.append(prefix + "_trusted_registry_identity_mismatch")
+        else:
+            try:
+                identity_status = verify_returned_model(
+                    role=role, provider=provider, requested_model=requested_model,
+                    returned_model=model, registry=trusted_registry or {})
+                if identity_status != "IDENTITY_VERIFIED":
+                    errors.append(prefix + "_IDENTITY_UNVERIFIED")
+                lineage = expected_identity.get("lineage_id")
+                if isinstance(lineage, str) and lineage:
+                    if lineage in model_lineages:
+                        errors.append(prefix + "_duplicate_model_lineage")
+                    model_lineages.add(lineage)
+            except EvidenceError:
+                errors.append(prefix + "_trusted_registry_identity_mismatch")
         if receipt.get("reviewed_sha") != head_sha:
             errors.append(prefix + "_sha_mismatch")
         if receipt.get("base_sha") != base_sha:

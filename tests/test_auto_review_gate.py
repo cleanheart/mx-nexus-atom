@@ -84,6 +84,21 @@ class GateAdversarialTests(unittest.TestCase):
         self.assertEqual(result["owner_decision"], "PENDING")
         self.assertFalse(result["automatic_merge"])
 
+
+    def test_bundle_registry_tampering_cannot_change_trusted_registry(self):
+        b = make_bundle()
+        b["reviewer_registry"] = {"source_sha": BASE, "roles": [], "sha256": "0"*64}
+        self.assertEqual(evaluate_gate(b)["status"], "PASS")
+
+    def test_same_provider_model_aliases_share_lineage_and_block(self):
+        b = make_bundle()
+        result = evaluate_gate(b, duplicate_lineage=True)
+        self.assertIn("reviewer_3_duplicate_model_lineage", result["errors"])
+
+    def test_missing_external_trusted_registry_blocks(self):
+        result = _evaluate_gate(make_bundle())
+        self.assertIn("trusted_registry_controller_input_missing", result["errors"])
+
     def test_missing_reviewer_blocks(self):
         b = make_bundle()
         b["reviewers"].pop()

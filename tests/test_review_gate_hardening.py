@@ -1,6 +1,7 @@
 import hashlib
 import json
 import unittest
+from pathlib import Path
 
 from mx.review_gate_hardening import (
     EvidenceError, canonical_finding_hash, canonical_json_bytes,
@@ -41,6 +42,16 @@ class FakeController:
         return self.raw
 
 class StrictGateHardeningTests(unittest.TestCase):
+    def test_repository_registry_json_integration_uses_real_roles_list(self):
+        path = (Path(__file__).resolve().parents[1] /
+            "reports/missions/MX-ATOM-AUTO-INDEPENDENT-REVIEW-001/AI-REVIEWER-REGISTRY.json")
+        actual = strict_json_loads(path.read_bytes())
+        converted = canonical_registry_from_legacy(
+            actual, source_sha=BASE, owner_approved_version="unapproved-test-version")
+        self.assertEqual(len(converted["roles"]), 4)
+        self.assertTrue(all(row["identity_status"] == "IDENTITY_UNVERIFIED"
+                            for row in converted["roles"].values()))
+
     def test_registry_real_list_schema_converts_but_is_unverified(self):
         reg = canonical_registry_from_legacy(
             legacy_registry(), source_sha=BASE, owner_approved_version="owner-v1")
