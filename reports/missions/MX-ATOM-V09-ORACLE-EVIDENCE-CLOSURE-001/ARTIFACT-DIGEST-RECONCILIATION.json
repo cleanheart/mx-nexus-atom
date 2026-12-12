@@ -1,0 +1,119 @@
+{
+  "schema": "mx-atom-artifact-digest-reconciliation-v1",
+  "repository": "cleanheart/mx-nexus-atom",
+  "branch": "mission/atom-v0-9-adversarial-graph-invariants-001",
+  "tested_source_sha": "624d430805d10ba4cc18f47f33d915fd14f89fec",
+  "method": "GitHub Actions artifact metadata digest compared byte-for-byte with local SHA-256 of downloaded ZIP",
+  "artifacts": [
+    {
+      "label": "previous_push",
+      "artifact_id": 16608122384,
+      "run_id": 48954489770,
+      "head_sha": "224fe60b3e20ad109fe74a6845b11c36d1bb8f5f",
+      "size_bytes": 35806,
+      "github_digest": "sha256:e256f9d88b7fcb7d2e519bb5e33581a9059dd39ee7bfd3ad5c905f6696a7f65d",
+      "local_sha256": "e256f9d88b7fcb7d2e519bb5e33581a9059dd39ee7bfd3ad5c905f6696a7f65d",
+      "match": true,
+      "expired": false,
+      "zip_entries": [
+        "f002-forgery-reproduction.log",
+        "SHA256SUMS",
+        "ci-identity.txt",
+        "focused-tests.log",
+        "full-suite.log",
+        "multi-scc-actual.json",
+        "multi-scc.mxbc",
+        "multi-scc.mxid.json",
+        "oracle-arithmetic_bool_branch.json",
+        "oracle-loop_sum.json",
+        "oracle-multi_scc.json",
+        "oracle-mutual_recursion.json"
+      ],
+      "status": "PASS"
+    },
+    {
+      "label": "previous_pr",
+      "artifact_id": 16608251959,
+      "run_id": 48954494437,
+      "head_sha": "224fe60b3e20ad109fe74a6845b11c36d1bb8f5f",
+      "size_bytes": 35885,
+      "github_digest": "sha256:95da85c637be93284893f43bf3b5201761e93457d53bc50cece8e57004079b72",
+      "local_sha256": "95da85c637be93284893f43bf3b5201761e93457d53bc50cece8e57004079b72",
+      "match": true,
+      "expired": false,
+      "zip_entries": [
+        "SHA256SUMS",
+        "ci-identity.txt",
+        "focused-tests.log",
+        "full-suite.log",
+        "multi-scc-actual.json",
+        "multi-scc.mxbc",
+        "multi-scc.mxid.json",
+        "oracle-arithmetic_bool_branch.json",
+        "oracle-loop_sum.json",
+        "oracle-multi_scc.json",
+        "oracle-mutual_recursion.json",
+        "f002-forgery-reproduction.log"
+      ],
+      "status": "PASS"
+    },
+    {
+      "label": "current_head_push",
+      "artifact_id": 16608197868,
+      "run_id": 48954979070,
+      "head_sha": "624d430805d10ba4cc18f47f33d915fd14f89fec",
+      "size_bytes": 35856,
+      "github_digest": "sha256:e9d7493ae491d085ed8c404ccff307132003e528fd877ce3d5e02452c50416cd",
+      "local_sha256": "e9d7493ae491d085ed8c404ccff307132003e528fd877ce3d5e02452c50416cd",
+      "match": true,
+      "expired": false,
+      "zip_entries": [
+        "SHA256SUMS",
+        "ci-identity.txt",
+        "f002-forgery-reproduction.log",
+        "focused-tests.log",
+        "full-suite.log",
+        "multi-scc-actual.json",
+        "multi-scc.mxbc",
+        "multi-scc.mxid.json",
+        "oracle-arithmetic_bool_branch.json",
+        "oracle-loop_sum.json",
+        "oracle-multi_scc.json",
+        "oracle-mutual_recursion.json"
+      ],
+      "status": "PASS"
+    },
+    {
+      "label": "current_head_pr",
+      "artifact_id": 16608168005,
+      "run_id": 48954982944,
+      "head_sha": "624d430805d10ba4cc18f47f33d915fd14f89fec",
+      "size_bytes": 35934,
+      "github_digest": "sha256:058b7bf1f12a981f91a5cb2e9254f2711b542ef5ed0d48c2dedbf5fb56c42569",
+      "local_sha256": "058b7bf1f12a981f91a5cb2e9254f2711b542ef5ed0d48c2dedbf5fb56c42569",
+      "match": true,
+      "expired": false,
+      "zip_entries": [
+        "ci-identity.txt",
+        "f002-forgery-reproduction.log",
+        "SHA256SUMS",
+        "focused-tests.log",
+        "full-suite.log",
+        "multi-scc-actual.json",
+        "multi-scc.mxbc",
+        "multi-scc.mxid.json",
+        "oracle-arithmetic_bool_branch.json",
+        "oracle-loop_sum.json",
+        "oracle-multi_scc.json",
+        "oracle-mutual_recursion.json"
+      ],
+      "status": "PASS"
+    }
+  ],
+  "notes": [
+    "All four ZIP archives were downloaded and locally hashed in this execution.",
+    "ZIPs contain source/CI identity and execution evidence, but not a complete source snapshot; commit binding is via ci-identity.txt and GitHub run metadata.",
+    "Digest proves archive byte integrity, not artifact provenance authenticity or trusted signing."
+  ],
+  "verdict": "PASS"
+}
