@@ -1,0 +1,38 @@
+{
+  "schema_version": "MX-ATOM-M1-SETTINGS-EVIDENCE-1",
+  "mission_id": "MX-ATOM-CONTROLLER-INTEGRATION-003-M1-CLOSURE",
+  "repository": "cleanheart/mx-nexus-atom",
+  "captured_at": "2026-12-12",
+  "settings": {
+    "workflow_permissions": {
+      "value": "Read repository contents and packages permissions",
+      "evidence_classification": "OWNER_REPORTED",
+      "independent_verification": false,
+      "screenshot_supplied": false,
+      "api_evidence": null
+    },
+    "fork_pull_request_workflows": {
+      "value": "Require approval for all outside collaborators",
+      "evidence_classification": "OWNER_REPORTED",
+      "independent_verification": false,
+      "screenshot_supplied": false,
+      "api_evidence": null
+    }
+  },
+  "classic_branch_protection": {
+    "evidence_classification": "INDEPENDENTLY_VERIFIED",
+    "api_endpoint": "/repos/cleanheart/mx-nexus-atom/branches/main",
+    "protected": false,
+    "protection_enabled": false,
+    "required_status_checks_enforcement_level": "off",
+    "contexts": [],
+    "checks": []
+  },
+  "rulesets": {
+    "status": "NOT_VERIFIED",
+    "http_status": 403,
+    "reason": "GitHub API plan limitation; absence must not be inferred."
+  },
+  "secret_values_accessed": false,
+  "verdict": "PARTIAL"
+}
