@@ -47,6 +47,11 @@ jobs:
           fi
           python --version
 
+      - name: Reproduce F-002 executable semantic forgeries before repair
+        run: |
+          set -euo pipefail
+          python -m unittest tests.test_v09_f002_forgery_reproduction -v 2>&1 | tee output/f002-forgery-reproduction.log
+
       - name: Run focused stable identity and adversarial graph tests
         run: |
           set -euo pipefail
