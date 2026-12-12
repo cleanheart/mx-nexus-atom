@@ -132,10 +132,15 @@ jobs:
               assert result["differential"]["call_graph_equal"]
               assert result["differential"]["branch_trace_equal"]
               assert result["differential"]["identity_equal"]
-              Path(f"output/oracle-{name}.json").write_text(
+              output_path = Path(f"output/oracle-{name}.json")
+              output_path.write_text(
                   json.dumps(result, ensure_ascii=False, sort_keys=True, indent=2) + "\\n",
                   encoding="utf-8",
               )
+              saved = json.loads(output_path.read_text(encoding="utf-8"))
+              assert saved["reference"]["value"] == cases[name]
+              assert saved["vm"]["value"] == cases[name]
+              assert saved["differential"]["status"] == "PASS"
               print(
                   f"ORACLE_CASE={name} SOURCE_SHA256={result['source_sha256']} "
                   f"COMPILER_REVISION={result['compiler_revision']} "
