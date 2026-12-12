@@ -17,14 +17,16 @@ Controller changes:
 
 ## Exact GitHub Actions evidence
 
+The first run at `9d19f0e60cd2725c08eb8e2401c7c6c582d117dd` exposed two fixture errors (48 tests, 2 errors); the fixture was corrected to use a valid ZIP archive before the successful run below. The successful run tested the source/test commit shown below.
+
 - Run: `48930787424`
 - Job: `150492274759`
 - Event: `push`
-- Tested / checked-out SHA: `b0d1e1229bec558cc3ead2ebaa239ae532bebe24`
+- Tested / checked-out SHA: `ba1b40619be80488b304654f29513063d9d0afc6`
 - Job conclusion: `success`
 - Artifact ID: `16598400859`
 - GitHub artifact digest: `sha256:dc0a66ecdbe7a9d2d4ee3379d242b8f9f05b9413c94ef11cd9f69f25998b3691`
-- Downloaded ZIP SHA-256: `bbb08702f55fc692b2e812b513a6492f77ac2f352cb0ac76782a2b093f11bce0` (MATCH)
+- Downloaded ZIP SHA-256: `dc0a66ecdbe7a9d2d4ee3379d242b8f9f05b9413c94ef11cd9f69f25998b3691` (MATCH; downloaded and independently hashed in the working container)
 
 Test counts from the uploaded raw logs:
 - Focused Fake Tests: 48 executed, 48 PASS, 0 FAIL, 0 ERROR, 0 SKIP.
