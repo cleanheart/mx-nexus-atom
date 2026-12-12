@@ -373,7 +373,7 @@ def _strict_json_object(raw):
     return value
 
 
-def verify_identity_binding_v09(source: str, mxbc: bytes, manifest):
+def verify_identity_binding_v09(source: str, mxbc: bytes, manifest, *, language: str = "en", entry: str | None = None):
     """Independently decode MXBC and verify source->stable-ID->backend->CALL links."""
     raw_manifest = None
     if type(manifest) is bytes:
@@ -401,7 +401,14 @@ def verify_identity_binding_v09(source: str, mxbc: bytes, manifest):
         raise IdentityBindingError("Identity manifest is not canonical JSON")
     if manifest["manifest_sha256"] != _manifest_digest(manifest):
         raise IdentityBindingError("Identity manifest digest mismatch")
-    analysis = analyze_source_identity(source, manifest["language"])
+    if manifest["language"] != language:
+        raise IdentityBindingError("Build language context mismatch")
+    analysis = analyze_source_identity(source, language)
+    expected_entry_name = entry or analysis["function_names"][-1]
+    if expected_entry_name not in analysis["id_by_name"]:
+        raise IdentityBindingError("Unknown expected entry function")
+    if manifest["entry_function_id"] != analysis["id_by_name"][expected_entry_name]:
+        raise IdentityBindingError("Entry Function Identity differs from trusted build context")
     if manifest["source_sha256"] != _sha(source.encode("utf-8")):
         raise IdentityBindingError("Source digest mismatch")
     if type(mxbc) is not bytes or manifest["mxbc_sha256"] != _sha(mxbc):
@@ -617,7 +624,7 @@ def compile_source_v09(source: str, language: str = "en", entry: str | None = No
     entry_function_id = analysis["id_by_name"][selected_entry]
     manifest = build_identity_manifest(analysis, cfg, mxbc, entry_function_id)
     manifest_bytes = _canonical(manifest)
-    verification = verify_identity_binding_v09(source, mxbc, manifest_bytes)
+    verification = verify_identity_binding_v09(source, mxbc, manifest_bytes, language=language, entry=selected_entry)
     function_records = list(analysis["functions"])
     nodes = [{
         "kind": "Call",
