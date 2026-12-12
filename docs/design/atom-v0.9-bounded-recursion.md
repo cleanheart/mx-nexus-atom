@@ -8,7 +8,7 @@
 
 V0.8 already has function declarations, type-checked calls, MXBC v2 `CALL`, and a VM call-depth/instruction budget. Its compiler entry rejects direct and indirect recursion. V0.9 adds a versioned compiler entry that accepts recursive strongly connected components while preserving the existing VM limits.
 
-This feature does not add an opcode, alter the MXBC v2 binary contract, change the V0.8 entry point, or modify Main/Contract.
+This feature does not add an opcode, alter the MXBC v2 binary contract, change the V0.8 entry point, or modify Main/Contract. Semantic call edges are checked against decoded MXBC CALL targets before the build is accepted.
 
 ## Semantics
 
