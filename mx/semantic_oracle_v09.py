@@ -164,7 +164,10 @@ def differential_execute_v09(source, language="en", entry=None, args=(), *,
             if caller is None or callee is None:
                 raise AssertionError("VM trace contains an unknown backend symbol")
             vm_call_edges.append((caller, callee))
-    expected_edges = tuple(sorted(model["call_edges"]))
+    expected_edges = tuple(sorted({
+        (caller, target) for caller, target, _args in expected["call_trace"]
+        if caller is not None
+    }))
     observed_edges = tuple(sorted(set(vm_call_edges)))
     if expected["value"] != actual["value"]:
         raise AssertionError(
@@ -174,7 +177,7 @@ def differential_execute_v09(source, language="en", entry=None, args=(), *,
         raise AssertionError("Reference return type metadata mismatch")
     if expected_edges != observed_edges:
         raise AssertionError(
-            f"Call graph mismatch: expected={expected_edges!r}, actual={observed_edges!r}")
+            f"Dynamic call trace mismatch: reference={expected_edges!r}, VM={observed_edges!r}")
     if not verification["verified"]:
         raise AssertionError("F-002 identity binding did not verify")
     return {
