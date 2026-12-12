@@ -401,49 +401,56 @@ class GitHubController:
         if digest != "sha256:" + expected_sha256:
             raise EvidenceBlocked("github_artifact_digest_mismatch")
         raw = self.transport.artifact_zip(artifact_id, self.repository)
+        if len(raw) > MAX_ARTIFACT:
+            raise EvidenceBlocked("artifact_size_limit")
         actual = hashlib.sha256(raw).hexdigest()
         if actual != expected_sha256:
             raise EvidenceBlocked("downloaded_artifact_digest_mismatch")
-        if expected_manifest_sha is not None:
-            try:
-                with zipfile.ZipFile(BytesIO(raw)) as zf:
-                    infos = zf.infolist()
-                    if len(infos) > MAX_ZIP_MEMBERS:
-                        raise EvidenceBlocked("artifact_zip_member_count_limit")
-                    names = [info.filename for info in infos]
-                    if len(set(names)) != len(names):
-                        raise EvidenceBlocked("artifact_zip_duplicate_member")
-                    total_uncompressed = 0
-                    for info in infos:
-                        if info.file_size < 0 or info.compress_size < 0:
-                            raise EvidenceBlocked("artifact_zip_invalid_size")
-                        total_uncompressed += info.file_size
-                        if total_uncompressed > MAX_ZIP_UNCOMPRESSED:
-                            raise EvidenceBlocked("artifact_zip_uncompressed_size_limit")
-                        if info.file_size:
-                            if info.compress_size == 0:
-                                raise EvidenceBlocked("artifact_zip_invalid_compression_ratio")
-                            ratio = info.file_size / info.compress_size
-                            if ratio > MAX_ZIP_COMPRESSION_RATIO:
-                                raise EvidenceBlocked("artifact_zip_compression_ratio_limit")
-                    candidates = [info for info in infos
-                                  if info.filename.endswith("evidence-manifest.json")]
-                    if len(candidates) != 1:
-                        raise EvidenceBlocked("artifact_manifest_missing_or_ambiguous")
+        manifest = None
+        try:
+            with zipfile.ZipFile(BytesIO(raw)) as zf:
+                infos = zf.infolist()
+                if len(infos) > MAX_ZIP_MEMBERS:
+                    raise EvidenceBlocked("artifact_zip_member_count_limit")
+                names = [info.filename for info in infos]
+                if len(set(names)) != len(names):
+                    raise EvidenceBlocked("artifact_zip_duplicate_member")
+                total_uncompressed = 0
+                for info in infos:
+                    if info.file_size < 0 or info.compress_size < 0:
+                        raise EvidenceBlocked("artifact_zip_invalid_size")
+                    total_uncompressed += info.file_size
+                    if total_uncompressed > MAX_ZIP_UNCOMPRESSED:
+                        raise EvidenceBlocked("artifact_zip_uncompressed_size_limit")
+                    if info.file_size:
+                        if info.compress_size == 0:
+                            raise EvidenceBlocked("artifact_zip_invalid_compression_ratio")
+                        ratio = info.file_size / info.compress_size
+                        if ratio > MAX_ZIP_COMPRESSION_RATIO:
+                            raise EvidenceBlocked("artifact_zip_compression_ratio_limit")
+                candidates = [info for info in infos
+                              if info.filename.endswith("evidence-manifest.json")]
+                if len(candidates) > 1:
+                    raise EvidenceBlocked("artifact_manifest_missing_or_ambiguous")
+                if expected_manifest_sha is not None and len(candidates) != 1:
+                    raise EvidenceBlocked("artifact_manifest_missing_or_ambiguous")
+                if candidates:
                     manifest_info = candidates[0]
                     if manifest_info.file_size > MAX_MANIFEST_BYTES:
                         raise EvidenceBlocked("artifact_manifest_size_limit")
-                    manifest = json.loads(
-                        zf.read(manifest_info).decode("utf-8", errors="strict"),
-                        object_pairs_hook=_unique_json_object,
-                        parse_constant=_reject_json_constant,
-                    )
-                    if not isinstance(manifest, dict) or manifest.get("schema_version") != "MX-ATOM-CONTROLLER-CI-EVIDENCE-1":
-                        raise EvidenceBlocked("artifact_manifest_schema_invalid")
-            except EvidenceBlocked:
-                raise
-            except (zipfile.BadZipFile, UnicodeDecodeError, ValueError, OSError, RuntimeError):
-                raise EvidenceBlocked("artifact_manifest_invalid") from None
+                    if expected_manifest_sha is not None:
+                        manifest = json.loads(
+                            zf.read(manifest_info).decode("utf-8", errors="strict"),
+                            object_pairs_hook=_unique_json_object,
+                            parse_constant=_reject_json_constant,
+                        )
+                        if not isinstance(manifest, dict) or manifest.get("schema_version") != "MX-ATOM-CONTROLLER-CI-EVIDENCE-1":
+                            raise EvidenceBlocked("artifact_manifest_schema_invalid")
+        except EvidenceBlocked:
+            raise
+        except (zipfile.BadZipFile, UnicodeDecodeError, ValueError, OSError, RuntimeError):
+            raise EvidenceBlocked("artifact_manifest_invalid") from None
+        if expected_manifest_sha is not None:
             if manifest.get("tested_implementation_sha") != expected_manifest_sha:
                 raise EvidenceBlocked("artifact_tested_sha_mismatch")
             if expected_event_binding is not None:
