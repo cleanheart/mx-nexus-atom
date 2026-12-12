@@ -1,0 +1,361 @@
+"""Read-only, fail-closed GitHub Actions evidence controller.
+
+No mutations, secret reads, workflow dispatch, merge, release or deployment.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import re
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+import zipfile
+from dataclasses import asdict, dataclass
+from io import BytesIO
+from typing import Any, Mapping
+
+API = "https://api.github.com"
+API_VERSION = "2022-11-28"
+SHA40 = re.compile(r"^[0-9a-f]{40}$")
+HEX64 = re.compile(r"^[0-9a-f]{64}$")
+MAX_JSON = 8 * 1024 * 1024
+MAX_ARTIFACT = 100 * 1024 * 1024
+
+
+class ControllerError(RuntimeError):
+    """Sanitized controller failure; never contains credentials or response secrets."""
+
+
+class EvidenceBlocked(ControllerError):
+    """Evidence is absent, ambiguous, stale, or does not satisfy policy."""
+
+
+@dataclass(frozen=True)
+class HTTPResult:
+    status: int
+    headers: Mapping[str, str]
+    body: bytes
+    url: str
+
+
+@dataclass(frozen=True)
+class PRRunEvidence:
+    repository: str
+    pr_number: int
+    pr_state: str
+    pr_head_sha: str
+    pr_base_sha: str
+    expected_merge_sha: str
+    run_id: int
+    run_event: str
+    run_head_sha: str
+    run_conclusion: str
+    associated_pr_numbers: tuple[int, ...]
+
+
+@dataclass(frozen=True)
+class ArtifactEvidence:
+    artifact_id: int
+    run_id: int
+    name: str
+    expired: bool
+    github_digest: str
+    downloaded_sha256: str
+    size_in_bytes: int
+
+
+class UrllibTransport:
+    """Minimal HTTPS transport. Authorization never crosses the API host boundary."""
+
+    def __init__(self, token: str, timeout: float = 15.0,
+                 opener: Any | None = None):
+        if not token or not token.strip():
+            raise ControllerError("github_token_missing")
+        if timeout <= 0 or timeout > 60:
+            raise ValueError("timeout_out_of_range")
+        self.__token = token.strip()
+        self.timeout = timeout
+        self.opener = opener or urllib.request.build_opener()
+        self.max_json = MAX_JSON
+
+    def _request(self, url: str, *, accept: str, max_bytes: int) -> HTTPResult:
+        parsed = urllib.parse.urlparse(url)
+        if parsed.scheme != "https" or parsed.hostname != "api.github.com":
+            raise ControllerError("api_host_not_allowed")
+        request = urllib.request.Request(
+            url,
+            headers={
+                "Accept": accept,
+                "Authorization": "Bearer " + self.__token,
+                "X-GitHub-Api-Version": API_VERSION,
+                "User-Agent": "MX-ATOM-Live-GitHub-Controller/1.0",
+            },
+            method="GET",
+        )
+        try:
+            response = self.opener.open(request, timeout=self.timeout)
+            with response:
+                body = response.read(max_bytes + 1)
+                if len(body) > max_bytes:
+                    raise ControllerError("response_size_limit")
+                return HTTPResult(response.status, dict(response.headers.items()),
+                                  body, response.geturl())
+        except urllib.error.HTTPError as exc:
+            # Do not include body, request URL query, headers, or token in exceptions.
+            raise ControllerError("github_http_" + str(exc.code)) from None
+        except (TimeoutError, urllib.error.URLError, OSError):
+            raise ControllerError("github_transport_failure_or_timeout") from None
+
+    def json(self, path: str) -> dict:
+        url = API + path
+        result = self._request(url, accept="application/vnd.github+json",
+                               max_bytes=self.max_json)
+        if result.status != 200:
+            raise ControllerError("github_http_" + str(result.status))
+        try:
+            value = json.loads(result.body.decode("utf-8", errors="strict"))
+        except (UnicodeDecodeError, json.JSONDecodeError):
+            raise ControllerError("github_json_invalid") from None
+        if not isinstance(value, dict):
+            raise ControllerError("github_json_not_object")
+        return value
+
+    def artifact_zip(self, artifact_id: int, repository: str,
+                     max_bytes: int = MAX_ARTIFACT) -> bytes:
+        path = "/repos/" + repository + "/actions/artifacts/" + str(artifact_id) + "/zip"
+        url = API + path
+        # GitHub returns a redirect to a short-lived download host. Do not forward
+        # credentials across hosts. Resolve the redirect with a separate unauthenticated
+        # request only after validating the host.
+        req = urllib.request.Request(
+            url, headers={
+                "Accept": "application/vnd.github+json",
+                "Authorization": "Bearer " + self.__token,
+                "X-GitHub-Api-Version": API_VERSION,
+                "User-Agent": "MX-ATOM-Live-GitHub-Controller/1.0",
+            }, method="GET")
+        try:
+            response = self.opener.open(req, timeout=self.timeout)
+            with response:
+                final_url = response.geturl()
+                if urllib.parse.urlparse(final_url).hostname == "api.github.com":
+                    data = response.read(max_bytes + 1)
+                else:
+                    host = urllib.parse.urlparse(final_url).hostname or ""
+                    if not (host.endswith(".blob.core.windows.net") or
+                            host.endswith(".githubusercontent.com") or
+                            host == "github.com"):
+                        raise ControllerError("artifact_redirect_host_not_allowed")
+                    clean_req = urllib.request.Request(final_url, headers={
+                        "User-Agent": "MX-ATOM-Live-GitHub-Controller/1.0"
+                    }, method="GET")
+                    clean_response = self.opener.open(clean_req, timeout=self.timeout)
+                    with clean_response:
+                        data = clean_response.read(max_bytes + 1)
+            if len(data) > max_bytes:
+                raise ControllerError("artifact_size_limit")
+            return data
+        except urllib.error.HTTPError as exc:
+            raise ControllerError("artifact_download_http_" + str(exc.code)) from None
+        except (TimeoutError, urllib.error.URLError, OSError):
+            raise ControllerError("artifact_download_failure_or_timeout") from None
+
+
+class GitHubController:
+    """Read-only GitHub REST controller. Inject transport for offline tests."""
+
+    def __init__(self, repository: str, transport: Any | None = None,
+                 timeout: float = 15.0):
+        if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repository):
+            raise ValueError("repository_invalid")
+        self.repository = repository
+        if transport is None:
+            token = os.environ.get("MX_GITHUB_TOKEN") or os.environ.get("GITHUB_TOKEN")
+            transport = UrllibTransport(token or "", timeout=timeout)
+        self.transport = transport
+
+    def get_pr(self, number: int) -> dict:
+        if type(number) is not int or number < 1:
+            raise ValueError("pr_number_invalid")
+        data = self.transport.json(f"/repos/{self.repository}/pulls/{number}")
+        if data.get("number") != number or data.get("base", {}).get("repo", {}).get("full_name") != self.repository:
+            raise EvidenceBlocked("pr_repository_or_number_mismatch")
+        return data
+
+    def get_commit(self, sha: str) -> dict:
+        self._require_sha(sha, "commit_sha_invalid")
+        data = self.transport.json(f"/repos/{self.repository}/commits/{sha}")
+        if data.get("sha") != sha:
+            raise EvidenceBlocked("commit_sha_mismatch")
+        return data
+
+    def get_run(self, run_id: int) -> dict:
+        if type(run_id) is not int or run_id < 1:
+            raise ValueError("run_id_invalid")
+        data = self.transport.json(f"/repos/{self.repository}/actions/runs/{run_id}")
+        if data.get("id") != run_id or data.get("repository", {}).get("full_name") != self.repository:
+            raise EvidenceBlocked("run_repository_or_id_mismatch")
+        return data
+
+    def get_jobs(self, run_id: int) -> list[dict]:
+        data = self.transport.json(f"/repos/{self.repository}/actions/runs/{run_id}/jobs?per_page=100")
+        jobs = data.get("jobs")
+        if not isinstance(jobs, list):
+            raise EvidenceBlocked("jobs_missing")
+        if data.get("total_count") != len(jobs):
+            raise EvidenceBlocked("jobs_pagination_incomplete")
+        return jobs
+
+    def get_artifacts(self, run_id: int) -> list[dict]:
+        data = self.transport.json(f"/repos/{self.repository}/actions/runs/{run_id}/artifacts?per_page=100")
+        rows = data.get("artifacts")
+        if not isinstance(rows, list):
+            raise EvidenceBlocked("artifacts_missing")
+        if data.get("total_count") != len(rows):
+            raise EvidenceBlocked("artifacts_pagination_incomplete")
+        return rows
+
+    @staticmethod
+    def _require_sha(value: Any, error: str) -> None:
+        if not isinstance(value, str) or not SHA40.fullmatch(value):
+            raise EvidenceBlocked(error)
+
+    def verify_pr_run(self, *, pr_number: int, run_id: int,
+                      expected_head_sha: str, expected_base_sha: str,
+                      expected_merge_sha: str) -> PRRunEvidence:
+        for value in (expected_head_sha, expected_base_sha, expected_merge_sha):
+            self._require_sha(value, "expected_sha_invalid")
+        if expected_head_sha == expected_merge_sha:
+            raise EvidenceBlocked("head_and_merge_sha_must_be_distinct")
+        pr = self.get_pr(pr_number)
+        head = pr.get("head", {}).get("sha")
+        base = pr.get("base", {}).get("sha")
+        merge = pr.get("merge_commit_sha")
+        if pr.get("state") != "open":
+            raise EvidenceBlocked("pr_not_open")
+        if head != expected_head_sha or base != expected_base_sha:
+            raise EvidenceBlocked("pr_head_or_base_sha_mismatch")
+        if merge != expected_merge_sha:
+            raise EvidenceBlocked("pr_synthetic_merge_sha_mismatch")
+        run = self.get_run(run_id)
+        if run.get("event") != "pull_request":
+            raise EvidenceBlocked("run_event_mismatch")
+        if run.get("head_sha") != expected_merge_sha:
+            raise EvidenceBlocked("run_synthetic_merge_sha_mismatch")
+        associations = run.get("pull_requests")
+        if not isinstance(associations, list) or len(associations) != 1:
+            raise EvidenceBlocked("run_pr_association_missing_or_ambiguous")
+        association = associations[0]
+        if association.get("number") != pr_number:
+            raise EvidenceBlocked("run_pr_number_mismatch")
+        if association.get("head", {}).get("sha") != expected_head_sha:
+            raise EvidenceBlocked("run_pr_head_sha_mismatch")
+        if association.get("base", {}).get("sha") != expected_base_sha:
+            raise EvidenceBlocked("run_pr_base_sha_mismatch")
+        self.get_commit(expected_head_sha)
+        self.get_commit(expected_merge_sha)
+        return PRRunEvidence(
+            repository=self.repository, pr_number=pr_number, pr_state=pr["state"],
+            pr_head_sha=head, pr_base_sha=base, expected_merge_sha=merge,
+            run_id=run_id, run_event=run["event"], run_head_sha=run["head_sha"],
+            run_conclusion=str(run.get("conclusion") or "pending"),
+            associated_pr_numbers=(pr_number,),
+        )
+
+    def verify_jobs_and_steps(self, run_id: int, required_steps: set[str] | None = None) -> list[dict]:
+        jobs = self.get_jobs(run_id)
+        if not jobs:
+            raise EvidenceBlocked("run_has_no_jobs")
+        successful = []
+        for job in jobs:
+            if job.get("run_id") != run_id:
+                raise EvidenceBlocked("job_run_binding_mismatch")
+            steps = job.get("steps")
+            if not isinstance(steps, list) or not steps:
+                raise EvidenceBlocked("job_steps_missing")
+            by_name = {s.get("name"): s for s in steps if isinstance(s, dict)}
+            if len(by_name) != len(steps):
+                raise EvidenceBlocked("job_step_schema_or_name_ambiguous")
+            if required_steps and not required_steps.issubset(by_name):
+                raise EvidenceBlocked("required_step_missing")
+            for step in steps:
+                if step.get("status") != "completed" or step.get("conclusion") != "success":
+                    raise EvidenceBlocked("job_step_not_success")
+            if job.get("status") != "completed" or job.get("conclusion") != "success":
+                raise EvidenceBlocked("job_not_success")
+            successful.append({
+                "job_id": job.get("id"), "run_id": run_id,
+                "name": job.get("name"), "status": job.get("status"),
+                "conclusion": job.get("conclusion"),
+                "steps": [{"name": s.get("name"), "status": s.get("status"),
+                           "conclusion": s.get("conclusion")} for s in steps],
+            })
+        return successful
+
+    def verify_artifact(self, *, run_id: int, artifact_id: int,
+                        expected_sha256: str, expected_name: str | None = None,
+                        expected_manifest_sha: str | None = None) -> ArtifactEvidence:
+        if not HEX64.fullmatch(expected_sha256):
+            raise EvidenceBlocked("expected_artifact_sha256_invalid")
+        if expected_manifest_sha is not None:
+            self._require_sha(expected_manifest_sha, "expected_manifest_sha_invalid")
+        matches = [a for a in self.get_artifacts(run_id) if a.get("id") == artifact_id]
+        if len(matches) != 1:
+            raise EvidenceBlocked("artifact_missing_or_ambiguous")
+        artifact = matches[0]
+        if artifact.get("expired") is not False:
+            raise EvidenceBlocked("artifact_expired_or_expiry_unknown")
+        if expected_name is not None and artifact.get("name") != expected_name:
+            raise EvidenceBlocked("artifact_name_mismatch")
+        if artifact.get("workflow_run", {}).get("id") != run_id:
+            raise EvidenceBlocked("artifact_run_binding_mismatch")
+        digest = artifact.get("digest")
+        if digest != "sha256:" + expected_sha256:
+            raise EvidenceBlocked("github_artifact_digest_mismatch")
+        raw = self.transport.artifact_zip(artifact_id, self.repository)
+        actual = hashlib.sha256(raw).hexdigest()
+        if actual != expected_sha256:
+            raise EvidenceBlocked("downloaded_artifact_digest_mismatch")
+        if expected_manifest_sha is not None:
+            try:
+                with zipfile.ZipFile(BytesIO(raw)) as zf:
+                    candidates = [n for n in zf.namelist() if n.endswith("evidence-manifest.json")]
+                    if len(candidates) != 1:
+                        raise EvidenceBlocked("artifact_manifest_missing_or_ambiguous")
+                    manifest = json.loads(zf.read(candidates[0]).decode("utf-8"))
+            except (zipfile.BadZipFile, UnicodeDecodeError, json.JSONDecodeError):
+                raise EvidenceBlocked("artifact_manifest_invalid") from None
+            if manifest.get("tested_implementation_sha") != expected_manifest_sha:
+                raise EvidenceBlocked("artifact_tested_sha_mismatch")
+        return ArtifactEvidence(
+            artifact_id=artifact_id, run_id=run_id, name=artifact["name"],
+            expired=False, github_digest=digest, downloaded_sha256=actual,
+            size_in_bytes=len(raw),
+        )
+
+    def build_evidence_manifest(self, *, pr_run: PRRunEvidence,
+                                jobs: list[dict],
+                                artifact: ArtifactEvidence | None) -> dict:
+        return {
+            "schema_version": "MX-ATOM-LIVE-GITHUB-EVIDENCE-1",
+            "repository": pr_run.repository,
+            "pr": {
+                "number": pr_run.pr_number, "state": pr_run.pr_state,
+                "head_sha": pr_run.pr_head_sha, "base_sha": pr_run.pr_base_sha,
+                "synthetic_merge_sha": pr_run.expected_merge_sha,
+            },
+            "workflow_run": {
+                "id": pr_run.run_id, "event": pr_run.run_event,
+                "head_sha": pr_run.run_head_sha,
+                "conclusion": pr_run.run_conclusion,
+            },
+            "jobs": jobs,
+            "artifact": asdict(artifact) if artifact else None,
+            "controller_verdict": "PASS" if artifact and jobs and
+                pr_run.run_conclusion == "success" else "BLOCKED",
+            "secrets_accessed": False,
+            "automatic_merge": False,
+        }
