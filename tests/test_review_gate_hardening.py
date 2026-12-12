@@ -172,6 +172,21 @@ class StrictGateHardeningTests(unittest.TestCase):
         self.assertIn("stale_tested_implementation_sha",
             verify_evidence_manifest(manifest, current_head_sha=HEAD))
 
+    def test_actual_workflow_is_fork_safe_and_sha_pinned(self):
+        path = (Path(__file__).resolve().parents[1] /
+            ".github/workflows/mx-atom-gate-hardening.yml")
+        workflow = path.read_text(encoding="utf-8")
+        self.assertIn("pull_request:", workflow)
+        self.assertIn("github.event.pull_request.head.sha", workflow)
+        self.assertIn("SYNTHETIC_MERGE_SHA", workflow)
+        self.assertNotIn("pull_request_target", workflow)
+        self.assertNotIn("secrets.", workflow)
+        self.assertIn("persist-credentials: false", workflow)
+        for line in workflow.splitlines():
+            if "uses:" in line:
+                ref = line.split("@", 1)[-1].strip()
+                self.assertRegex(ref, r"^[0-9a-f]{40}$")
+
     def test_workflow_permission_escalation_blocks(self):
         self.assertIn("workflow_permissions_escalated",
             validate_workflow_security({"permissions": {"contents": "write"}}))
