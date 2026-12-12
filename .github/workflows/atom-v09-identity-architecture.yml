@@ -38,6 +38,7 @@ jobs:
             "${GITHUB_SHA}" "${GITHUB_EVENT_NAME}" "${GITHUB_RUN_ID}" "${GITHUB_RUN_ATTEMPT}" \
             | tee output/ci-identity.txt
           printf "event_sha=%s\\n" "${GITHUB_SHA}" >> output/ci-identity.txt
+          printf "checkout_sha=%s\\n" "$ACTUAL_CHECKOUT_SHA" >> output/ci-identity.txt
           if [ "${GITHUB_EVENT_NAME}" = "pull_request" ]; then
             python - <<'PY' >> output/ci-identity.txt
           import json, os
