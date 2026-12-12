@@ -31,7 +31,8 @@ def fixtures():
     return {
       "/repos/cleanheart/mx-nexus-atom/pulls/7":pr,
       "/repos/cleanheart/mx-nexus-atom/actions/runs/90":run,
-      f"/repos/cleanheart/mx-nexus-atom/commits/{H}":commit_h,\n      f"/repos/cleanheart/mx-nexus-atom/commits/{B}":commit_b,
+      f"/repos/cleanheart/mx-nexus-atom/commits/{H}":commit_h,
+      f"/repos/cleanheart/mx-nexus-atom/commits/{B}":commit_b,
       f"/repos/cleanheart/mx-nexus-atom/commits/{M}":commit_m,
       "/repos/cleanheart/mx-nexus-atom/actions/runs/90/jobs?per_page=100":
         {"total_count":1,"jobs":[job]},
