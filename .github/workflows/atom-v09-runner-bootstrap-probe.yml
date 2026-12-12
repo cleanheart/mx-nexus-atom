@@ -1,0 +1,252 @@
+name: MX-ATOM v0.9 Runner Bootstrap Isolation Probe
+
+on:
+  workflow_dispatch:
+    inputs:
+      expected_sha:
+        description: Exact commit SHA expected by checkout jobs (optional)
+        required: false
+        type: string
+        default: ""
+  push:
+    branches:
+      - mission/atom-v0-9-adversarial-graph-invariants-001
+    paths:
+      - .github/workflows/atom-v09-runner-bootstrap-probe.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: atom-v09-runner-bootstrap-probe-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  runner-bootstrap:
+    name: Job A - Runner Bootstrap
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Collect runner metadata before checkout or Python setup
+        id: bootstrap
+        shell: bash
+        run: |
+          set +e
+          mkdir -p evidence
+          : > evidence/shell-output.log
+          {
+            echo "JOB_STARTED=YES"
+            echo "RUNNER_OS=${RUNNER_OS:-UNKNOWN}"
+            echo "RUNNER_ARCH=${RUNNER_ARCH:-UNKNOWN}"
+            echo "RUN_ID=${GITHUB_RUN_ID:-UNKNOWN}"
+            echo "RUN_ATTEMPT=${GITHUB_RUN_ATTEMPT:-UNKNOWN}"
+            echo "EVENT_NAME=${GITHUB_EVENT_NAME:-UNKNOWN}"
+            echo "EVENT_SHA=${GITHUB_SHA:-UNKNOWN}"
+            echo "REF=${GITHUB_REF:-UNKNOWN}"
+            echo "WORKSPACE=${GITHUB_WORKSPACE:-UNKNOWN}"
+            echo "PWD=$PWD"
+            echo "BASH_VERSION=${BASH_VERSION:-UNKNOWN}"
+            echo "--- uname -a"
+            uname -a
+            echo "UNAME_EXIT=$?"
+            echo "--- os-release"
+            cat /etc/os-release
+            echo "OS_RELEASE_EXIT=$?"
+            echo "--- git --version"
+            git --version
+            echo "GIT_EXIT=$?"
+            echo "--- python executable discovery"
+            command -v python
+            echo "PYTHON_EXIT=$?"
+            command -v python3
+            echo "PYTHON3_EXIT=$?"
+            echo "--- available python versions"
+            python --version 2>&1
+            echo "PYTHON_VERSION_EXIT=$?"
+            python3 --version 2>&1
+            echo "PYTHON3_VERSION_EXIT=$?"
+          } 2>&1 | tee evidence/shell-output.log
+          printf '{\n  "job_started": true,\n  "runner_os": "%s",\n  "runner_arch": "%s",\n  "run_id": "%s",\n  "run_attempt": "%s",\n  "event_name": "%s",\n  "event_sha": "%s",\n  "ref": "%s",\n  "working_directory": "%s",\n  "shell": "bash %s"\n}\n' \
+            "${RUNNER_OS:-UNKNOWN}" "${RUNNER_ARCH:-UNKNOWN}" "${GITHUB_RUN_ID:-UNKNOWN}" \
+            "${GITHUB_RUN_ATTEMPT:-UNKNOWN}" "${GITHUB_EVENT_NAME:-UNKNOWN}" "${GITHUB_SHA:-UNKNOWN}" \
+            "${GITHUB_REF:-UNKNOWN}" "$PWD" "${BASH_VERSION:-UNKNOWN}" > evidence/runner-bootstrap.json
+          printf 'RUNNER_STARTED=YES\nRUN_ID=%s\nEVENT=%s\nEVENT_SHA=%s\n' \
+            "$GITHUB_RUN_ID" "$GITHUB_EVENT_NAME" "$GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+          echo "bootstrap_exit_code=0" >> "$GITHUB_OUTPUT"
+      - name: Upload runner bootstrap evidence
+        id: upload
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: mx-v09-runner-bootstrap
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 14
+      - name: Record upload verdict
+        if: always()
+        env:
+          UPLOAD_OUTCOME: ${{ steps.upload.outcome }}
+        run: |
+          echo "ARTIFACT_UPLOAD=${UPLOAD_OUTCOME:-unknown}" >> "$GITHUB_STEP_SUMMARY"
+          test "$UPLOAD_OUTCOME" = "success"
+
+  exact-checkout:
+    name: Job B - Exact Checkout
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout exact event SHA
+        id: checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.inputs.expected_sha || github.sha }}
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Capture checkout result and exact SHA
+        id: capture
+        if: always()
+        shell: bash
+        env:
+          EXPECTED_SHA: ${{ github.event.inputs.expected_sha || github.sha }}
+          CHECKOUT_OUTCOME: ${{ steps.checkout.outcome }}
+        run: |
+          set +e
+          mkdir -p evidence
+          {
+            echo "EXPECTED_SHA=$EXPECTED_SHA"
+            echo "CHECKOUT_ACTION_OUTCOME=$CHECKOUT_OUTCOME"
+            if git rev-parse HEAD; then
+              ACTUAL_SHA="$(git rev-parse HEAD)"
+              echo "ACTUAL_SHA=$ACTUAL_SHA"
+              if [ "$ACTUAL_SHA" = "$EXPECTED_SHA" ]; then MATCH=true; else MATCH=false; fi
+            else
+              ACTUAL_SHA=""
+              MATCH=false
+              echo "git rev-parse failed; repository may not have been checked out."
+            fi
+            git status --short > evidence/git-status-short.txt 2> evidence/git-status-error.log
+            echo "GIT_STATUS_EXIT=$?"
+            git status --short
+            echo "GIT_STATUS_OUTPUT_EXIT=$?"
+          } 2>&1 | tee evidence/shell-output.log
+          printf '{"expected_sha":"%s","actual_sha":"%s","sha_match":%s,"checkout_action_outcome":"%s","event_sha":"%s","event_name":"%s"}\n' \
+            "$EXPECTED_SHA" "$ACTUAL_SHA" "$MATCH" "$CHECKOUT_OUTCOME" "$GITHUB_SHA" "$GITHUB_EVENT_NAME" > evidence/checkout-result.json
+          printf 'EXPECTED_SHA=%s\nACTUAL_SHA=%s\nSHA_MATCH=%s\nCHECKOUT_ACTION=%s\n' \
+            "$EXPECTED_SHA" "$ACTUAL_SHA" "$MATCH" "$CHECKOUT_OUTCOME" >> "$GITHUB_STEP_SUMMARY"
+          if [ "$CHECKOUT_OUTCOME" = "success" ] && [ "$MATCH" = "true" ]; then echo "checkout_exit_code=0" >> "$GITHUB_OUTPUT"; else echo "checkout_exit_code=1" >> "$GITHUB_OUTPUT"; fi
+      - name: Upload exact checkout evidence
+        id: upload
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: mx-v09-checkout-probe
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 14
+      - name: Preserve checkout and upload failures
+        if: always()
+        env:
+          CHECKOUT_OUTCOME: ${{ steps.checkout.outcome }}
+          CAPTURE_OUTCOME: ${{ steps.capture.outcome }}
+          UPLOAD_OUTCOME: ${{ steps.upload.outcome }}
+          SHA_MATCH: ${{ steps.capture.outputs.checkout_exit_code }}
+        run: |
+          echo "CHECKOUT_ACTION=$CHECKOUT_OUTCOME CAPTURE=$CAPTURE_OUTCOME SHA_MATCH_EXIT=$SHA_MATCH ARTIFACT_UPLOAD=$UPLOAD_OUTCOME" >> "$GITHUB_STEP_SUMMARY"
+          test "$CHECKOUT_OUTCOME" = "success" && test "$CAPTURE_OUTCOME" = "success" && test "$SHA_MATCH" = "0" && test "$UPLOAD_OUTCOME" = "success"
+
+  python-setup:
+    name: Job C - Python Setup
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout exact event SHA
+        id: checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.inputs.expected_sha || github.sha }}
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Configure Python 3.11
+        id: setup_python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Create venv and run import smoke test
+        id: python_probe
+        if: always()
+        shell: bash
+        env:
+          CHECKOUT_OUTCOME: ${{ steps.checkout.outcome }}
+          SETUP_OUTCOME: ${{ steps.setup_python.outcome }}
+          EXPECTED_SHA: ${{ github.event.inputs.expected_sha || github.sha }}
+        run: |
+          set +e
+          mkdir -p evidence
+          : > evidence/shell-output.log
+          HOST_PYTHON_RC=0
+          python --version > evidence/host-python-version.txt 2>&1 || HOST_PYTHON_RC=$?
+          PIP_VERSION_RC=0
+          pip --version > evidence/pip-version.txt 2>&1 || PIP_VERSION_RC=$?
+          VENV_RC=0
+          python -m venv .venv > evidence/venv-create.log 2>&1 || VENV_RC=$?
+          VENV_PY_RC=125
+          VENV_PIP_RC=125
+          IMPORT_RC=125
+          if [ "$VENV_RC" -eq 0 ]; then
+            .venv/bin/python --version > evidence/venv-python-version.txt 2>&1
+            VENV_PY_RC=$?
+            .venv/bin/python -m pip --version > evidence/venv-pip-version.txt 2>&1
+            VENV_PIP_RC=$?
+            .venv/bin/python - <<'PY' > evidence/venv-import-smoke.log 2>&1
+          import importlib
+          import sys
+          print("PYTHON_EXECUTABLE=" + sys.executable)
+          importlib.import_module("mx")
+          print("IMPORT_PASS=mx")
+          PY
+            IMPORT_RC=$?
+          fi
+          {
+            echo "EXPECTED_SHA=$EXPECTED_SHA"
+            echo "CHECKOUT_OUTCOME=$CHECKOUT_OUTCOME"
+            echo "SETUP_PYTHON_OUTCOME=$SETUP_OUTCOME"
+            echo "HOST_PYTHON_EXIT=$HOST_PYTHON_RC"
+            echo "PIP_VERSION_EXIT=$PIP_VERSION_RC"
+            echo "VENV_CREATE_EXIT=$VENV_RC"
+            echo "VENV_PYTHON_EXIT=$VENV_PY_RC"
+            echo "VENV_PIP_EXIT=$VENV_PIP_RC"
+            echo "VENV_IMPORT_EXIT=$IMPORT_RC"
+            cat evidence/host-python-version.txt evidence/pip-version.txt evidence/venv-create.log \
+              evidence/venv-python-version.txt evidence/venv-pip-version.txt evidence/venv-import-smoke.log 2>/dev/null
+          } 2>&1 | tee evidence/shell-output.log
+          printf '{"expected_sha":"%s","event_sha":"%s","checkout_outcome":"%s","setup_python_outcome":"%s","host_python_exit":%s,"pip_version_exit":%s,"venv_create_exit":%s,"venv_python_exit":%s,"venv_pip_exit":%s,"venv_import_exit":%s}\n' \
+            "$EXPECTED_SHA" "$GITHUB_SHA" "$CHECKOUT_OUTCOME" "$SETUP_OUTCOME" "$HOST_PYTHON_RC" \
+            "$PIP_VERSION_RC" "$VENV_RC" "$VENV_PY_RC" "$VENV_PIP_RC" "$IMPORT_RC" > evidence/python-probe-result.json
+          printf 'PYTHON_SETUP=%s\nVENV_CREATE_EXIT=%s\nVENV_PIP_EXIT=%s\nVENV_IMPORT_EXIT=%s\n' \
+            "$SETUP_OUTCOME" "$VENV_RC" "$VENV_PIP_RC" "$IMPORT_RC" >> "$GITHUB_STEP_SUMMARY"
+          if [ "$HOST_PYTHON_RC" -eq 0 ] && [ "$PIP_VERSION_RC" -eq 0 ] && [ "$VENV_RC" -eq 0 ] && \
+             [ "$VENV_PY_RC" -eq 0 ] && [ "$VENV_PIP_RC" -eq 0 ] && [ "$IMPORT_RC" -eq 0 ] && \
+             [ "$SETUP_OUTCOME" = "success" ] && [ "$CHECKOUT_OUTCOME" = "success" ]; then
+            echo "python_probe_exit_code=0" >> "$GITHUB_OUTPUT"
+          else
+            echo "python_probe_exit_code=1" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Upload Python setup evidence
+        id: upload
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: mx-v09-python-probe
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 14
+      - name: Preserve Python and upload failures
+        if: always()
+        env:
+          CHECKOUT_OUTCOME: ${{ steps.checkout.outcome }}
+          SETUP_OUTCOME: ${{ steps.setup_python.outcome }}
+          PROBE_EXIT: ${{ steps.python_probe.outputs.python_probe_exit_code }}
+          UPLOAD_OUTCOME: ${{ steps.upload.outcome }}
+        run: |
+          echo "CHECKOUT=$CHECKOUT_OUTCOME SETUP_PYTHON=$SETUP_OUTCOME PROBE_EXIT=$PROBE_EXIT ARTIFACT_UPLOAD=$UPLOAD_OUTCOME" >> "$GITHUB_STEP_SUMMARY"
+          test "$CHECKOUT_OUTCOME" = "success" && test "$SETUP_OUTCOME" = "success" && test "$PROBE_EXIT" = "0" && test "$UPLOAD_OUTCOME" = "success"
