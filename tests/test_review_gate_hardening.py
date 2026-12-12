@@ -22,6 +22,10 @@ def legacy_registry():
              "preferred_provider": "openai", "model_source": "vars.MODEL"},
             {"role": "compiler_architecture", "required": True,
              "preferred_provider": "anthropic", "model_source": "vars.MODEL"},
+            {"role": "security_adversarial", "required": True,
+             "preferred_provider": "openrouter", "model_source": "runtime-discovered model"},
+            {"role": "independent_qa", "required": True,
+             "preferred_provider": "openrouter", "model_source": "second runtime-discovered model"},
         ],
     }
 
@@ -59,7 +63,7 @@ class StrictGateHardeningTests(unittest.TestCase):
             legacy_registry(), source_sha=BASE, owner_approved_version="owner-v1")
         self.assertEqual(reg["roles"]["semantic_integrity"]["identity_status"],
                          "IDENTITY_UNVERIFIED")
-        self.assertEqual(set(reg["roles"]), {"semantic_integrity", "compiler_architecture"})
+        self.assertEqual(set(reg["roles"]), {"semantic_integrity", "compiler_architecture", "security_adversarial", "independent_qa"})
 
     def test_bundle_registry_tampering_is_rejected(self):
         reg = canonical_registry_from_legacy(
@@ -70,6 +74,27 @@ class StrictGateHardeningTests(unittest.TestCase):
                 trusted_registry_bytes=raw, expected_digest=sha256_bytes(raw),
                 bundle_registry={**reg, "version": "attacker"},
                 owner_approved_version="owner-v1")
+
+    def test_registry_list_roles_are_rejected_by_canonical_trust_verifier(self):
+        reg = canonical_registry_from_legacy(
+            legacy_registry(), source_sha=BASE, owner_approved_version="owner-v1")
+        reg["roles"] = list(reg["roles"].values())
+        body = {k: reg[k] for k in ("schema", "version", "source_sha", "roles")}
+        reg["digest_sha256"] = sha256_bytes(canonical_json_bytes(body))
+        raw = canonical_json_bytes(reg)
+        with self.assertRaisesRegex(EvidenceError, "roles_schema"):
+            verify_trusted_registry(base_sha=BASE, trusted_source_sha=BASE,
+                trusted_registry_bytes=raw, expected_digest=sha256_bytes(raw),
+                owner_approved_version="owner-v1")
+
+    def test_registry_version_requires_owner_approved_value(self):
+        reg = canonical_registry_from_legacy(
+            legacy_registry(), source_sha=BASE, owner_approved_version="owner-v1")
+        raw = canonical_json_bytes(reg)
+        with self.assertRaisesRegex(EvidenceError, "owner_version"):
+            verify_trusted_registry(base_sha=BASE, trusted_source_sha=BASE,
+                trusted_registry_bytes=raw, expected_digest=sha256_bytes(raw),
+                owner_approved_version="different-version")
 
     def test_base_sha_mismatch_is_rejected(self):
         reg = canonical_registry_from_legacy(

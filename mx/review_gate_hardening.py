@@ -150,6 +150,31 @@ def verify_trusted_registry(*, base_sha: str, trusted_source_sha: str,
         raise EvidenceError("registry_source_sha_mismatch")
     if registry.get("version") != owner_approved_version:
         raise EvidenceError("registry_owner_version_unapproved")
+    required_roles = {
+        "semantic_integrity", "compiler_architecture",
+        "security_adversarial", "independent_qa",
+    }
+    roles = registry.get("roles")
+    if not isinstance(roles, dict) or set(roles) != required_roles:
+        raise EvidenceError("registry_roles_schema_invalid")
+    required_role_fields = {
+        "provider", "approved_model_id", "lineage_id",
+        "identity_status", "required",
+    }
+    for role_name, role_data in roles.items():
+        if not isinstance(role_data, dict) or set(role_data) != required_role_fields:
+            raise EvidenceError("registry_role_entry_schema_invalid")
+        if role_data.get("required") is not True:
+            raise EvidenceError("registry_required_role_not_required")
+        if role_data.get("identity_status") == "VERIFIED":
+            if not all(isinstance(role_data.get(key), str) and role_data[key].strip()
+                       for key in ("provider", "approved_model_id", "lineage_id")):
+                raise EvidenceError("registry_verified_identity_incomplete")
+        elif role_data.get("identity_status") == "IDENTITY_UNVERIFIED":
+            if role_data.get("approved_model_id") is not None or role_data.get("lineage_id") is not None:
+                raise EvidenceError("registry_unverified_identity_has_claimed_lineage")
+        else:
+            raise EvidenceError("registry_identity_status_invalid")
     body = {k: registry[k] for k in ("schema", "version", "source_sha", "roles")}
     if registry.get("digest_sha256") != sha256_bytes(canonical_json_bytes(body)):
         raise EvidenceError("registry_internal_digest_mismatch")
