@@ -11,7 +11,7 @@ import json
 import unittest
 from dataclasses import replace
 
-from mx.identity_binding_v09 import verify_identity_binding_v09
+from mx.identity_binding_v09 import IdentityBindingError, verify_identity_binding_v09
 from mx.semantic_identity_v09 import compile_source_v09
 from mx.bytecode_v2 import decode_mxbc_v2, encode_mxbc_v2
 from mx.runtime_mxbc_v2 import run_mxbc_v2
@@ -135,31 +135,32 @@ SOURCES_BY_CASE = {
 
 class F002ForgeryReproduction(unittest.TestCase):
     def _case(self, case, function, transform, expected_original, expected_forged):
-        global _CASE
-        _CASE = (case,)
         source = SOURCES_BY_CASE[case]
         build, decoded, debug = _build(source)
         symbol = next(x["backend_symbol"] for x in build.identity_manifest["functions"]
                       if x["source_qualified_name"] == function)
         forged_functions = tuple(
-            replace(fn, **({"local_types": fn.local_types + ("Int",)} if case == "extra_local" else {}))
+            replace(fn, local_types=fn.local_types + ("Int",))
             if fn.name == symbol and case == "extra_local"
             else (transform(fn) if fn.name == symbol else fn)
             for fn in decoded.functions
         )
         artifact = encode_mxbc_v2(replace(decoded, functions=forged_functions), debug_records=debug)
         manifest = _rehash(build.identity_manifest, artifact)
-        proof = verify_identity_binding_v09(source, artifact, manifest)
-        vm = run_mxbc_v2(artifact)
         original_vm = run_mxbc_v2(build.core_build.mxbc)
-        self.assertTrue(proof["verified"])
         self.assertEqual(original_vm["value"], expected_original)
-        self.assertEqual(vm["value"], expected_forged)
-        self.assertNotEqual(vm["value"], original_vm["value"])
-        print("F002_REPRO=" + json.dumps({
-            "case": case, "verifier": "ACCEPTED", "manifest_rehashed": True,
-            "original_vm": original_vm["value"], "forged_vm": vm["value"],
-            "artifact_sha256": hashlib.sha256(artifact).hexdigest(),
+        with self.assertRaisesRegex(
+            IdentityBindingError, "Decoded executable semantics differ from Source"
+        ):
+            verify_identity_binding_v09(source, artifact, manifest)
+        # Fail-closed requirement: the forged artifact is not passed to the VM
+        # after verification rejects it.
+        print("F002_REPAIR_REJECTED=" + json.dumps({
+            "case": case, "verifier": "REJECTED_BEFORE_VM",
+            "manifest_rehashed": True,
+            "original_vm": original_vm["value"],
+            "forged_vm_expected_from_pre_repair_reproduction": expected_forged,
+            "forged_artifact_sha256": hashlib.sha256(artifact).hexdigest(),
         }, sort_keys=True))
 
     def test_1_function_body_constant_101_to_102(self):
