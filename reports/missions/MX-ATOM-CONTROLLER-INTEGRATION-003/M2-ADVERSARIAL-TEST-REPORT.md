@@ -3,7 +3,7 @@
 ## Execution status
 **NOT RUN.** The test cases below describe authored deterministic fake tests and required adversarial cases. No test count is reported as passed. No CI run, job, step or artifact was produced during this session.
 
-## Authored fake tests (10 methods)
+## Authored fake tests (11 methods)
 | Test | Expected outcome | Execution |
 |---|---|---|
 | Exact PR/head/base/merge/run binding | Accept only exact association | NOT RUN |
@@ -16,6 +16,14 @@
 | Artifact digest mismatch | BLOCKED | NOT RUN |
 | Missing artifact | BLOCKED | NOT RUN |
 | Head SHA equals merge SHA | BLOCKED | NOT RUN |
+
+## Real CI evidence from separate workflow-only PR #38
+- Run: `48925268872`; Job: `150474120699`; Event: `pull_request`; tested PR head: `71f9c6820cdcb811bf7821f4168a225441b29a1a`.
+- Job conclusion: success; every reported step completed successfully.
+- Focused fake-controller target: **0 tests discovered** (therefore no M2 fake test pass).
+- Opt-in live test target: **0 tests discovered** on the workflow-only branch.
+- Full repository suite: **260 tests, 260 passed**.
+- The PR was subsequently updated to add a nonzero test-discovery guard and to avoid self-triggering on workflow-only edits. The above run is for the prior PR head and is not current-head evidence.
 
 ## Additional adversarial cases required but not yet implemented/executed
 1. Token must not be forwarded to a cross-host artifact redirect; reject HTTP and non-allowlisted redirect hosts.
@@ -40,4 +48,4 @@ The adapter was amended to disable automatic redirects on authenticated requests
 This is a source-level correction only. It has not been executed or proven by an adversarial transport test.
 
 ## Verdict
-**ADVERSARIAL TESTS: NOT VERIFIED.** No fake or live test execution evidence is available. This report must not be interpreted as a PASS.
+**ADVERSARIAL TESTS: NOT VERIFIED.** The workflow-only run did not contain the M2 tests; zero targeted tests were discovered. Full-suite 260/260 PASS is unrelated to M2 adapter tests. This report must not be interpreted as a PASS.
