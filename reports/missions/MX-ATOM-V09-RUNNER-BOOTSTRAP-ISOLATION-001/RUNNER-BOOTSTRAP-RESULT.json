@@ -1,0 +1,21 @@
+{
+  "run_id": 49006102240,
+  "job_id": 150733947911,
+  "job_name": "Job A - Runner Bootstrap",
+  "job_status": "completed",
+  "job_conclusion": "failure",
+  "started_at": "2026-12-12T17:49:20Z",
+  "completed_at": "2026-12-12T17:49:22Z",
+  "runner_name": "",
+  "runner_group_name": "",
+  "steps": [],
+  "verdict": "RUNNER_NOT_STARTED",
+  "runner_process_execution_proven": false,
+  "evidence": {
+    "runner_metadata": "No runner_name or runner_group_name returned by GitHub API.",
+    "shell_step": "No steps returned.",
+    "bootstrap_json": "NOT_CREATED",
+    "artifact": "NOT_CREATED"
+  },
+  "interpretation": "A GitHub job record was created and given scheduler timestamps, but there is no evidence that a runner process executed the first shell command."
+}

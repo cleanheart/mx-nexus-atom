@@ -1,0 +1,33 @@
+{
+  "run_id": 49006102240,
+  "run_conclusion": "failure",
+  "expected_artifacts": [
+    "mx-v09-runner-bootstrap",
+    "mx-v09-checkout-probe",
+    "mx-v09-python-probe"
+  ],
+  "observed_artifacts": [],
+  "artifact_count": 0,
+  "jobs": {
+    "runner_bootstrap": {
+      "job_id": 150733947911,
+      "upload_step": "NOT_REACHED",
+      "upload_outcome": "NOT_EXECUTED",
+      "artifact_id": null
+    },
+    "checkout": {
+      "job_id": 150733947676,
+      "upload_step": "NOT_REACHED",
+      "upload_outcome": "NOT_EXECUTED",
+      "artifact_id": null
+    },
+    "python": {
+      "job_id": 150733947959,
+      "upload_step": "NOT_REACHED",
+      "upload_outcome": "NOT_EXECUTED",
+      "artifact_id": null
+    }
+  },
+  "classification": "ARTIFACT_UPLOAD_NOT_EXECUTED",
+  "note": "No upload action ran because no runner steps were recorded. This is not evidence that the upload action itself failed."
+}
