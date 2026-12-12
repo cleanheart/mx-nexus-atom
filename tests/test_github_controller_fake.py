@@ -332,6 +332,21 @@ class ControllerFakeTests(unittest.TestCase):
                 with self.assertRaisesRegex(ControllerError,"github_json_invalid"):
                     transport.json("/repos/cleanheart/mx-nexus-atom")
 
+
+    def test_artifact_download_byte_limit_blocks(self):
+        class Response:
+            status=200
+            headers=Message()
+            def __enter__(self): return self
+            def __exit__(self,*args): return False
+            def read(self,limit): return b"1234"
+            def geturl(self): return "https://api.github.com/repos/cleanheart/mx-nexus-atom/actions/artifacts/92/zip"
+        class Opener:
+            def open(self,request,timeout): return Response()
+        transport=UrllibTransport("dummy-token",opener=Opener())
+        with self.assertRaisesRegex(ControllerError,"artifact_size_limit"):
+            transport.artifact_zip(92,"cleanheart/mx-nexus-atom",max_bytes=3)
+
     def test_zip_member_count_limit_blocks(self):
         digest=self._install_zip_artifact(
             [(f"member-{i}.txt","x") for i in range(129)] +
