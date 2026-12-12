@@ -1,0 +1,194 @@
+"""Independent source-semantic model and differential harness for ATOM v0.9.
+
+The model walks source AST nodes directly. It does not import the production
+CFG lowerer, identity binding implementation, bytecode codec or VM.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+from collections import deque
+
+from .ast_v2 import Call
+from .reference_interpreter_v09 import (
+    ReferenceInterpreterV09, ReferenceSemanticError, interpret_source_v09,
+)
+from .frontends_v03 import parse_multilingual
+from .runtime_mxbc_v2 import run_mxbc_v2
+from .semantic_identity_v09 import compile_source_v09
+from .identity_binding_v09 import verify_identity_binding_v09
+
+
+def _json_bytes(value):
+    return json.dumps(value, ensure_ascii=False, sort_keys=True,
+                      separators=(",", ":"), allow_nan=False).encode("utf-8")
+
+
+def _sha(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def _walk_calls(node, found):
+    if isinstance(node, Call):
+        found.append(node.function)
+        for arg in node.arguments:
+            _walk_calls(arg, found)
+        return
+    if hasattr(node, "__dataclass_fields__"):
+        for name in node.__dataclass_fields__:
+            if name == "span":
+                continue
+            child = getattr(node, name)
+            if isinstance(child, (tuple, list)):
+                for item in child:
+                    _walk_calls(item, found)
+            elif hasattr(child, "__dataclass_fields__"):
+                _walk_calls(child, found)
+
+
+def independent_semantic_model(source, language="en", entry=None):
+    program = parse_multilingual(source, language)
+    interpreter = ReferenceInterpreterV09(program, entry=entry)
+    names = tuple(sorted(interpreter.functions))
+    edges = set()
+    occurrences = []
+    for fn in program.functions:
+        calls = []
+        _walk_calls(fn.body, calls)
+        for ordinal, target in enumerate(calls):
+            if target not in interpreter.identities:
+                raise ReferenceSemanticError(f"Unknown call target {target!r}")
+            edges.add((interpreter.identities[fn.name], interpreter.identities[target]))
+            occurrences.append({
+                "caller": interpreter.identities[fn.name],
+                "target": interpreter.identities[target],
+                "ordinal": ordinal,
+            })
+    graph = {name: set() for name in names}
+    for caller, target in edges:
+        graph[caller].add(target)
+
+    # SCC oracle via pairwise mutual reachability, deliberately unlike Tarjan.
+    def reachable(start, target):
+        pending, seen = [start], set()
+        while pending:
+            item = pending.pop()
+            if item == target:
+                return True
+            if item not in seen:
+                seen.add(item)
+                pending.extend(graph[item] - seen)
+        return False
+
+    remaining = set(names)
+    components = []
+    while remaining:
+        seed = min(remaining)
+        component = {node for node in remaining
+                     if reachable(seed, node) and reachable(node, seed)}
+        components.append(tuple(sorted(component)))
+        remaining -= component
+    components = tuple(sorted(components))
+    recursive = tuple(component for component in components
+                      if len(component) > 1 or
+                      (component[0], component[0]) in edges)
+    semantic_ast = []
+    for fn in sorted(program.functions, key=lambda f: interpreter.identities[f.name]):
+        semantic_ast.append({
+            "function_id": interpreter.identities[fn.name],
+            "parameters": [(p.name, p.type_name.name) for p in fn.parameters],
+            "return_type": fn.return_type.name,
+            "body": _ast_record(fn.body),
+        })
+    model = {
+        "schema": "ATOM.REFERENCE-SEMANTIC-MODEL.V1",
+        "entry_function_id": interpreter.identities[interpreter.entry],
+        "functions": semantic_ast,
+        "call_occurrences": occurrences,
+        "call_edges": sorted([list(edge) for edge in edges]),
+        "components": [list(c) for c in components],
+        "recursive_components": [list(c) for c in recursive],
+    }
+    canonical = _json_bytes(model)
+    return {
+        "model": model,
+        "semantic_digest": _sha(canonical),
+        "source_sha256": _sha(source.encode("utf-8")),
+        "function_identities": dict(interpreter.identities),
+        "call_edges": tuple(sorted(edges)),
+        "components": components,
+        "recursive_components": recursive,
+    }
+
+
+def _ast_record(node):
+    if isinstance(node, tuple):
+        return [_ast_record(item) for item in node]
+    if isinstance(node, list):
+        return [_ast_record(item) for item in node]
+    if not hasattr(node, "__dataclass_fields__"):
+        if isinstance(node, (str, int, bool)) or node is None:
+            return node
+        raise ReferenceSemanticError(f"Unsupported AST scalar {type(node).__name__}")
+    result = {"node": type(node).__name__}
+    for name in node.__dataclass_fields__:
+        if name == "span":
+            continue
+        result[name] = _ast_record(getattr(node, name))
+    return result
+
+
+def differential_execute_v09(source, language="en", entry=None, args=(), *,
+                              max_steps=1_000_000, max_call_depth=64):
+    """Run independent AST interpreter and actual verified MXBC v2 VM."""
+    reference, expected = interpret_source_v09(
+        source, language, entry, args, max_steps=max_steps,
+        max_call_depth=max_call_depth)
+    model = independent_semantic_model(source, language, entry)
+    build = compile_source_v09(source, language, entry)
+    verification = verify_identity_binding_v09(
+        source, build.core_build.mxbc, build.identity_manifest_bytes,
+        language=language, entry=entry or reference.entry)
+    actual = run_mxbc_v2(build.core_build.mxbc, args=args,
+                         max_steps=max_steps, max_call_depth=max_call_depth)
+    manifest_names = {
+        record["backend_symbol"]: record["stable_function_id"]
+        for record in build.identity_manifest["functions"]
+    }
+    vm_call_edges = []
+    trace = actual["trace"]
+    for index, row in enumerate(trace[:-1]):
+        if row[3] == "CALL":
+            caller = manifest_names.get(row[0])
+            callee = manifest_names.get(trace[index + 1][0])
+            if caller is None or callee is None:
+                raise AssertionError("VM trace contains an unknown backend symbol")
+            vm_call_edges.append((caller, callee))
+    expected_edges = tuple(sorted(model["call_edges"]))
+    observed_edges = tuple(sorted(set(vm_call_edges)))
+    if expected["value"] != actual["value"]:
+        raise AssertionError(
+            f"Differential value mismatch: reference={expected['value']!r}, "
+            f"VM={actual['value']!r}")
+    if expected["return_type"] != reference.functions[reference.entry].return_type.name:
+        raise AssertionError("Reference return type metadata mismatch")
+    if expected_edges != observed_edges:
+        raise AssertionError(
+            f"Call graph mismatch: expected={expected_edges!r}, actual={observed_edges!r}")
+    if not verification["verified"]:
+        raise AssertionError("F-002 identity binding did not verify")
+    return {
+        "source_sha256": model["source_sha256"],
+        "compiler_revision": build.core_build.source_sha256,
+        "reference": expected,
+        "vm": actual,
+        "semantic_model": model,
+        "identity_verification": verification,
+        "differential": {
+            "value_equal": expected["value"] == actual["value"],
+            "call_graph_equal": expected_edges == observed_edges,
+            "reference_steps": expected["reference_steps"],
+            "vm_instructions": actual["instructions_executed"],
+            "status": "PASS",
+        },
+    }
