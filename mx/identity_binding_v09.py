@@ -252,7 +252,7 @@ def _manifest_digest(manifest):
     return _sha(_canonical(payload))
 
 
-def build_identity_manifest(analysis, cfg, mxbc: bytes):
+def build_identity_manifest(analysis, cfg, mxbc: bytes, entry_function_id: str):
     by_symbol = {fn.name: index for index, fn in enumerate(cfg.functions)}
     if len(by_symbol) != len(cfg.functions):
         raise IdentityBindingError("Duplicate backend symbol in compiler CFG")
@@ -270,6 +270,7 @@ def build_identity_manifest(analysis, cfg, mxbc: bytes):
         "identity_schema": IDENTITY_SCHEMA,
         "identity_version": IDENTITY_VERSION,
         "module_id": MODULE_ID,
+        "entry_function_id": entry_function_id,
         "language": analysis["language"],
         "source_sha256": analysis["source_sha256"],
         "mxbc_sha256": _sha(mxbc),
@@ -302,15 +303,18 @@ def _strict_json_object(raw):
 
 def verify_identity_binding_v09(source: str, mxbc: bytes, manifest):
     """Independently decode MXBC and verify source->stable-ID->backend->CALL links."""
+    raw_manifest = None
     if type(manifest) is bytes:
+        raw_manifest = manifest
         manifest = _strict_json_object(manifest)
     elif type(manifest) is str:
-        manifest = _strict_json_object(manifest.encode("utf-8"))
+        raw_manifest = manifest.encode("utf-8")
+        manifest = _strict_json_object(raw_manifest)
     if type(manifest) is not dict:
         raise IdentityBindingError("Missing identity manifest")
     required = {
         "schema", "version", "identity_schema", "identity_version", "module_id",
-        "language", "source_sha256", "mxbc_sha256", "functions", "call_occurrences",
+        "entry_function_id", "language", "source_sha256", "mxbc_sha256", "functions", "call_occurrences",
         "unique_call_edges", "manifest_sha256",
     }
     if set(manifest) != required:
@@ -320,6 +324,8 @@ def verify_identity_binding_v09(source: str, mxbc: bytes, manifest):
             or manifest["identity_version"] != IDENTITY_VERSION
             or manifest["module_id"] != MODULE_ID):
         raise IdentityBindingError("Unknown identity manifest schema/version/module")
+    if raw_manifest is not None and raw_manifest != _canonical(manifest):
+        raise IdentityBindingError("Identity manifest is not canonical JSON")
     if manifest["manifest_sha256"] != _manifest_digest(manifest):
         raise IdentityBindingError("Identity manifest digest mismatch")
     analysis = analyze_source_identity(source, manifest["language"])
@@ -333,6 +339,12 @@ def verify_identity_binding_v09(source: str, mxbc: bytes, manifest):
         raise IdentityBindingError(f"MXBC decode/verification failed: {exc}") from exc
 
     expected_by_id = {item["stable_function_id"]: item for item in analysis["functions"]}
+    if manifest["entry_function_id"] not in expected_by_id:
+        raise IdentityBindingError("Unknown entry Function Identity")
+    source_order_ids = [
+        analysis["id_by_name"][fn.name] for fn in analysis["program"].functions
+    ]
+    source_order_index = {identity: index for index, identity in enumerate(source_order_ids)}
     manifest_functions = manifest["functions"]
     if type(manifest_functions) is not list or len(manifest_functions) != len(expected_by_id):
         raise IdentityBindingError("Function binding cardinality mismatch")
@@ -373,6 +385,8 @@ def verify_identity_binding_v09(source: str, mxbc: bytes, manifest):
         if backend_id in backend_ids:
             raise IdentityBindingError("Duplicate backend Function ID locator")
         backend_ids.add(backend_id)
+        if backend_id != source_order_index[identity]:
+            raise IdentityBindingError("MXBC Function ID violates frozen source declaration order")
         decoded_index, fn = decoded_by_symbol[symbol]
         if decoded_index != backend_id:
             raise IdentityBindingError("Backend locator does not point to bound symbol")
@@ -385,6 +399,8 @@ def verify_identity_binding_v09(source: str, mxbc: bytes, manifest):
         raise IdentityBindingError("Missing or unbound source/decoded function")
     if len(decoded.functions) != len(expected_by_id):
         raise IdentityBindingError("Decoded function cardinality mismatch")
+    if decoded.entry != _backend_symbol(manifest["entry_function_id"]):
+        raise IdentityBindingError("Decoded entry Function binding mismatch")
 
     expected_occurrences = Counter(
         (item["caller_function_id"], item["target_function_id"], item["argument_count"])
@@ -497,7 +513,8 @@ def compile_source_v09(source: str, language: str = "en", entry: str | None = No
     except Exception as exc:
         raise IdentityBindingError(f"v0.9 backend compilation rejected: {exc}") from exc
 
-    manifest = build_identity_manifest(analysis, cfg, mxbc)
+    entry_function_id = analysis["id_by_name"][selected_entry]
+    manifest = build_identity_manifest(analysis, cfg, mxbc, entry_function_id)
     manifest_bytes = _canonical(manifest)
     verification = verify_identity_binding_v09(source, mxbc, manifest_bytes)
     function_records = list(analysis["functions"])
