@@ -6,6 +6,7 @@ import os
 import urllib.error
 from email.message import Message
 from io import BytesIO
+from unittest.mock import patch
 from mx.github_controller import GitHubController, EvidenceBlocked, UrllibTransport, ControllerError
 
 
@@ -174,10 +175,37 @@ class ControllerFakeTests(unittest.TestCase):
         with self.assertRaises(EvidenceBlocked):
             self.controller().verify_jobs_and_steps(90,{"checkout","upload-artifact"})
     def test_artifact_download_digest(self):
-        digest=hashlib.sha256(b"zip").hexdigest()
-        self.transport.mapping["/repos/cleanheart/mx-nexus-atom/actions/runs/90/artifacts?per_page=100"][ "artifacts"][0]["digest"]="sha256:"+digest
+        digest=self._install_zip_artifact([("runner.log","verified")])
         result=self.controller().verify_artifact(run_id=90,artifact_id=92,expected_sha256=digest)
         self.assertEqual(result.downloaded_sha256,digest)
+
+    def test_zip_limits_apply_without_expected_manifest_sha(self):
+        digest=self._install_zip_artifact([
+            ("evidence-manifest.json",json.dumps({
+                "schema_version":"MX-ATOM-CONTROLLER-CI-EVIDENCE-1",
+                "tested_implementation_sha":H,
+                "padding":"x"*70_000
+            }),zipfile.ZIP_STORED)
+        ])
+        with self.assertRaisesRegex(EvidenceBlocked,"artifact_manifest_size_limit"):
+            self.controller().verify_artifact(run_id=90,artifact_id=92,expected_sha256=digest)
+
+    def test_invalid_zip_blocks_without_expected_manifest_sha(self):
+        raw=b"not-a-zip"
+        digest=hashlib.sha256(raw).hexdigest()
+        self.transport.artifact=raw
+        self.transport.mapping["/repos/cleanheart/mx-nexus-atom/actions/runs/90/artifacts?per_page=100"]["artifacts"][0]["digest"]="sha256:"+digest
+        with self.assertRaisesRegex(EvidenceBlocked,"artifact_manifest_invalid"):
+            self.controller().verify_artifact(run_id=90,artifact_id=92,expected_sha256=digest)
+
+    def test_artifact_size_limit_is_enforced_after_transport(self):
+        raw=b"1234"
+        digest=hashlib.sha256(raw).hexdigest()
+        self.transport.artifact=raw
+        self.transport.mapping["/repos/cleanheart/mx-nexus-atom/actions/runs/90/artifacts?per_page=100"]["artifacts"][0]["digest"]="sha256:"+digest
+        with patch("mx.github_controller.MAX_ARTIFACT",3):
+            with self.assertRaisesRegex(EvidenceBlocked,"artifact_size_limit"):
+                self.controller().verify_artifact(run_id=90,artifact_id=92,expected_sha256=digest)
     def test_artifact_digest_mismatch_blocks(self):
         with self.assertRaises(EvidenceBlocked):
             self.controller().verify_artifact(run_id=90,artifact_id=92,expected_sha256=D)
