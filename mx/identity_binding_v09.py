@@ -26,7 +26,7 @@ IDENTITY_SCHEMA = "ATOM.FUNCTION.IDENTITY"
 IDENTITY_VERSION = 1
 MODULE_ID = "ATOM.MODULE.ROOT.V1"
 MANIFEST_SCHEMA = "ATOM.MXBC.IDENTITY-BINDING"
-MANIFEST_VERSION = 1
+MANIFEST_VERSION = 2
 BACKEND_PREFIX = "$atom$fn$v1$"
 TYPE_IDS = {
     "Int": "ATOM.TYPE.V1:" + hashlib.sha256(b"Int").hexdigest(),
@@ -80,6 +80,71 @@ def _backend_symbol(function_id):
     if len(digest) != 64 or any(ch not in "0123456789abcdef" for ch in digest):
         raise IdentityBindingError("Malformed stable function identity digest")
     return BACKEND_PREFIX + digest
+
+
+def _canonical_executable_semantics(program, stable_by_backend_symbol):
+    """Canonicalize every executable CFG field by stable function identity."""
+    try:
+        functions = []
+        seen = set()
+        for fn in program.functions:
+            identity = stable_by_backend_symbol.get(fn.name)
+            if identity is None or identity in seen:
+                raise IdentityBindingError("Unknown or duplicate executable Function identity")
+            seen.add(identity)
+            blocks = []
+            block_ids = set()
+            for block in sorted(fn.blocks, key=lambda item: item.block_id):
+                if block.block_id in block_ids:
+                    raise IdentityBindingError("Duplicate executable BasicBlock identity")
+                block_ids.add(block.block_id)
+                instructions = []
+                for ins in block.instructions:
+                    operand = ins.operand
+                    if ins.opcode == "CALL":
+                        if (type(operand) is not tuple or len(operand) != 2
+                                or operand[0] not in stable_by_backend_symbol):
+                            raise IdentityBindingError("Unknown executable CALL target")
+                        operand = {"target_function_id": stable_by_backend_symbol[operand[0]],
+                                   "argument_count": operand[1]}
+                    instructions.append({"opcode": ins.opcode, "operand": operand})
+                term = block.terminator
+                term_operand = term.operand
+                if term.opcode == "CALL":
+                    if (type(term_operand) is not tuple or len(term_operand) != 2
+                            or term_operand[0] not in stable_by_backend_symbol):
+                        raise IdentityBindingError("Unknown executable terminator CALL target")
+                    term_operand = {"target_function_id": stable_by_backend_symbol[term_operand[0]],
+                                    "argument_count": term_operand[1]}
+                blocks.append({
+                    "block_id": block.block_id,
+                    "instructions": instructions,
+                    "terminator": {"opcode": term.opcode, "operand": term_operand},
+                })
+            functions.append({
+                "stable_function_id": identity,
+                "parameter_types": list(fn.parameter_types),
+                "return_type": fn.return_type,
+                "local_types": list(fn.local_types),
+                "entry_block": fn.entry_block,
+                "blocks": blocks,
+            })
+        if len(seen) != len(stable_by_backend_symbol):
+            raise IdentityBindingError("Executable Function set is incomplete")
+        entry_identity = stable_by_backend_symbol.get(program.entry)
+        if entry_identity is None:
+            raise IdentityBindingError("Executable entry Function has no stable identity")
+        return _canonical({
+            "schema": "ATOM.EXECUTABLE-SEMANTICS.V1",
+            "version": 1,
+            "program_version": program.version,
+            "entry_function_id": entry_identity,
+            "functions": sorted(functions, key=lambda item: item["stable_function_id"]),
+        })
+    except IdentityBindingError:
+        raise
+    except Exception as exc:
+        raise IdentityBindingError(f"Malformed executable semantics: {exc}") from exc
 
 
 def _walk_calls(value, path=()):
@@ -265,6 +330,11 @@ def build_identity_manifest(analysis, cfg, mxbc: bytes, entry_function_id: str):
             raise IdentityBindingError("Compiler CFG lost a stable backend symbol")
         record["backend_function_id"] = by_symbol[symbol]
         functions.append(record)
+    stable_by_backend_symbol = {
+        item["backend_symbol"]: item["stable_function_id"]
+        for item in analysis["functions"]
+    }
+    executable_semantics = _canonical_executable_semantics(cfg, stable_by_backend_symbol)
     manifest = {
         "schema": MANIFEST_SCHEMA,
         "version": MANIFEST_VERSION,
@@ -275,6 +345,7 @@ def build_identity_manifest(analysis, cfg, mxbc: bytes, entry_function_id: str):
         "language": analysis["language"],
         "source_sha256": analysis["source_sha256"],
         "mxbc_sha256": _sha(mxbc),
+        "executable_semantics_sha256": _sha(executable_semantics),
         "functions": sorted(functions, key=lambda item: item["stable_function_id"]),
         "call_occurrences": list(analysis["call_occurrences"]),
         "unique_call_edges": [list(edge) for edge in analysis["call_edges"]],
@@ -315,7 +386,8 @@ def verify_identity_binding_v09(source: str, mxbc: bytes, manifest):
         raise IdentityBindingError("Missing identity manifest")
     required = {
         "schema", "version", "identity_schema", "identity_version", "module_id",
-        "entry_function_id", "language", "source_sha256", "mxbc_sha256", "functions", "call_occurrences",
+        "entry_function_id", "language", "source_sha256", "mxbc_sha256",
+        "executable_semantics_sha256", "functions", "call_occurrences",
         "unique_call_edges", "manifest_sha256",
     }
     if set(manifest) != required:
@@ -338,6 +410,32 @@ def verify_identity_binding_v09(source: str, mxbc: bytes, manifest):
         decoded, _debug = decode_mxbc_v2(mxbc)
     except Exception as exc:
         raise IdentityBindingError(f"MXBC decode/verification failed: {exc}") from exc
+
+    # Source AST lowering produces the expected executable form. The decoder
+    # independently reconstructs the actual form from binary records.
+    stable_by_backend_symbol = {
+        item["backend_symbol"]: item["stable_function_id"]
+        for item in analysis["functions"]
+    }
+    expected_backend_program = rewrite_program_to_backend_symbols(
+        analysis["program"], analysis["id_by_name"]
+    )
+    expected_entry_symbol = _backend_symbol(manifest["entry_function_id"])
+    try:
+        expected_cfg = compile_cfg_v2(expected_backend_program, entry=expected_entry_symbol)
+    except Exception as exc:
+        raise IdentityBindingError(f"Source executable reconstruction failed: {exc}") from exc
+    expected_executable = _canonical_executable_semantics(
+        expected_cfg, stable_by_backend_symbol
+    )
+    actual_executable = _canonical_executable_semantics(
+        decoded, stable_by_backend_symbol
+    )
+    expected_executable_digest = _sha(expected_executable)
+    if manifest["executable_semantics_sha256"] != expected_executable_digest:
+        raise IdentityBindingError("Manifest executable semantics digest mismatch")
+    if actual_executable != expected_executable:
+        raise IdentityBindingError("Decoded executable semantics differ from Source")
 
     expected_by_id = {item["stable_function_id"]: item for item in analysis["functions"]}
     if manifest["entry_function_id"] not in expected_by_id:
