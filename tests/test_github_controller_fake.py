@@ -66,6 +66,22 @@ class ControllerFakeTests(unittest.TestCase):
             self.controller().verify_pr_run(pr_number=7,run_id=90,
              expected_head_sha=H,expected_base_sha=B,expected_merge_sha=M)
 
+    def test_malformed_pr_response_blocks(self):
+        self.transport.mapping["/repos/cleanheart/mx-nexus-atom/pulls/7"]="not-an-object"
+        with self.assertRaises(EvidenceBlocked):
+            self.controller().get_pr(7)
+
+    def test_malformed_pr_association_blocks(self):
+        self.transport.mapping["/repos/cleanheart/mx-nexus-atom/actions/runs/90"]["pull_requests"]=[None]
+        with self.assertRaises(EvidenceBlocked):
+            self.controller().verify_pr_run(pr_number=7,run_id=90,
+             expected_head_sha=H,expected_base_sha=B,expected_merge_sha=M)
+
+    def test_malformed_job_entry_blocks(self):
+        self.transport.mapping["/repos/cleanheart/mx-nexus-atom/actions/runs/90/jobs?per_page=100"]={"total_count":1,"jobs":[None]}
+        with self.assertRaises(EvidenceBlocked):
+            self.controller().verify_jobs_and_steps(90)
+
     def test_missing_expected_sha_blocks(self):
         with self.assertRaises(EvidenceBlocked):
             self.controller().verify_pr_run(pr_number=7,run_id=90,
@@ -198,6 +214,18 @@ class ControllerFakeTests(unittest.TestCase):
               expected_sha256=digest,expected_manifest_sha=H,
               expected_event_binding={"event":"pull_request","pr_number":7,
                 "pr_head_sha":H,"pr_base_sha":B,"synthetic_merge_sha":M,"run_id":90})
+
+    def test_duplicate_manifest_json_key_blocks(self):
+        buf=BytesIO()
+        raw_manifest='{"schema_version":"MX-ATOM-CONTROLLER-CI-EVIDENCE-1","schema_version":"MX-ATOM-CONTROLLER-CI-EVIDENCE-1","tested_implementation_sha":"'+H+'"}'
+        with zipfile.ZipFile(buf,"w") as zf:
+            zf.writestr("evidence-manifest.json",raw_manifest)
+        raw=buf.getvalue(); digest=hashlib.sha256(raw).hexdigest()
+        self.transport.artifact=raw
+        self.transport.mapping["/repos/cleanheart/mx-nexus-atom/actions/runs/90/artifacts?per_page=100"]["artifacts"][0]["digest"]="sha256:"+digest
+        with self.assertRaises(EvidenceBlocked):
+            self.controller().verify_artifact(run_id=90,artifact_id=92,
+              expected_sha256=digest,expected_manifest_sha=H)
 
     def test_missing_token_blocks(self):
         with self.assertRaises(ControllerError):
