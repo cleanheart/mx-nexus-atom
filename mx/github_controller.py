@@ -295,8 +295,14 @@ class GitHubController:
             if required_steps and not required_steps.issubset(by_name):
                 raise EvidenceBlocked("required_step_missing")
             for step in steps:
-                if step.get("status") != "completed" or step.get("conclusion") != "success":
-                    raise EvidenceBlocked("job_step_not_success")
+                if step.get("status") != "completed":
+                    raise EvidenceBlocked("job_step_not_completed")
+                conclusion = step.get("conclusion")
+                if conclusion == "success":
+                    continue
+                if conclusion == "skipped" and step.get("name") not in (required_steps or set()):
+                    continue
+                raise EvidenceBlocked("job_step_not_success")
             if job.get("status") != "completed" or job.get("conclusion") != "success":
                 raise EvidenceBlocked("job_not_success")
             successful.append({
