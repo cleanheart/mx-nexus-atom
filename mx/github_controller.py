@@ -256,6 +256,8 @@ class GitHubController:
             raise EvidenceBlocked("run_event_mismatch")
         if run.get("head_sha") != expected_head_sha:
             raise EvidenceBlocked("run_pr_head_sha_mismatch")
+        if run.get("status") != "completed" or run.get("conclusion") != "success":
+            raise EvidenceBlocked("workflow_run_not_success")
         associations = run.get("pull_requests")
         if not isinstance(associations, list) or len(associations) != 1:
             raise EvidenceBlocked("run_pr_association_missing_or_ambiguous")
@@ -313,6 +315,8 @@ class GitHubController:
             raise EvidenceBlocked("expected_artifact_sha256_invalid")
         if expected_manifest_sha is not None:
             self._require_sha(expected_manifest_sha, "expected_manifest_sha_invalid")
+        if expected_event_binding is not None and expected_manifest_sha is None:
+            raise EvidenceBlocked("manifest_sha_required_for_event_binding")
         matches = [a for a in self.get_artifacts(run_id) if a.get("id") == artifact_id]
         if len(matches) != 1:
             raise EvidenceBlocked("artifact_missing_or_ambiguous")
@@ -337,6 +341,8 @@ class GitHubController:
                     if len(candidates) != 1:
                         raise EvidenceBlocked("artifact_manifest_missing_or_ambiguous")
                     manifest = json.loads(zf.read(candidates[0]).decode("utf-8"))
+                    if not isinstance(manifest, dict) or manifest.get("schema_version") != "MX-ATOM-CONTROLLER-CI-EVIDENCE-1":
+                        raise EvidenceBlocked("artifact_manifest_schema_invalid")
             except (zipfile.BadZipFile, UnicodeDecodeError, json.JSONDecodeError):
                 raise EvidenceBlocked("artifact_manifest_invalid") from None
             if manifest.get("tested_implementation_sha") != expected_manifest_sha:
