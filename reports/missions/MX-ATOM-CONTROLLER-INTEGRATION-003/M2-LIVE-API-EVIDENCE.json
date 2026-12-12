@@ -3,7 +3,7 @@
   "mission_id": "MX-ATOM-CONTROLLER-INTEGRATION-003",
   "repository": "cleanheart/mx-nexus-atom",
   "working_branch": "mission/controller-integration-003-m1-m2",
-  "source_commit_sha": "3f9769ad2dcb3d89f2db4037ba66a93e42d01556",
+  "source_commit_sha": "793ce44afe90c76fcbfa55e25f6f402b53880181",
   "live_api_test": {
     "status": "NOT_RUN",
     "run_id": null,
@@ -14,7 +14,7 @@
     "pr_base_sha": null,
     "synthetic_merge_sha": null,
     "workflow_event": null,
-    "reason": "No test execution environment or Actions run evidence was available in this session."
+    "reason": "No execution run or job evidence was captured. Workflow-only PR #38 is unmerged, so its pull_request workflow cannot validate the controller source branch yet."
   },
   "fake_tests": {
     "status": "NOT_RUN",
@@ -33,5 +33,29 @@
   },
   "secrets_accessed": false,
   "rulesets": "NOT_VERIFIED",
-  "live_integration_verdict": "BLOCKED"
+  "live_integration_verdict": "BLOCKED",
+  "latest_report_commit_before_this_update": "0d8e446b8d0e117966ce4e6eaf996016c30dc0d2",
+  "baseline_recheck": {
+    "main_sha": "7f2d7894e438123684e755031c279aa95191b69a",
+    "mission_branch_sha": "e57f74a5c3bdfc3cefd33c3400000012c85ab220",
+    "contract_blob_sha": "c01268d49cda864254cd70cc012f9d88e3df7fac",
+    "pr36": {
+      "state": "open",
+      "draft": true,
+      "merged": false,
+      "head_sha": "34a1c82804b51f501aa38c30cb566a2f52a2fd5d"
+    }
+  },
+  "workflow_only_pr": {
+    "number": 38,
+    "state": "open",
+    "draft": true,
+    "merged": false,
+    "head_branch": "mission/m2-controller-ci-workflow",
+    "head_sha": "71f9c6820cdcb811bf7821f4168a225441b29a1a",
+    "base": "main",
+    "base_sha": "7f2d7894e438123684e755031c279aa95191b69a",
+    "workflow_path": ".github/workflows/mx-atom-controller-ci.yml",
+    "status": "AWAITING_INDEPENDENT_REVIEW_AND_OWNER_DECISION"
+  }
 }
