@@ -6,7 +6,7 @@ Branch: `mission/controller-integration-003-m1-m2`
 
 ## Implementation
 
-Source/test commit: `b0d1e1229bec558cc3ead2ebaa239ae532bebe24`
+Source/test commit: `ba1b40619be80488b304654f29513063d9d0afc6`
 
 Controller changes:
 - GitHub API JSON decoding now rejects duplicate object keys and non-standard `NaN`, `Infinity`, and `-Infinity` constants.
@@ -17,24 +17,24 @@ Controller changes:
 
 ## Exact GitHub Actions evidence
 
-- Run: `48930193275`
-- Job: `150490290463`
+- Run: `48930787424`
+- Job: `150492274759`
 - Event: `push`
 - Tested / checked-out SHA: `b0d1e1229bec558cc3ead2ebaa239ae532bebe24`
 - Job conclusion: `success`
-- Artifact ID: `16597602187`
-- GitHub artifact digest: `sha256:bbb08702f55fc692b2e812b513a6492f77ac2f352cb0ac76782a2b093f11bce0`
+- Artifact ID: `16598400859`
+- GitHub artifact digest: `sha256:dc0a66ecdbe7a9d2d4ee3379d242b8f9f05b9413c94ef11cd9f69f25998b3691`
 - Downloaded ZIP SHA-256: `bbb08702f55fc692b2e812b513a6492f77ac2f352cb0ac76782a2b093f11bce0` (MATCH)
 
 Test counts from the uploaded raw logs:
-- Focused Fake Tests: 45 executed, 45 PASS, 0 FAIL, 0 ERROR, 0 SKIP.
+- Focused Fake Tests: 48 executed, 48 PASS, 0 FAIL, 0 ERROR, 0 SKIP.
 - Read-only Live GitHub API: 1 executed, 1 PASS, 0 FAIL, 0 ERROR, 0 SKIP.
 - Default Live discovery: 1 skipped by design (opt-in guard).
-- Full repository regression: 368 executed, 367 PASS, 0 FAIL, 0 ERROR, 1 SKIP.
+- Full repository regression: 371 executed, 370 PASS, 0 FAIL, 0 ERROR, 1 SKIP.
 
 Source SHA-256:
-- `mx/github_controller.py`: `9a7bb377968bc7fb3bd232a89a1b782fd60b4f0b426e87d1361a7ff92a48eee4`
-- `tests/test_github_controller_fake.py`: `ddcfd45a45a9bce5afc74c0bfc56c678c3c788b127a08cab7a0b31a43e873943`
+- `mx/github_controller.py`: `1b0e8c6315a4d3c71084e68af2f555b0ba6612525ecbbe5269904c5f2b53d548`
+- `tests/test_github_controller_fake.py`: `868a9148ace644c99490114979c24d7aadf9658a56de746f0a9076c1f356d438`
 - `tests/test_github_controller_live.py`: `ede8b69114f5b547a2a85d33894679ae6a493f6480d29eef350a2a3aaf919e2c`
 
 ## Verdict
