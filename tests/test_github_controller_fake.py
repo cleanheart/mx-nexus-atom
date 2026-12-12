@@ -2,8 +2,10 @@ import hashlib
 import json
 import unittest
 import zipfile
+import urllib.error
+from email.message import Message
 from io import BytesIO
-from mx.github_controller import GitHubController, EvidenceBlocked
+from mx.github_controller import GitHubController, EvidenceBlocked, UrllibTransport, ControllerError
 
 
 H="1"*40; B="2"*40; M="3"*40; D="a"*64
@@ -143,6 +145,69 @@ class ControllerFakeTests(unittest.TestCase):
         self.transport.mapping["/repos/cleanheart/mx-nexus-atom/actions/runs/90/artifacts?per_page=100"]["artifacts"]=[]
         with self.assertRaises(EvidenceBlocked):
             self.controller().verify_artifact(run_id=90,artifact_id=92,expected_sha256=D)
+    def test_missing_job_blocks(self):
+        self.transport.mapping["/repos/cleanheart/mx-nexus-atom/actions/runs/90/jobs?per_page=100"]={"total_count":0,"jobs":[]}
+        with self.assertRaises(EvidenceBlocked):
+            self.controller().verify_jobs_and_steps(90)
+
+    def test_failed_step_blocks(self):
+        self.transport.mapping["/repos/cleanheart/mx-nexus-atom/actions/runs/90/jobs?per_page=100"]["jobs"][0]["steps"][0]["conclusion"]="failure"
+        with self.assertRaises(EvidenceBlocked):
+            self.controller().verify_jobs_and_steps(90)
+
+    def test_expired_artifact_blocks(self):
+        self.transport.mapping["/repos/cleanheart/mx-nexus-atom/actions/runs/90/artifacts?per_page=100"]["artifacts"][0]["expired"]=True
+        with self.assertRaises(EvidenceBlocked):
+            self.controller().verify_artifact(run_id=90,artifact_id=92,expected_sha256=D)
+
+    def test_manifest_tampering_blocks(self):
+        buf=BytesIO()
+        manifest={"schema_version":"MX-ATOM-CONTROLLER-CI-EVIDENCE-1",
+          "tested_implementation_sha":H,"event":"push","pr_number":7,
+          "pr_head_sha":H,"pr_base_sha":B,"synthetic_merge_sha":M,"run_id":90}
+        with zipfile.ZipFile(buf,"w") as zf:
+            zf.writestr("evidence-manifest.json",json.dumps(manifest))
+        raw=buf.getvalue(); digest=hashlib.sha256(raw).hexdigest()
+        self.transport.artifact=raw
+        self.transport.mapping["/repos/cleanheart/mx-nexus-atom/actions/runs/90/artifacts?per_page=100"]["artifacts"][0]["digest"]="sha256:"+digest
+        with self.assertRaises(EvidenceBlocked):
+            self.controller().verify_artifact(run_id=90,artifact_id=92,
+              expected_sha256=digest,expected_manifest_sha=H,
+              expected_event_binding={"event":"pull_request","pr_number":7,
+                "pr_head_sha":H,"pr_base_sha":B,"synthetic_merge_sha":M,"run_id":90})
+
+    def test_missing_token_blocks(self):
+        with self.assertRaises(ControllerError):
+            UrllibTransport("")
+
+    def test_api_403_and_404_are_sanitized(self):
+        class ForbiddenOpener:
+            def __init__(self, code): self.code=code
+            def open(self, request, timeout):
+                raise urllib.error.HTTPError(request.full_url,self.code,"blocked",Message(),None)
+        for code in (403,404):
+            with self.subTest(code=code):
+                transport=UrllibTransport("dummy-token",opener=ForbiddenOpener(code))
+                with self.assertRaisesRegex(ControllerError,f"github_http_{code}"):
+                    transport.json("/repos/cleanheart/mx-nexus-atom")
+
+    def test_api_timeout_blocks(self):
+        class TimeoutOpener:
+            def open(self, request, timeout):
+                raise urllib.error.URLError(TimeoutError("timeout"))
+        transport=UrllibTransport("dummy-token",opener=TimeoutOpener())
+        with self.assertRaisesRegex(ControllerError,"github_transport_failure_or_timeout"):
+            transport.json("/repos/cleanheart/mx-nexus-atom")
+
+    def test_redirect_host_violation_blocks(self):
+        class RedirectOpener:
+            def open(self, request, timeout):
+                headers=Message(); headers["Location"]="https://evil.example/steal"
+                raise urllib.error.HTTPError(request.full_url,302,"redirect",headers,None)
+        transport=UrllibTransport("dummy-token",opener=RedirectOpener())
+        with self.assertRaisesRegex(ControllerError,"artifact_redirect_host_not_allowed"):
+            transport.artifact_zip(92,"cleanheart/mx-nexus-atom")
+
     def test_head_and_merge_must_differ(self):
         with self.assertRaises(EvidenceBlocked):
             self.controller().verify_pr_run(pr_number=7,run_id=90,
