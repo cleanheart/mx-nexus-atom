@@ -14,7 +14,7 @@
     "pr_base_sha": null,
     "synthetic_merge_sha": null,
     "workflow_event": null,
-    "reason": "No execution run or job evidence was captured. Workflow-only PR #38 is unmerged, so its pull_request workflow cannot validate the controller source branch yet."
+    "reason": "No real controller API verification was executed against a PR run. The workflow-only CI run validated only the workflow and full repository suite; its controller-specific test targets discovered zero tests."
   },
   "fake_tests": {
     "status": "NOT_RUN",
@@ -57,5 +57,45 @@
     "base_sha": "7f2d7894e438123684e755031c279aa95191b69a",
     "workflow_path": ".github/workflows/mx-atom-controller-ci.yml",
     "status": "AWAITING_INDEPENDENT_REVIEW_AND_OWNER_DECISION"
+  },
+  "workflow_only_ci_observation": {
+    "status": "SUCCESS_BUT_NOT_M2_TEST_PASS",
+    "pr_number": 38,
+    "current_pr_head_sha": "ca95a69ea79d414384b2f35df80f728432195b59",
+    "observed_run_id": 48925268872,
+    "observed_run_head_sha": "71f9c6820cdcb811bf7821f4168a225441b29a1a",
+    "observed_run_is_stale_for_current_pr_head": true,
+    "event": "pull_request",
+    "workflow_id": 450665225,
+    "job_id": 150474120699,
+    "job_conclusion": "success",
+    "all_job_steps_conclusion": "success",
+    "focused_fake_test_discovered": 0,
+    "opt_in_live_test_discovered": 0,
+    "full_repository_tests": {
+      "ran": 260,
+      "passed": 260,
+      "failed": 0
+    },
+    "note": "Workflow-only PR did not contain M2 source/tests. Run is not evidence that the adapter tests passed."
+  },
+  "workflow_only_artifact": {
+    "artifact_id": 16595707017,
+    "name": "mx-atom-controller-48925268872-71f9c6820cdcb811bf7821f4168a225441b29a1a",
+    "github_digest": "sha256:135f03b981a62cfc368e1127859225d48a5c589bd24a9c21ca61425b836c94cf",
+    "downloaded_zip_sha256": "135f03b981a62cfc368e1127859225d48a5c589bd24a9c21ca61425b836c94cf",
+    "digest_match": true,
+    "contents": [
+      "controller-event-evidence.txt",
+      "controller-fake-tests.log"
+    ],
+    "event_evidence": {
+      "event": "pull_request",
+      "pr_number": 38,
+      "pr_head_sha": "71f9c6820cdcb811bf7821f4168a225441b29a1a",
+      "pr_base_sha": "7f2d7894e438123684e755031c279aa95191b69a",
+      "synthetic_merge_sha": "a53d6e55aafb705ee0b6d901c5cebd14906259c3",
+      "checked_out_sha": "71f9c6820cdcb811bf7821f4168a225441b29a1a"
+    }
   }
 }
