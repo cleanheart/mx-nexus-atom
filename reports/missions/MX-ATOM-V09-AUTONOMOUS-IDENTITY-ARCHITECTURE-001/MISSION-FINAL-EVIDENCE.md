@@ -4,7 +4,7 @@ Mission: MX-ATOM-V09-AUTONOMOUS-IDENTITY-ARCHITECTURE-001
 Repository: cleanheart/mx-nexus-atom
 Verified Base SHA: 3814d5ad8ba09a09c1d7814316f5dce37f2cb52e
 Working branch: mission/atom-v0-9-adversarial-graph-invariants-001
-Implementation tested SHA: a089821d964f45a9217fb052e82c239a656ac3be
+Implementation tested SHA: 94226dfd2e3891eb436a6adb4b34842d8f91c131
 
 ## 1. Implementation
 
@@ -41,23 +41,23 @@ Rejected: positional identity; source name alone; body hash/source-offset identi
 ## 4. Push CI
 
 Mission workflow:
-- Run 48945813275; job 150541261153; event push.
-- Tested SHA a089821d964f45a9217fb052e82c239a656ac3be.
+- Run 48946536421; job 150543599554; event push.
+- Tested SHA 94226dfd2e3891eb436a6adb4b34842d8f91c131.
 - SUCCESS; focused 57/57; full repository 824/824; skip 0; failures 0.
 
 Standard compiler workflow:
-- Run 48945813177; job 150541260120; event push.
+- Run 48946536446; job 150543596091; event push.
 - Same SHA; SUCCESS.
 
 ## 5. PR CI
 
 PR #40 is draft and unmerged.
-- Head SHA at initial PR run: 58595eb0a0a417c6e1e950b384d5d955df1c010d.
+- Head SHA at initial PR run: 94226dfd2e3891eb436a6adb4b34842d8f91c131.
 - Base branch: mission/atom-v0-9-identity-review-base-001.
 - Base SHA: 3814d5ad8ba09a09c1d7814316f5dce37f2cb52e.
-- Synthetic merge SHA tested: 3793d73dec13bf0dcd0cc1660709feb2cd3140d7.
-- Mission PR run 48946021969; job 150541916750; event pull_request; SUCCESS.
-- Standard PR run 48946021970; job 150541916521; SUCCESS.
+- Synthetic merge SHA tested: ef89141bc5eb7742435604b60d7885e2b77b280d.
+- Mission PR run 48946538014; job 150543652547; event pull_request; SUCCESS.
+- Standard PR run 48946538013; job 150543625887; SUCCESS.
 - PR focused 57/57; full suite 824/824.
 
 ## 6. Actual VM and graph evidence
@@ -71,18 +71,18 @@ One-way edge beta -> cycle_x; disconnected function isolated.
 ## 7. Artifact digests
 
 Push artifact:
-https://github.com/cleanheart/mx-nexus-atom/actions/runs/48945813275/artifacts/16603964102
-Artifact ID 16603964102.
-ZIP SHA-256 ea9f4d9f591d5a83a9b2918feb4efabe82e764f5a0b623669ace7194e69698a9.
+https://github.com/cleanheart/mx-nexus-atom/actions/runs/48946536421/artifacts/16605076309
+Artifact ID 16605076309.
+ZIP SHA-256 b7520f3c48c4e495212e2082ef13acfeb77bb1f609ecc49c94ad96d843f32a59.
 MXBC SHA-256 93ae950f66fa4a0990daa3392743401a369324a873e1485600793f2b28dff916.
 Manifest file SHA-256 4bb72beb0565f37a07ae8046f6a9db5749c23e322c477c504a15d5bec4d68334.
 Manifest internal digest 261d4f5b46e97f98ddc160c9f7a73a89a60e3d037f918baa900f6cf08b100944.
 Source SHA-256 f8f1f267c4f4024dfa36c546750347b0696956bfffa0a55b98cb80a7d09a95a7.
 
 PR artifact:
-https://github.com/cleanheart/mx-nexus-atom/actions/runs/48946021969/artifacts/16604453958
-Artifact ID 16604453958.
-ZIP SHA-256 e557764eb52c1bbe5888834bae07d4ab9204938a6434ae5d3c0d58ff0e15e8d1.
+https://github.com/cleanheart/mx-nexus-atom/actions/runs/48946538014/artifacts/16604796176
+Artifact ID 16604796176.
+ZIP SHA-256 84a2af482ab4112429d02f8bf95f3e7fdb3ba7ce2edcc938e8f160634e268d68.
 
 ## 8. Independent review and remaining defects
 
