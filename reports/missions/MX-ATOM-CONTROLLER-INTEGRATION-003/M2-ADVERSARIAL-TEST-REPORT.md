@@ -68,5 +68,10 @@ The adapter was amended to disable automatic redirects on authenticated requests
 
 This is a source-level correction only. It has not been executed or proven by an adversarial transport test.
 
+## Current workflow-only exact-head CI
+- PR #38 exact head `14852c805059af487552e21724447520a5897551`; Run `48926469262`; Job `150478072588`; Event `pull_request`; job success.
+- Static validation and exact checkout PASS. Source/test detection is `NOT_PRESENT`; 27 fake tests were not executed. Live API and full suite skipped.
+- Artifact `16595553559` downloaded; GitHub digest and ZIP SHA-256 match `2c718f72d07b1964d19aa116eb44a6e1c8ddf610ec8ce02a872debdaf9ef548a`.
+
 ## Verdict
 **ADVERSARIAL TESTS: NOT VERIFIED.** 27 fake test methods are authored; none have been executed against the M2 source. The workflow-only run did not contain the M2 tests; zero targeted tests were discovered. Full-suite 260/260 PASS is unrelated to M2 adapter tests. This report must not be interpreted as a PASS.
