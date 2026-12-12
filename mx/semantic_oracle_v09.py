@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import hashlib
 import json
-from collections import deque
+import subprocess
 
 from .ast_v2 import Call
 from .reference_interpreter_v09 import (
@@ -15,6 +15,7 @@ from .reference_interpreter_v09 import (
 )
 from .frontends_v03 import parse_multilingual
 from .runtime_mxbc_v2 import run_mxbc_v2
+from .bytecode_v2 import decode_mxbc_v2
 from .semantic_identity_v09 import compile_source_v09
 from .identity_binding_v09 import verify_identity_binding_v09
 
@@ -151,6 +152,7 @@ def differential_execute_v09(source, language="en", entry=None, args=(), *,
         language=language, entry=entry or reference.entry)
     actual = run_mxbc_v2(build.core_build.mxbc, args=args,
                          max_steps=max_steps, max_call_depth=max_call_depth)
+    decoded, _debug = decode_mxbc_v2(build.core_build.mxbc)
     manifest_names = {
         record["backend_symbol"]: record["stable_function_id"]
         for record in build.identity_manifest["functions"]
@@ -169,6 +171,28 @@ def differential_execute_v09(source, language="en", entry=None, args=(), *,
         if caller is not None
     }))
     observed_edges = tuple(sorted(set(vm_call_edges)))
+    decoded_functions = {fn.name: fn for fn in decoded.functions}
+    vm_branch_decisions = []
+    for index, row in enumerate(trace[:-1]):
+        if row[3] == "BRANCH":
+            fn = decoded_functions[row[0]]
+            block = next(b for b in fn.blocks if b.block_id == row[1])
+            true_target, false_target = block.terminator.operand
+            next_row = trace[index + 1]
+            if next_row[0] != row[0] or next_row[1] not in (true_target, false_target):
+                raise AssertionError("VM branch trace does not follow a declared CFG edge")
+            vm_branch_decisions.append(next_row[1] == true_target)
+    reference_branch_decisions = tuple(item[2] for item in expected["branch_trace"])
+    if tuple(vm_branch_decisions) != reference_branch_decisions:
+        raise AssertionError(
+            f"Branch decision mismatch: reference={reference_branch_decisions!r}, "
+            f"VM={tuple(vm_branch_decisions)!r}")
+    manifest_identity_map = {
+        item["source_qualified_name"]: item["stable_function_id"]
+        for item in build.identity_manifest["functions"]
+    }
+    if manifest_identity_map != model["function_identities"]:
+        raise AssertionError("Independent AST Function Identity model differs from compiler manifest")
     if expected["value"] != actual["value"]:
         raise AssertionError(
             f"Differential value mismatch: reference={expected['value']!r}, "
@@ -182,7 +206,9 @@ def differential_execute_v09(source, language="en", entry=None, args=(), *,
         raise AssertionError("F-002 identity binding did not verify")
     return {
         "source_sha256": model["source_sha256"],
-        "compiler_revision": build.core_build.source_sha256,
+        "compiler_revision": subprocess.check_output(
+            ["git", "rev-parse", "HEAD"], text=True, stderr=subprocess.DEVNULL
+        ).strip(),
         "reference": expected,
         "vm": actual,
         "semantic_model": model,
@@ -190,6 +216,8 @@ def differential_execute_v09(source, language="en", entry=None, args=(), *,
         "differential": {
             "value_equal": expected["value"] == actual["value"],
             "call_graph_equal": expected_edges == observed_edges,
+            "branch_trace_equal": tuple(vm_branch_decisions) == reference_branch_decisions,
+            "identity_equal": manifest_identity_map == model["function_identities"],
             "reference_steps": expected["reference_steps"],
             "vm_instructions": actual["instructions_executed"],
             "status": "PASS",
