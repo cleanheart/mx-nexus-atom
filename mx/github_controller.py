@@ -110,7 +110,9 @@ class UrllibTransport:
                                   body, response.geturl())
         except urllib.error.HTTPError as exc:
             # Do not include body, request URL query, headers, or token in exceptions.
-            raise ControllerError("github_http_" + str(exc.code)) from None
+            code = exc.code
+            exc.close()
+            raise ControllerError("github_http_" + str(code)) from None
         except (TimeoutError, urllib.error.URLError, OSError):
             raise ControllerError("github_transport_failure_or_timeout") from None
 
@@ -151,6 +153,7 @@ class UrllibTransport:
                 if redirect.code not in (301, 302, 303, 307, 308):
                     raise ControllerError("artifact_download_http_" + str(redirect.code)) from None
                 location = redirect.headers.get("Location")
+                redirect.close()
                 if not location:
                     raise ControllerError("artifact_redirect_location_missing") from None
                 target = urllib.parse.urlparse(location)
@@ -170,7 +173,9 @@ class UrllibTransport:
                 raise ControllerError("artifact_size_limit")
             return data
         except urllib.error.HTTPError as exc:
-            raise ControllerError("artifact_download_http_" + str(exc.code)) from None
+            code = exc.code
+            exc.close()
+            raise ControllerError("artifact_download_http_" + str(code)) from None
         except (TimeoutError, urllib.error.URLError, OSError):
             raise ControllerError("artifact_download_failure_or_timeout") from None
 
