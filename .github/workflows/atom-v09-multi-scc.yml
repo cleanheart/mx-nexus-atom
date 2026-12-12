@@ -48,7 +48,8 @@ jobs:
           assert r["vm_output"] == 31, r["vm_output"]
           assert r["instructions_executed"] > 0
           assert len(r["ast_call_nodes"]) == 8
-          names = ["alpha", "beta", "cycle_x", "cycle_y", "cycle_z", "helper", "isolated", "main"]
+          names = r["function_names"]
+          assert set(names) == {"alpha", "beta", "cycle_x", "cycle_y", "cycle_z", "helper", "isolated", "main"}
           edges = {tuple(names[i] for i in edge) for edge in r["call_edges"]}
           expected_edges = {
               ("alpha", "beta"), ("beta", "alpha"), ("beta", "cycle_x"),
@@ -71,7 +72,15 @@ jobs:
               for item in r["bytecode_call_instructions"]
           }
           assert emitted == expected_edges, emitted
-          assert len(r["graph_components"]) >= 4
+          graph_components = {
+              frozenset(names[i] for i in component)
+              for component in r["graph_components"]
+          }
+          assert frozenset(("isolated",)) in graph_components
+          assert frozenset(("alpha", "beta")) in graph_components
+          assert frozenset(("cycle_x", "cycle_y", "cycle_z")) in graph_components
+          assert frozenset(("helper",)) in graph_components
+          assert frozenset(("main",)) in graph_components
           print("VM_OUTPUT=31")
           print("RECURSIVE_SCC_NAMES=[['alpha','beta'],['cycle_x','cycle_y','cycle_z']]")
           print(f"CALL_EDGES={sorted(edges)}")
