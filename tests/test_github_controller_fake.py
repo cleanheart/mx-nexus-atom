@@ -134,6 +134,18 @@ class ControllerFakeTests(unittest.TestCase):
     def test_missing_required_step_blocks(self):
         with self.assertRaises(EvidenceBlocked):
             self.controller().verify_jobs_and_steps(90,{"upload-artifact"})
+
+    def test_optional_skipped_step_is_allowed(self):
+        steps=self.transport.mapping["/repos/cleanheart/mx-nexus-atom/actions/runs/90/jobs?per_page=100"]["jobs"][0]["steps"]
+        steps.append({"name":"optional-live-check","status":"completed","conclusion":"skipped"})
+        jobs=self.controller().verify_jobs_and_steps(90,{"checkout"})
+        self.assertEqual(jobs[0]["conclusion"],"success")
+
+    def test_required_skipped_step_blocks(self):
+        steps=self.transport.mapping["/repos/cleanheart/mx-nexus-atom/actions/runs/90/jobs?per_page=100"]["jobs"][0]["steps"]
+        steps.append({"name":"upload-artifact","status":"completed","conclusion":"skipped"})
+        with self.assertRaises(EvidenceBlocked):
+            self.controller().verify_jobs_and_steps(90,{"checkout","upload-artifact"})
     def test_artifact_download_digest(self):
         digest=hashlib.sha256(b"zip").hexdigest()
         self.transport.mapping["/repos/cleanheart/mx-nexus-atom/actions/runs/90/artifacts?per_page=100"][ "artifacts"][0]["digest"]="sha256:"+digest
