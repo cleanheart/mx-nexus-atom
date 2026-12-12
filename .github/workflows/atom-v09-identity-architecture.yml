@@ -104,6 +104,46 @@ jobs:
           print("UNIQUE_GRAPH_EDGES=8")
           PY
 
+      - name: Run independent AST reference and differential examples
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from mx.semantic_oracle_v09 import differential_execute_v09
+
+          root = Path("examples/v09_semantic_oracle")
+          cases = {
+              "arithmetic_bool_branch": 44,
+              "loop_sum": 21,
+              "mutual_recursion": 20,
+          }
+          cases["multi_scc"] = 31
+          sources = {name: root / (name + ".atom") for name in list(cases)[:3]}
+          sources["multi_scc"] = Path("examples/v09_multi_scc/multi_scc.atom")
+          for name, path in sources.items():
+              result = differential_execute_v09(
+                  path.read_text(encoding="utf-8"), entry="main"
+              )
+              assert result["reference"]["value"] == cases[name], (name, result["reference"])
+              assert result["vm"]["value"] == cases[name], (name, result["vm"])
+              assert result["differential"]["status"] == "PASS"
+              assert result["differential"]["value_equal"]
+              assert result["differential"]["call_graph_equal"]
+              assert result["differential"]["branch_trace_equal"]
+              assert result["differential"]["identity_equal"]
+              Path(f"output/oracle-{name}.json").write_text(
+                  json.dumps(result, ensure_ascii=False, sort_keys=True, indent=2) + "\\n",
+                  encoding="utf-8",
+              )
+              print(
+                  f"ORACLE_CASE={name} SOURCE_SHA256={result['source_sha256']} "
+                  f"COMPILER_REVISION={result['compiler_revision']} "
+                  f"REFERENCE={result['reference']['value']} "
+                  f"VM={result['vm']['value']} STATUS=PASS"
+              )
+          PY
+
       - name: Verify exact binary and manifest digests
         run: |
           set -euo pipefail
