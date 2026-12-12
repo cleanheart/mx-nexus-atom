@@ -201,8 +201,14 @@ def differential_execute_v09(source, language="en", entry=None, args=(), *,
         raise AssertionError(
             f"Differential value mismatch: reference={expected['value']!r}, "
             f"VM={actual['value']!r}")
-    if expected["return_type"] != reference.functions[reference.entry].return_type.name:
-        raise AssertionError("Reference return type metadata mismatch")
+    decoded_entry_type = next(
+        fn.return_type for fn in decoded.functions
+        if fn.name == build.core_build.verified_cfg.entry
+    )
+    if expected["return_type"] != decoded_entry_type:
+        raise AssertionError("Reference and decoded VM entry return types differ")
+    if type(expected["value"]) is not (int if decoded_entry_type == "Int" else bool):
+        raise AssertionError("Reference return value does not match declared type")
     if expected_edges != observed_edges:
         raise AssertionError(
             f"Dynamic call trace mismatch: reference={expected_edges!r}, VM={observed_edges!r}")
