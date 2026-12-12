@@ -125,12 +125,18 @@ class StableIdentityAdversarialTests(unittest.TestCase):
         second, second_result = execute_source_v09(ORDER_SOURCE_B, entry="main")
         expected_ids = independent_identity_oracle(ORDER_SOURCE_A)
         self.assertEqual(expected_ids, independent_identity_oracle(ORDER_SOURCE_B))
+        ast_ids = []
         for build in (first, second):
             observed = {
                 item["source_qualified_name"]: item["stable_function_id"]
                 for item in build.identity_manifest["functions"]
             }
             self.assertEqual(observed, expected_ids)
+            ast_ids.append({
+                item["source_qualified_name"]: item["ast_function_node_id"]
+                for item in build.identity_manifest["functions"]
+            })
+        self.assertEqual(ast_ids[0], ast_ids[1])
         self.assertEqual(named_edges(first), named_edges(second))
         self.assertEqual(named_components(first, first.graph_components),
                          named_components(second, second.graph_components))
