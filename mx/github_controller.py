@@ -67,6 +67,11 @@ class ArtifactEvidence:
     size_in_bytes: int
 
 
+class _NoRedirectHandler(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
 class UrllibTransport:
     """Minimal HTTPS transport. Authorization never crosses the API host boundary."""
 
@@ -78,7 +83,7 @@ class UrllibTransport:
             raise ValueError("timeout_out_of_range")
         self.__token = token.strip()
         self.timeout = timeout
-        self.opener = opener or urllib.request.build_opener()
+        self.opener = opener or urllib.request.build_opener(_NoRedirectHandler())
         self.max_json = MAX_JSON
 
     def _request(self, url: str, *, accept: str, max_bytes: int) -> HTTPResult:
