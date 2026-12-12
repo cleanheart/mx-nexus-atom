@@ -11,7 +11,6 @@ on:
       - "tests/test_review_gate_hardening.py"
       - ".github/workflows/mx-atom-self-audit-tests.yml"
       - ".github/workflows/mx-atom-gate-hardening.yml"
-      - "reports/missions/MX-ATOM-AUTO-REVIEW-GATE-HARDENING-002/**"
   pull_request:
     paths:
       - "mx/auto_review_gate.py"
