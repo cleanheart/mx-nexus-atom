@@ -1,0 +1,13 @@
+# F-006 M0 Documentation Manifest
+
+Branch: research/f006-m0-semantic-spec-freeze-001
+Base commit: 460425f47aa12450b7ba7a7dd9260e55ff5b26b2
+Algorithm: SHA-256 over exact UTF-8 bytes, without newline conversion.
+Scope: four proposal documents below; this manifest does not hash itself.
+
+- F006_LANGUAGE_SPECIFICATION_PROPOSAL.md  SHA-256: 34167069e05516f2e128c1d9e0ea8da3bf2c85fcdb2de6268c823f850fbde3fd  bytes: 10357
+- F006_SUPPORTED_FEATURE_MATRIX.md  SHA-256: 8804247f2d5ed8d8fbdf28eab25600e66c976832cdec0705810ad5bdc4ce56ee  bytes: 4482
+- F006_SEMANTIC_DECISION_REGISTER.md  SHA-256: 333a7e32b8492a34218a6155aab463f0f9832cbcb65fc582ae9a073ddaf4c577  bytes: 4527
+- F006_SPECIFICATION_ACCEPTANCE_CRITERIA.md  SHA-256: 8f086867737a640f462c137e04f893a0350dcd28f3656e8ef26bab6a7ffda8ac  bytes: 5368
+
+Fresh-clone verification: NOT EXECUTED. Hashes are computed from exact UTF-8 content submitted to GitHub Contents API. GitHub API read-back is not a fresh clone. Do not claim fresh-clone PASS until the clean-clone procedure in F006_SPECIFICATION_ACCEPTANCE_CRITERIA.md is run and output retained.
