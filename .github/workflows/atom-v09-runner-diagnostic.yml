@@ -140,7 +140,7 @@ jobs:
           root = Path("tests")
           patterns = {
             "parser": ["*parser*.py", "*language*.py", "*frontend*.py"],
-            "type_checker": ["*typecheck*.py", "*type_checker*.py"],
+            "type_checker": ["test_language_v2.py"],
             "runtime": ["*runtime*.py", "*execution*.py"],
             "reference_interpreter": ["*reference_interpreter*.py"],
             "semantic_oracle": ["*semantic_oracle*.py", "*oracle_identity_graph*.py"],
