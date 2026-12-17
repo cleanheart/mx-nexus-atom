@@ -1,0 +1,203 @@
+name: MX-ATOM v0.9 Dedicated CI Gate
+
+on:
+  push:
+    branches:
+      - mission/atom-v0-9-adversarial-graph-invariants-001
+    paths:
+      - ".github/workflows/atom-v09-ci-gate.yml"
+      - "mx/**"
+      - "tests/**"
+  pull_request:
+    branches:
+      - mission/atom-v0-9-identity-review-base-001
+    paths:
+      - "mx/**"
+      - "tests/**"
+      - ".github/workflows/atom-v09-ci-gate.yml"
+  workflow_dispatch:
+    inputs:
+      expected_sha:
+        description: Exact commit SHA to verify (defaults to the event SHA)
+        required: false
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: atom-v09-ci-gate-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  v09-ci:
+    name: v0.9 exact-checkout, focused, full-suite and evidence gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout exact source revision
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || inputs.expected_sha || github.sha }}
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Verify exact checkout and record environment
+        id: checkout
+        run: |
+          set -euo pipefail
+          mkdir -p ci-evidence
+          EXPECTED="${{ github.event.pull_request.head.sha || inputs.expected_sha || github.sha }}"
+          ACTUAL="$(git rev-parse HEAD)"
+          test "$ACTUAL" = "$EXPECTED"
+          export EXPECTED ACTUAL
+          python - <<'PY'
+          import json, os, platform, subprocess
+          from pathlib import Path
+          def run(args):
+              p = subprocess.run(args, text=True, capture_output=True)
+              return {"exit_code": p.returncode, "stdout": p.stdout.strip(), "stderr": p.stderr.strip()}
+          data = {
+              "expected_sha": os.environ["EXPECTED"],
+              "actual_sha": os.environ["ACTUAL"],
+              "sha_match": os.environ["EXPECTED"] == os.environ["ACTUAL"],
+              "event": os.getenv("GITHUB_EVENT_NAME"),
+              "ref": os.getenv("GITHUB_REF"),
+              "run_id": os.getenv("GITHUB_RUN_ID"),
+              "runner_os": os.getenv("RUNNER_OS"),
+              "runner_arch": os.getenv("RUNNER_ARCH"),
+              "python_before_setup": platform.python_version(),
+              "git": run(["git", "--version"]),
+          }
+          Path("ci-evidence/checkout-environment.json").write_text(json.dumps(data, indent=2) + "\n")
+          PY
+          echo "tested_sha=$ACTUAL" >> "$GITHUB_OUTPUT"
+
+      - name: Configure Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Record Python and Git versions
+        run: |
+          set -euo pipefail
+          python --version | tee ci-evidence/python-version.txt
+          python -m pip --version | tee ci-evidence/pip-version.txt
+          git --version | tee ci-evidence/git-version.txt
+
+      - name: Import v0.9 compiler, oracle, verifier and VM modules
+        id: imports
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          python - <<'PY' 2>&1 | tee ci-evidence/import-smoke.log
+          import importlib
+          modules = [
+              "mx.ast_v2", "mx.frontends_v03", "mx.reference_interpreter_v09",
+              "mx.semantic_identity_v09", "mx.identity_binding_v09",
+              "mx.bytecode_v2", "mx.runtime_mxbc_v2", "mx.semantic_oracle_v09",
+          ]
+          for name in modules:
+              importlib.import_module(name)
+              print("IMPORT_PASS", name)
+          PY
+
+      - name: Run focused v0.9 semantic, differential and adversarial suites
+        id: focused
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          python -m unittest \
+            tests.test_v09_reference_interpreter \
+            tests.test_v09_oracle_identity_graph \
+            tests.test_v09_oracle_independence \
+            tests.test_v09_differential_execution \
+            tests.test_v09_adversarial_differential \
+            tests.test_v09_bool_return_differential \
+            tests.test_v09_adversarial_artifact_mutations \
+            tests.test_v09_f002_forgery_reproduction \
+            tests.test_v09_mutual_recursion \
+            tests.test_v09_three_node_scc \
+            tests.test_v09_multi_scc \
+            tests.test_v09_unreachable_block_mutation \
+            -v > ci-evidence/focused-v09-tests.log 2>&1
+          RC=$?
+          tail -n 80 ci-evidence/focused-v09-tests.log
+          exit "$RC"
+
+      - name: Run exact differential trap regression (required co-location)
+        id: trap_test
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          if [ ! -f tests/test_v09_differential_traps.py ]; then
+            echo "BLOCKED: tests/test_v09_differential_traps.py is not committed on this v0.9 branch." | tee ci-evidence/differential-trap-test-status.txt
+            exit 2
+          fi
+          python -m unittest tests.test_v09_differential_traps -v > ci-evidence/differential-trap-tests.log 2>&1
+          RC=$?
+          tail -n 80 ci-evidence/differential-trap-tests.log
+          exit "$RC"
+
+      - name: Run complete repository regression suite
+        id: full
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          python -m unittest discover -s tests -v > ci-evidence/full-suite.log 2>&1
+          RC=$?
+          tail -n 80 ci-evidence/full-suite.log
+          exit "$RC"
+
+      - name: Build evidence summary and SHA-256 manifest
+        if: always()
+        run: |
+          python - <<'PY'
+          import hashlib, json, os
+          from pathlib import Path
+          root = Path("ci-evidence")
+          summary = {
+              "tested_sha": os.getenv("GITHUB_SHA"),
+              "event": os.getenv("GITHUB_EVENT_NAME"),
+              "run_id": os.getenv("GITHUB_RUN_ID"),
+              "python": os.popen("python --version 2>&1").read().strip(),
+              "evidence_files": sorted(p.name for p in root.iterdir() if p.is_file()),
+          }
+          (root / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
+          manifest = {}
+          for path in sorted(root.rglob("*")):
+              if path.is_file() and path.name != "sha256-manifest.json":
+                  manifest[path.name] = {
+                      "size": path.stat().st_size,
+                      "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+                  }
+          (root / "sha256-manifest.json").write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n")
+          PY
+
+      - name: Upload v0.9 CI evidence
+        id: upload
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: atom-v09-ci-evidence-${{ github.run_id }}
+          path: ci-evidence/
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Enforce final CI gate
+        if: always()
+        env:
+          IMPORTS: ${{ steps.imports.outcome }}
+          FOCUSED: ${{ steps.focused.outcome }}
+          TRAPS: ${{ steps.trap_test.outcome }}
+          FULL: ${{ steps.full.outcome }}
+          UPLOAD: ${{ steps.upload.outcome }}
+        run: |
+          printf 'imports=%s\nfocused=%s\ntrap_test=%s\nfull_suite=%s\nartifact_upload=%s\n' \
+            "$IMPORTS" "$FOCUSED" "$TRAPS" "$FULL" "$UPLOAD" | tee -a "$GITHUB_STEP_SUMMARY"
+          test "$IMPORTS" = "success"
+          test "$FOCUSED" = "success"
+          test "$TRAPS" = "success"
+          test "$FULL" = "success"
+          test "$UPLOAD" = "success"
