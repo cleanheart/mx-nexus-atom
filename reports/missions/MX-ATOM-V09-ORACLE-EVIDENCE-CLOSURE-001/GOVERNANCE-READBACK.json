@@ -1,0 +1,86 @@
+{
+  "schema": "mx-atom-governance-readback-v1",
+  "repository": "cleanheart/mx-nexus-atom",
+  "readback_utc": "2026-12-12",
+  "working_branch": {
+    "name": "mission/atom-v0-9-adversarial-graph-invariants-001",
+    "head_sha": "624d430805d10ba4cc18f47f33d915fd14f89fec",
+    "status": "INDEPENDENTLY_VERIFIED"
+  },
+  "previous_reported_tested_sha": {
+    "sha": "224fe60b3e20ad109fe74a6845b11c36d1bb8f5f",
+    "status": "OWNER_REPORTED_THEN_INDEPENDENTLY_VERIFIED_AS_HISTORICAL_NOT_CURRENT_HEAD"
+  },
+  "pull_requests": [
+    {
+      "number": 40,
+      "state": "open",
+      "draft": true,
+      "merged": false,
+      "head_branch": "mission/atom-v0-9-adversarial-graph-invariants-001",
+      "head_sha": "624d430805d10ba4cc18f47f33d915fd14f89fec",
+      "base_branch": "mission/atom-v0-9-identity-review-base-001",
+      "base_sha": "3814d5ad8ba09a09c1d7814316f5dce37f2cb52e",
+      "status": "INDEPENDENTLY_VERIFIED"
+    },
+    {
+      "number": 36,
+      "state": "open",
+      "draft": true,
+      "merged": false,
+      "head_sha": "34a1c82804b51f501aa38c30cb566a2f52a2fd5d",
+      "base_branch": "mission/atom-v0-7-core-001",
+      "base_sha": "0f8480e309cf039101b019483f678a9455980a23",
+      "status": "INDEPENDENTLY_VERIFIED"
+    },
+    {
+      "number": 38,
+      "state": "open",
+      "draft": true,
+      "merged": false,
+      "head_sha": "14852c805059af487552e21724447520a5897551",
+      "base_branch": "main",
+      "base_sha": "7f2d7894e438123684e755031c279aa95191b69a",
+      "status": "INDEPENDENTLY_VERIFIED"
+    }
+  ],
+  "main": {
+    "branch": "main",
+    "head_sha": "d31031d86a7f758e461c7ea66dc6fe155650c85e",
+    "status": "INDEPENDENTLY_VERIFIED"
+  },
+  "contract": {
+    "path": "docs/architecture/mxbc-v2-binary-contract-v1.0.md",
+    "main_blob_sha": "c01268d49cda864254cd70cc012f9d88e3df7fac",
+    "working_branch_blob_sha": "c01268d49cda864254cd70cc012f9d88e3df7fac",
+    "unchanged_between_main_and_working_branch": true,
+    "status": "INDEPENDENTLY_VERIFIED"
+  },
+  "production_branch": {
+    "query": "production",
+    "found": false,
+    "status": "INDEPENDENTLY_VERIFIED"
+  },
+  "protected_actions": {
+    "main_modified": false,
+    "production_modified": false,
+    "contract_modified": false,
+    "pr40_merged": false,
+    "pr36_modified": false,
+    "pr36_merged": false,
+    "pr38_modified": false,
+    "pr38_merged": false,
+    "release": false,
+    "deployment": false,
+    "force_push": false,
+    "secrets_changed": false,
+    "oidc_permissions_changed": false,
+    "repository_permissions_changed": false,
+    "signing_keys_changed": false,
+    "status": "INDEPENDENTLY_VERIFIED"
+  },
+  "caveats": [
+    "Current state of PR #36/#38 verified; no destructive operation was performed in this mission.",
+    "No branch-protection/ruleset enforcement audit was available; mergeability must not be treated as policy proof."
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "run_id": 49006102240,
+  "job_id": 150733947676,
+  "job_name": "Job B - Exact Checkout",
+  "job_status": "completed",
+  "job_conclusion": "failure",
+  "started_at": "2026-12-12T17:49:20Z",
+  "completed_at": "2026-12-12T17:49:22Z",
+  "runner_name": "",
+  "steps": [],
+  "expected_sha": "1bb969d7821d174cca2b0c970d23dc66418d0ad4",
+  "actual_sha": null,
+  "sha_match": null,
+  "verdict": "RUNNER_NOT_STARTED",
+  "checkout_verdict": "NOT_EXECUTED",
+  "git_status_short": "NOT_CREATED",
+  "error_log": "NOT_CREATED",
+  "interpretation": "No runner identity or checkout step exists in the GitHub job record. Do not classify this as CHECKOUT_FAIL because checkout was not shown to execute."
+}

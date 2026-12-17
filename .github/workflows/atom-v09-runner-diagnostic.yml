@@ -1,0 +1,233 @@
+name: MX-ATOM v0.9 GitHub Runner Diagnostic
+
+on:
+  workflow_dispatch:
+    inputs:
+      expected_sha:
+        description: Optional exact commit SHA expected after checkout
+        required: false
+        type: string
+        default: ""
+      simulate_failure:
+        description: Run a controlled diagnostic-only failure after evidence collection
+        required: false
+        type: boolean
+        default: false
+  push:
+    branches:
+      - mission/atom-v0-9-adversarial-graph-invariants-001
+  pull_request:
+    branches:
+      - mission/atom-v0-9-identity-review-base-001
+
+permissions:
+  contents: read
+
+concurrency:
+  group: atom-v09-runner-diagnostic-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  runner-diagnostic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout exact source revision
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Verify checkout and record runner identity
+        run: |
+          set -euo pipefail
+          mkdir -p diagnostic
+          EXPECTED="${{ github.event.pull_request.head.sha || github.sha }}"
+          ACTUAL="$(git rev-parse HEAD)"
+          test "$ACTUAL" = "$EXPECTED"
+          if [ -n "${{ inputs.expected_sha }}" ]; then test "$ACTUAL" = "${{ inputs.expected_sha }}"; fi
+          export EXPECTED ACTUAL
+          python - <<'PY'
+          import json, os, platform, subprocess
+          from pathlib import Path
+          def cmd(args):
+              p = subprocess.run(args, text=True, capture_output=True)
+              return {"command": args, "exit_code": p.returncode, "stdout": p.stdout.strip(), "stderr": p.stderr.strip()}
+          event = json.load(open(os.environ["GITHUB_EVENT_PATH"], encoding="utf-8"))
+          pr = event.get("pull_request") or {}
+          data = {
+            "runner_os": os.getenv("RUNNER_OS"), "runner_arch": os.getenv("RUNNER_ARCH"),
+            "ubuntu_release": Path("/etc/os-release").read_text() if Path("/etc/os-release").exists() else None,
+            "python": platform.python_version(), "pip": cmd(["python", "-m", "pip", "--version"]),
+            "git": cmd(["git", "--version"]), "working_directory": os.getcwd(),
+            "branch_ref": os.getenv("GITHUB_REF"), "head_ref": os.getenv("GITHUB_HEAD_REF"),
+            "tested_commit_sha": os.environ["ACTUAL"], "expected_commit_sha": os.environ["EXPECTED"],
+            "event_sha": os.getenv("GITHUB_SHA"), "event_name": os.getenv("GITHUB_EVENT_NAME"),
+            "run_id": os.getenv("GITHUB_RUN_ID"), "run_attempt": os.getenv("GITHUB_RUN_ATTEMPT"),
+            "pull_request_head_sha": (pr.get("head") or {}).get("sha"),
+            "pull_request_base_sha": (pr.get("base") or {}).get("sha"), "pull_request_number": pr.get("number")
+          }
+          Path("diagnostic/runner-info.json").write_text(json.dumps(data, indent=2) + "\n")
+          Path("diagnostic/checkout-verification.json").write_text(json.dumps({
+            "expected_sha": os.environ["EXPECTED"], "actual_sha": os.environ["ACTUAL"],
+            "match": os.environ["EXPECTED"] == os.environ["ACTUAL"], "event_sha": os.getenv("GITHUB_SHA"),
+            "event_name": os.getenv("GITHUB_EVENT_NAME"),
+            "pull_request_head_sha": (pr.get("head") or {}).get("sha"),
+            "pull_request_base_sha": (pr.get("base") or {}).get("sha")
+          }, indent=2) + "\n")
+          PY
+
+      - name: Configure Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install repository-declared dependencies in isolated venv
+        id: dependencies
+        continue-on-error: true
+        run: |
+          set -uo pipefail
+          python -m venv .venv
+          VPY="$PWD/.venv/bin/python"
+          {
+            echo "HOST_PYTHON:"; python --version
+            echo "VENV_PYTHON:"; "$VPY" --version
+            echo "PIP:"; "$VPY" -m pip --version
+            for f in pyproject.toml requirements.txt requirements-dev.txt setup.py setup.cfg; do
+              if [ -f "$f" ]; then echo "PRESENT $f"; else echo "ABSENT $f"; fi
+            done
+          } > diagnostic/python-environment.json.txt 2>&1
+          RC=0
+          if [ -f requirements.txt ]; then "$VPY" -m pip install -r requirements.txt > diagnostic/dependency-install.log 2>&1 || RC=$?
+          elif [ -f requirements-dev.txt ]; then "$VPY" -m pip install -r requirements-dev.txt > diagnostic/dependency-install.log 2>&1 || RC=$?
+          elif [ -f pyproject.toml ] || [ -f setup.py ]; then "$VPY" -m pip install -e . > diagnostic/dependency-install.log 2>&1 || RC=$?
+          else echo "No repository dependency manifest found; no third-party dependencies installed." > diagnostic/dependency-install.log
+          fi
+          "$VPY" - <<'PY' > diagnostic/python-environment.json 2>&1
+          import json, platform, subprocess
+          print(json.dumps({"python": platform.python_version(), "pip": subprocess.check_output([".venv/bin/python","-m","pip","--version"], text=True).strip()}, indent=2))
+          PY
+          echo "dependency_exit_code=$RC" >> "$GITHUB_OUTPUT"
+          exit "$RC"
+
+      - name: Run import smoke tests
+        id: imports
+        continue-on-error: true
+        run: |
+          set -uo pipefail
+          .venv/bin/python - <<'PY' > diagnostic/import-smoke-test.log 2>&1
+          import importlib
+          modules = ["mx", "mx.lexer_v2", "mx.parser_v2", "mx.ast_v2", "mx.typecheck_v2",
+                     "mx.runtime_v2", "mx.reference_interpreter_v09", "mx.semantic_oracle_v09"]
+          failures = []
+          for name in modules:
+              try: importlib.import_module(name); print("PASS", name)
+              except Exception as exc:
+                  import traceback
+                  print("FAIL", name, repr(exc)); traceback.print_exc(); failures.append(name)
+          if failures: raise SystemExit("IMPORT_FAILURES=" + ",".join(failures))
+          PY
+
+      - name: Discover tests and run focused suites
+        id: focused
+        continue-on-error: true
+        run: |
+          set -uo pipefail
+          .venv/bin/python - <<'PY' > diagnostic/focused-test.log 2>&1
+          import subprocess, sys, time
+          from pathlib import Path
+          root = Path("tests")
+          patterns = {
+            "parser": ["*parser*.py", "*language*.py", "*frontend*.py"],
+            "type_checker": ["test_language_v2.py"],
+            "runtime": ["*runtime*.py", "*execution*.py"],
+            "reference_interpreter": ["*reference_interpreter*.py"],
+            "semantic_oracle": ["*semantic_oracle*.py", "*oracle_identity_graph*.py"],
+            "differential": ["*differential*.py", "*adversarial_differential*.py"],
+            "f002": ["*f002*forgery*.py", "*adversarial_artifact_mutations*.py"]
+          }
+          failed = []
+          for label, globs in patterns.items():
+              files = sorted({p for g in globs for p in root.glob(g)})
+              modules = [".".join(p.with_suffix("").parts) for p in files]
+              print(f"SUITE={label} MODULES={modules}", flush=True)
+              if not modules:
+                  print(f"MISSING_TEST_MODULES={label}", flush=True); failed.append(label + ":missing"); continue
+              cmd = [sys.executable, "-m", "unittest", *modules, "-v"]
+              start = time.monotonic()
+              p = subprocess.run(cmd, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+              print(p.stdout, flush=True)
+              print(f"SUITE_RESULT={label} EXIT={p.returncode} DURATION={time.monotonic()-start:.3f}s", flush=True)
+              if p.returncode: failed.append(label)
+          if failed: raise SystemExit("FOCUSED_SUITE_FAILURES=" + ",".join(failed))
+          PY
+
+      - name: Run full repository test suite
+        id: full
+        continue-on-error: true
+        run: |
+          set -uo pipefail
+          .venv/bin/python -m unittest discover -s tests -v > diagnostic/full-test.log 2>&1
+          RC=$?
+          echo "full_test_exit_code=$RC" >> "$GITHUB_OUTPUT"
+          tail -n 80 diagnostic/full-test.log || true
+          exit "$RC"
+
+      - name: Capture traceback and diagnostic summary
+        if: always()
+        run: |
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          d = Path("diagnostic"); d.mkdir(exist_ok=True)
+          full = (d / "full-test.log").read_text(errors="replace") if (d / "full-test.log").exists() else ""
+          selected = [line for line in full.splitlines() if line.startswith(("FAIL:", "ERROR:")) or "Traceback (most recent call last)" in line]
+          (d / "failure-traceback.log").write_text("\n".join(selected) + ("\n" if selected else "No traceback captured; inspect full-test.log.\n"))
+          summary = {"run_id": os.getenv("GITHUB_RUN_ID"), "event": os.getenv("GITHUB_EVENT_NAME"),
+                     "ref": os.getenv("GITHUB_REF"), "event_sha": os.getenv("GITHUB_SHA"),
+                     "diagnostic_files": sorted(p.name for p in d.iterdir())}
+          (d / "diagnostic-summary.json").write_text(json.dumps(summary, indent=2) + "\n")
+          (d / "diagnostic-summary.md").write_text("# Runner Diagnostic Summary\n\n" + json.dumps(summary, indent=2) + "\n")
+          PY
+
+      - name: Build artifact manifest and SHA-256
+        if: always()
+        run: |
+          python - <<'PY'
+          import hashlib, json
+          from pathlib import Path
+          root = Path("diagnostic"); manifest = {}
+          for p in sorted(root.rglob("*")):
+              if p.is_file() and p.name != "artifact-manifest.json":
+                  manifest[str(p.relative_to(root))] = {"size": p.stat().st_size, "sha256": hashlib.sha256(p.read_bytes()).hexdigest()}
+          (root / "artifact-manifest.json").write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n")
+          PY
+
+      - name: Upload runner diagnostic artifact
+        id: upload
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: mx-atom-v09-runner-diagnostic
+          path: diagnostic/
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Controlled diagnostic-only failure
+        if: ${{ inputs.simulate_failure == true }}
+        run: |
+          echo "CONTROLLED_DIAGNOSTIC_FAILURE=INTENTIONAL"
+          echo "This is not an ATOM test failure."
+          exit 73
+
+      - name: Preserve genuine test/dependency/import failure status
+        if: always()
+        env:
+          DEPENDENCIES_OUTCOME: ${{ steps.dependencies.outcome }}
+          IMPORTS_OUTCOME: ${{ steps.imports.outcome }}
+          FOCUSED_OUTCOME: ${{ steps.focused.outcome }}
+          FULL_OUTCOME: ${{ steps.full.outcome }}
+        run: |
+          printf 'dependencies=%s\nimports=%s\nfocused=%s\nfull=%s\n' "$DEPENDENCIES_OUTCOME" "$IMPORTS_OUTCOME" "$FOCUSED_OUTCOME" "$FULL_OUTCOME" | tee -a "$GITHUB_STEP_SUMMARY"
+          if [ "$DEPENDENCIES_OUTCOME" != "success" ] || [ "$IMPORTS_OUTCOME" != "success" ] || [ "$FOCUSED_OUTCOME" != "success" ] || [ "$FULL_OUTCOME" != "success" ]; then exit 1; fi

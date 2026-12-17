@@ -1,0 +1,62 @@
+{
+  "repository": "cleanheart/mx-nexus-atom",
+  "working_branch": "mission/atom-v0-9-adversarial-graph-invariants-001",
+  "mission_parent_sha": "1bb969d7821d174cca2b0c970d23dc66418d0ad4",
+  "changes": {
+    "added": [
+      ".github/workflows/atom-v09-runner-bootstrap-probe.yml",
+      "reports/missions/MX-ATOM-V09-RUNNER-BOOTSTRAP-ISOLATION-001/MISSION-FINAL-EVIDENCE.md",
+      "reports/missions/MX-ATOM-V09-RUNNER-BOOTSTRAP-ISOLATION-001/LIVE-GITHUB-STATE.json",
+      "reports/missions/MX-ATOM-V09-RUNNER-BOOTSTRAP-ISOLATION-001/RUNNER-BOOTSTRAP-RESULT.json",
+      "reports/missions/MX-ATOM-V09-RUNNER-BOOTSTRAP-ISOLATION-001/CHECKOUT-PROBE-RESULT.json",
+      "reports/missions/MX-ATOM-V09-RUNNER-BOOTSTRAP-ISOLATION-001/PYTHON-PROBE-RESULT.json",
+      "reports/missions/MX-ATOM-V09-RUNNER-BOOTSTRAP-ISOLATION-001/ARTIFACT-UPLOAD-RESULT.json",
+      "reports/missions/MX-ATOM-V09-RUNNER-BOOTSTRAP-ISOLATION-001/ARTIFACT-DIGEST-RECONCILIATION.json",
+      "reports/missions/MX-ATOM-V09-RUNNER-BOOTSTRAP-ISOLATION-001/PREVIOUS-DIAGNOSTIC-WORKFLOW-DEFECTS.md",
+      "reports/missions/MX-ATOM-V09-RUNNER-BOOTSTRAP-ISOLATION-001/GOVERNANCE-READBACK.json"
+    ],
+    "modified": [],
+    "deleted": []
+  },
+  "main": {
+    "head_sha": "d31031d86a7f758e461c7ea66dc6fe155650c85e",
+    "changed_by_mission": false
+  },
+  "contract_doc": {
+    "path": "docs/MX_INT_CONTRACT_V01.md",
+    "blob_sha": "2a44eaeb42b0308ea2529c236ae59a374bee9195",
+    "same_blob_on_main_and_working_branch": true,
+    "changed_by_mission": false
+  },
+  "contract_branch": {
+    "lookup": "contract",
+    "status": "NOT_FOUND"
+  },
+  "production_branch": {
+    "lookup": "production",
+    "status": "NOT_FOUND"
+  },
+  "pr40": {
+    "state": "open",
+    "draft": true,
+    "merged": false,
+    "head_sha": "1bb969d7821d174cca2b0c970d23dc66418d0ad4",
+    "base_sha": "3814d5ad8ba09a09c1d7814316f5dce37f2cb52e"
+  },
+  "pr36_pr38": {
+    "modified": false
+  },
+  "parser_compiler_runtime_mxbc_source": {
+    "modified": false
+  },
+  "secrets_oidc_permissions": {
+    "modified": false,
+    "workflow_permissions": "contents:read only"
+  },
+  "force_push": false,
+  "merge": false,
+  "release": false,
+  "deployment": false,
+  "governance_verdict": "PASS_FOR_OBSERVED_SCOPE",
+  "caveat": "No repository administration/settings endpoints were changed or queried. This readback verifies the mission's own GitHub writes and the observed Main/contract-document refs."
+}

@@ -1,0 +1,180 @@
+name: MX-ATOM v0.9 stable identity architecture and adversarial verification
+
+on:
+  push:
+    branches:
+      - mission/atom-v0-9-adversarial-graph-invariants-001
+  pull_request:
+    branches:
+      - mission/atom-v0-9-identity-review-base-001
+
+permissions:
+  contents: read
+
+concurrency:
+  group: atom-v09-identity-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  identity-architecture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout exact PR head or pushed revision
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Verify exact checkout and record event
+        run: |
+          set -euo pipefail
+          EXPECTED_CHECKOUT_SHA="${{ github.event.pull_request.head.sha || github.sha }}"
+          ACTUAL_CHECKOUT_SHA="$(git rev-parse HEAD)"
+          test "$ACTUAL_CHECKOUT_SHA" = "$EXPECTED_CHECKOUT_SHA"
+          mkdir -p output
+          {
+            echo "tested_sha=$ACTUAL_CHECKOUT_SHA"
+            echo "event_sha=$GITHUB_SHA"
+            echo "event=$GITHUB_EVENT_NAME"
+            echo "run_id=$GITHUB_RUN_ID"
+            echo "run_attempt=$GITHUB_RUN_ATTEMPT"
+          } | tee output/ci-identity.txt
+          if [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then
+            python - <<'PY' >> output/ci-identity.txt
+          import json, os
+          event = json.load(open(os.environ["GITHUB_EVENT_PATH"], encoding="utf-8"))
+          pr = event["pull_request"]
+          print("pull_request_head_sha=" + pr["head"]["sha"])
+          print("pull_request_base_sha=" + pr["base"]["sha"])
+          print("pull_request_number=" + str(pr["number"]))
+          PY
+          fi
+          python --version
+
+      - name: Reject F-002 rehashed executable semantic forgeries
+        run: |
+          set -euo pipefail
+          python -m unittest tests.test_v09_f002_forgery_reproduction -v 2>&1 | tee output/f002-forgery-reproduction.log
+
+      - name: Run focused stable identity and adversarial graph tests
+        run: |
+          set -euo pipefail
+          python -m unittest \
+            tests.test_v09_identity_architecture \
+            tests.test_v09_multi_scc \
+            tests.test_v09_three_node_scc \
+            tests.test_v09_mutual_recursion \
+            tests.test_v09_bounded_recursion -v 2>&1 | tee output/focused-tests.log
+
+      - name: Execute source on real MXBC v2 VM and preserve JSON and binary
+        run: |
+          set -euo pipefail
+          python tools/atomc_v09.py examples/v09_multi_scc/multi_scc.atom --run --json \
+            > output/multi-scc-actual.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from mx.semantic_identity_v09 import compile_source_v09
+          source_path = Path("examples/v09_multi_scc/multi_scc.atom")
+          source = source_path.read_text(encoding="utf-8")
+          build = compile_source_v09(source)
+          Path("output/multi-scc.mxbc").write_bytes(build.core_build.mxbc)
+          Path("output/multi-scc.mxid.json").write_bytes(build.identity_manifest_bytes)
+          report = json.loads(Path("output/multi-scc-actual.json").read_text())
+          assert report["vm_output"] == 31
+          assert report["identity_binding_verified"] is True
+          assert report["ast_call_occurrence_count"] == 8
+          assert report["decoded_call_occurrence_count"] == 8
+          assert report["unique_graph_edge_count"] == 8
+          assert set(map(tuple, report["call_edges_by_name"])) == {
+              ("alpha", "beta"), ("beta", "alpha"), ("beta", "cycle_x"),
+              ("cycle_x", "cycle_y"), ("cycle_y", "cycle_z"),
+              ("cycle_z", "cycle_x"), ("main", "alpha"), ("main", "helper")
+          }
+          assert {frozenset(x) for x in report["recursive_components_by_name"]} == {
+              frozenset(("alpha", "beta")),
+              frozenset(("cycle_x", "cycle_y", "cycle_z"))
+          }
+          print("ACTUAL_VM_OUTPUT=31")
+          print("IDENTITY_BINDING=VERIFIED")
+          print("AST_CALL_OCCURRENCES=8")
+          print("DECODED_CALL_OCCURRENCES=8")
+          print("UNIQUE_GRAPH_EDGES=8")
+          PY
+
+      - name: Run independent AST reference and differential examples
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from mx.semantic_oracle_v09 import differential_execute_v09
+
+          root = Path("examples/v09_semantic_oracle")
+          cases = {
+              "arithmetic_bool_branch": 44,
+              "loop_sum": 21,
+              "mutual_recursion": 20,
+          }
+          cases["multi_scc"] = 31
+          sources = {name: root / (name + ".atom") for name in list(cases)[:3]}
+          sources["multi_scc"] = Path("examples/v09_multi_scc/multi_scc.atom")
+          for name, path in sources.items():
+              result = differential_execute_v09(
+                  path.read_text(encoding="utf-8"), entry="main"
+              )
+              assert result["reference"]["value"] == cases[name], (name, result["reference"])
+              assert result["vm"]["value"] == cases[name], (name, result["vm"])
+              assert result["differential"]["status"] == "PASS"
+              assert result["differential"]["value_equal"]
+              assert result["differential"]["call_graph_equal"]
+              assert result["differential"]["branch_trace_equal"]
+              assert result["differential"]["identity_equal"]
+              output_path = Path(f"output/oracle-{name}.json")
+              output_path.write_text(
+                  json.dumps(result, ensure_ascii=False, sort_keys=True, indent=2) + "\n",
+                  encoding="utf-8",
+              )
+              saved = json.loads(output_path.read_text(encoding="utf-8"))
+              assert saved["reference"]["value"] == cases[name]
+              assert saved["vm"]["value"] == cases[name]
+              assert saved["differential"]["status"] == "PASS"
+              print(
+                  f"ORACLE_CASE={name} SOURCE_SHA256={result['source_sha256']} "
+                  f"COMPILER_REVISION={result['compiler_revision']} "
+                  f"REFERENCE={result['reference']['value']} "
+                  f"VM={result['vm']['value']} STATUS=PASS"
+              )
+          PY
+
+      - name: Verify exact binary and manifest digests
+        run: |
+          set -euo pipefail
+          sha256sum output/multi-scc.mxbc output/multi-scc.mxid.json | tee output/SHA256SUMS
+          python - <<'PY'
+          import hashlib
+          import json
+          from pathlib import Path
+          report = json.loads(Path("output/multi-scc-actual.json").read_text())
+          binary = Path("output/multi-scc.mxbc").read_bytes()
+          manifest = json.loads(Path("output/multi-scc.mxid.json").read_text())
+          assert hashlib.sha256(binary).hexdigest() == report["mxbc_sha256"]
+          assert manifest["mxbc_sha256"] == report["mxbc_sha256"]
+          assert manifest["manifest_sha256"] == report["identity_manifest_sha256"]
+          PY
+
+      - name: Run complete repository regression
+        run: |
+          set -euo pipefail
+          python -m unittest discover -s tests -v 2>&1 | tee output/full-suite.log
+
+      - name: Upload exact-SHA evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: atom-v09-identity-${{ github.run_id }}-${{ github.sha }}
+          path: output/
+          if-no-files-found: error
+          retention-days: 14

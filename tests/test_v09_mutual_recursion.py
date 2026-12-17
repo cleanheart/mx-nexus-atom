@@ -6,7 +6,6 @@ from mx.semantic_identity_v09 import (
     SemanticIdentityError, compile_source_v09, execute_source_v09,
 )
 from mx.runtime_mxbc_v2 import MXBCV2RuntimeError
-from mx.bytecode_v2 import decode_mxbc_v2
 
 ROOT = Path(__file__).resolve().parents[1]
 EVEN_ODD = (ROOT / "examples/v09_mutual_recursion/is_even_odd.atom").read_text(encoding="utf-8")
@@ -18,23 +17,20 @@ class MutualRecursionV09Tests(unittest.TestCase):
         build, result = execute_source_v09(EVEN_ODD)
         self.assertEqual(result["value"], 1)
         self.assertGreater(result["instructions_executed"], 0)
-        self.assertEqual(build.identity.call_edges, ((0, 1), (1, 0), (2, 0)))
-        self.assertEqual(build.recursive_components, ((0, 1),))
+        names = {item["stable_function_id"]: item["source_qualified_name"] for item in build.identity_manifest["functions"]}
+        self.assertEqual({(names[a], names[b]) for a, b in build.identity.call_edges},
+                         {("is_even", "is_odd"), ("is_odd", "is_even"), ("main", "is_even")})
+        self.assertEqual({frozenset(names[x] for x in part) for part in build.recursive_components},
+                         {frozenset(("is_even", "is_odd"))})
 
     def test_semantic_call_graph_matches_emitted_call_opcodes(self):
+        from mx.identity_binding_v09 import verify_identity_binding_v09
         build = compile_source_v09(EVEN_ODD)
-        decoded, _debug = decode_mxbc_v2(build.core_build.mxbc)
-        backend_names = tuple(fn.name for fn in decoded.functions)
-        self.assertEqual(backend_names, ("$fn0", "$fn1", "$fn2"))
-        emitted = set()
-        for caller_index, fn in enumerate(decoded.functions):
-            for block in fn.blocks:
-                for ins in (*block.instructions, block.terminator):
-                    if ins.opcode == "CALL":
-                        target, _argc = ins.operand
-                        emitted.add((caller_index, backend_names.index(target)))
-        self.assertEqual(tuple(sorted(emitted)), build.identity.call_edges)
-        self.assertEqual(emitted, {(0, 1), (1, 0), (2, 0)})
+        proof = verify_identity_binding_v09(EVEN_ODD, build.core_build.mxbc,
+                                            build.identity_manifest_bytes)
+        self.assertTrue(proof["verified"])
+        self.assertEqual(proof["decoded_call_occurrence_count"], 3)
+        self.assertEqual(proof["unique_graph_edge_count"], 3)
 
     def test_wrong_argument_type_is_rejected(self):
         source = EVEN_ODD.replace("return is_odd(n - 1)", "return is_odd(true)", 1)

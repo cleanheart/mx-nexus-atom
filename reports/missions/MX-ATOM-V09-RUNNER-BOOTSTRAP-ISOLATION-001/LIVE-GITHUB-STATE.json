@@ -1,0 +1,99 @@
+{
+  "mission_id": "MX-ATOM-V09-RUNNER-BOOTSTRAP-ISOLATION-001",
+  "repository": "cleanheart/mx-nexus-atom",
+  "working_branch": "mission/atom-v0-9-adversarial-graph-invariants-001",
+  "reported_head_sha": "9a940ff34d0f5ee3754730776a6dc1fe4b07a5b7",
+  "audited_head_sha": "1bb969d7821d174cca2b0c970d23dc66418d0ad4",
+  "head_sha_changed_from_reported": true,
+  "head_change_reason": "Two authorized workflow-only commits added the bootstrap probe and corrected its checkout evidence shell scope.",
+  "pr": {
+    "number": 40,
+    "state": "open",
+    "draft": true,
+    "merged": false,
+    "head_branch": "mission/atom-v0-9-adversarial-graph-invariants-001",
+    "head_sha": "1bb969d7821d174cca2b0c970d23dc66418d0ad4",
+    "base_branch": "mission/atom-v0-9-identity-review-base-001",
+    "base_sha": "3814d5ad8ba09a09c1d7814316f5dce37f2cb52e"
+  },
+  "main": {
+    "branch": "main",
+    "head_sha": "d31031d86a7f758e461c7ea66dc6fe155650c85e"
+  },
+  "previous_diagnostic_workflow": {
+    "path": ".github/workflows/atom-v09-runner-diagnostic.yml",
+    "blob_sha": "2a44a82fc4ab7d7b5b46282e700c7d1ec26dbff7"
+  },
+  "bootstrap_probe_workflow": {
+    "path": ".github/workflows/atom-v09-runner-bootstrap-probe.yml",
+    "blob_sha": "0154dbba1a90e4131856a596553b9833d75711e7"
+  },
+  "bootstrap_run": {
+    "run_id": 49006102240,
+    "run_number": 2,
+    "event": "push",
+    "head_sha": "1bb969d7821d174cca2b0c970d23dc66418d0ad4",
+    "status": "completed",
+    "conclusion": "failure",
+    "started_at": "2026-12-12T17:49:19Z",
+    "updated_at": "2026-12-12T17:49:23Z"
+  },
+  "job_ids": {
+    "exact_checkout": 150733947676,
+    "runner_bootstrap": 150733947911,
+    "python_setup": 150733947959
+  },
+  "previous_diagnostic_runs": [
+    {
+      "run_id": 49005347311,
+      "event": "push",
+      "conclusion": "failure",
+      "job_id": 150731503721
+    },
+    {
+      "run_id": 49005352023,
+      "event": "pull_request",
+      "conclusion": "failure",
+      "job_id": 150731519707
+    }
+  ],
+  "cross_workflow_runner_corroboration": [
+    {
+      "run_id": 49006102196,
+      "workflow": "ATOM compiler and full regression",
+      "job_id": 150733946979,
+      "conclusion": "failure",
+      "runner_name": "",
+      "steps": 0
+    },
+    {
+      "run_id": 49006102200,
+      "workflow": "MX-ATOM v0.9 stable identity architecture and adversarial verification",
+      "job_id": 150733947280,
+      "conclusion": "failure",
+      "runner_name": "",
+      "steps": 0
+    }
+  ],
+  "log_retrieval": {
+    "status": "LOG_UNAVAILABLE",
+    "error": "BlobNotFound",
+    "steps_api_returned_empty": true
+  },
+  "artifact_list": {
+    "run_id": 49006102240,
+    "artifacts": []
+  },
+  "contract_document": {
+    "path": "docs/MX_INT_CONTRACT_V01.md",
+    "main_blob_sha": "2a44eaeb42b0308ea2529c236ae59a374bee9195",
+    "working_branch_blob_sha": "2a44eaeb42b0308ea2529c236ae59a374bee9195",
+    "same_blob": true
+  },
+  "branch_refs": {
+    "contract": "not_found",
+    "production": "not_found"
+  },
+  "root_cause": "UNDETERMINED",
+  "root_cause_evidence": "All three probe jobs and two unrelated workflow jobs have started_at/completed_at timestamps only two seconds apart, blank runner_name, empty steps, and no downloadable logs. This supports runner assignment/startup not occurring, but does not identify the underlying platform/account cause. BlobNotFound is separately a log-retrieval failure."
+}

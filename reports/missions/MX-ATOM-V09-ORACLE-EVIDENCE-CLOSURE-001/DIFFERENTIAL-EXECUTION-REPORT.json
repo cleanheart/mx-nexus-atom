@@ -1,0 +1,126 @@
+{
+  "schema": "mx-atom-differential-execution-report-v1",
+  "repository": "cleanheart/mx-nexus-atom",
+  "tested_sha": "624d430805d10ba4cc18f47f33d915fd14f89fec",
+  "ci": {
+    "focused": {
+      "push": {
+        "run_id": 48954979070,
+        "job_id": 150570769146,
+        "tests": 59,
+        "passed": 59,
+        "failed": 0,
+        "skipped": 0
+      },
+      "pull_request": {
+        "run_id": 48954982944,
+        "job_id": 150570781801,
+        "tests": 59,
+        "passed": 59,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    "full_suite": {
+      "push": {
+        "run_id": 48954979070,
+        "job_id": 150570769146,
+        "tests": 871,
+        "passed": 871,
+        "failed": 0,
+        "skipped": 0
+      },
+      "pull_request": {
+        "run_id": 48954982944,
+        "job_id": 150570781801,
+        "tests": 871,
+        "passed": 871,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    "f002_reproduction": {
+      "push": {
+        "tests": 6,
+        "passed": 6,
+        "failed": 0
+      },
+      "pull_request": {
+        "tests": 6,
+        "passed": 6,
+        "failed": 0
+      }
+    }
+  },
+  "valid_cases": [
+    {
+      "name": "arithmetic_bool_branch",
+      "reference": 44,
+      "vm": 44,
+      "status": "PASS",
+      "source_sha256": "c99901c14af40dd7e5f94bcc04566c89f3d22b11999c794895d6f6665dbb5898"
+    },
+    {
+      "name": "loop_sum",
+      "reference": 21,
+      "vm": 21,
+      "status": "PASS",
+      "source_sha256": "c03c90b22a929ac50baa684daab8b2520b40f7f09199a1965c7d9ddabc01ae16"
+    },
+    {
+      "name": "mutual_recursion",
+      "reference": 20,
+      "vm": 20,
+      "status": "PASS",
+      "source_sha256": "5d8381e9fb81d472840302814c716389f1621cf5f46116a20869a3a2891ae1f4"
+    },
+    {
+      "name": "multi_scc",
+      "reference": 31,
+      "vm": 31,
+      "status": "PASS",
+      "source_sha256": "f8f1f267c4f4024dfa36c546750347b0696956bfffa0a55b98cb80a7d09a95a7"
+    }
+  ],
+  "additional_tests": [
+    {
+      "area": "deterministic seeded arithmetic",
+      "cases": 12,
+      "status": "PASS",
+      "evidence": "tests/test_v09_differential_execution.py; included in full 871-test suite"
+    },
+    {
+      "area": "declaration order permutation",
+      "status": "PASS",
+      "evidence": "tests/test_v09_adversarial_differential.py"
+    },
+    {
+      "area": "function rename sensitivity",
+      "status": "PASS",
+      "evidence": "tests/test_v09_oracle_independence.py"
+    },
+    {
+      "area": "direct/mutual/three-node recursion, disconnected node and cross-SCC edge",
+      "status": "PASS",
+      "evidence": "tests/test_v09_multi_scc.py; tests/test_v09_three_node_scc.py; tests/test_v09_adversarial_differential.py"
+    },
+    {
+      "area": "reference/VM trap-category comparison",
+      "status": "IMPLEMENTED_NOT_EXECUTED_AS_DEDICATED_CASE",
+      "evidence": "differential_trap_v09 added at SHA 624d430; no dedicated invocation found in CI artifact"
+    }
+  ],
+  "not_verified": [
+    "Independent parser AST comparison",
+    "i64 minimum and maximum differential boundary cases",
+    "Overflow and underflow trap parity",
+    "Division-by-zero and modulo edge-case parity",
+    "Nested if/else and nested loop differential matrix",
+    "Break/continue (not present in current parser grammar)",
+    "Exhaustive small-graph SCC campaign",
+    "Malformed source rejection parity across independent parsers",
+    "Unsupported-feature rejection parity for every AST node family"
+  ],
+  "limits": "Reference steps and VM instruction counts are different units; both are bounded, not asserted equal.",
+  "verdict": "PARTIAL"
+}

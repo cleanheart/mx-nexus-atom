@@ -32,8 +32,15 @@ class BoundedRecursionV09Tests(unittest.TestCase):
             for instruction in (*block.instructions, block.terminator)
             if instruction.opcode == "CALL"
         }
-        self.assertIn("$fn0", call_targets)
-        self.assertEqual(build.identity.call_edges, ((0, 0), (1, 0)))
+        factorial_symbol = next(
+            item["backend_symbol"] for item in build.identity_manifest["functions"]
+            if item["source_qualified_name"] == "factorial"
+        )
+        self.assertEqual(call_targets, {factorial_symbol})
+        names = {item["stable_function_id"]: item["source_qualified_name"]
+                 for item in build.identity_manifest["functions"]}
+        self.assertEqual({(names[a], names[b]) for a, b in build.identity.call_edges},
+                         {("factorial", "factorial"), ("main", "factorial")})
 
     def test_runtime_call_depth_limit_blocks_unbounded_recursion(self):
         with self.assertRaisesRegex(MXBCV2RuntimeError, "Maximum call depth exceeded"):

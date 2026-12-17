@@ -1,0 +1,127 @@
+{
+  "schema": "mx-atom-test-matrix-v1",
+  "tested_sha": "624d430805d10ba4cc18f47f33d915fd14f89fec",
+  "results": [
+    {
+      "criterion": "Reference interpreter core execution",
+      "verdict": "PASS",
+      "evidence": "59 focused tests and full suite 871/871; source evaluator executes AST independently of production backend"
+    },
+    {
+      "criterion": "Independent parser",
+      "verdict": "PARTIAL",
+      "evidence": "Shared production lexer/parser and AST; no independent parser or grammar validator"
+    },
+    {
+      "criterion": "AST shape equivalence across parsers",
+      "verdict": "NOT VERIFIED",
+      "evidence": "Only one parser exists in this pipeline"
+    },
+    {
+      "criterion": "Semantic identity / declaration order / rename",
+      "verdict": "PASS",
+      "evidence": "Tests in oracle independence and adversarial differential suites"
+    },
+    {
+      "criterion": "SCC graph: mutual recursion, multi-SCC, disconnected and cross edge",
+      "verdict": "PASS",
+      "evidence": "Hand-authored fixtures and graph checks"
+    },
+    {
+      "criterion": "Exhaustive small graph SCC test",
+      "verdict": "NOT VERIFIED",
+      "evidence": "No exhaustive enumeration evidence found"
+    },
+    {
+      "criterion": "Four required differential fixtures",
+      "verdict": "PASS",
+      "evidence": "44/44, 21/21, 20/20, 31/31"
+    },
+    {
+      "criterion": "Seeded arithmetic differential cases",
+      "verdict": "PASS",
+      "evidence": "12 deterministic generated cases included in full suite"
+    },
+    {
+      "criterion": "i64 min/max differential",
+      "verdict": "NOT VERIFIED",
+      "evidence": "No explicit exact-boundary parity evidence captured"
+    },
+    {
+      "criterion": "Overflow/underflow trap parity",
+      "verdict": "NOT VERIFIED",
+      "evidence": "Trap comparator exists but dedicated execution evidence absent"
+    },
+    {
+      "criterion": "Division by zero / modulo edge parity",
+      "verdict": "NOT VERIFIED",
+      "evidence": "Dedicated differential trap evidence absent"
+    },
+    {
+      "criterion": "Boolean equality / inequality",
+      "verdict": "PASS",
+      "evidence": "Bool equality and inequality exercised by reference and differential tests"
+    },
+    {
+      "criterion": "Nested if/else and nested loops",
+      "verdict": "NOT VERIFIED",
+      "evidence": "No complete required matrix evidence captured"
+    },
+    {
+      "criterion": "Break/continue",
+      "verdict": "NOT SUPPORTED / NOT VERIFIED",
+      "evidence": "Not in current parser grammar"
+    },
+    {
+      "criterion": "Malformed source / unsupported feature rejection",
+      "verdict": "PARTIAL",
+      "evidence": "Reference interpreter has explicit rejection tests; independent parser parity absent"
+    },
+    {
+      "criterion": "Resource budget / recursion limits",
+      "verdict": "PASS",
+      "evidence": "Reference/VM budget and call-depth tests in full suite"
+    },
+    {
+      "criterion": "F-002 six artifact forgery cases",
+      "verdict": "PASS",
+      "evidence": "6/6 tests; rehashed manifest; verifier rejected before VM"
+    },
+    {
+      "criterion": "Broader artifact mutation suite",
+      "verdict": "PARTIAL",
+      "evidence": "Mutation tests execute in full suite; not all requested mutation classes individually reconciled in a standalone report"
+    },
+    {
+      "criterion": "Push CI exact SHA",
+      "verdict": "PASS",
+      "evidence": "Run 48954979070, job 150570769146"
+    },
+    {
+      "criterion": "PR CI exact head SHA",
+      "verdict": "PASS",
+      "evidence": "Run 48954982944, job 150570781801; event SHA is synthetic, head/tested SHA separate"
+    },
+    {
+      "criterion": "Artifact digest integrity",
+      "verdict": "PASS",
+      "evidence": "Four historical/current Push/PR ZIP digests match locally"
+    },
+    {
+      "criterion": "Governance current state",
+      "verdict": "PASS",
+      "evidence": "Main/Contract/PR/Production readback"
+    },
+    {
+      "criterion": "Gemini independent review",
+      "verdict": "NOT VERIFIED",
+      "evidence": "No Gemini review service/result available"
+    },
+    {
+      "criterion": "F-005 signed build attestation",
+      "verdict": "NOT IMPLEMENTED — OUT OF SCOPE",
+      "evidence": "No signing/OIDC/DSSE work performed"
+    }
+  ],
+  "overall": "PARTIAL"
+}

@@ -1,0 +1,18 @@
+{
+  "run_id": 49006102240,
+  "job_id": 150733947959,
+  "job_name": "Job C - Python Setup",
+  "job_status": "completed",
+  "job_conclusion": "failure",
+  "started_at": "2026-12-12T17:49:20Z",
+  "completed_at": "2026-12-12T17:49:22Z",
+  "runner_name": "",
+  "steps": [],
+  "python_setup": "NOT_EXECUTED",
+  "python_version": null,
+  "pip_version": null,
+  "venv_created": null,
+  "venv_import": null,
+  "verdict": "RUNNER_NOT_STARTED",
+  "interpretation": "No checkout, setup-python, venv, pip, or import step was recorded. Python 3.11 is not established."
+}

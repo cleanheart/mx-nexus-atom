@@ -5,7 +5,6 @@ from mx.semantic_identity_v09 import (
     SemanticIdentityError, compile_source_v09, execute_source_v09,
 )
 from mx.runtime_mxbc_v2 import MXBCV2RuntimeError
-from mx.bytecode_v2 import decode_mxbc_v2
 
 SOURCE = """fn alpha(n: Int) -> Int {
   if (n == 0) {
@@ -60,17 +59,21 @@ fn main() -> Int {
 }"""
 
 
-def named_edges(build):
-    names = build.identity.function_names
+def identity_names(build):
     return {
-        (names[src], names[dst])
-        for src, dst in build.identity.call_edges
+        item["stable_function_id"]: item["source_qualified_name"]
+        for item in build.identity_manifest["functions"]
     }
 
 
+def named_edges(build):
+    names = identity_names(build)
+    return {(names[src], names[dst]) for src, dst in build.identity.call_edges}
+
+
 def named_components(build, components):
-    names = build.identity.function_names
-    return {frozenset(names[index] for index in component) for component in components}
+    names = identity_names(build)
+    return {frozenset(names[identity] for identity in component) for component in components}
 
 
 class MultiSCCV09Tests(unittest.TestCase):
@@ -124,20 +127,17 @@ class MultiSCCV09Tests(unittest.TestCase):
 
     def test_decoded_mxbc_v2_calls_match_semantic_edges_by_identity(self):
         build = compile_source_v09(SOURCE)
-        decoded, _debug = decode_mxbc_v2(build.core_build.mxbc)
-        source_names = build.identity.function_names
-        backend_to_source = {
-            fn.name: source_names[index]
-            for index, fn in enumerate(decoded.functions)
-        }
-        emitted = set()
-        for function in decoded.functions:
-            for block in function.blocks:
-                for instruction in (*block.instructions, block.terminator):
-                    if instruction.opcode == "CALL":
-                        target, _argc = instruction.operand
-                        emitted.add((backend_to_source[function.name], backend_to_source[target]))
-        self.assertEqual(emitted, named_edges(build))
+        from mx.identity_binding_v09 import verify_identity_binding_v09
+        proof = verify_identity_binding_v09(
+            SOURCE, build.core_build.mxbc, build.identity_manifest_bytes
+        )
+        self.assertTrue(proof["verified"])
+        self.assertEqual(
+            set(proof["decoded_call_edges"]),
+            set(build.identity.call_edges),
+        )
+        self.assertEqual(proof["decoded_call_occurrence_count"], 8)
+        self.assertEqual(proof["unique_graph_edge_count"], 8)
 
     def test_call_depth_limit_is_enforced(self):
         with self.assertRaisesRegex(MXBCV2RuntimeError, "Maximum call depth exceeded"):

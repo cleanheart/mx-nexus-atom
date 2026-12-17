@@ -1,0 +1,13 @@
+fn sum(n: Int) -> Int {
+  let i: Int = 0
+  let total: Int = 0
+  while (i < n) {
+    total = total + i
+    i = i + 1
+  }
+  return total
+}
+
+fn main() -> Int {
+  return sum(7)
+}
